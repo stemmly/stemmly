@@ -6,7 +6,7 @@ import { checkIntegrity } from "./integrity";
 import { validate } from "./edit";
 import { citationUses } from "./sources";
 import { loadRealGed, loadSample, loadTestFile, REAL_GED } from "./test-files";
-import { colognePhonetic, duplicateKey, findDuplicates, phoneticName } from "./duplicates";
+import { colognePhonetic, duplicateKey, findDuplicates, phoneticCodes, phoneticName, soundex } from "./duplicates";
 import { conflictingEvents, mergeFamilies, mergeIndividuals } from "./merge";
 
 
@@ -137,5 +137,30 @@ describe("Zusammenführen", () => {
   it("Familien mit verschiedenen Partnern werden nicht zusammengeführt", () => {
     const { model } = loadTestFile("sonderfaelle.ged");
     expect(mergeFamilies(model, "@F1@", "@F2@")).toBe(false);
+  });
+});
+
+describe("Soundex für englische Schreibweisen", () => {
+  it.each([
+    ["Robert", "R163"],
+    ["Rupert", "R163"],
+    ["Ashcraft", "A261"],
+    ["Tymczak", "T522"],
+    ["Pfister", "P236"],
+    ["Honeyman", "H555"],
+    ["Weber", "W160"],
+    ["Weaver", "W160"],
+    ["Müller", "M460"],
+    ["Miller", "M460"],
+    ["Lee", "L000"],
+    ["", ""],
+  ])("%s → %s", (name, code) => {
+    expect(soundex(name)).toBe(code);
+  });
+
+  it("ergänzt die Kölner Phonetik: Weber/Weaver klingen nur nach Soundex gleich", () => {
+    expect(colognePhonetic("Weber")).not.toBe(colognePhonetic("Weaver"));
+    expect(phoneticCodes("Weber").some((c) => phoneticCodes("Weaver").includes(c))).toBe(true);
+    expect(phoneticCodes("Weber").some((c) => phoneticCodes("Wagner").includes(c))).toBe(false);
   });
 });

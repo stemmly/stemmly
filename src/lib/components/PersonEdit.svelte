@@ -4,7 +4,7 @@
     eventLabels,
     FAMILY_EVENT_TAGS,
     INDIVIDUAL_EVENT_TAGS,
-    ASSOCIATION_ROLES_DE,
+    associationRoles,
     associationsOf,
     associationsTo,
     addAssociation,
@@ -22,7 +22,7 @@
     parentsHeadings,
     type ParentFamily,
     NAME_TYPES,
-    NAME_TYPE_LABELS_DE,
+    nameTypeLabels,
     type NameFields,
     type NameInfo,
   } from "@stemmly/gedcom-core";
@@ -59,6 +59,7 @@
   import { api, ApiError } from "../api";
   import { ask, message, IS_DESKTOP } from "../platform";
   import { desktop, errorText } from "../platform/desktop";
+  import { i18n } from "../i18n.svelte";
 
   const model = $derived(app.model);
   const person = $derived(model?.individual(app.detailXref ?? undefined));
@@ -80,7 +81,10 @@
   const adoptionChoices = $derived(
     parentFams.map((pf) => ({
       xref: pf.fam.xref!,
-      label: `${parentsHeadings()[pf.pedi]}: ${model!.parentsIn(pf.fam).map((p) => nameOf(p).full).join(" und ") || pf.fam.xref}`,
+      label: i18n.t.personEdit.parentsChoice(
+        parentsHeadings()[pf.pedi],
+        i18n.t.personEdit.joinNames(model!.parentsIn(pf.fam).map((p) => nameOf(p).full)) || pf.fam.xref!,
+      ),
     })),
   );
   const families = $derived(model && person ? model.familiesAsSpouse(person) : []);
@@ -173,7 +177,7 @@
 
   function addAssociationPick() {
     picker = {
-      title: "Bezugsperson wählen (Pate, Zeuge …)",
+      title: i18n.t.personEdit.pickAssociation,
       action: (xref) =>
         app.commit((m) => {
           addAssociation(m.individual(person!.xref!)!, xref, "");
@@ -190,7 +194,7 @@
   /** Elternteil in eine bestehende Elternfamilie (oder eine neue leibliche) eintragen. */
   function addParent(famNode?: GedcomNode) {
     picker = {
-      title: "Elternteil hinzufügen",
+      title: i18n.t.personEdit.pickParent,
       action: (xref) =>
         app.commit((m) => {
           const me = m.individual(person!.xref!)!;
@@ -209,7 +213,7 @@
   function addParentFamily() {
     const pedi = newParentPedi;
     picker = {
-      title: pedi === "adopted" ? "Adoptivelternteil wählen" : pedi === "foster" ? "Pflegeelternteil wählen" : "Elternteil wählen",
+      title: i18n.t.personEdit.pickNewParent(pedi),
       action: (xref) =>
         app.commit((m) => {
           const me = m.individual(person!.xref!)!;
@@ -231,8 +235,8 @@
   }
 
   async function removeParentFamily(pf: ParentFamily) {
-    const names = model!.parentsIn(pf.fam).map((p) => nameOf(p).full).join(" und ") || pf.fam.xref;
-    if (!(await ask(`Verbindung zu den ${parentsHeadings()[pf.pedi]} (${names}) lösen?`))) return;
+    const names = i18n.t.personEdit.joinNames(model!.parentsIn(pf.fam).map((p) => nameOf(p).full)) || pf.fam.xref!;
+    if (!(await ask(i18n.t.personEdit.askUnlinkParentFamily(parentsHeadings()[pf.pedi], names)))) return;
     app.commit((m) => {
       const fam = m.family(pf.fam.xref!)!;
       unlinkChild(fam, m.individual(person!.xref!)!);
@@ -247,7 +251,7 @@
 
   function addSpouse() {
     picker = {
-      title: "Partner hinzufügen",
+      title: i18n.t.personEdit.pickSpouse,
       defaultSex: sexOf(person!) === "F" ? "M" : "F",
       action: (xref) =>
         app.commit((m) => {
@@ -263,7 +267,7 @@
 
   function addChild(famXref?: string) {
     picker = {
-      title: "Kind hinzufügen",
+      title: i18n.t.personEdit.pickChild,
       action: (xref) =>
         app.commit((m) => {
           const me = m.individual(person!.xref!)!;
@@ -278,14 +282,7 @@
   }
 
   async function removeParent(famNode: GedcomNode, parent: GedcomNode) {
-    if (
-      !(await ask(
-        `${nameOf(parent).full} als Elternteil entfernen?\n` +
-          "Das gilt auch für Geschwister aus derselben Familie.",
-      ))
-    ) {
-      return;
-    }
+    if (!(await ask(i18n.t.personEdit.askRemoveParent(nameOf(parent).full)))) return;
     app.commit((m) => {
       const fam = m.family(famNode.xref!);
       if (!fam) return;
@@ -295,7 +292,7 @@
   }
 
   async function removeSpouse(fam: GedcomNode, spouse: GedcomNode) {
-    if (!(await ask(`${nameOf(spouse).full} als Partner entfernen?`))) return;
+    if (!(await ask(i18n.t.personEdit.askRemoveSpouse(nameOf(spouse).full)))) return;
     app.commit((m) => {
       unlinkSpouse(m.family(fam.xref!)!, m.individual(spouse.xref!)!);
       removeFamilyIfEmpty(m, m.family(fam.xref!) ?? fam);
@@ -303,7 +300,7 @@
   }
 
   async function removeChildLink(fam: GedcomNode, c: GedcomNode) {
-    if (!(await ask(`${nameOf(c).full} als Kind entfernen?`))) return;
+    if (!(await ask(i18n.t.personEdit.askRemoveChild(nameOf(c).full)))) return;
     app.commit((m) => {
       unlinkChild(m.family(fam.xref!)!, m.individual(c.xref!)!);
       removeFamilyIfEmpty(m, m.family(fam.xref!)!);
@@ -321,7 +318,7 @@
     } else if (IS_DESKTOP && app.localPath) {
       void addPhotosDesktop();
     } else {
-      void message("Fotos können nur bei gespeicherten Bäumen hinzugefügt werden.");
+      void message(i18n.t.personEdit.photosNeedSavedTree);
     }
   }
 
@@ -346,8 +343,7 @@
       }
       invalidateMediaCache();
     } catch (e) {
-      const msg =
-        e instanceof ApiError ? e.message : "Foto-Upload fehlgeschlagen (Netzwerkfehler).";
+      const msg = e instanceof ApiError ? e.message : i18n.t.personEdit.uploadFailed;
       await message(msg);
     }
   }
@@ -360,12 +356,12 @@
       }
       invalidateMediaCache();
     } catch (e) {
-      await message(`Foto konnte nicht übernommen werden: ${errorText(e)}`);
+      await message(i18n.t.personEdit.importFailed(errorText(e)));
     }
   }
 
   async function removePhoto(obje: GedcomNode) {
-    if (!(await ask("Foto-Verweis entfernen? (Die Bilddatei selbst bleibt erhalten.)"))) return;
+    if (!(await ask(i18n.t.personEdit.askRemovePhoto))) return;
     app.commit((m) => removeNode(m.individual(person!.xref!)!, obje));
   }
 
@@ -374,14 +370,7 @@
   }
 
   async function deletePerson() {
-    if (
-      !(await ask(
-        `${nameOf(person!).full} endgültig löschen?\n` +
-          "Alle Verweise (Familien, Eltern-/Kind-Beziehungen) werden entfernt.",
-      ))
-    ) {
-      return;
-    }
+    if (!(await ask(i18n.t.personEdit.askDeletePerson(nameOf(person!).full)))) return;
     const xref = person!.xref!;
     app.commit((m) => deleteIndividual(m, m.individual(xref)!));
     app.detailXref = null;
@@ -392,76 +381,76 @@
 {#if person && model}
   <aside>
     <div class="head">
-      <h2>Bearbeiten</h2>
-      <button class="close" onclick={() => (app.editing = false)} title="Fertig">✓ Fertig</button>
+      <h2>{i18n.t.common.edit}</h2>
+      <button class="close" onclick={() => (app.editing = false)} title={i18n.t.personEdit.done}>{i18n.t.personEdit.doneButton}</button>
     </div>
 
-    <h3>Namen & Geschlecht</h3>
+    <h3>{i18n.t.personEdit.namesAndSex}</h3>
     {#each names as n (n.node)}
       <div class="name-block">
         <div class="ev-head">
           <select
             class="name-type"
             value={n.type ?? ""}
-            title="Art des Namens"
+            title={i18n.t.personEdit.nameType}
             onchange={(e) => commitNameFields(n, { type: e.currentTarget.value })}
           >
-            <option value="">{n.index === 0 ? "Hauptname" : "weiterer Name"}</option>
-            {#each NAME_TYPES as t (t)}<option value={t}>{NAME_TYPE_LABELS_DE[t]}</option>{/each}
+            <option value="">{n.index === 0 ? i18n.t.personEdit.primaryName : i18n.t.personEdit.additionalName}</option>
+            {#each NAME_TYPES as t (t)}<option value={t}>{nameTypeLabels()[t]}</option>{/each}
             {#if n.type && !(NAME_TYPES as readonly string[]).includes(n.type)}<option value={n.type}>{n.type}</option>{/if}
           </select>
           {#if n.index === 0}
-            {#if names.length > 1}<span class="muted small">Hauptname</span>{/if}
+            {#if names.length > 1}<span class="muted small">{i18n.t.personEdit.primaryName}</span>{/if}
           {:else}
-            <button class="link" title="Diesen Namen als Hauptnamen verwenden" onclick={() => commitPrimaryName(n)}>Als Hauptname</button>
-            <button class="x" title="Namen entfernen" onclick={() => commitRemoveName(n)}>×</button>
+            <button class="link" title={i18n.t.personEdit.makePrimaryNameTitle} onclick={() => commitPrimaryName(n)}>{i18n.t.personEdit.makePrimaryName}</button>
+            <button class="x" title={i18n.t.personEdit.removeName} onclick={() => commitRemoveName(n)}>×</button>
           {/if}
         </div>
         <div class="row">
           <input
             type="text"
-            placeholder="Vorname(n)"
+            placeholder={i18n.t.common.givenNames}
             value={n.given}
             onchange={(e) =>
               n.index === 0 ? commitName(e.currentTarget.value, n.surname) : commitNameFields(n, { given: e.currentTarget.value })}
           />
           <input
             type="text"
-            placeholder="Nachname"
+            placeholder={i18n.t.common.surname}
             value={n.surname}
             onchange={(e) =>
               n.index === 0 ? commitName(n.given, e.currentTarget.value) : commitNameFields(n, { surname: e.currentTarget.value })}
           />
           {#if n.index === 0}
-            <select value={sex ?? ""} title="Geschlecht" onchange={(e) => commitSex(e.currentTarget.value)}>
+            <select value={sex ?? ""} title={i18n.t.personEdit.sex} onchange={(e) => commitSex(e.currentTarget.value)}>
               <option value="">–</option>
-              <option value="M">♂ männlich</option>
-              <option value="F">♀ weiblich</option>
-              <option value="U">? unbekannt</option>
+              <option value="M">{i18n.t.personEdit.sexMale}</option>
+              <option value="F">{i18n.t.personEdit.sexFemale}</option>
+              <option value="U">{i18n.t.personEdit.sexUnknown}</option>
             </select>
           {/if}
         </div>
         <details class="name-extra" open={!!(n.prefix || n.surnamePrefix || n.suffix || n.nickname || n.callName)}>
-          <summary>Titel, Namenszusatz, Ruf- und Spitzname</summary>
+          <summary>{i18n.t.personEdit.nameExtras}</summary>
           <div class="row">
-            <input type="text" placeholder="Titel (z. B. Dr.)" value={n.prefix ?? ""} onchange={(e) => commitNameFields(n, { prefix: e.currentTarget.value })} />
-            <input type="text" placeholder="Zusatz (z. B. von)" value={n.surnamePrefix ?? ""} onchange={(e) => commitNameFields(n, { surnamePrefix: e.currentTarget.value })} />
-            <input type="text" placeholder="Suffix (z. B. jr.)" value={n.suffix ?? ""} onchange={(e) => commitNameFields(n, { suffix: e.currentTarget.value })} />
+            <input type="text" placeholder={i18n.t.personEdit.titlePlaceholder} value={n.prefix ?? ""} onchange={(e) => commitNameFields(n, { prefix: e.currentTarget.value })} />
+            <input type="text" placeholder={i18n.t.personEdit.surnamePrefixPlaceholder} value={n.surnamePrefix ?? ""} onchange={(e) => commitNameFields(n, { surnamePrefix: e.currentTarget.value })} />
+            <input type="text" placeholder={i18n.t.personEdit.suffixPlaceholder} value={n.suffix ?? ""} onchange={(e) => commitNameFields(n, { suffix: e.currentTarget.value })} />
           </div>
           <div class="row">
-            <select value={n.callName ?? ""} title="Rufname: der Vorname, mit dem die Person gerufen wurde" onchange={(e) => commitNameFields(n, { callName: e.currentTarget.value })}>
-              <option value="">Rufname: –</option>
-              {#each givenWords(n) as w (w)}<option value={w}>Rufname: {w}</option>{/each}
-              {#if n.callName && !givenWords(n).some((w) => w.toLowerCase() === n.callName!.toLowerCase())}<option value={n.callName}>Rufname: {n.callName}</option>{/if}
+            <select value={n.callName ?? ""} title={i18n.t.personEdit.callNameTitle} onchange={(e) => commitNameFields(n, { callName: e.currentTarget.value })}>
+              <option value="">{i18n.t.personEdit.callName()}</option>
+              {#each givenWords(n) as w (w)}<option value={w}>{i18n.t.personEdit.callName(w)}</option>{/each}
+              {#if n.callName && !givenWords(n).some((w) => w.toLowerCase() === n.callName!.toLowerCase())}<option value={n.callName}>{i18n.t.personEdit.callName(n.callName)}</option>{/if}
             </select>
-            <input type="text" placeholder="Spitzname" value={n.nickname ?? ""} onchange={(e) => commitNameFields(n, { nickname: e.currentTarget.value })} />
+            <input type="text" placeholder={i18n.t.personEdit.nickname} value={n.nickname ?? ""} onchange={(e) => commitNameFields(n, { nickname: e.currentTarget.value })} />
           </div>
         </details>
       </div>
     {/each}
-    <button class="add-name" onclick={commitAddName}>+ Weiterer Name (Ehename, Geburtsname …)</button>
+    <button class="add-name" onclick={commitAddName}>{i18n.t.personEdit.addName}</button>
 
-    <h3>Ereignisse</h3>
+    <h3>{i18n.t.common.events}</h3>
     {#each events as ev (ev.node)}
       <EventEditor
         {ev}
@@ -476,69 +465,69 @@
           <option value={tag}>{eventLabels()[tag]}</option>
         {/each}
       </select>
-      <button onclick={commitAddEvent}>+ Ereignis</button>
+      <button onclick={commitAddEvent}>{i18n.t.personEdit.addEvent}</button>
     </div>
 
-    <h3>Eltern</h3>
+    <h3>{i18n.t.common.parents}</h3>
     {#each parentFams as pf (pf.fam.xref)}
       {@const ps = model.parentsIn(pf.fam)}
       <div class="parent-fam">
         <div class="ev-head">
-          <select value={pf.pedi} title="Art der Elternschaft" onchange={(e) => commitPedigree(pf, e.currentTarget.value)}>
+          <select value={pf.pedi} title={i18n.t.personEdit.pedigreeTitle} onchange={(e) => commitPedigree(pf, e.currentTarget.value)}>
             {#each PEDIGREES as p (p)}<option value={p}>{parentsHeadings()[p]}</option>{/each}
           </select>
           {#if parentFams.length > 1}
-            <label class="small" title="Diese Eltern in Stammbaum und Ahnentafel zuerst zeigen">
+            <label class="small" title={i18n.t.personEdit.preferredTitle}>
               <input type="radio" name="preferred-parents" checked={pf.fam === preferredFam} onchange={() => commitPreferred(pf)} />
-              bevorzugt
+              {i18n.t.personEdit.preferred}
             </label>
           {/if}
-          <button class="x" title="Verbindung zu dieser Elternfamilie lösen" onclick={() => removeParentFamily(pf)}>×</button>
+          <button class="x" title={i18n.t.personEdit.unlinkParentFamilyTitle} onclick={() => removeParentFamily(pf)}>×</button>
         </div>
         <div class="chips">
           {#each ps as p (p.xref)}
             <span class="person-chip">
               {nameOf(p).full}
-              <button class="x" title="Entfernen" onclick={() => removeParent(pf.fam, p)}>×</button>
+              <button class="x" title={i18n.t.common.remove} onclick={() => removeParent(pf.fam, p)}>×</button>
             </span>
           {/each}
           {#if ps.length < 2}
-            <button onclick={() => addParent(pf.fam)}>+ Elternteil</button>
+            <button onclick={() => addParent(pf.fam)}>{i18n.t.personEdit.addParentButton}</button>
           {/if}
         </div>
       </div>
     {/each}
     <div class="chips">
       {#if parentFams.length === 0}
-        <button onclick={() => addParent()}>+ Elternteil</button>
+        <button onclick={() => addParent()}>{i18n.t.personEdit.addParentButton}</button>
       {/if}
-      <select bind:value={newParentPedi} title="Art der weiteren Elternfamilie">
-        <option value="adopted">Adoptiveltern</option>
-        <option value="foster">Pflegeeltern</option>
-        <option value="birth">Leibliche Eltern</option>
+      <select bind:value={newParentPedi} title={i18n.t.personEdit.newParentFamilyTitle}>
+        <option value="adopted">{i18n.t.personEdit.adoptiveParents}</option>
+        <option value="foster">{i18n.t.personEdit.fosterParents}</option>
+        <option value="birth">{i18n.t.personEdit.birthParents}</option>
       </select>
-      <button onclick={addParentFamily}>+ Weitere Eltern</button>
+      <button onclick={addParentFamily}>{i18n.t.personEdit.addParentFamily}</button>
     </div>
 
     {#each families as fam (fam.xref)}
       {@const spouse = model.spouseIn(fam, person)}
-      <h3>Familie{spouse ? ` mit ${nameOf(spouse).full}` : ""}</h3>
+      <h3>{i18n.t.personEdit.familyWith(spouse ? nameOf(spouse).full : undefined)}</h3>
       <div class="chips">
         {#if spouse}
           <span class="person-chip">
             {nameOf(spouse).full}
-            <button class="x" title="Partner entfernen" onclick={() => removeSpouse(fam, spouse)}>×</button>
+            <button class="x" title={i18n.t.personEdit.removeSpouseTitle} onclick={() => removeSpouse(fam, spouse)}>×</button>
           </span>
         {/if}
         {#each model.childrenIn(fam) as c (c.xref)}
           {@const pedi = model.pedigreeIn(c, fam.xref)}
           <span class="person-chip">
-            <span class="role">{pedi === "adopted" ? "Adoptivkind" : pedi === "foster" ? "Pflegekind" : "Kind"}</span>
+            <span class="role">{i18n.t.personEdit.childRole(pedi)}</span>
             {nameOf(c).full}
-            <button class="x" title="Kind entfernen" onclick={() => removeChildLink(fam, c)}>×</button>
+            <button class="x" title={i18n.t.personEdit.removeChildTitle} onclick={() => removeChildLink(fam, c)}>×</button>
           </span>
         {/each}
-        <button onclick={() => addChild(fam.xref)}>+ Kind</button>
+        <button onclick={() => addChild(fam.xref)}>{i18n.t.personEdit.addChildButton}</button>
       </div>
       {#each familyEvents.get(fam.xref!) ?? [] as ev (ev.node)}
         <EventEditor {ev} onchange={(f) => commitEvent(ev.node, f)} ondelete={() => commitDeleteFamilyEvent(fam, ev.node)} />
@@ -549,38 +538,38 @@
             <option value={tag}>{eventLabels()[tag]}</option>
           {/each}
         </select>
-        <button onclick={() => commitAddFamilyEvent(fam)}>+ Familienereignis</button>
+        <button onclick={() => commitAddFamilyEvent(fam)}>{i18n.t.personEdit.addFamilyEvent}</button>
       </div>
     {/each}
 
     <div class="chips" style="margin-top: 0.8rem">
-      <button onclick={addSpouse}>+ Partner</button>
+      <button onclick={addSpouse}>{i18n.t.personEdit.addSpouseButton}</button>
       {#if families.length === 0}
-        <button onclick={() => addChild()}>+ Kind</button>
+        <button onclick={() => addChild()}>{i18n.t.personEdit.addChildButton}</button>
       {/if}
     </div>
 
-    <h3>Paten, Zeugen und andere Beziehungen</h3>
+    <h3>{i18n.t.personEdit.associations}</h3>
     {#each associations as a (a.node)}
       <div class="row asso">
         <input
           type="text"
           list="asso-roles"
-          placeholder="Rolle (z. B. Taufpate)"
+          placeholder={i18n.t.personEdit.assoRolePlaceholder}
           value={a.rela ?? ""}
-          title="Was diese Person für {name?.full ?? 'die Person'} ist"
+          title={i18n.t.personEdit.assoRoleTitle(name?.full)}
           onchange={(e) => commitAssoRela(a, e.currentTarget.value)}
         />
         <span class="asso-person">
-          {a.target ? nameOf(a.target).full : a.targetXref}{a.context ? ` (bei ${a.context})` : ""}
+          {a.target ? nameOf(a.target).full : a.targetXref}{a.context ? i18n.t.personEdit.assoContext(a.context) : ""}
         </span>
-        <button class="x" title="Beziehung entfernen" onclick={() => commitRemoveAsso(a)}>×</button>
+        <button class="x" title={i18n.t.personEdit.removeAssociation} onclick={() => commitRemoveAsso(a)}>×</button>
       </div>
     {/each}
     <datalist id="asso-roles">
-      {#each ASSOCIATION_ROLES_DE as r (r)}<option value={r}></option>{/each}
+      {#each associationRoles() as r (r)}<option value={r}></option>{/each}
     </datalist>
-    <button onclick={addAssociationPick}>+ Beziehung (Pate, Zeuge …)</button>
+    <button onclick={addAssociationPick}>{i18n.t.personEdit.addAssociation}</button>
     {#if incoming.length}
       <div class="muted small incoming">
         {#each incoming as a (a.node)}
@@ -589,7 +578,7 @@
       </div>
     {/if}
 
-    <h3>Fotos</h3>
+    <h3>{i18n.t.common.photos}</h3>
     {#each media as m, i (i)}
       <div class="media-row">
         <MediaImg class="thumb" src={m.url} alt={m.title ?? ""} />
@@ -599,15 +588,15 @@
         <button
           class="star"
           class:primary={m.primary}
-          title={m.primary ? "Hauptfoto" : "Als Hauptfoto festlegen"}
+          title={m.primary ? i18n.t.personEdit.primaryPhoto : i18n.t.personEdit.makePrimaryPhoto}
           onclick={() => makePrimary(m.node)}
         >
           {m.primary ? "★" : "☆"}
         </button>
-        <button class="x" title="Foto-Verweis entfernen" onclick={() => removePhoto(m.node)}>×</button>
+        <button class="x" title={i18n.t.personEdit.removePhotoTitle} onclick={() => removePhoto(m.node)}>×</button>
       </div>
     {/each}
-    <button onclick={addPhoto}>+ Foto…</button>
+    <button onclick={addPhoto}>{i18n.t.personEdit.addPhoto}</button>
     <input
       bind:this={fileInput}
       type="file"
@@ -621,20 +610,20 @@
       }}
     />
 
-    <h3>Quellen zur Person</h3>
-    <CitationEditor target={() => model?.individual(person?.xref)} label="Allgemeine Quellen" />
+    <h3>{i18n.t.personEdit.personSources}</h3>
+    <CitationEditor target={() => model?.individual(person?.xref)} label={i18n.t.personEdit.generalSources} />
 
-    <h3>Notiz</h3>
+    <h3>{i18n.t.personEdit.note}</h3>
     <textarea
       rows="4"
-      placeholder="Notiz zur Person…"
+      placeholder={i18n.t.personEdit.notePlaceholder}
       value={note}
       onchange={(e) => commitNote(e.currentTarget.value)}
     ></textarea>
 
-    <h3>Gefahrenzone</h3>
+    <h3>{i18n.t.personEdit.dangerZone}</h3>
     <button class="danger" onclick={deletePerson}>
-      {name?.full} {lifespan} löschen…
+      {i18n.t.personEdit.deleteButton(name?.full ?? "", lifespan)}
     </button>
   </aside>
 {/if}

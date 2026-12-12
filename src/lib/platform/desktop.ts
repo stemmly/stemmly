@@ -10,8 +10,9 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { ask, message, open, save } from "@tauri-apps/plugin-dialog";
 import { decodeGedcomBytes, ENCODING_LABELS_DE, importGrampsBytes, importGrampsXml, isGrampsXml, isGzip } from "@stemmly/gedcom-core";
 import { isCmdError, type LocalFile } from "./types";
+import { i18n } from "../i18n.svelte";
 
-export { errorText, isCmdError, type CmdError, type LocalFile } from "./types";
+export { errorText, isCmdError, isNotFound, type CmdError, type LocalFile } from "./types";
 
 const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff"];
 
@@ -27,8 +28,9 @@ function inDefaultDir(name: string): string {
 
 export const desktop = {
   // --- Dialoge ---
-  ask: (text: string) => ask(text, { title: "Stemmly", kind: "warning", okLabel: "Ja", cancelLabel: "Nein" }),
-  message: (text: string) => message(text, { title: "Stemmly", okLabel: "OK" }),
+  ask: (text: string) =>
+    ask(text, { title: "Stemmly", kind: "warning", okLabel: i18n.t.common.yes, cancelLabel: i18n.t.common.no }),
+  message: (text: string) => message(text, { title: "Stemmly", okLabel: i18n.t.common.ok }),
 
   /** Merkt sich den Ordner der geöffneten Datei für spätere Dialoge. */
   setDefaultDirFromFile: (filePath: string) => {
@@ -39,13 +41,13 @@ export const desktop = {
   /** Öffnen-Dialog für eine GEDCOM-Datei; null bei Abbruch. */
   pickGedcom: async (): Promise<string | null> => {
     const p = await open({
-      title: "GEDCOM-Datei öffnen",
+      title: i18n.t.desktopDialogs.openGedcom,
       defaultPath: defaultDir,
       multiple: false,
       directory: false,
       filters: [
-        { name: "GEDCOM- oder Gramps-Datei", extensions: ["ged", "GED", "gramps"] },
-        { name: "GEDCOM-Datei", extensions: ["ged", "GED"] },
+        { name: i18n.t.desktopDialogs.filterGedcomOrGramps, extensions: ["ged", "GED", "gramps"] },
+        { name: i18n.t.desktopDialogs.filterGedcom, extensions: ["ged", "GED"] },
         { name: "Gramps XML", extensions: ["gramps"] },
       ],
     });
@@ -55,11 +57,11 @@ export const desktop = {
   /** Öffnen-Dialog für Bilder (Mehrfachauswahl); leeres Array bei Abbruch. */
   pickImages: async (): Promise<string[]> => {
     const p = await open({
-      title: "Fotos auswählen",
+      title: i18n.t.desktopDialogs.pickImages,
       defaultPath: defaultDir,
       multiple: true,
       directory: false,
-      filters: [{ name: "Bilder", extensions: IMAGE_EXTENSIONS }],
+      filters: [{ name: i18n.t.desktopDialogs.filterImages, extensions: IMAGE_EXTENSIONS }],
     });
     if (!p) return [];
     return Array.isArray(p) ? p : [p];
@@ -100,9 +102,9 @@ export const desktop = {
   /** Speichern-Dialog für eine GEDCOM-Datei; null bei Abbruch. */
   pickSaveGedcom: async (suggestedName: string): Promise<string | null> => {
     const p = await save({
-      title: "Als UTF-8-Datei speichern unter",
+      title: i18n.t.desktopDialogs.saveAsUtf8,
       defaultPath: inDefaultDir(suggestedName),
-      filters: [{ name: "GEDCOM-Datei", extensions: ["ged"] }],
+      filters: [{ name: i18n.t.desktopDialogs.filterGedcom, extensions: ["ged"] }],
     });
     return p ?? null;
   },
@@ -128,7 +130,7 @@ export const desktop = {
   saveTextFile: async (suggestedName: string, text: string): Promise<boolean> => {
     const ext = suggestedName.split(".").pop() ?? "txt";
     const path = await save({
-      title: "Speichern unter",
+      title: i18n.t.desktopDialogs.saveAs,
       defaultPath: inDefaultDir(suggestedName),
       filters: [{ name: ext.toUpperCase(), extensions: [ext] }],
     });
@@ -144,7 +146,7 @@ export const desktop = {
   saveBinaryFile: async (suggestedName: string, bytes: Uint8Array, filterName: string): Promise<boolean> => {
     const ext = suggestedName.split(".").pop() ?? "bin";
     const path = await save({
-      title: "Speichern unter",
+      title: i18n.t.desktopDialogs.saveAs,
       defaultPath: inDefaultDir(suggestedName),
       filters: [{ name: filterName, extensions: [ext] }],
     });

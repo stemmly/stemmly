@@ -7,7 +7,8 @@
  */
 
 import { childrenOf, decodeValue, type GedcomNode } from "./parser";
-import { EVENT_LABELS_DE, nameOf, type GedcomModel } from "./model";
+import { eventLabels, nameOf, type GedcomModel } from "./model";
+import { localized } from "./i18n";
 import { isValidGedcomDate } from "./dates";
 import { parseDateInput } from "./date-input";
 import { insertChild, linkChild, makeNode, removeChild, removeRecord, setPreferredParentFamily } from "./edit";
@@ -28,23 +29,19 @@ export interface InvalidDate {
   suggestion: string;
   /** „date“ = als Datum erkannt, „phrase“ = wird als Datumstext gekennzeichnet. */
   kind: "date" | "phrase";
-  /** Deutsche Anzeige des Vorschlags. */
+  /** Anzeige des Vorschlags in der aktuellen Sprache. */
   display: string;
   /** Warum die Eingabe nicht als Datum taugt (z. B. 31. Februar). */
   reason?: string;
 }
 
-const CONTEXT_LABELS: Record<string, string> = {
-  ...EVENT_LABELS_DE,
-  ENGA: "Verlobung",
-  ADOP: "Adoption",
-  CREM: "Einäscherung",
-  CONF: "Konfirmation",
-  FCOM: "Erstkommunion",
-  DATA: "Quellenangabe",
-  SOUR: "Quellenangabe",
-  CHAN: "Änderungsdatum",
-};
+const CONTEXT_EXTRA_DE = { DATA: "Quellenangabe", SOUR: "Quellenangabe", CHAN: "Änderungsdatum", FAM: "Familie", INDI: "Person" };
+const CONTEXT_EXTRA_EN: typeof CONTEXT_EXTRA_DE = { DATA: "Citation", SOUR: "Citation", CHAN: "Change date", FAM: "Family", INDI: "Person" };
+
+/** Wo ein Datum steht: Ereignisbezeichnungen plus Quellenangabe/Änderungsdatum. */
+function contextLabels(): Record<string, string> {
+  return { ...eventLabels(), ...localized({ de: CONTEXT_EXTRA_DE, en: CONTEXT_EXTRA_EN }) };
+}
 
 /** Person zum Öffnen für einen Datensatz (INDI selbst, bei FAM ein Mitglied). */
 function personFor(model: GedcomModel, record: GedcomNode): string | undefined {
@@ -60,6 +57,8 @@ function personFor(model: GedcomModel, record: GedcomNode): string | undefined {
 /** Alle DATE-Werte, die kein gültiges GEDCOM-5.5.1-Datum sind. */
 export function findInvalidDates(model: GedcomModel): InvalidDate[] {
   const out: InvalidDate[] = [];
+  const labels = contextLabels();
+  const phraseText = localized({ de: (raw: string) => `Text „${raw}“`, en: (raw: string) => `Text “${raw}”` });
   for (const record of model.file.records) {
     if (!record.xref) continue; // HEAD, TRLR
     const walk = (node: GedcomNode, context: string) => {
@@ -78,15 +77,15 @@ export function findInvalidDates(model: GedcomModel): InvalidDate[] {
             raw,
             suggestion,
             kind: phrase ? "phrase" : "date",
-            display: phrase ? `Text „${raw.trim()}“` : parsed.display ?? suggestion,
+            display: phrase ? phraseText(raw.trim()) : parsed.display ?? suggestion,
             reason: parsed.error,
           });
         } else {
-          walk(c, CONTEXT_LABELS[c.tag] ?? context);
+          walk(c, labels[c.tag] ?? context);
         }
       }
     };
-    walk(record, record.tag === "FAM" ? "Familie" : "Person");
+    walk(record, record.tag === "FAM" ? labels.FAM : labels.INDI);
   }
   return out;
 }
@@ -146,6 +145,109 @@ export const INTEGRITY_LABELS_DE: Record<IntegrityCode, string> = {
   multiplePrimary: "Mehrere bevorzugte Elternfamilien",
   invalidPedigree: "Unbekannte Art der Elternschaft",
   adoptionFamilyMismatch: "Adoption ohne passende Elternfamilie",
+};
+
+export const INTEGRITY_LABELS_EN: Record<IntegrityCode, string> = {
+  ancestorLoop: "Ancestor loop",
+  famcWithoutChil: "Child missing in family",
+  chilWithoutFamc: "Link to parent family missing",
+  famsWithoutSpouse: "Partner missing in family",
+  spouseWithoutFams: "Link to partner family missing",
+  childInOwnFamily: "Child in own family",
+  duplicateRef: "Duplicate link",
+  emptyFamily: "Empty family",
+  missingRecord: "Dangling link",
+  unusedRecord: "Unused record",
+  multipleBirthFamilies: "Several birth families",
+  multiplePrimary: "Several preferred parent families",
+  invalidPedigree: "Unknown kind of parentage",
+  adoptionFamilyMismatch: "Adoption without matching parent family",
+};
+
+/** Bezeichnungen der Befunde in der aktuellen Sprache. */
+export function integrityLabels(): Record<IntegrityCode, string> {
+  return localized({ de: INTEGRITY_LABELS_DE, en: INTEGRITY_LABELS_EN });
+}
+
+type UnusedKind = "SOUR" | "NOTE" | "REPO" | "OBJE";
+
+const TEXT_DE = {
+  ancestorLoop: (steps: string) =>
+    `Person ist ihr eigener Vorfahr: ${steps}. Bitte die Eltern-/Kindverknüpfung von Hand korrigieren.`,
+  isChildOf: (child: string, parent: string) => `${child} ist Kind von ${parent}`,
+  famcWithoutChil: (person: string, fam: string) =>
+    `${person} verweist auf Elternfamilie ${fam}, die Familie führt die Person aber nicht als Kind.`,
+  repairAddChild: "Als Kind eintragen",
+  invalidPedigree: (person: string, pedi: string) =>
+    `${person}: Art der Elternschaft „${pedi}“ ist kein GEDCOM-Wert (birth, adopted, foster, sealing) und wird als „leiblich“ behandelt.`,
+  multipleBirthFamilies: (person: string, count: number, fams: string) =>
+    `${person} hat ${count} leibliche Elternfamilien (${fams}). ` +
+    "Ist eine davon eine Adoptiv- oder Pflegefamilie? Die Art lässt sich im Editor einstellen.",
+  multiplePrimary: (person: string, count: number) => `${person}: ${count} Elternfamilien sind als bevorzugt markiert.`,
+  repairPreferOnly: (fam: string) => `Nur ${fam} bevorzugen`,
+  adoptionFamilyMismatch: (person: string, fam: string) =>
+    `${person}: Die Adoption verweist auf Familie ${fam}, in der die Person nicht als Kind eingetragen ist.`,
+  repairAddAdopted: "Als Adoptivkind eintragen",
+  famsWithoutSpouse: (person: string, fam: string) =>
+    `${person} verweist auf Partnerfamilie ${fam}, die Familie führt die Person aber nicht als Partner.`,
+  repairAddPartner: "Als Partner eintragen",
+  repairRemoveLink: "Verweis entfernen",
+  chilWithoutFamc: (fam: string, person: string) =>
+    `Familie ${fam} führt ${person} als Kind, der Person fehlt aber der Verweis auf diese Familie.`,
+  repairAddLink: "Verweis ergänzen",
+  childInOwnFamily: (person: string, fam: string) => `${person} ist in Familie ${fam} zugleich Partner und Kind.`,
+  repairRemoveChild: "Als Kind entfernen",
+  spouseWithoutFams: (fam: string, person: string) =>
+    `Familie ${fam} führt ${person} als Partner, der Person fehlt aber der Verweis auf diese Familie.`,
+  emptyFamily: (fam: string) => `Familie ${fam} hat weder Partner noch Kinder.`,
+  repairDeleteFamily: "Familie löschen",
+  duplicateRef: (record: string, ref: string) => `${record} enthält den Verweis ${ref} mehrfach.`,
+  repairRemoveDuplicate: "Doppelten Verweis entfernen",
+  missingRecord: (owner: string, tag: string, target: string, hasDetails: boolean) =>
+    `${owner}: ${tag} verweist auf fehlenden Datensatz ${target}` +
+    (hasDetails ? " (mit Unterangaben, die beim Entfernen verloren gehen)." : "."),
+  unusedKind: { SOUR: "Quelle", NOTE: "Notiz", REPO: "Archiv", OBJE: "Medienobjekt" } as Record<UnusedKind, string>,
+  unusedRecord: (kind: string, xref: string, title: string | undefined) =>
+    `${kind} ${xref}${title ? ` „${title}“` : ""} wird nirgends verwendet.`,
+  repairDelete: "Löschen",
+};
+
+const TEXT_EN: typeof TEXT_DE = {
+  ancestorLoop: (steps) => `Person is their own ancestor: ${steps}. Please correct the parent/child links by hand.`,
+  isChildOf: (child, parent) => `${child} is a child of ${parent}`,
+  famcWithoutChil: (person, fam) =>
+    `${person} links to parent family ${fam}, but the family does not list the person as a child.`,
+  repairAddChild: "Add as child",
+  invalidPedigree: (person, pedi) =>
+    `${person}: kind of parentage “${pedi}” is not a GEDCOM value (birth, adopted, foster, sealing) and is treated as “birth”.`,
+  multipleBirthFamilies: (person, count, fams) =>
+    `${person} has ${count} birth families (${fams}). ` +
+    "Is one of them an adoptive or foster family? You can set the kind in the editor.",
+  multiplePrimary: (person, count) => `${person}: ${count} parent families are marked as preferred.`,
+  repairPreferOnly: (fam) => `Prefer only ${fam}`,
+  adoptionFamilyMismatch: (person, fam) =>
+    `${person}: the adoption refers to family ${fam}, in which the person is not listed as a child.`,
+  repairAddAdopted: "Add as adopted child",
+  famsWithoutSpouse: (person, fam) =>
+    `${person} links to partner family ${fam}, but the family does not list the person as a partner.`,
+  repairAddPartner: "Add as partner",
+  repairRemoveLink: "Remove link",
+  chilWithoutFamc: (fam, person) => `Family ${fam} lists ${person} as a child, but the person lacks the link to this family.`,
+  repairAddLink: "Add link",
+  childInOwnFamily: (person, fam) => `${person} is both partner and child in family ${fam}.`,
+  repairRemoveChild: "Remove as child",
+  spouseWithoutFams: (fam, person) =>
+    `Family ${fam} lists ${person} as a partner, but the person lacks the link to this family.`,
+  emptyFamily: (fam) => `Family ${fam} has neither partners nor children.`,
+  repairDeleteFamily: "Delete family",
+  duplicateRef: (record, ref) => `${record} contains the link ${ref} more than once.`,
+  repairRemoveDuplicate: "Remove duplicate link",
+  missingRecord: (owner, tag, target, hasDetails) =>
+    `${owner}: ${tag} points to missing record ${target}` +
+    (hasDetails ? " (with details that are lost when it is removed)." : "."),
+  unusedKind: { SOUR: "Source", NOTE: "Note", REPO: "Repository", OBJE: "Media object" },
+  unusedRecord: (kind, xref, title) => `${kind} ${xref}${title ? ` “${title}”` : ""} is not used anywhere.`,
+  repairDelete: "Delete",
 };
 
 const POINTER_RE = /^@[^@#][^@]*@$/;
@@ -214,6 +316,7 @@ export function findAncestorLoops(model: GedcomModel): string[][] {
 
 export function checkIntegrity(model: GedcomModel): IntegrityIssue[] {
   const issues: IntegrityIssue[] = [];
+  const T = localized({ de: TEXT_DE, en: TEXT_EN });
   const allXrefs = new Set(model.file.records.map((r) => r.xref).filter((x): x is string => !!x));
 
   for (const loop of findAncestorLoops(model)) {
@@ -225,12 +328,9 @@ export function checkIntegrity(model: GedcomModel): IntegrityIssue[] {
       recordXref: loop[0],
       personXref: loop[0],
       // Jede Person der Schleife ist Kind der nächsten; die letzte ist Kind der ersten.
-      message:
-        "Person ist ihr eigener Vorfahr: " +
-        loop
-          .map((x, i) => `${personLabel(model, x)} ist Kind von ${personLabel(model, loop[(i + 1) % loop.length])}`)
-          .join("; ") +
-        ". Bitte die Eltern-/Kindverknüpfung von Hand korrigieren.",
+      message: T.ancestorLoop(
+        loop.map((x, i) => T.isChildOf(personLabel(model, x), personLabel(model, loop[(i + 1) % loop.length]))).join("; "),
+      ),
     });
   }
 
@@ -241,8 +341,8 @@ export function checkIntegrity(model: GedcomModel): IntegrityIssue[] {
       if (fam && !refs(fam, "CHIL").includes(x)) {
         issues.push({
           code: "famcWithoutChil", severity: "error", recordXref: x, personXref: x, otherXref: famX,
-          message: `${personLabel(model, x)} verweist auf Elternfamilie ${famX}, die Familie führt die Person aber nicht als Kind.`,
-          repairLabel: "Als Kind eintragen",
+          message: T.famcWithoutChil(personLabel(model, x), famX),
+          repairLabel: T.repairAddChild,
         });
       }
     }
@@ -253,7 +353,7 @@ export function checkIntegrity(model: GedcomModel): IntegrityIssue[] {
       if (pedi && !["birth", "adopted", "foster", "sealing"].includes(pedi.toLowerCase())) {
         issues.push({
           code: "invalidPedigree", severity: "warning", recordXref: x, personXref: x, otherXref: famc.value ? decodeValue(famc.value) : undefined,
-          message: `${personLabel(model, x)}: Art der Elternschaft „${pedi}“ ist kein GEDCOM-Wert (birth, adopted, foster, sealing) und wird als „leiblich“ behandelt.`,
+          message: T.invalidPedigree(personLabel(model, x), pedi),
         });
       }
     }
@@ -263,16 +363,15 @@ export function checkIntegrity(model: GedcomModel): IntegrityIssue[] {
       issues.push({
         code: "multipleBirthFamilies", severity: "warning", recordXref: x, personXref: x,
         message:
-          `${personLabel(model, x)} hat ${birthFams.length} leibliche Elternfamilien (${birthFams.map((p) => p.fam.xref).join(", ")}). ` +
-          "Ist eine davon eine Adoptiv- oder Pflegefamilie? Die Art lässt sich im Editor einstellen.",
+          T.multipleBirthFamilies(personLabel(model, x), birthFams.length, birthFams.map((p) => p.fam.xref).join(", ")),
       });
     }
     const primaries = parentFams.filter((p) => p.primary);
     if (primaries.length > 1) {
       issues.push({
         code: "multiplePrimary", severity: "warning", recordXref: x, personXref: x, otherXref: primaries[0].fam.xref,
-        message: `${personLabel(model, x)}: ${primaries.length} Elternfamilien sind als bevorzugt markiert.`,
-        repairLabel: `Nur ${primaries[0].fam.xref} bevorzugen`,
+        message: T.multiplePrimary(personLabel(model, x), primaries.length),
+        repairLabel: T.repairPreferOnly(primaries[0].fam.xref!),
       });
     }
     for (const ev of indi.children.filter((c) => c.tag === "ADOP")) {
@@ -280,8 +379,8 @@ export function checkIntegrity(model: GedcomModel): IntegrityIssue[] {
       if (famX && !parentFams.some((p) => p.fam.xref === decodeValue(famX))) {
         issues.push({
           code: "adoptionFamilyMismatch", severity: "warning", recordXref: x, personXref: x, otherXref: decodeValue(famX),
-          message: `${personLabel(model, x)}: Die Adoption verweist auf Familie ${decodeValue(famX)}, in der die Person nicht als Kind eingetragen ist.`,
-          repairLabel: "Als Adoptivkind eintragen",
+          message: T.adoptionFamilyMismatch(personLabel(model, x), decodeValue(famX)),
+          repairLabel: T.repairAddAdopted,
         });
       }
     }
@@ -294,8 +393,8 @@ export function checkIntegrity(model: GedcomModel): IntegrityIssue[] {
         const free = refs(fam, role).length === 0;
         issues.push({
           code: "famsWithoutSpouse", severity: "error", recordXref: x, personXref: x, otherXref: famX,
-          message: `${personLabel(model, x)} verweist auf Partnerfamilie ${famX}, die Familie führt die Person aber nicht als Partner.`,
-          repairLabel: free ? "Als Partner eintragen" : "Verweis entfernen",
+          message: T.famsWithoutSpouse(personLabel(model, x), famX),
+          repairLabel: free ? T.repairAddPartner : T.repairRemoveLink,
         });
       }
     }
@@ -311,15 +410,15 @@ export function checkIntegrity(model: GedcomModel): IntegrityIssue[] {
       if (indi && !refs(indi, "FAMC").includes(f)) {
         issues.push({
           code: "chilWithoutFamc", severity: "error", recordXref: f, personXref: c, otherXref: c,
-          message: `Familie ${f} führt ${personLabel(model, c)} als Kind, der Person fehlt aber der Verweis auf diese Familie.`,
-          repairLabel: "Verweis ergänzen",
+          message: T.chilWithoutFamc(f, personLabel(model, c)),
+          repairLabel: T.repairAddLink,
         });
       }
       if (husbWife.includes(c)) {
         issues.push({
           code: "childInOwnFamily", severity: "error", recordXref: f, personXref: c, otherXref: c,
-          message: `${personLabel(model, c)} ist in Familie ${f} zugleich Partner und Kind.`,
-          repairLabel: "Als Kind entfernen",
+          message: T.childInOwnFamily(personLabel(model, c), f),
+          repairLabel: T.repairRemoveChild,
         });
       }
     }
@@ -328,16 +427,16 @@ export function checkIntegrity(model: GedcomModel): IntegrityIssue[] {
       if (indi && !refs(indi, "FAMS").includes(f)) {
         issues.push({
           code: "spouseWithoutFams", severity: "error", recordXref: f, personXref: p, otherXref: p,
-          message: `Familie ${f} führt ${personLabel(model, p)} als Partner, der Person fehlt aber der Verweis auf diese Familie.`,
-          repairLabel: "Verweis ergänzen",
+          message: T.spouseWithoutFams(f, personLabel(model, p)),
+          repairLabel: T.repairAddLink,
         });
       }
     }
     if (husbWife.length === 0 && children.length === 0) {
       issues.push({
         code: "emptyFamily", severity: "warning", recordXref: f,
-        message: `Familie ${f} hat weder Partner noch Kinder.`,
-        repairLabel: "Familie löschen",
+        message: T.emptyFamily(f),
+        repairLabel: T.repairDeleteFamily,
       });
     }
   }
@@ -355,8 +454,8 @@ export function checkIntegrity(model: GedcomModel): IntegrityIssue[] {
           issues.push({
             code: "duplicateRef", severity: "warning", recordXref: r,
             personXref: personFor(model, record), refTag: c.tag, otherXref: decodeValue(c.value),
-            message: `${r} enthält den Verweis ${c.tag} ${decodeValue(c.value)} mehrfach.`,
-            repairLabel: "Doppelten Verweis entfernen",
+            message: T.duplicateRef(r, `${c.tag} ${decodeValue(c.value)}`),
+            repairLabel: T.repairRemoveDuplicate,
           });
         }
         seenRefs.add(key);
@@ -372,9 +471,8 @@ export function checkIntegrity(model: GedcomModel): IntegrityIssue[] {
               code: "missingRecord", severity: "error", recordXref: r,
               personXref: personFor(model, record), refTag: c.tag, otherXref: target,
               message:
-                `${record.tag === "INDI" ? personLabel(model, r) : r}: ${c.tag} verweist auf fehlenden Datensatz ${target}` +
-                (c.children.length ? " (mit Unterangaben, die beim Entfernen verloren gehen)." : "."),
-              repairLabel: "Verweis entfernen",
+                T.missingRecord(record.tag === "INDI" ? personLabel(model, r) : r, c.tag, target, c.children.length > 0),
+              repairLabel: T.repairRemoveLink,
             });
           }
         }
@@ -387,12 +485,12 @@ export function checkIntegrity(model: GedcomModel): IntegrityIssue[] {
   for (const record of model.file.records) {
     if (!record.xref || !["SOUR", "NOTE", "REPO", "OBJE"].includes(record.tag)) continue;
     if (used.has(record.xref)) continue;
-    const kind = { SOUR: "Quelle", NOTE: "Notiz", REPO: "Archiv", OBJE: "Medienobjekt" }[record.tag];
+    const kind = T.unusedKind[record.tag as UnusedKind];
     const title = record.children.find((c) => c.tag === "TITL" || c.tag === "NAME")?.value;
     issues.push({
       code: "unusedRecord", severity: "warning", recordXref: record.xref,
-      message: `${kind} ${record.xref}${title ? ` „${decodeValue(title)}“` : ""} wird nirgends verwendet.`,
-      repairLabel: "Löschen",
+      message: T.unusedRecord(kind, record.xref, title ? decodeValue(title) : undefined),
+      repairLabel: T.repairDelete,
     });
   }
 

@@ -8,6 +8,7 @@
  * Hinweis, dass zwei Schreibweisen denselben Ort meinen.
  */
 
+import { localized } from "./i18n";
 import { childValue, type GedcomNode } from "./parser";
 import type { GedcomModel } from "./model";
 import { normalizePlaceText, placeKey, type PlaceInfo } from "./places";
@@ -126,6 +127,11 @@ const COUNTRY_NAMES_DE: Record<string, string> = {
   HU: "Ungarn", SI: "Slowenien", HR: "Kroatien", UA: "Ukraine", RO: "Rumänien", FR: "Frankreich", DE: "Deutschland",
 };
 
+const COUNTRY_NAMES_EN: Record<string, string> = {
+  PL: "Poland", RU: "Russia", LT: "Lithuania", EE: "Estonia", LV: "Latvia", CZ: "Czechia", SK: "Slovakia",
+  HU: "Hungary", SI: "Slovenia", HR: "Croatia", UA: "Ukraine", RO: "Romania", FR: "France", DE: "Germany",
+};
+
 /** Wie `normalizePlaceText`, zusätzlich Buchstaben ohne Zerlegung (ł → l, ø → o). */
 const fold = (s: string) => s.replace(/ł/g, "l").replace(/ø/g, "o").replace(/đ/g, "d").replace(/ı/g, "i");
 const norm = (s: string) => fold(normalizePlaceText(s));
@@ -181,11 +187,11 @@ export function historicNamesIn(place: string): HistoricMatch[] {
     const n = norm(raw);
     const hist = lookupHistoric(raw, context);
     if (hist) {
-      out.push({ part: raw, entry: hist, text: `heute ${hist.current} (${COUNTRY_NAMES_DE[hist.country] ?? hist.country})` });
+      out.push({ part: raw, entry: hist, text: localized({ de: `heute ${hist.current} (${COUNTRY_NAMES_DE[hist.country] ?? hist.country})`, en: `today ${hist.current} (${COUNTRY_NAMES_EN[hist.country] ?? hist.country})` }) });
       continue;
     }
     const cur = BY_CURRENT.get(n);
-    if (cur) out.push({ part: raw, entry: cur, text: `früher ${cur.historic}` });
+    if (cur) out.push({ part: raw, entry: cur, text: localized({ de: `früher ${cur.historic}`, en: `formerly ${cur.historic}` }) });
   }
   return out;
 }

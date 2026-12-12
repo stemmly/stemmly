@@ -2,6 +2,7 @@
   import { app } from "../state.svelte";
   import { allNameTexts, lifespanOf, nameOf } from "@stemmly/gedcom-core";
   import { normalize } from "../util";
+  import { i18n } from "../i18n.svelte";
 
   let query = $state("");
   let open = $state(false);
@@ -62,7 +63,7 @@
 <div class="search">
   <input
     type="search"
-    placeholder="Person suchen…"
+    placeholder={i18n.t.searchBox.placeholder}
     bind:value={query}
     oninput={() => {
       open = true;
@@ -77,7 +78,7 @@
         <li>
           <button class:hl={i === highlighted} onmousedown={() => pick(r)}>
             {r.name}
-            {#if r.via}<span class="years">(auch: {r.via})</span>{/if}
+            {#if r.via}<span class="years">{i18n.t.searchBox.alsoKnown(r.via)}</span>{/if}
             {#if r.years}<span class="years">{r.years}</span>{/if}
           </button>
         </li>

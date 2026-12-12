@@ -2,6 +2,7 @@
   import { ask } from "../platform";
   import { api, ApiError, type Member, type TreeMeta, type TreeRole } from "../api";
   import { DEFAULT_PRIVACY, normalizeTreeSettings, type PrivacySettings } from "@stemmly/gedcom-core";
+  import { i18n } from "../i18n.svelte";
 
   interface Props {
     tree: TreeMeta;
@@ -17,11 +18,9 @@
   let email = $state("");
   let role = $state<Exclude<TreeRole, "owner">>("viewer");
 
-  const ROLE_LABEL: Record<TreeRole, string> = {
-    owner: "Eigentümer",
-    editor: "Bearbeiter",
-    viewer: "Leser",
-  };
+  const t = i18n.t.shareDialog;
+  const tc = i18n.t.dialogsCommon;
+  const ROLE_LABEL: Record<TreeRole, string> = tc.roles;
 
   async function refresh() {
     loading = true;
@@ -29,7 +28,7 @@
     try {
       members = (await api.listMembers(tree.id)).members;
     } catch (e) {
-      error = e instanceof Error ? e.message : "Laden fehlgeschlagen.";
+      error = e instanceof Error ? e.message : tc.loadFailed;
     } finally {
       loading = false;
     }
@@ -49,9 +48,9 @@
       email = "";
       await refresh();
     } catch (e) {
-      if (e instanceof ApiError && e.status === 404) error = "Kein Nutzer mit dieser E-Mail registriert.";
-      else if (e instanceof ApiError && e.status === 409) error = "Diese Person ist bereits Eigentümer.";
-      else error = e instanceof Error ? e.message : "Einladen fehlgeschlagen.";
+      if (e instanceof ApiError && e.status === 404) error = t.userNotFound;
+      else if (e instanceof ApiError && e.status === 409) error = t.alreadyOwner;
+      else error = e instanceof Error ? e.message : t.inviteFailed;
     } finally {
       busy = false;
     }
@@ -64,7 +63,7 @@
       await api.updateMember(tree.id, m.userId, { role: newRole });
       await refresh();
     } catch (e) {
-      error = e instanceof Error ? e.message : "Ändern fehlgeschlagen.";
+      error = e instanceof Error ? e.message : t.changeFailed;
     } finally {
       busy = false;
     }
@@ -77,7 +76,7 @@
       await api.updateMember(tree.id, m.userId, { seeLiving });
       await refresh();
     } catch (e) {
-      error = e instanceof Error ? e.message : "Ändern fehlgeschlagen.";
+      error = e instanceof Error ? e.message : t.changeFailed;
     } finally {
       busy = false;
     }
@@ -97,19 +96,19 @@
     try {
       await api.patchTreeSettings(tree.id, { privacy });
     } catch (e) {
-      error = e instanceof Error ? e.message : "Speichern fehlgeschlagen.";
+      error = e instanceof Error ? e.message : t.saveFailed;
     }
   }
 
   async function revoke(m: Member) {
-    if (!(await ask(`Zugriff von ${m.email} entfernen?`))) return;
+    if (!(await ask(t.revokeAsk(m.email)))) return;
     busy = true;
     error = null;
     try {
       await api.removeMember(tree.id, m.userId);
       await refresh();
     } catch (e) {
-      error = e instanceof Error ? e.message : "Entfernen fehlgeschlagen.";
+      error = e instanceof Error ? e.message : t.removeFailed;
     } finally {
       busy = false;
     }
@@ -122,26 +121,26 @@
   onkeydown={(e) => e.key === "Escape" && onClose()}
   role="presentation"
 >
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Baum teilen">
+  <div class="dialog" role="dialog" aria-modal="true" aria-label={t.ariaLabel}>
     <div class="head">
-      <h2>„{tree.name}" teilen</h2>
-      <button class="close" onclick={onClose} title="Schließen">×</button>
+      <h2>{t.heading(tree.name)}</h2>
+      <button class="close" onclick={onClose} title={i18n.t.common.close}>×</button>
     </div>
 
     <form class="invite" onsubmit={invite}>
-      <input type="email" bind:value={email} placeholder="E-Mail des Nutzers" autocomplete="off" required />
+      <input type="email" bind:value={email} placeholder={t.emailPlaceholder} autocomplete="off" required />
       <select bind:value={role}>
-        <option value="viewer">Leser</option>
-        <option value="editor">Bearbeiter</option>
+        <option value="viewer">{ROLE_LABEL.viewer}</option>
+        <option value="editor">{ROLE_LABEL.editor}</option>
       </select>
-      <button class="primary" type="submit" disabled={busy}>Einladen</button>
+      <button class="primary" type="submit" disabled={busy}>{t.invite}</button>
     </form>
-    <p class="hint">Die Person muss bereits ein Konto haben. Leser sehen den Baum, Bearbeiter dürfen speichern.</p>
+    <p class="hint">{t.inviteHint}</p>
 
     {#if error}<p class="error">{error}</p>{/if}
 
     {#if loading}
-      <p class="muted">Lädt…</p>
+      <p class="muted">{i18n.t.common.loading}</p>
     {:else}
       <ul>
         {#each members as m (m.userId)}
@@ -155,30 +154,29 @@
                 disabled={busy}
                 onchange={(e) => changeRole(m, (e.currentTarget as HTMLSelectElement).value as Exclude<TreeRole, "owner">)}
               >
-                <option value="viewer">Leser</option>
-                <option value="editor">Bearbeiter</option>
+                <option value="viewer">{ROLE_LABEL.viewer}</option>
+                <option value="editor">{ROLE_LABEL.editor}</option>
               </select>
               {#if m.role === "viewer"}
-                <label class="living" title="Ohne Haken sieht diese Person lebende Angehörige nur anonymisiert">
+                <label class="living" title={t.seesLivingTitle}>
                   <input type="checkbox" checked={m.seeLiving} disabled={busy} onchange={(e) => setSeeLiving(m, e.currentTarget.checked)} />
-                  sieht Lebende
+                  {t.seesLiving}
                 </label>
               {/if}
-              <button class="del" title="Zugriff entfernen" onclick={() => revoke(m)} disabled={busy}>🗑</button>
+              <button class="del" title={t.revoke} onclick={() => revoke(m)} disabled={busy}>🗑</button>
             {/if}
           </li>
         {/each}
       </ul>
     {/if}
 
-    <h3>Datenschutz für Leser</h3>
+    <h3>{t.privacyHeading}</h3>
     <p class="hint">
-      Leser ohne „sieht Lebende“ erhalten den Baum, ältere Versionen und Fotos nur bereinigt.
-      Bearbeiter sehen immer alles.
+      {t.privacyHint}
     </p>
     <div class="privacy">
       <label>
-        Lebende Personen
+        {tc.livingPeople}
         <select
           value={privacy.viewerMode === "remove" ? "remove" : privacy.nameMode}
           onchange={(e) => {
@@ -186,14 +184,14 @@
             savePrivacy(v === "remove" ? { viewerMode: "remove" } : { viewerMode: "anonymize", nameMode: v as PrivacySettings["nameMode"] });
           }}
         >
-          <option value="surname">anonymisieren, Nachname bleibt</option>
-          <option value="replace">anonymisieren als „Lebende Person“</option>
-          <option value="full">nur Name, ohne Daten und Orte</option>
-          <option value="remove">ganz ausblenden</option>
+          <option value="surname">{t.modeSurname}</option>
+          <option value="replace">{t.modeReplace}</option>
+          <option value="full">{t.modeFull}</option>
+          <option value="remove">{t.modeRemove}</option>
         </select>
       </label>
       <label>
-        gilt als lebend, wenn jünger als
+        {t.livingIfYounger}
         <input
           type="number"
           min="50"
@@ -201,7 +199,7 @@
           value={privacy.years}
           onchange={(e) => savePrivacy({ years: Number(e.currentTarget.value) || DEFAULT_PRIVACY.years })}
         />
-        Jahre (ohne Sterbedaten)
+        {t.yearsNoDeath}
       </label>
     </div>
   </div>

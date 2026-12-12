@@ -7,12 +7,13 @@
    * „jul.“ (z. B. „3.3.1690 jul.“); die gregorianische Entsprechung steht in
    * der Vorschau.
    */
-  import { dateToInput, gregorianEquivalentDe, parseDateInput, parseGedcomDate } from "@stemmly/gedcom-core";
+  import { dateToInput, gregorianEquivalent, parseDateInput, parseGedcomDate } from "@stemmly/gedcom-core";
+  import { i18n } from "../i18n.svelte";
 
   let {
     value,
     oncommit,
-    placeholder = "Datum, z. B. um 1880",
+    placeholder = i18n.t.dateInput.placeholder,
   }: {
     /** Gespeicherter GEDCOM-Wert. */
     value: string | undefined;
@@ -27,7 +28,7 @@
   const shown = $derived(draft ?? dateToInput(value));
   const result = $derived(draft === null ? null : parseDateInput(draft));
   /** Gregorianische Entsprechung für julianische u. a. Daten. */
-  const equivalent = $derived(result?.gedcom ? gregorianEquivalentDe(parseGedcomDate(result.gedcom)) : undefined);
+  const equivalent = $derived(result?.gedcom ? gregorianEquivalent(parseGedcomDate(result.gedcom)) : undefined);
 
   function commit() {
     if (draft === null) return;
@@ -51,7 +52,7 @@
   <input
     type="text"
     {placeholder}
-    title="z. B. 12.3.1890, um 1880, vor 1900, zwischen 1900 und 1910; julianisch: 3.3.1690 jul."
+    title={i18n.t.dateInput.examples}
     value={shown}
     class:invalid={!!result?.error}
     aria-invalid={!!result?.error}
@@ -64,9 +65,9 @@
     {#if result.error}
       <div class="hint error" role="alert">{result.error}</div>
     {:else if result.phrase}
-      <div class="hint warning">Kein Datum erkannt – wird als Text gespeichert</div>
+      <div class="hint warning">{i18n.t.dateInput.savedAsText}</div>
     {:else if result.display}
-      <div class="hint">wird gespeichert als: {result.display}{equivalent ? ` = ${equivalent} (greg.)` : ""}</div>
+      <div class="hint">{i18n.t.dateInput.savedAs(result.display, equivalent)}</div>
     {/if}
   {/if}
 </div>

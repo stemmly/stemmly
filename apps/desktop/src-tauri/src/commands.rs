@@ -11,24 +11,35 @@ use tauri::State;
 use crate::files::{self, stamp_of};
 use crate::AppState;
 
-/// Fehler, wie ihn das Frontend als `CmdError` erhält.
+/// Fehler, wie ihn das Frontend als `CmdError` erhält. `code` benennt die
+/// Meldung sprachunabhängig (das Frontend übersetzt sie), `message` ist die
+/// deutsche Fassung als Rückfall. `detail` ergänzt den Code: bei Ein-/Ausgabe
+/// `notFound`, `permissionDenied` oder der Text des Betriebssystems, sonst
+/// z. B. die Dateiendung oder der HTTP-Status.
 #[derive(Debug, Serialize)]
 pub struct CmdError {
     kind: &'static str,
+    code: &'static str,
     message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    detail: Option<String>,
 }
 
 impl CmdError {
-    fn new(kind: &'static str, message: impl Into<String>) -> Self {
-        Self { kind, message: message.into() }
+    fn new(kind: &'static str, code: &'static str, message: impl Into<String>) -> Self {
+        Self { kind, code, message: message.into(), detail: None }
     }
-    fn io(context: &str, e: std::io::Error) -> Self {
-        let detail = match e.kind() {
-            ErrorKind::NotFound => "Datei nicht gefunden".to_string(),
-            ErrorKind::PermissionDenied => "keine Berechtigung".to_string(),
-            _ => e.to_string(),
+    fn with_detail(mut self, detail: impl Into<String>) -> Self {
+        self.detail = Some(detail.into());
+        self
+    }
+    fn io(code: &'static str, context: &str, e: std::io::Error) -> Self {
+        let (detail, text) = match e.kind() {
+            ErrorKind::NotFound => ("notFound".to_string(), "Datei nicht gefunden".to_string()),
+            ErrorKind::PermissionDenied => ("permissionDenied".to_string(), "keine Berechtigung".to_string()),
+            _ => (e.to_string(), e.to_string()),
         };
-        Self::new("io", format!("{context}: {detail}"))
+        Self::new("io", code, format!("{context}: {text}")).with_detail(detail)
     }
 }
 
@@ -54,7 +65,7 @@ fn ged_dir(ged_path: &Path) -> CmdResult<PathBuf> {
         .parent()
         .filter(|d| !d.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
-    fs::canonicalize(dir).map_err(|e| CmdError::io("Ordner der Datei nicht lesbar", e))
+    fs::canonicalize(dir).map_err(|e| CmdError::io("dirUnreadable", "Ordner der Datei nicht lesbar", e))
 }
 
 /// Liest eine GEDCOM-Datei byte-genau (ein BOM bleibt als U+FEFF im Text,
@@ -63,11 +74,12 @@ fn ged_dir(ged_path: &Path) -> CmdResult<PathBuf> {
 #[tauri::command]
 pub fn open_gedcom(path: String, state: State<'_, AppState>) -> CmdResult<OpenedFile> {
     let p = PathBuf::from(&path);
-    let bytes = fs::read(&p).map_err(|e| CmdError::io("Datei konnte nicht gelesen werden", e))?;
+    let bytes = fs::read(&p).map_err(|e| CmdError::io("readFailed", "Datei konnte nicht gelesen werden", e))?;
     let stamp = stamp_of(&bytes);
     let text = String::from_utf8(bytes).map_err(|_| {
         CmdError::new(
             "encoding",
+            "notUtf8",
             "Die Datei ist nicht UTF-8-kodiert. Bitte als UTF-8 exportieren (GEDCOM „1 CHAR UTF-8“).",
         )
     })?;
@@ -82,7 +94,7 @@ pub fn open_gedcom(path: String, state: State<'_, AppState>) -> CmdResult<Opened
 #[tauri::command]
 pub fn read_gedcom_raw(path: String, state: State<'_, AppState>) -> CmdResult<tauri::ipc::Response> {
     let p = PathBuf::from(&path);
-    let bytes = fs::read(&p).map_err(|e| CmdError::io("Datei konnte nicht gelesen werden", e))?;
+    let bytes = fs::read(&p).map_err(|e| CmdError::io("readFailed", "Datei konnte nicht gelesen werden", e))?;
     *state.media_root.lock().unwrap() = Some(ged_dir(&p)?);
     Ok(tauri::ipc::Response::new(bytes))
 }
@@ -96,20 +108,20 @@ pub fn save_gedcom(path: String, text: String, expected_stamp: Option<String>, b
     let on_disk = match fs::read(&p) {
         Ok(b) => Some(b),
         Err(e) if e.kind() == ErrorKind::NotFound => None,
-        Err(e) => return Err(CmdError::io("Datei konnte nicht geprüft werden", e)),
+        Err(e) => return Err(CmdError::io("checkFailed", "Datei konnte nicht geprüft werden", e)),
     };
     if let (Some(expected), Some(current)) = (&expected_stamp, &on_disk) {
         if stamp_of(current) != *expected {
-            return Err(CmdError::new("conflict", "Die Datei wurde außerhalb der App geändert."));
+            return Err(CmdError::new("conflict", "changedOutside", "Die Datei wurde außerhalb der App geändert."));
         }
     }
     // Bei einem Konflikt-Überschreiben (ohne Prüfung) immer sichern. Ältere
     // Sicherungen rotieren (.bak → .bak.1 → … → .bak.4).
     if on_disk.is_some() && (backup || expected_stamp.is_none()) {
-        files::rotate_backups(&p, BACKUP_KEEP).map_err(|e| CmdError::io("Ältere Sicherungen konnten nicht verschoben werden", e))?;
-        fs::copy(&p, files::backup_path(&p)).map_err(|e| CmdError::io("Sicherungskopie (.bak) fehlgeschlagen", e))?;
+        files::rotate_backups(&p, BACKUP_KEEP).map_err(|e| CmdError::io("backupRotateFailed", "Ältere Sicherungen konnten nicht verschoben werden", e))?;
+        fs::copy(&p, files::backup_path(&p)).map_err(|e| CmdError::io("backupFailed", "Sicherungskopie (.bak) fehlgeschlagen", e))?;
     }
-    files::write_atomic(&p, text.as_bytes()).map_err(|e| CmdError::io("Speichern fehlgeschlagen", e))?;
+    files::write_atomic(&p, text.as_bytes()).map_err(|e| CmdError::io("saveFailed", "Speichern fehlgeschlagen", e))?;
     Ok(stamp_of(text.as_bytes()))
 }
 
@@ -119,13 +131,13 @@ pub fn file_stamp(path: String) -> CmdResult<Option<String>> {
     match fs::read(&path) {
         Ok(b) => Ok(Some(stamp_of(&b))),
         Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(CmdError::io("Datei konnte nicht geprüft werden", e)),
+        Err(e) => Err(CmdError::io("checkFailed", "Datei konnte nicht geprüft werden", e)),
     }
 }
 
 fn media_dir(ged_path: &str) -> CmdResult<PathBuf> {
     let dir = ged_dir(Path::new(ged_path))?.join("medien");
-    fs::create_dir_all(&dir).map_err(|e| CmdError::io("Ordner medien/ konnte nicht angelegt werden", e))?;
+    fs::create_dir_all(&dir).map_err(|e| CmdError::io("mediaDirFailed", "Ordner medien/ konnte nicht angelegt werden", e))?;
     Ok(dir)
 }
 
@@ -136,12 +148,12 @@ pub fn import_media(ged_path: String, source: String) -> CmdResult<String> {
     let src = Path::new(&source);
     let ext = src.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
     if !files::IMAGE_EXTENSIONS.contains(&ext.as_str()) {
-        return Err(CmdError::new("invalid", format!("Dateityp .{ext} wird nicht unterstützt.")));
+        return Err(CmdError::new("invalid", "unsupportedFileType", format!("Dateityp .{ext} wird nicht unterstützt.")).with_detail(ext.clone()));
     }
     let dir = media_dir(&ged_path)?;
     let original = src.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     let name = files::unique_name(&dir, &files::sanitize_file_name(&original));
-    fs::copy(src, dir.join(&name)).map_err(|e| CmdError::io("Bild konnte nicht kopiert werden", e))?;
+    fs::copy(src, dir.join(&name)).map_err(|e| CmdError::io("imageCopyFailed", "Bild konnte nicht kopiert werden", e))?;
     Ok(format!("medien/{name}"))
 }
 
@@ -150,9 +162,9 @@ pub fn import_media(ged_path: String, source: String) -> CmdResult<String> {
 /// wiederverwendet) und liefert den relativen GEDCOM-Pfad.
 #[tauri::command]
 pub async fn download_media(ged_path: String, url: String) -> CmdResult<String> {
-    let parsed = reqwest::Url::parse(&url).map_err(|_| CmdError::new("invalid", "Ungültige URL"))?;
+    let parsed = reqwest::Url::parse(&url).map_err(|_| CmdError::new("invalid", "invalidUrl", "Ungültige URL"))?;
     if !matches!(parsed.scheme(), "http" | "https") {
-        return Err(CmdError::new("invalid", "Nur http(s)-URLs werden unterstützt."));
+        return Err(CmdError::new("invalid", "onlyHttp", "Nur http(s)-URLs werden unterstützt."));
     }
     let raw_name = parsed.path_segments().and_then(|mut s| s.next_back()).unwrap_or("");
     let mut name = files::sanitize_file_name(raw_name);
@@ -162,12 +174,12 @@ pub async fn download_media(ged_path: String, url: String) -> CmdResult<String> 
     let dir = media_dir(&ged_path)?;
     let target = dir.join(&name);
     if !target.exists() {
-        let res = reqwest::get(parsed).await.map_err(|e| CmdError::new("http", e.to_string()))?;
+        let res = reqwest::get(parsed).await.map_err(|e| CmdError::new("http", "downloadFailed", e.to_string()).with_detail(e.to_string()))?;
         if !res.status().is_success() {
-            return Err(CmdError::new("http", format!("HTTP {}", res.status().as_u16())));
+            return Err(CmdError::new("http", "httpStatus", format!("HTTP {}", res.status().as_u16())).with_detail(res.status().as_u16().to_string()));
         }
-        let bytes = res.bytes().await.map_err(|e| CmdError::new("http", e.to_string()))?;
-        files::write_atomic(&target, &bytes).map_err(|e| CmdError::io("Bild konnte nicht gespeichert werden", e))?;
+        let bytes = res.bytes().await.map_err(|e| CmdError::new("http", "downloadFailed", e.to_string()).with_detail(e.to_string()))?;
+        files::write_atomic(&target, &bytes).map_err(|e| CmdError::io("imageSaveFailed", "Bild konnte nicht gespeichert werden", e))?;
     }
     Ok(format!("medien/{name}"))
 }
@@ -175,7 +187,7 @@ pub async fn download_media(ged_path: String, url: String) -> CmdResult<String> 
 /// Schreibt eine Textdatei (Pfad aus dem Speichern-Dialog, z. B. SVG-Export).
 #[tauri::command]
 pub fn write_text_file(path: String, text: String) -> CmdResult<()> {
-    files::write_atomic(Path::new(&path), text.as_bytes()).map_err(|e| CmdError::io("Datei konnte nicht geschrieben werden", e))
+    files::write_atomic(Path::new(&path), text.as_bytes()).map_err(|e| CmdError::io("writeFailed", "Datei konnte nicht geschrieben werden", e))
 }
 
 /// Schreibt eine Binärdatei (z. B. PDF-Export). Die Bytes kommen als roher
@@ -184,7 +196,7 @@ pub fn write_text_file(path: String, text: String) -> CmdResult<()> {
 #[tauri::command]
 pub fn write_binary_file(request: tauri::ipc::Request<'_>) -> CmdResult<()> {
     let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err(CmdError::new("invalid", "Binärdaten erwartet"));
+        return Err(CmdError::new("invalid", "binaryExpected", "Binärdaten erwartet"));
     };
     let path = request
         .headers()
@@ -192,14 +204,14 @@ pub fn write_binary_file(request: tauri::ipc::Request<'_>) -> CmdResult<()> {
         .and_then(|v| v.to_str().ok())
         .map(|p| percent_encoding::percent_decode_str(p).decode_utf8_lossy().to_string())
         .filter(|p| !p.is_empty())
-        .ok_or_else(|| CmdError::new("invalid", "Zielpfad fehlt"))?;
-    files::write_atomic(Path::new(&path), bytes).map_err(|e| CmdError::io("Datei konnte nicht geschrieben werden", e))
+        .ok_or_else(|| CmdError::new("invalid", "targetMissing", "Zielpfad fehlt"))?;
+    files::write_atomic(Path::new(&path), bytes).map_err(|e| CmdError::io("writeFailed", "Datei konnte nicht geschrieben werden", e))
 }
 
 fn settings_file(ged_path: &str) -> CmdResult<PathBuf> {
     let p = Path::new(ged_path);
     if !files::has_ged_extension(p) {
-        return Err(CmdError::new("invalid", "Einstellungen gibt es nur zu .ged-Dateien."));
+        return Err(CmdError::new("invalid", "settingsOnlyGed", "Einstellungen gibt es nur zu .ged-Dateien."));
     }
     Ok(files::settings_path(p))
 }
@@ -214,7 +226,7 @@ pub fn read_settings(ged_path: String) -> CmdResult<Option<String>> {
         match fs::read_to_string(&path) {
             Ok(text) => return Ok(Some(text)),
             Err(e) if e.kind() == ErrorKind::NotFound => continue,
-            Err(e) => return Err(CmdError::io("Einstellungen konnten nicht gelesen werden", e)),
+            Err(e) => return Err(CmdError::io("settingsReadFailed", "Einstellungen konnten nicht gelesen werden", e)),
         }
     }
     Ok(None)
@@ -224,10 +236,10 @@ pub fn read_settings(ged_path: String) -> CmdResult<Option<String>> {
 #[tauri::command]
 pub fn write_settings(ged_path: String, text: String) -> CmdResult<()> {
     if text.len() > MAX_SETTINGS {
-        return Err(CmdError::new("invalid", "Einstellungen sind zu groß."));
+        return Err(CmdError::new("invalid", "settingsTooLarge", "Einstellungen sind zu groß."));
     }
     files::write_atomic(&settings_file(&ged_path)?, text.as_bytes())
-        .map_err(|e| CmdError::io("Einstellungen konnten nicht gespeichert werden", e))
+        .map_err(|e| CmdError::io("settingsSaveFailed", "Einstellungen konnten nicht gespeichert werden", e))
 }
 
 /// Beim Start übergebene .ged-Datei (einmalig; danach None).

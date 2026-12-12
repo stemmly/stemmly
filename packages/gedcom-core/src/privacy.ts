@@ -10,6 +10,7 @@
  * eine Person als lebend.
  */
 
+import { localized } from "./i18n";
 import { DEFAULT_EOL, childValue, parseGedcom, type GedcomNode } from "./parser";
 import { serializeGedcom } from "./serializer";
 import { GedcomModel, nameOf } from "./model";
@@ -124,6 +125,9 @@ function removeTagsDeep(node: GedcomNode, tags: Set<string>): void {
 }
 
 /** Erzeugt eine bereinigte Kopie als GEDCOM-Text (das Original bleibt unverändert). */
+/** Platzhaltername anonymisierter Personen in der aktuellen Sprache. */
+const livingName = () => localized({ de: "Lebende Person", en: "Living person" });
+
 export function privatize(model: GedcomModel, o: PrivacyOptions): PrivacyResult {
   const living =
     o.living === "keep"
@@ -151,7 +155,7 @@ export function privatize(model: GedcomModel, o: PrivacyOptions): PrivacyResult 
           : {
               level: 1,
               tag: "NAME",
-              value: surname ? `Lebende Person /${surname}/` : "Lebende Person",
+              value: surname ? `${livingName()} /${surname}/` : livingName(),
               eol,
               children: surname ? [{ level: 2, tag: "SURN", value: surname, eol, children: [] }] : [],
             };

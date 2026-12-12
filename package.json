@@ -37,7 +37,8 @@
     "sample:build": "tsx scripts/build-sample-family.ts",
     "licenses": "node scripts/license-report.mjs",
     "check:private": "node scripts/check-private-data.mjs",
-    "smoke:i18n": "node scripts/smoke-i18n.mjs"
+    "smoke:i18n": "node scripts/smoke-i18n.mjs",
+    "smoke:english": "tsx scripts/smoke-english.ts"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.1.2",

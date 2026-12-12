@@ -70,6 +70,23 @@ Desktop-Smoke-Tests (`npm run smoke:features` usw.) brauchen
 `npm run dev:desktop-ui` (Port 1420) und Playwright-Chromium (alternativ
 `CHROMIUM_PATH=…`).
 
+## Zweisprachigkeit (Deutsch/Englisch)
+
+- **Oberfläche:** Texte stehen in `src/lib/i18n/de.ts` und den Bereichsdateien
+  unter `src/lib/i18n/de/`; die englischen Gegenstücke (`en.ts`, `en/`) haben
+  den Typ der deutschen — ein fehlender Text ist ein Fehler in
+  `npm run check`. Zugriff in Komponenten: `i18n.t.personEdit.addEvent`,
+  Datums-/Zahlenformat über `i18n.intl`. Texte mit Zahlen oder Namen sind
+  Funktionen (ein ganzer Satz je Funktion, keine zusammengeklebten Bausteine).
+- **Kernmodul:** Tabellen je Sprache neben der Logik (`…_DE`/`…_EN`) und
+  Zugriff über Getter wie `eventLabels()`; Meldungen entstehen in der mit
+  `setLocale` gesetzten Sprache.
+- **Daten bleiben, wie sie sind:** Namen, Orte, Notizen und Quellentitel der
+  Datei werden nie übersetzt.
+- **Prüfen:** `npm run smoke:i18n` (Umschalten ohne Datenverlust) und
+  `npm run smoke:english` — geht englisch alle Ansichten, Reiter, Dialoge und
+  Berichte durch und meldet übrig gebliebenen deutschen Programmtext.
+
 ## Selbst hosten (Server)
 
 In Produktion liefert das Backend das gebaute Frontend aus demselben Origin aus

@@ -3,6 +3,7 @@
   import { createIndividual } from "@stemmly/gedcom-core";
   import { allNameTexts, lifespanOf, nameOf } from "@stemmly/gedcom-core";
   import { normalize } from "../util";
+  import { i18n } from "../i18n.svelte";
 
   let {
     title,
@@ -62,9 +63,9 @@
     <h3>{title}</h3>
 
     <section>
-      <h4>Vorhandene Person wählen</h4>
+      <h4>{i18n.t.personPicker.pickExisting}</h4>
       <!-- svelte-ignore a11y_autofocus -->
-      <input type="search" placeholder="Name suchen…" bind:value={query} autofocus />
+      <input type="search" placeholder={i18n.t.personPicker.searchPlaceholder} bind:value={query} autofocus />
       {#if results.length > 0}
         <ul>
           {#each results as r (r.indi.xref)}
@@ -81,24 +82,24 @@
 
     {#if allowCreate}
     <section>
-      <h4>… oder neue Person anlegen</h4>
+      <h4>{i18n.t.personPicker.orCreate}</h4>
       <div class="row">
-        <input type="text" placeholder="Vorname(n)" bind:value={newGiven} />
-        <input type="text" placeholder="Nachname" bind:value={newSurname} />
+        <input type="text" placeholder={i18n.t.common.givenNames} bind:value={newGiven} />
+        <input type="text" placeholder={i18n.t.common.surname} bind:value={newSurname} />
         <select bind:value={newSex}>
           <option value="">–</option>
           <option value="M">♂</option>
           <option value="F">♀</option>
-          <option value="U">? unbekannt</option>
+          <option value="U">{i18n.t.personPicker.sexUnknown}</option>
         </select>
       </div>
       <button class="primary" onclick={createNew} disabled={!newGiven.trim() && !newSurname.trim()}>
-        Anlegen und verknüpfen
+        {i18n.t.personPicker.createAndLink}
       </button>
     </section>
     {/if}
 
-    <button class="cancel" onclick={oncancel}>Abbrechen</button>
+    <button class="cancel" onclick={oncancel}>{i18n.t.common.cancel}</button>
   </div>
 </div>
 

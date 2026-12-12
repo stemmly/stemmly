@@ -5,8 +5,8 @@
    */
   import {
     eventLabels,
-    FILTER_RULE_LABELS_DE,
-    QUALITY_LABELS_DE,
+    filterRuleLabels,
+    qualityLabels,
     nameOf,
     type FilterItem,
     type FilterRuleType,
@@ -17,6 +17,7 @@
   import { treeSettings } from "../settings.svelte";
   import PersonPicker from "./PersonPicker.svelte";
   import { tags } from "../tags.svelte";
+  import { i18n } from "../i18n.svelte";
 
   let {
     filterId,
@@ -42,7 +43,7 @@
   const count = $derived(filters.apply(draft).size);
   const total = $derived(app.model?.individuals.size ?? 0);
 
-  const TYPES = Object.keys(FILTER_RULE_LABELS_DE) as FilterRuleType[];
+  const TYPES = Object.keys(filterRuleLabels()) as FilterRuleType[];
 
   function defaults(type: FilterRuleType): FilterItem {
     switch (type) {
@@ -81,18 +82,18 @@
   const num = (v: string): number | undefined => (v.trim() === "" ? undefined : Number(v));
   const personName = (x: string) => {
     const p = app.model?.individual(x);
-    return p ? nameOf(p).full : "Person wählen…";
+    return p ? nameOf(p).full : i18n.t.filterDialog.pickPerson;
   };
 
   async function saveAndApply() {
     if (!draft.name.trim()) {
-      error = "Bitte einen Namen für den Filter angeben.";
+      error = i18n.t.filterDialog.nameRequired;
       return;
     }
     draft.name = draft.name.trim();
     const ok = await filters.save($state.snapshot(draft) as PersonFilter);
     if (!ok) {
-      error = treeSettings.error ?? "Speichern fehlgeschlagen.";
+      error = treeSettings.error ?? i18n.t.filterDialog.saveFailed;
       return;
     }
     filters.activeId = draft.id;
@@ -111,44 +112,44 @@
   onkeydown={(e) => e.key === "Escape" && picking === null && onClose()}
   role="presentation"
 >
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Personenfilter">
+  <div class="dialog" role="dialog" aria-modal="true" aria-label={i18n.t.filterDialog.ariaLabel}>
     <div class="head">
-      <h2>{isNew ? "Neuer Filter" : "Filter bearbeiten"}</h2>
-      <button class="close" onclick={() => onClose()} title="Schließen">×</button>
+      <h2>{isNew ? i18n.t.filterDialog.titleNew : i18n.t.filterDialog.titleEdit}</h2>
+      <button class="close" onclick={() => onClose()} title={i18n.t.common.close}>×</button>
     </div>
 
     <div class="row">
-      <input class="fname" type="text" placeholder="Name des Filters (z. B. „Linie Brenner in Lahr“)" bind:value={draft.name} />
-      <select bind:value={draft.match} title="Wie die Regeln verknüpft werden">
-        <option value="all">alle Regeln (UND)</option>
-        <option value="any">mindestens eine (ODER)</option>
+      <input class="fname" type="text" placeholder={i18n.t.filterDialog.namePlaceholder} bind:value={draft.name} />
+      <select bind:value={draft.match} title={i18n.t.filterDialog.matchTitle}>
+        <option value="all">{i18n.t.filterDialog.matchAll}</option>
+        <option value="any">{i18n.t.filterDialog.matchAny}</option>
       </select>
     </div>
 
     <ul>
       {#each draft.rules as rule, i (i)}
         <li>
-          <label class="not" title="Regel umkehren"><input type="checkbox" bind:checked={rule.not} /> nicht</label>
+          <label class="not" title={i18n.t.filterDialog.notTitle}><input type="checkbox" bind:checked={rule.not} /> {i18n.t.filterDialog.not}</label>
           <select value={rule.type} onchange={(e) => setType(i, e.currentTarget.value as FilterRuleType)}>
-            {#each TYPES as t (t)}<option value={t}>{FILTER_RULE_LABELS_DE[t]}</option>{/each}
+            {#each TYPES as t (t)}<option value={t}>{filterRuleLabels()[t]}</option>{/each}
           </select>
           <span class="params">
             {#if rule.type === "name"}
-              <input type="text" placeholder="Name" bind:value={rule.text} />
-              <label class="small"><input type="checkbox" bind:checked={rule.phonetic} /> ähnlich klingend</label>
+              <input type="text" placeholder={i18n.t.common.name} bind:value={rule.text} />
+              <label class="small"><input type="checkbox" bind:checked={rule.phonetic} /> {i18n.t.filterDialog.phonetic}</label>
             {:else if rule.type === "place"}
-              <input type="text" placeholder="Ort" bind:value={rule.text} />
+              <input type="text" placeholder={i18n.t.common.place} bind:value={rule.text} />
             {:else if rule.type === "sex"}
               <select bind:value={rule.sex}>
-                <option value="F">weiblich</option>
-                <option value="M">männlich</option>
-                <option value="U">unbekannt</option>
-                <option value="none">ohne Angabe</option>
+                <option value="F">{i18n.t.filterDialog.sexFemale}</option>
+                <option value="M">{i18n.t.filterDialog.sexMale}</option>
+                <option value="U">{i18n.t.filterDialog.sexUnknown}</option>
+                <option value="none">{i18n.t.filterDialog.sexNone}</option>
               </select>
             {:else if rule.type === "born" || rule.type === "died" || rule.type === "lived"}
-              <input class="year" type="number" placeholder="von" value={rule.from ?? ""} onchange={(e) => (rule.from = num(e.currentTarget.value))} />
-              und
-              <input class="year" type="number" placeholder="bis" value={rule.to ?? ""} onchange={(e) => (rule.to = num(e.currentTarget.value))} />
+              <input class="year" type="number" placeholder={i18n.t.filterDialog.from} value={rule.from ?? ""} onchange={(e) => (rule.from = num(e.currentTarget.value))} />
+              {i18n.t.filterDialog.and}
+              <input class="year" type="number" placeholder={i18n.t.filterDialog.to} value={rule.to ?? ""} onchange={(e) => (rule.to = num(e.currentTarget.value))} />
             {:else if rule.type === "event"}
               <select bind:value={rule.tag}>
                 {#each Object.entries(eventLabels()) as [tag, label] (tag)}<option value={tag}>{label}</option>{/each}
@@ -160,16 +161,16 @@
                   class="year"
                   type="number"
                   min="0"
-                  placeholder="alle"
-                  title="Generationen (leer = alle)"
+                  placeholder={i18n.t.filterDialog.allGenerations}
+                  title={i18n.t.filterDialog.generationsTitle}
                   value={rule.generations ?? ""}
                   onchange={(e) => (rule.generations = num(e.currentTarget.value) || undefined)}
                 />
-                <span class="small">Gen.</span>
+                <span class="small">{i18n.t.filterDialog.generationsShort}</span>
               {/if}
             {:else if rule.type === "quality"}
               <select bind:value={rule.below}>
-                {#each [1, 2, 3] as q (q)}<option value={q}>{q} – {QUALITY_LABELS_DE[String(q)] ?? ""}</option>{/each}
+                {#each [1, 2, 3] as q (q)}<option value={q}>{q} – {qualityLabels()[String(q)]?.label ?? ""}</option>{/each}
               </select>
             {:else if rule.type === "changedSince"}
               <input type="date" bind:value={rule.date} />
@@ -178,27 +179,27 @@
                 <select bind:value={rule.tag}>
                   {#each tags.defs as t (t.id)}<option value={t.id}>{t.name}</option>{/each}
                 </select>
-              {:else}<span class="small">Noch keine Markierungen angelegt (im Detailpanel einer Person).</span>{/if}
+              {:else}<span class="small">{i18n.t.filterDialog.noTags}</span>{/if}
             {/if}
           </span>
-          <button class="x" title="Regel entfernen" onclick={() => draft.rules.splice(i, 1)}>×</button>
+          <button class="x" title={i18n.t.filterDialog.removeRule} onclick={() => draft.rules.splice(i, 1)}>×</button>
         </li>
       {/each}
     </ul>
-    <button onclick={() => draft.rules.push(defaults("name"))}>+ Regel</button>
+    <button onclick={() => draft.rules.push(defaults("name"))}>{i18n.t.filterDialog.addRule}</button>
 
-    <p class="result"><strong>{count}</strong> von {total} Personen</p>
+    <p class="result"><strong>{count}</strong> {i18n.t.filterDialog.ofTotal(total)}</p>
     <p class="hint">
-      {treeSettings.shared ? "Gespeicherte Filter gelten für alle, die diesen Baum bearbeiten." : "Gespeicherte Filter gehören zu diesem Baum."}
-      „Lebt“ nutzt die Grenze aus dem Datenschutz, „Hat Prüfbefund“ die nicht als geprüft markierten Befunde.
+      {treeSettings.shared ? i18n.t.filterDialog.hintShared : i18n.t.filterDialog.hintOwn}
+      {i18n.t.filterDialog.hintRules}
     </p>
     {#if error}<p class="error">{error}</p>{/if}
 
     <div class="buttons">
-      {#if !isNew}<button class="danger" onclick={removeFilter}>Filter löschen</button>{/if}
+      {#if !isNew}<button class="danger" onclick={removeFilter}>{i18n.t.filterDialog.deleteFilter}</button>{/if}
       <span class="spacer"></span>
-      <button onclick={() => onClose()}>Abbrechen</button>
-      <button class="primary" onclick={saveAndApply}>Speichern und anwenden</button>
+      <button onclick={() => onClose()}>{i18n.t.common.cancel}</button>
+      <button class="primary" onclick={saveAndApply}>{i18n.t.filterDialog.saveAndApply}</button>
     </div>
   </div>
 </div>
@@ -206,7 +207,7 @@
 {#if picking !== null}
   {@const idx = picking}
   <PersonPicker
-    title="Person für die Regel wählen"
+    title={i18n.t.filterDialog.pickPersonTitle}
     allowCreate={false}
     onpick={(x) => {
       const r = draft.rules[idx];

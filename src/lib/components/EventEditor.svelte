@@ -6,6 +6,7 @@
   import { childValue, EVENTS_WITHOUT_DETAIL, type EventFields, type EventInfo } from "@stemmly/gedcom-core";
   import DateInput from "./DateInput.svelte";
   import CitationEditor from "./CitationEditor.svelte";
+  import { i18n } from "../i18n.svelte";
 
   let {
     ev,
@@ -34,26 +35,26 @@
 <div class="event">
   <div class="ev-head">
     <strong>{ev.label}</strong>
-    <button class="x" title="Ereignis löschen" onclick={ondelete}>×</button>
+    <button class="x" title={i18n.t.eventEditor.deleteEvent} onclick={ondelete}>×</button>
   </div>
   {#if !EVENTS_WITHOUT_DETAIL.has(ev.tag)}
     <input
       type="text"
-      placeholder={ev.tag === "EVEN" ? "Art des Ereignisses" : "Beschreibung (z. B. Beruf)"}
+      placeholder={ev.tag === "EVEN" ? i18n.t.eventEditor.eventTypePlaceholder : i18n.t.eventEditor.detailPlaceholder}
       value={detailValue}
       onchange={(e) => onchange({ detail: e.currentTarget.value })}
     />
   {/if}
   {#if adoption}
     <div class="row">
-      <select value={adoptFam} title="Familie, in die adoptiert wurde" onchange={(e) => adoption.onchange(e.currentTarget.value, adoptBy)}>
-        <option value="">Adoptivfamilie: –</option>
+      <select value={adoptFam} title={i18n.t.eventEditor.adoptionFamilyTitle} onchange={(e) => adoption.onchange(e.currentTarget.value, adoptBy)}>
+        <option value="">{i18n.t.eventEditor.adoptionFamilyNone}</option>
         {#each adoption.families as f (f.xref)}<option value={f.xref}>{f.label}</option>{/each}
       </select>
-      <select value={adoptBy} disabled={!adoptFam} title="Wer hat adoptiert?" onchange={(e) => adoption.onchange(adoptFam, e.currentTarget.value)}>
-        <option value="BOTH">von beiden</option>
-        <option value="HUSB">vom Vater</option>
-        <option value="WIFE">von der Mutter</option>
+      <select value={adoptBy} disabled={!adoptFam} title={i18n.t.eventEditor.adoptedByTitle} onchange={(e) => adoption.onchange(adoptFam, e.currentTarget.value)}>
+        <option value="BOTH">{i18n.t.eventEditor.adoptedByBoth}</option>
+        <option value="HUSB">{i18n.t.eventEditor.adoptedByFather}</option>
+        <option value="WIFE">{i18n.t.eventEditor.adoptedByMother}</option>
       </select>
     </div>
   {/if}
@@ -61,7 +62,7 @@
     <DateInput value={childValue(ev.node, "DATE")} oncommit={(date) => onchange({ date })} />
     <input
       type="text"
-      placeholder="Ort"
+      placeholder={i18n.t.common.place}
       value={childValue(ev.node, "PLAC") ?? ""}
       onchange={(e) => onchange({ place: e.currentTarget.value })}
     />

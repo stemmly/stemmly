@@ -7,6 +7,10 @@
   import { app } from "../state.svelte";
   import { api, ApiError, type TreeVersionInfo } from "../api";
   import { ask, message, saveTextFile } from "../platform";
+  import { i18n } from "../i18n.svelte";
+
+  const t = i18n.t.versionsDialog;
+  const tc = i18n.t.dialogsCommon;
 
   let { onClose }: { onClose: () => void } = $props();
 
@@ -15,7 +19,7 @@
   let error = $state<string | null>(null);
   let busy = $state(false);
 
-  const fmt = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" });
+  const fmt = new Intl.DateTimeFormat(i18n.intl, { dateStyle: "medium", timeStyle: "short" });
   const kb = (n: number) => (n < 1024 * 1024 ? `${Math.round(n / 1024)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 
   async function refresh() {
@@ -25,7 +29,7 @@
     try {
       versions = (await api.listVersions(app.treeId)).versions;
     } catch (e) {
-      error = e instanceof Error ? e.message : "Laden fehlgeschlagen.";
+      error = e instanceof Error ? e.message : tc.loadFailed;
     } finally {
       loading = false;
     }
@@ -40,10 +44,10 @@
     busy = true;
     try {
       const { gedcomText } = await api.getVersion(app.treeId, v.version);
-      const base = (app.fileName || "stammbaum").replace(/\.ged$/i, "");
+      const base = (app.fileName || tc.defaultFileBase).replace(/\.ged$/i, "");
       await saveTextFile(`${base}-version-${v.version}.ged`, gedcomText);
     } catch (e) {
-      error = e instanceof Error ? e.message : "Herunterladen fehlgeschlagen.";
+      error = e instanceof Error ? e.message : t.downloadFailed;
     } finally {
       busy = false;
     }
@@ -51,11 +55,7 @@
 
   async function restore(v: TreeVersionInfo) {
     if (!app.treeId) return;
-    const warning = app.dirty ? "\n\nUngespeicherte Änderungen in der App gehen dabei verloren." : "";
-    const ok = await ask(
-      `Stand von Version ${v.version} (${fmt.format(new Date(v.createdAt))}) wiederherstellen?\n\n` +
-        `Er wird als neue Version gespeichert; der aktuelle Stand bleibt im Verlauf erhalten.${warning}`,
-    );
+    const ok = await ask(t.restoreAsk(v.version, fmt.format(new Date(v.createdAt)), app.dirty));
     if (!ok) return;
     busy = true;
     error = null;
@@ -68,11 +68,9 @@
       await refresh();
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
-        await message(
-          "Der Baum wurde zwischenzeitlich von jemand anderem gespeichert. Bitte den Baum neu laden und es erneut versuchen.",
-        );
+        await message(t.savedByOther);
       } else {
-        error = e instanceof Error ? e.message : "Wiederherstellen fehlgeschlagen.";
+        error = e instanceof Error ? e.message : t.restoreFailed;
       }
     } finally {
       busy = false;
@@ -86,26 +84,25 @@
   onkeydown={(e) => e.key === "Escape" && onClose()}
   role="presentation"
 >
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Versionen">
+  <div class="dialog" role="dialog" aria-modal="true" aria-label={t.ariaLabel}>
     <div class="head">
-      <h2>Versionen von „{app.fileName}“</h2>
-      <button class="close" onclick={onClose} title="Schließen">×</button>
+      <h2>{t.heading(app.fileName)}</h2>
+      <button class="close" onclick={onClose} title={i18n.t.common.close}>×</button>
     </div>
     <p class="hint">
-      Jeder gespeicherte Stand wird aufbewahrt (die letzten 50 und je Tag einer für 90 Tage).
-      Wiederherstellen legt eine neue Version an — nichts geht verloren.
+      {t.hint}
     </p>
 
     {#if error}<p class="error">{error}</p>{/if}
 
     {#if loading}
-      <p class="muted">Lädt…</p>
+      <p class="muted">{i18n.t.common.loading}</p>
     {:else if versions.length === 0}
-      <p class="muted">Noch keine Versionen gespeichert.</p>
+      <p class="muted">{t.none}</p>
     {:else}
       <table>
         <thead>
-          <tr><th>Version</th><th>Gespeichert</th><th>Änderungen</th><th></th></tr>
+          <tr><th>{t.colVersion}</th><th>{t.colSaved}</th><th>{t.colChanges}</th><th></th></tr>
         </thead>
         <tbody>
           {#each versions as v (v.version)}
@@ -113,17 +110,17 @@
             <tr class:current>
               <td class="num">
                 {v.version}
-                {#if current}<span class="badge">aktuell</span>{/if}
+                {#if current}<span class="badge">{t.current}</span>{/if}
               </td>
               <td>
                 {fmt.format(new Date(v.createdAt))}
-                <div class="muted small">{v.createdByEmail ?? "unbekannt"} · {kb(v.size)}</div>
+                <div class="muted small">{v.createdByEmail ?? i18n.t.common.unknown} · {kb(v.size)}</div>
               </td>
-              <td>{v.summary ?? "Ausgangsstand"}</td>
+              <td>{v.summary ?? t.initial}</td>
               <td class="act">
-                <button onclick={() => download(v)} disabled={busy} title="Diesen Stand als .ged herunterladen">⤓</button>
+                <button onclick={() => download(v)} disabled={busy} title={t.downloadTitle}>⤓</button>
                 {#if app.canEdit && !current}
-                  <button onclick={() => restore(v)} disabled={busy}>Wiederherstellen</button>
+                  <button onclick={() => restore(v)} disabled={busy}>{t.restore}</button>
                 {/if}
               </td>
             </tr>

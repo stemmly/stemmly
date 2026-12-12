@@ -5,7 +5,7 @@
  */
 import type { desktop as DesktopApi } from "./desktop";
 
-export { errorText, isCmdError, type CmdError, type LocalFile } from "./types";
+export { errorText, isCmdError, isNotFound, type CmdError, type LocalFile } from "./types";
 
 export const desktop = new Proxy({} as typeof DesktopApi, {
   get(_target, prop) {

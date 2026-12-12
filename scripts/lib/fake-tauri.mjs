@@ -16,7 +16,8 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
     fs.set(p, text);
     stamps.set(p, ++stampCounter);
   };
-  const err = (kind, message) => Promise.reject({ kind, message });
+  // wie der Rust-Teil: `code`/`detail` benennen die Meldung sprachunabhängig
+  const err = (kind, message, code, detail) => Promise.reject({ kind, message, code, detail });
 
   window.__fake = {
     fs,
@@ -68,19 +69,19 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
           return p;
         }
         case "open_gedcom": {
-          if (!fs.has(args.path)) return err("io", "Datei konnte nicht gelesen werden: Datei nicht gefunden");
+          if (!fs.has(args.path)) return err("io", "Datei konnte nicht gelesen werden: Datei nicht gefunden", "readFailed", "notFound");
           let text = fs.get(args.path);
           if (text instanceof Uint8Array) {
             try {
               text = new TextDecoder("utf-8", { fatal: true }).decode(text);
             } catch {
-              return err("encoding", "Die Datei ist nicht UTF-8-kodiert.");
+              return err("encoding", "Die Datei ist nicht UTF-8-kodiert.", "notUtf8");
             }
           }
           return { path: args.path, name: args.path.split("/").pop(), text, stamp: stampOf(args.path) };
         }
         case "read_gedcom_raw": {
-          if (!fs.has(args.path)) return err("io", "Datei konnte nicht gelesen werden: Datei nicht gefunden");
+          if (!fs.has(args.path)) return err("io", "Datei konnte nicht gelesen werden: Datei nicht gefunden", "readFailed", "notFound");
           const v = fs.get(args.path);
           const bytes = v instanceof Uint8Array ? v : new TextEncoder().encode(v);
           return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
@@ -88,7 +89,7 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
         case "save_gedcom": {
           const cur = stampOf(args.path);
           if (args.expectedStamp && cur && cur !== args.expectedStamp)
-            return err("conflict", "Die Datei wurde außerhalb der App geändert.");
+            return err("conflict", "Die Datei wurde außerhalb der App geändert.", "changedOutside");
           if (cur && (args.backup || !args.expectedStamp)) fs.set(args.path + ".bak", fs.get(args.path));
           write(args.path, args.text);
           return stampOf(args.path);

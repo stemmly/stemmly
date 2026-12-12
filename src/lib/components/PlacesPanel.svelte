@@ -24,9 +24,10 @@
     type GeocodeResult,
     type PlaceInfo,
   } from "@stemmly/gedcom-core";
-  import { GEO_ATTRIBUTION, loadGazetteer } from "../geo";
+  import { geoAttribution, loadGazetteer } from "../geo";
   import { message } from "../platform";
   import { normalize } from "../util";
+  import { i18n } from "../i18n.svelte";
 
   let filter = $state("");
   let only = $state<"all" | "missing" | "suggested">("all");
@@ -83,7 +84,7 @@
       proposals = geocodePlaces(index, missing, known);
       only = "suggested";
     } catch (e) {
-      await message(`Ortsverzeichnis konnte nicht geladen werden: ${e instanceof Error ? e.message : String(e)}`);
+      await message(i18n.t.placesPanel.gazetteerFailed(e instanceof Error ? e.message : String(e)));
     } finally {
       loadingGeo = false;
     }
@@ -123,13 +124,13 @@
     if (!manual) return;
     const m = /^\s*(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)\s*$/.exec(manual.text);
     if (!m) {
-      void message("Bitte als „Breite, Länge“ eingeben, z. B. 51.894, 7.185 (aus einer Karte kopiert).");
+      void message(i18n.t.placesPanel.coordsFormat);
       return;
     }
     const lat = Number(m[1].replace(",", "."));
     const lon = Number(m[2].replace(",", "."));
     if (Math.abs(lat) > 90 || Math.abs(lon) > 180) {
-      void message("Koordinaten außerhalb des gültigen Bereichs.");
+      void message(i18n.t.placesPanel.coordsOutOfRange);
       return;
     }
     applyCoords(manual.name, { lat, lon });
@@ -145,23 +146,23 @@
 
 <div class="places">
   <div class="bar">
-    <input type="search" placeholder="Orte filtern…" bind:value={filter} />
+    <input type="search" placeholder={i18n.t.placesPanel.filterPlaceholder} bind:value={filter} />
     <select bind:value={only}>
-      <option value="all">alle Orte</option>
-      <option value="missing">ohne Koordinaten</option>
-      <option value="suggested">mit Vorschlag</option>
+      <option value="all">{i18n.t.placesPanel.onlyAll}</option>
+      <option value="missing">{i18n.t.placesPanel.onlyMissing}</option>
+      <option value="suggested">{i18n.t.placesPanel.onlySuggested}</option>
     </select>
-    <span class="mode" role="group" aria-label="Darstellung">
-      <button class:active={mode === "list"} onclick={() => (mode = "list")}>Liste</button>
-      <button class:active={mode === "tree"} onclick={() => (mode = "tree")} title="Land → Region → Kreis → Ort">Hierarchie</button>
+    <span class="mode" role="group" aria-label={i18n.t.placesPanel.modeLabel}>
+      <button class:active={mode === "list"} onclick={() => (mode = "list")}>{i18n.t.placesPanel.modeList}</button>
+      <button class:active={mode === "tree"} onclick={() => (mode = "tree")} title={i18n.t.placesPanel.modeTreeTitle}>{i18n.t.placesPanel.modeTree}</button>
     </span>
-    <span class="muted">{places.length} Orte · {withCoords} mit Koordinaten</span>
+    <span class="muted">{i18n.t.placesPanel.summary(places.length, withCoords)}</span>
     {#if app.canEdit}
       <button onclick={propose} disabled={loadingGeo}>
-        {loadingGeo ? "Lade Ortsverzeichnis…" : "Koordinaten vorschlagen"}
+        {loadingGeo ? i18n.t.placesPanel.loadingGazetteer : i18n.t.placesPanel.suggestCoords}
       </button>
       {#if openProposals.length > 0}
-        <button class="primary" onclick={applyAllSure}>Alle {openProposals.length} sicheren übernehmen</button>
+        <button class="primary" onclick={applyAllSure}>{i18n.t.placesPanel.applyAllSure(openProposals.length)}</button>
       {/if}
     {/if}
   </div>
@@ -169,10 +170,10 @@
   {#if app.canEdit && suggestions.length > 0}
     <details class="suggestions" bind:open={showSuggestions}>
       <summary>
-        Schreibweisen vereinheitlichen <span class="count">{suggestions.length}</span>
-        <span class="muted">— gleiche Orte mit unterschiedlicher Schreibweise oder unvollständiger Angabe</span>
+        {i18n.t.placesPanel.unify} <span class="count">{suggestions.length}</span>
+        <span class="muted">{i18n.t.placesPanel.unifyHint}</span>
       </summary>
-      <button class="merge-all" onclick={mergeAll}>Alle {suggestions.length} zusammenführen</button>
+      <button class="merge-all" onclick={mergeAll}>{i18n.t.placesPanel.mergeAll(suggestions.length)}</button>
       <ul>
         {#each suggestions as s (s.target + s.variants.join())}
           {@const all = [s.target, ...s.variants]}
@@ -186,8 +187,8 @@
                 </label>
               {/each}
             </div>
-            <span class="kind">{s.kind === "spelling" ? "Schreibweise" : s.kind === "historic" ? "historischer Name" : "unvollständig"}</span>
-            <button onclick={() => merge(target, all)}>Zusammenführen</button>
+            <span class="kind">{s.kind === "spelling" ? i18n.t.placesPanel.kindSpelling : s.kind === "historic" ? i18n.t.placesPanel.kindHistoric : i18n.t.placesPanel.kindIncomplete}</span>
+            <button onclick={() => merge(target, all)}>{i18n.t.placesPanel.merge}</button>
           </li>
         {/each}
       </ul>
@@ -200,7 +201,7 @@
         <details open={n.path.length < 2}>
           <summary>
             {n.label} <span class="muted">({n.count})</span>{#if n.level}<span class="level">{n.level}</span>{/if}
-            {#each n.places as p (p.name)}<button class="small" onclick={() => showPlace(p.name)} title={p.name}>Orte</button>{/each}
+            {#each n.places as p (p.name)}<button class="small" onclick={() => showPlace(p.name)} title={p.name}>{i18n.t.placesPanel.treePlaces}</button>{/each}
           </summary>
           <ul>{#each n.children as c (c.path.join("|"))}{@render treeNode(c)}{/each}</ul>
         </details>
@@ -208,7 +209,7 @@
         <span class="leaf">
           {n.label} <span class="muted">({n.count})</span>{#if n.level}<span class="level">{n.level}</span>{/if}
           {#each n.places as p (p.name)}
-            <button class="small" onclick={() => showPlace(p.name)} title="In der Liste zeigen: {p.name}">{n.places.length > 1 ? p.name : "zeigen"}</button>
+            <button class="small" onclick={() => showPlace(p.name)} title={i18n.t.placesPanel.showInListTitle(p.name)}>{n.places.length > 1 ? p.name : i18n.t.placesPanel.showInList}</button>
           {/each}
         </span>
       {/if}
@@ -223,7 +224,7 @@
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>Ort</th><th class="num">Verwendet</th><th>Koordinaten</th></tr>
+        <tr><th>{i18n.t.common.place}</th><th class="num">{i18n.t.placesPanel.colUsed}</th><th>{i18n.t.placesPanel.colCoords}</th></tr>
       </thead>
       <tbody>
         {#each rows as p (p.name)}
@@ -250,7 +251,7 @@
                   <span class="hist" title="{h.entry.historic} = {h.entry.current}">{h.text}</span>
                 {/each}
                 {#if app.canEdit}
-                  <button class="small" title="Umbenennen" onclick={() => (renaming = { from: p.name, to: p.name })}>✎</button>
+                  <button class="small" title={i18n.t.placesPanel.renameTitle} onclick={() => (renaming = { from: p.name, to: p.name })}>✎</button>
                 {/if}
               {/if}
             </td>
@@ -259,13 +260,13 @@
               {#if p.coords}
                 <span class="ok">✓ {fmt(p.coords.lat)}, {fmt(p.coords.lon)}</span>
                 {#if app.canEdit}
-                  <button class="small" title="Koordinaten entfernen" onclick={() => applyCoords(p.name, null)}>×</button>
+                  <button class="small" title={i18n.t.placesPanel.removeCoordsTitle} onclick={() => applyCoords(p.name, null)}>×</button>
                 {/if}
               {:else if manual?.name === p.name}
                 <!-- svelte-ignore a11y_autofocus -->
                 <input
                   class="manual"
-                  placeholder="Breite, Länge"
+                  placeholder={i18n.t.placesPanel.manualPlaceholder}
                   bind:value={manual.text}
                   autofocus
                   onkeydown={(e) => {
@@ -273,20 +274,20 @@
                     if (e.key === "Escape") manual = null;
                   }}
                 />
-                <button class="small" onclick={commitManual}>OK</button>
+                <button class="small" onclick={commitManual}>{i18n.t.common.ok}</button>
               {:else if prop}
-                <span class="proposal {prop.confidence === 'sicher' ? 'sure' : 'guess'}" title={prop.alternatives ? `${prop.alternatives} weitere gleichnamige Orte` : ""}>
-                  {prop.confidence === "sicher" ? "Vorschlag" : "Vermutung"}: {prop.label}
+                <span class="proposal {prop.confidence === 'sicher' ? 'sure' : 'guess'}" title={prop.alternatives ? i18n.t.placesPanel.alternativesTitle(prop.alternatives) : ""}>
+                  {i18n.t.placesPanel.proposal(prop.confidence === "sicher", prop.label)}
                 </span>
                 {#if prop.note}<span class="note">⚠ {prop.note}</span>{/if}
                 {#if app.canEdit}
-                  <button class="small" onclick={() => applyCoords(p.name, prop)}>übernehmen</button>
-                  <button class="small" onclick={() => (manual = { name: p.name, text: "" })}>manuell…</button>
+                  <button class="small" onclick={() => applyCoords(p.name, prop)}>{i18n.t.placesPanel.applyProposal}</button>
+                  <button class="small" onclick={() => (manual = { name: p.name, text: "" })}>{i18n.t.placesPanel.manual}</button>
                 {/if}
               {:else}
                 <span class="muted">—</span>
                 {#if app.canEdit}
-                  <button class="small" onclick={() => (manual = { name: p.name, text: "" })}>manuell…</button>
+                  <button class="small" onclick={() => (manual = { name: p.name, text: "" })}>{i18n.t.placesPanel.manual}</button>
                 {/if}
               {/if}
             </td>
@@ -307,7 +308,7 @@
     </table>
   </div>
   {/if}
-  <p class="attribution">{GEO_ATTRIBUTION}</p>
+  <p class="attribution">{geoAttribution()}</p>
 </div>
 
 <style>

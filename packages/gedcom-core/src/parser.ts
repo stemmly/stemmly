@@ -6,6 +6,8 @@
  * kann daraus die Originaldatei byte-identisch reproduzieren.
  */
 
+import { localized } from "./i18n";
+
 export interface GedcomNode {
   level: number;
   /** Datensatz-ID inkl. @-Zeichen, z. B. "@I500001@" (nur auf Ebene 0). */
@@ -60,7 +62,12 @@ export function parseGedcom(text: string): GedcomFile {
     if (!valid) {
       if (!prev) {
         if (segment === "" && eol === "") continue; // leere Datei
-        throw new Error(`Ungültige GEDCOM-Zeile am Dateianfang: ${JSON.stringify(segment)}`);
+        throw new Error(
+          localized({
+            de: `Ungültige GEDCOM-Zeile am Dateianfang: ${JSON.stringify(segment)}`,
+            en: `Invalid GEDCOM line at the start of the file: ${JSON.stringify(segment)}`,
+          }),
+        );
       }
       // Fortsetzung eines Werts mit eingebettetem Zeilenumbruch: verbatim anhängen.
       prev.trail = (prev.trail ?? "") + prev.eol + segment;

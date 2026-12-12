@@ -2,15 +2,23 @@
  * Forschungsaufgaben an Personen (Plan 4.5): gewöhnliche GEDCOM-Notizen mit
  * Präfix „Aufgabe:“ (offen) bzw. „Erledigt:“ — so bleiben sie auch in anderen
  * Programmen lesbar. Normale Notizen (`notesOf`) blenden sie aus.
+ * Gelesen werden die deutschen und englischen Präfixe („Task:“, „Done:“),
+ * geschrieben wird in der aktuellen Sprache.
  */
 
+import { localized } from "./i18n";
 import { childrenOf, decodeValue, type GedcomNode } from "./parser";
 import { fullText } from "./notes";
 import { insertChild, makeNode, removeChild, setNote, encodeValue } from "./edit";
 import type { GedcomModel } from "./model";
 import { nameOf } from "./model";
 
-export const TASK_RE = /^\s*(aufgabe|todo|to-do|erledigt|done)\s*:\s*/i;
+export const TASK_RE = /^\s*(aufgabe|task|todo|to-do|erledigt|done)\s*:\s*/i;
+
+/** Präfixe, mit denen neue oder geänderte Aufgaben geschrieben werden. */
+export function taskPrefixes(): { open: string; done: string } {
+  return localized({ de: { open: "Aufgabe", done: "Erledigt" }, en: { open: "Task", done: "Done" } });
+}
 
 export interface TaskInfo {
   node: GedcomNode;
@@ -47,7 +55,7 @@ export function allTasks(model: GedcomModel): TaskInfo[] {
 
 function writeTask(node: GedcomNode, text: string, done: boolean): void {
   const tmp: GedcomNode = { ...makeNode(node.level - 1, "TMP"), children: [] };
-  setNote(tmp, `${done ? "Erledigt" : "Aufgabe"}: ${text.trim()}`);
+  setNote(tmp, `${done ? taskPrefixes().done : taskPrefixes().open}: ${text.trim()}`);
   const written = tmp.children[0];
   node.value = written.value;
   node.trail = undefined;
@@ -58,7 +66,7 @@ function writeTask(node: GedcomNode, text: string, done: boolean): void {
 }
 
 export function addTask(owner: GedcomNode, text: string): GedcomNode {
-  const node = makeNode(owner.level + 1, "NOTE", encodeValue(`Aufgabe: ${text.trim()}`));
+  const node = makeNode(owner.level + 1, "NOTE", encodeValue(`${taskPrefixes().open}: ${text.trim()}`));
   insertChild(owner, node);
   writeTask(node, text, false);
   return node;

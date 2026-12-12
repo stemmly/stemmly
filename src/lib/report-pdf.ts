@@ -4,6 +4,7 @@
  * (Helvetica) kennt nur Windows-1252; andere Zeichen werden ersetzt.
  */
 import type { ReportBlock, ReportDoc } from "@stemmly/gedcom-core";
+import { i18n } from "./i18n.svelte";
 
 const PAGE_W = 210;
 const PAGE_H = 297;
@@ -96,7 +97,7 @@ export async function reportToPdf(doc: ReportDoc, footer?: string): Promise<Uint
   for (const b of doc.blocks) block(b);
 
   if (doc.footnotes.length) {
-    block({ type: "heading", level: 2, text: "Quellen" });
+    block({ type: "heading", level: 2, text: i18n.t.dialogsCommon.sources });
     doc.footnotes.forEach((f, i) => write(`[${i + 1}] ${f}`, MARGIN, 8.5, "normal", 40));
   }
 
@@ -108,7 +109,7 @@ export async function reportToPdf(doc: ReportDoc, footer?: string): Promise<Uint
     pdf.setTextColor(120);
     const left = pdfSafe(footer ?? doc.title);
     pdf.text(left, MARGIN, PAGE_H - 10);
-    pdf.text(`Seite ${p} von ${pages}`, PAGE_W - MARGIN, PAGE_H - 10, { align: "right" });
+    pdf.text(i18n.t.reportPdf.page(p, pages), PAGE_W - MARGIN, PAGE_H - 10, { align: "right" });
   }
   return new Uint8Array(pdf.output("arraybuffer"));
 }

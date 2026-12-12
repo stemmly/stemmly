@@ -20,6 +20,7 @@ import { ask, saveTextFile } from "./platform";
 import { desktop, errorText, isCmdError, type LocalFile } from "./platform/desktop";
 import { treeSettings } from "./settings.svelte";
 import { addRecent } from "./platform/recent";
+import { i18n } from "./i18n.svelte";
 
 export type ViewId = "tree" | "list" | "pedigree" | "fan" | "relation" | "map" | "sources" | "research" | "stats";
 
@@ -294,12 +295,8 @@ class AppState {
     const problems = validate(this.model);
     let force = false;
     if (problems.length > 0) {
-      const ok = await ask(
-        `Die Datei enthält ${problems.length} Problem(e):\n\n` +
-          problems.slice(0, 10).join("\n") +
-          "\n\nTrotzdem speichern?",
-      );
-      if (!ok) return "Speichern abgebrochen.";
+      const ok = await ask(i18n.t.stateMessages.problemsAsk(problems.length, problems.slice(0, 10).join("\n")));
+      if (!ok) return i18n.t.stateMessages.saveCancelled;
       force = true;
     }
 
@@ -307,7 +304,7 @@ class AppState {
     if (this.localPath && this.convertedFrom) return this.saveConverted(text);
     if (this.localPath) return this.saveLocal(text, false);
 
-    await saveTextFile(this.fileName || "stammbaum.ged", text);
+    await saveTextFile(this.fileName || `${i18n.t.dialogsCommon.defaultFileBase}.ged`, text);
     this.dirty = false;
     return null;
   }
@@ -323,11 +320,7 @@ class AppState {
     const gramps = !!this.convertedFrom?.startsWith("Gramps");
     const asNew =
       gramps ||
-      (await ask(
-        `Die Datei lag in ${this.convertedFrom} vor und wird jetzt als UTF-8 gespeichert.\n\n` +
-          "Als neue Datei speichern? Das Original bleibt dann unverändert erhalten.\n" +
-          "(„Nein“ überschreibt das Original; vorher wird eine Sicherung .bak angelegt.)",
-      ));
+      (await ask(i18n.t.stateMessages.convertedAsk(this.convertedFrom ?? "")));
     if (!asNew) {
       const err = await this.saveLocal(text, false);
       if (!err) this.convertedFrom = null;
@@ -337,11 +330,11 @@ class AppState {
     const isGed = /\.ged$/i.test(this.fileName);
     const base = this.fileName.replace(/\.(ged|gramps)$/i, "");
     const newPath = await desktop.pickSaveGedcom(isGed ? `${base}-utf8.ged` : `${base}.ged`);
-    if (!newPath) return "Speichern abgebrochen.";
+    if (!newPath) return i18n.t.stateMessages.saveCancelled;
     try {
       this.localStamp = await desktop.saveGedcom(newPath, text, null, true);
     } catch (e) {
-      return `Speichern fehlgeschlagen: ${errorText(e)}`;
+      return i18n.t.stateMessages.saveFailed(errorText(e));
     }
     this.localPath = newPath;
     this.fileName = newPath.split(/[\\/]/).pop() ?? newPath;
@@ -361,7 +354,7 @@ class AppState {
    * Haben beide denselben Datensatz geändert, entscheidet der Nutzer.
    */
   private async mergeAndRetry(mineText: string, force: boolean): Promise<string | null> {
-    const stale = "Konflikt: Der Baum wurde zwischenzeitlich geändert. Bitte neu laden — ungespeicherte Änderungen gehen dabei verloren.";
+    const stale = i18n.t.stateMessages.stale;
     if (!this.baseText || !this.treeId) return stale;
     let theirs: TreeFull;
     try {
@@ -384,7 +377,7 @@ class AppState {
         };
       });
       this.conflict = null;
-      if (!picked) return "Speichern abgebrochen — deine Änderungen sind noch nicht gespeichert.";
+      if (!picked) return i18n.t.stateMessages.saveCancelledConflict;
       choices = picked;
     }
     const merged = merge.build(choices);
@@ -399,11 +392,7 @@ class AppState {
     this.redoStack = [];
     this.syncUndoFlags();
     if (detail && !this.model.individuals.has(detail)) this.detailXref = null;
-    const n = merge.fromTheirs;
-    this.notice =
-      `Der Baum wurde zwischenzeitlich von jemand anderem geändert. Zusammengeführt und gespeichert: ` +
-      `${n === 1 ? "eine fremde Änderung" : `${n} fremde Änderungen`} übernommen` +
-      (merge.conflicts.length ? `, ${merge.conflicts.length} Konflikt${merge.conflicts.length === 1 ? "" : "e"} nach deiner Auswahl entschieden.` : ".");
+    this.notice = i18n.t.stateMessages.merged(merge.fromTheirs, merge.conflicts.length);
     return null;
   }
 
@@ -423,14 +412,10 @@ class AppState {
       return null;
     } catch (e) {
       if (isCmdError(e) && e.kind === "conflict") {
-        const ok = await ask(
-          "Die Datei wurde außerhalb der App geändert, seit sie geöffnet wurde.\n\n" +
-            "Trotzdem mit dem Stand in der App überschreiben? " +
-            "(Die Version auf der Festplatte wird vorher als .bak gesichert.)",
-        );
-        return ok ? this.saveLocal(text, true) : "Speichern abgebrochen.";
+        const ok = await ask(i18n.t.stateMessages.externalChangeAsk);
+        return ok ? this.saveLocal(text, true) : i18n.t.stateMessages.saveCancelled;
       }
-      return `Speichern fehlgeschlagen: ${errorText(e)}`;
+      return i18n.t.stateMessages.saveFailed(errorText(e));
     }
   }
 
@@ -456,7 +441,7 @@ class AppState {
       if (focus && this.model?.individuals.has(focus)) this.focusXref = focus;
       return null;
     } catch (e) {
-      return `Neu laden fehlgeschlagen: ${errorText(e)}`;
+      return i18n.t.stateMessages.reloadFailed(errorText(e));
     }
   }
 
@@ -472,15 +457,15 @@ class AppState {
         if (e.status === 409) return this.mergeAndRetry(text, force);
         if (e.status === 422 && !force) {
           const list = (e.body?.problems ?? []).slice(0, 10).join("\n");
-          if (await ask(`Die Datei enthält Probleme:\n\n${list}\n\nTrotzdem speichern?`)) {
+          if (await ask(i18n.t.stateMessages.serverProblemsAsk(list))) {
             return this.putToServer(text, true);
           }
-          return "Speichern abgebrochen.";
+          return i18n.t.stateMessages.saveCancelled;
         }
-        if (e.status === 401) return "Nicht mehr angemeldet. Bitte erneut einloggen.";
+        if (e.status === 401) return i18n.t.stateMessages.signedOut;
         return e.message;
       }
-      return "Speichern fehlgeschlagen (Netzwerkfehler).";
+      return i18n.t.stateMessages.saveFailedNetwork;
     }
   }
 }

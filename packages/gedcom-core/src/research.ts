@@ -3,7 +3,8 @@
  */
 
 import { child, childValue, type GedcomNode } from "./parser";
-import { birthYearOf, nameOf, type GedcomModel } from "./model";
+import { birthYearOf, eventLabels, nameOf, type GedcomModel } from "./model";
+import { localized } from "./i18n";
 import { birthRange, hasDeathEvidence } from "./lifedates";
 import { formatDate, parseGedcomDate } from "./dates";
 
@@ -31,6 +32,22 @@ export const GAP_LABELS_DE: Record<GapCategory, { title: string; hint: string }>
   noSex: { title: "Geschlecht fehlt", hint: "Geschlecht ist nicht erfasst." },
 };
 
+export const GAP_LABELS_EN: Record<GapCategory, { title: string; hint: string }> = {
+  noBirth: { title: "Birth date missing", hint: "Neither a birth nor a baptism date is recorded." },
+  noParents: { title: "End of line", hint: "No parents recorded — the ancestral line ends here." },
+  noDeath: { title: "Death missing", hint: "Born more than 110 years ago, but no death/burial recorded." },
+  imprecise: { title: "Imprecise date", hint: "Year only or an estimate (about, before, after, between)." },
+  noPlace: { title: "Place missing", hint: "Birth, baptism, marriage or death with a date but without a place." },
+  noSource: { title: "No source", hint: "Not a single source is given for this person." },
+  noName: { title: "Name incomplete", hint: "Given name or surname is missing." },
+  noSex: { title: "Sex missing", hint: "Sex is not recorded." },
+};
+
+/** Bezeichnungen der Lücken in der aktuellen Sprache. */
+export function gapLabels(): Record<GapCategory, { title: string; hint: string }> {
+  return localized({ de: GAP_LABELS_DE, en: GAP_LABELS_EN });
+}
+
 export interface GapItem {
   xref: string;
   category: GapCategory;
@@ -38,14 +55,7 @@ export interface GapItem {
   detail?: string;
 }
 
-const KEY_EVENTS: Record<string, string> = {
-  BIRT: "Geburt",
-  CHR: "Taufe",
-  BAPM: "Taufe",
-  MARR: "Heirat",
-  DEAT: "Tod",
-  BURI: "Bestattung",
-};
+const KEY_EVENTS = ["BIRT", "CHR", "BAPM", "MARR", "DEAT", "BURI"];
 
 function hasSourceAnywhere(node: GedcomNode): boolean {
   return node.children.some((c) => c.tag === "SOUR" || hasSourceAnywhere(c));
@@ -54,9 +64,10 @@ function hasSourceAnywhere(node: GedcomNode): boolean {
 /** Ereignisknoten mit Bezeichnung (eigene Ereignisse + Heiraten der Familien). */
 function keyEvents(model: GedcomModel, indi: GedcomNode): { label: string; node: GedcomNode }[] {
   const out: { label: string; node: GedcomNode }[] = [];
-  for (const c of indi.children) if (KEY_EVENTS[c.tag]) out.push({ label: KEY_EVENTS[c.tag], node: c });
+  const labels: Record<string, string> = eventLabels();
+  for (const c of indi.children) if (KEY_EVENTS.includes(c.tag)) out.push({ label: labels[c.tag], node: c });
   for (const fam of model.familiesAsSpouse(indi)) {
-    for (const c of fam.children) if (c.tag === "MARR") out.push({ label: "Heirat", node: c });
+    for (const c of fam.children) if (c.tag === "MARR") out.push({ label: labels.MARR, node: c });
   }
   return out;
 }
@@ -64,6 +75,7 @@ function keyEvents(model: GedcomModel, indi: GedcomNode): { label: string; node:
 /** Alle Lücken aller Personen. `nowYear` für „Tod fehlt" (testbar). */
 export function findGaps(model: GedcomModel, nowYear = new Date().getFullYear()): GapItem[] {
   const items: GapItem[] = [];
+  const born = localized({ de: (year: number) => `geboren ${year}`, en: (year: number) => `born ${year}` });
   for (const indi of model.individuals.values()) {
     const xref = indi.xref!;
     const name = nameOf(indi);
@@ -78,7 +90,7 @@ export function findGaps(model: GedcomModel, nowYear = new Date().getFullYear())
     if (!birth) items.push({ xref, category: "noBirth" });
     if (!child(indi, "FAMC")) items.push({ xref, category: "noParents" });
     if (birth && birth.max < nowYear - 110 && !hasDeathEvidence(indi)) {
-      items.push({ xref, category: "noDeath", detail: `geboren ${birthYearOf(indi) ?? Math.floor(birth.min)}` });
+      items.push({ xref, category: "noDeath", detail: born(birthYearOf(indi) ?? Math.floor(birth.min)) });
     }
     if (!hasSourceAnywhere(indi)) items.push({ xref, category: "noSource" });
 

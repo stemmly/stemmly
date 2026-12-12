@@ -7,6 +7,7 @@
   import { anniversaries, lifespanOf, livingPersons, nameOf, treeStatistics, type CountEntry } from "@stemmly/gedcom-core";
   import { app } from "../state.svelte";
   import { treeSettings } from "../settings.svelte";
+  import { i18n } from "../i18n.svelte";
 
   let tab = $state<"overview" | "days">("overview");
   let range = $state(0);
@@ -24,16 +25,16 @@
     const p = app.model?.individual(x);
     return p ? nameOf(p).full : x;
   };
-  const yrs = (n: number | undefined) => (n === undefined ? "–" : `${n.toFixed(1).replace(".", ",")} Jahre`);
+  const yrs = (n: number | undefined) => (n === undefined ? "–" : i18n.t.statsView.yearsDecimal(n));
   const pct = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
   const max = (xs: CountEntry[]) => Math.max(1, ...xs.map((x) => x.count));
-  const dayFmt = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long" });
+  const dayFmt = new Intl.DateTimeFormat(i18n.intl, { day: "numeric", month: "long" });
 </script>
 
 {#snippet bars(title: string, items: CountEntry[])}
   <section>
     <h3>{title}</h3>
-    {#if items.length === 0}<p class="muted">Keine Angaben.</p>{/if}
+    {#if items.length === 0}<p class="muted">{i18n.t.statsView.noData}</p>{/if}
     <ul class="bars">
       {#each items as it (it.label)}
         {@const m = max(items)}
@@ -49,56 +50,56 @@
 
 <div class="stats">
   <div class="tabs" role="tablist">
-    <button role="tab" aria-selected={tab === "overview"} class:active={tab === "overview"} onclick={() => (tab = "overview")}>Überblick</button>
-    <button role="tab" aria-selected={tab === "days"} class:active={tab === "days"} onclick={() => (tab = "days")}>Jahrestage</button>
+    <button role="tab" aria-selected={tab === "overview"} class:active={tab === "overview"} onclick={() => (tab = "overview")}>{i18n.t.statsView.tabOverview}</button>
+    <button role="tab" aria-selected={tab === "days"} class:active={tab === "days"} onclick={() => (tab = "days")}>{i18n.t.statsView.tabDays}</button>
   </div>
 
   {#if tab === "overview" && stats}
     <div class="grid">
       <section class="kpis">
-        <div><strong>{stats.persons}</strong><span>Personen</span></div>
-        <div><strong>{stats.families}</strong><span>Familien</span></div>
-        <div><strong>{pct(stats.male, stats.persons)} % / {pct(stats.female, stats.persons)} %</strong><span>männlich / weiblich</span></div>
-        <div><strong>{yrs(stats.avgAge)}</strong><span>mittleres Sterbealter (Median {yrs(stats.medianAge)})</span></div>
-        <div><strong>{stats.avgChildren?.toFixed(1).replace(".", ",") ?? "–"}</strong><span>Kinder je Familie mit Kindern</span></div>
-        <div><strong>{yrs(stats.marriageAgeMale)} / {yrs(stats.marriageAgeFemale)}</strong><span>Alter bei der ersten Heirat (Männer / Frauen)</span></div>
+        <div><strong>{stats.persons}</strong><span>{i18n.t.statsView.persons}</span></div>
+        <div><strong>{stats.families}</strong><span>{i18n.t.statsView.families}</span></div>
+        <div><strong>{i18n.t.statsView.percentPair(pct(stats.male, stats.persons), pct(stats.female, stats.persons))}</strong><span>{i18n.t.statsView.maleFemale}</span></div>
+        <div><strong>{yrs(stats.avgAge)}</strong><span>{i18n.t.statsView.avgAgeAtDeath(yrs(stats.medianAge))}</span></div>
+        <div><strong>{stats.avgChildren === undefined ? "–" : i18n.t.statsView.decimal(stats.avgChildren)}</strong><span>{i18n.t.statsView.childrenPerFamily}</span></div>
+        <div><strong>{yrs(stats.marriageAgeMale)} / {yrs(stats.marriageAgeFemale)}</strong><span>{i18n.t.statsView.marriageAge}</span></div>
       </section>
 
       <section>
-        <h3>Lebenserwartung nach Geburtsjahrhundert</h3>
+        <h3>{i18n.t.statsView.byCentury}</h3>
         <table>
-          <thead><tr><th>Geboren</th><th class="num">Personen</th><th class="num">mit Sterbealter</th><th class="num">Ø Alter</th></tr></thead>
+          <thead><tr><th>{i18n.t.statsView.colBorn}</th><th class="num">{i18n.t.statsView.colPersons}</th><th class="num">{i18n.t.statsView.colWithAge}</th><th class="num">{i18n.t.statsView.colAvgAge}</th></tr></thead>
           <tbody>
             {#each stats.byCentury as c (c.century)}
               <tr><td>{c.century}–{c.century + 99}</td><td class="num">{c.persons}</td><td class="num">{c.withAge}</td><td class="num">{yrs(c.avgAge)}</td></tr>
             {/each}
           </tbody>
         </table>
-        <p class="muted small">Nur Personen mit Geburts- und Sterbedatum auf höchstens zwei Jahre genau.</p>
+        <p class="muted small">{i18n.t.statsView.byCenturyHint}</p>
       </section>
 
-      {@render bars("Sterbealter", stats.ageGroups)}
-      {@render bars("Häufigste Nachnamen", stats.surnames)}
-      {@render bars("Häufigste Vornamen (männlich)", stats.givenMale)}
-      {@render bars("Häufigste Vornamen (weiblich)", stats.givenFemale)}
-      {@render bars("Häufigste Geburtsorte", stats.birthPlaces)}
+      {@render bars(i18n.t.statsView.ageAtDeath, stats.ageGroups)}
+      {@render bars(i18n.t.statsView.topSurnames, stats.surnames)}
+      {@render bars(i18n.t.statsView.topGivenMale, stats.givenMale)}
+      {@render bars(i18n.t.statsView.topGivenFemale, stats.givenFemale)}
+      {@render bars(i18n.t.statsView.topBirthPlaces, stats.birthPlaces)}
 
       <section>
-        <h3>Rekorde</h3>
-        <h4>Am ältesten geworden</h4>
+        <h3>{i18n.t.statsView.records}</h3>
+        <h4>{i18n.t.statsView.oldest}</h4>
         <ol>
           {#each stats.oldest as o (o.xref)}
-            <li><button class="link" onclick={() => app.show(o.xref)}>{name(o.xref)}</button> – {Math.floor(o.age)} Jahre</li>
+            <li><button class="link" onclick={() => app.show(o.xref)}>{name(o.xref)}</button> – {i18n.t.statsView.years(Math.floor(o.age))}</li>
           {/each}
         </ol>
-        <h4>Die meisten Kinder</h4>
+        <h4>{i18n.t.statsView.mostChildren}</h4>
         <ol>
           {#each stats.mostChildren as f (f.famXref)}
             {@const fam = app.model?.family(f.famXref)}
             {@const ps = fam ? app.model!.parentsIn(fam) : []}
             <li>
-              {#each ps as p, i (p.xref)}{#if i > 0} & {/if}<button class="link" onclick={() => app.show(p.xref!)}>{nameOf(p).full}</button>{/each}
-              – {f.children} Kinder
+              {#each ps as p, i (p.xref)}{#if i > 0}{" & "}{/if}<button class="link" onclick={() => app.show(p.xref!)}>{nameOf(p).full}</button>{/each}
+              – {i18n.t.statsView.childrenCount(f.children)}
             </li>
           {/each}
         </ol>
@@ -107,22 +108,22 @@
   {:else if tab === "days"}
     <div class="opts">
       <select bind:value={range}>
-        <option value={0}>Heute vor … Jahren</option>
-        <option value={7}>nächste 7 Tage</option>
-        <option value={30}>nächste 30 Tage</option>
-        <option value={365}>nächstes Jahr</option>
+        <option value={0}>{i18n.t.statsView.rangeToday}</option>
+        <option value={7}>{i18n.t.statsView.rangeDays(7)}</option>
+        <option value={30}>{i18n.t.statsView.rangeDays(30)}</option>
+        <option value={365}>{i18n.t.statsView.rangeYear}</option>
       </select>
-      <label><input type="checkbox" bind:checked={onlyLiving} /> nur Geburtstage und Hochzeitstage Lebender</label>
+      <label><input type="checkbox" bind:checked={onlyLiving} /> {i18n.t.statsView.onlyLiving}</label>
     </div>
     {#if days.length === 0}
-      <p class="muted">Keine Jahrestage mit genauem Datum in diesem Zeitraum.</p>
+      <p class="muted">{i18n.t.statsView.noDays}</p>
     {:else}
       <table class="days">
         <tbody>
           {#each days as d, i (i)}
             {@const when = new Date(new Date().getFullYear(), d.month - 1, d.day)}
             <tr onclick={() => app.show(d.xref)}>
-              <td class="when">{d.inDays === 0 ? "heute" : d.inDays === 1 ? "morgen" : dayFmt.format(when)}</td>
+              <td class="when">{d.inDays === 0 ? i18n.t.statsView.today : d.inDays === 1 ? i18n.t.statsView.tomorrow : dayFmt.format(when)}</td>
               <td>
                 <strong>{name(d.xref)}</strong>
                 {#if d.tag === "MARR" && d.famXref}
@@ -132,7 +133,7 @@
                 {/if}
                 <span class="muted">{app.model?.individual(d.xref) ? lifespanOf(app.model.individual(d.xref)!) : ""}</span>
               </td>
-              <td>{d.label} vor {d.years} Jahren ({d.day}.{d.month}.{d.year})</td>
+              <td>{i18n.t.statsView.anniversary(d.label, d.years, d.day, d.month, d.year)}</td>
             </tr>
           {/each}
         </tbody>

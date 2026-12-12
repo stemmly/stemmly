@@ -3,6 +3,7 @@
   import { allTasks, lifespanOf, nameOf, setTaskDone, type TaskInfo } from "@stemmly/gedcom-core";
   import { app } from "../state.svelte";
   import { normalize } from "../util";
+  import { i18n } from "../i18n.svelte";
 
   let { filter = "" }: { filter?: string } = $props();
   let showDone = $state(false);
@@ -19,23 +20,20 @@
 </script>
 
 <div class="opts">
-  <span class="muted">{open} offen · {all.length - open} erledigt</span>
-  <label><input type="checkbox" bind:checked={showDone} /> erledigte anzeigen</label>
+  <span class="muted">{i18n.t.tasksTab.summary(open, all.length - open)}</span>
+  <label><input type="checkbox" bind:checked={showDone} /> {i18n.t.tasksTab.showDone}</label>
 </div>
-<p class="hint muted">
-  Aufgaben legt man im Detailpanel einer Person an. Sie werden als GEDCOM-Notiz „Aufgabe: …“ bzw. „Erledigt: …“
-  gespeichert und bleiben so auch in anderen Programmen lesbar.
-</p>
+<p class="hint muted">{i18n.t.tasksTab.hint}</p>
 <div class="table-wrap">
   {#if rows.length === 0}
-    <p class="empty muted">Keine {showDone ? "" : "offenen "}Aufgaben.</p>
+    <p class="empty muted">{i18n.t.tasksTab.empty(showDone)}</p>
   {:else}
     <table>
       <tbody>
         {#each rows as t (t.node)}
           <tr class:done={t.done}>
             <td class="chk">
-              <input type="checkbox" checked={t.done} disabled={!app.canEdit} title="erledigt" onchange={(e) => done(t, e.currentTarget.checked)} />
+              <input type="checkbox" checked={t.done} disabled={!app.canEdit} title={i18n.t.tasksTab.doneTitle} onchange={(e) => done(t, e.currentTarget.checked)} />
             </td>
             <td class="who" onclick={() => app.show(t.owner.xref!)}>
               {nameOf(t.owner).full}<span class="years">{lifespanOf(t.owner)}</span>

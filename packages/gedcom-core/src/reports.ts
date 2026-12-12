@@ -7,6 +7,7 @@
  * HTML-Vorschau und als PDF ausgibt.
  */
 
+import { localized } from "./i18n";
 import { child, childValue, type GedcomNode } from "./parser";
 import { surnameSortKey } from "./names";
 import {
@@ -50,28 +51,114 @@ function footnote(f: Footnotes, text: string): number {
 }
 
 const SHOWN_EVENTS = ["BIRT", "CHR", "BAPM", "DEAT", "BURI", "CREM"];
-/** Genealogische Zeichen (PDF-tauglich, Windows-1252). */
-const EVENT_SYMBOL: Record<string, string> = { BIRT: "*", CHR: "~", BAPM: "~", DEAT: "†", BURI: "begr.", CREM: "eingeäschert" };
+
+type ChildWord = "F" | "M" | "U";
+
+/**
+ * Texte der Berichte. Deutsch mit den genealogischen Zeichen (* ~ † ∞,
+ * PDF-tauglich in Windows-1252), Englisch mit den dort üblichen Abkürzungen
+ * (b., bap., d., bur., m.).
+ */
+const TEXT_DE = {
+  eventSymbol: { BIRT: "*", CHR: "~", BAPM: "~", DEAT: "†", BURI: "begr.", CREM: "eingeäschert" } as Record<string, string>,
+  marriageSymbol: "∞",
+  inPlace: (place: string) => `in ${place}`,
+  source: "Quelle",
+  occupation: (list: string) => `Beruf: ${list}`,
+  generationNames: ["Proband", "Eltern", "Großeltern", "Urgroßeltern", "Ururgroßeltern"],
+  generation: (g: number, name?: string) => (name ? `${g}. Generation: ${name}` : `${g}. Generation`),
+  ancestorList: "Ahnenliste",
+  ancestorListOf: (name: string) => `Ahnenliste von ${name}`,
+  seeNumber: (number: number) => `siehe Nr. ${number} (Ahnenschwund)`,
+  statistics: "Statistik",
+  ancestorTableHead: ["Generation", "möglich", "bekannt", "Vollständigkeit"],
+  knownDistinct: (known: number, distinct: number) => `${known} (${distinct} verschiedene)`,
+  implex: (count: number) => `Ahnenschwund: ${count} Ahnen kommen mehrfach vor (Verwandtenehen).`,
+  kekule: "Nummerierung nach Kekulé (Vater 2n, Mutter 2n+1)",
+  generations: (count: number) => `${count} Generationen`,
+  descendantList: "Nachkommenliste",
+  descendantListOf: (name: string) => `Nachkommenliste von ${name}`,
+  childOf: (sex: ChildWord, parents: string[]) =>
+    `${sex === "F" ? "Tochter" : sex === "M" ? "Sohn" : "Kind"} von ${parents.join(" und ")}`,
+  childrenList: (list: string) => `Kinder: ${list}`,
+  partnerUnknown: "(Partner unbekannt)",
+  descendantTableHead: ["Generation", "Nachkommen"],
+  aboville: "Nummerierung nach d'Aboville",
+  familySheet: "Familienblatt",
+  familySheetOf: (names: string[], fallback: string) => `Familienblatt ${names.join(" und ") || fallback}`,
+  husband: "Ehemann",
+  wife: "Ehefrau",
+  unknown: "unbekannt",
+  father: "Vater",
+  mother: "Mutter",
+  marriage: (text: string) => `Heirat: ${text}`,
+  childrenHeading: (count: number) => `Kinder (${count})`,
+  notes: "Notizen",
+  personList: "Personenliste",
+  persons: (count: number) => `${count} ${count === 1 ? "Person" : "Personen"}`,
+};
+
+const TEXT_EN: typeof TEXT_DE = {
+  eventSymbol: { BIRT: "b.", CHR: "chr.", BAPM: "bap.", DEAT: "d.", BURI: "bur.", CREM: "crem." },
+  marriageSymbol: "m.",
+  inPlace: (place) => `in ${place}`,
+  source: "Source",
+  occupation: (list) => `Occupation: ${list}`,
+  generationNames: ["Root person", "Parents", "Grandparents", "Great-grandparents", "2nd great-grandparents"],
+  generation: (g, name) => (name ? `Generation ${g}: ${name}` : `Generation ${g}`),
+  ancestorList: "Ancestor list",
+  ancestorListOf: (name) => `Ancestor list of ${name}`,
+  seeNumber: (number) => `see no. ${number} (pedigree collapse)`,
+  statistics: "Statistics",
+  ancestorTableHead: ["Generation", "possible", "known", "Completeness"],
+  knownDistinct: (known, distinct) => `${known} (${distinct} distinct)`,
+  implex: (count) => `Pedigree collapse: ${count} ancestors appear more than once (marriages between relatives).`,
+  kekule: "Ahnentafel numbering (father 2n, mother 2n+1)",
+  generations: (count) => `${count} ${count === 1 ? "generation" : "generations"}`,
+  descendantList: "Descendant list",
+  descendantListOf: (name) => `Descendant list of ${name}`,
+  childOf: (sex, parents) => `${sex === "F" ? "daughter" : sex === "M" ? "son" : "child"} of ${parents.join(" and ")}`,
+  childrenList: (list) => `Children: ${list}`,
+  partnerUnknown: "(partner unknown)",
+  descendantTableHead: ["Generation", "Descendants"],
+  aboville: "d'Aboville numbering",
+  familySheet: "Family group sheet",
+  familySheetOf: (names, fallback) => `Family group sheet ${names.join(" and ") || fallback}`,
+  husband: "Husband",
+  wife: "Wife",
+  unknown: "unknown",
+  father: "Father",
+  mother: "Mother",
+  marriage: (text) => `Marriage: ${text}`,
+  childrenHeading: (count) => `Children (${count})`,
+  notes: "Notes",
+  personList: "List of people",
+  persons: (count) => `${count} ${count === 1 ? "person" : "people"}`,
+};
+
+const texts = () => localized({ de: TEXT_DE, en: TEXT_EN });
+const childWord = (indi: GedcomNode): ChildWord => sexOf(indi) ?? "U";
 
 /** Lebensdaten einer Person als Text, z. B. „* 3. März 1690 in Lahr; † 1752“. */
 function personFacts(model: GedcomModel, indi: GedcomNode, o: ReportOptions, f: Footnotes): string {
   const parts: string[] = [];
+  const T = texts();
   const cite = (node: GedcomNode) =>
     o.sources
       ? citationsOf(model, node)
-          .map((c) => `[${footnote(f, [c.sourceTitle ?? c.sourceXref ?? "Quelle", c.page].filter(Boolean).join(", "))}]`)
+          .map((c) => `[${footnote(f, [c.sourceTitle ?? c.sourceXref ?? T.source, c.page].filter(Boolean).join(", "))}]`)
           .join("")
       : "";
   for (const ev of eventsOf(indi)) {
     if (!SHOWN_EVENTS.includes(ev.tag)) continue;
-    const what = [ev.dateText, ev.place ? `in ${ev.place}` : ""].filter(Boolean).join(" ");
+    const what = [ev.dateText, ev.place ? T.inPlace(ev.place) : ""].filter(Boolean).join(" ");
     if (!what) continue;
-    parts.push(`${EVENT_SYMBOL[ev.tag] ?? eventLabels()[ev.tag]} ${what}${cite(ev.node)}`);
+    parts.push(`${T.eventSymbol[ev.tag] ?? eventLabels()[ev.tag]} ${what}${cite(ev.node)}`);
   }
   const occupations = eventsOf(indi)
     .filter((e) => e.tag === "OCCU" && e.detail)
     .map((e) => e.detail!);
-  if (occupations.length) parts.push(`Beruf: ${[...new Set(occupations)].join(", ")}`);
+  if (occupations.length) parts.push(T.occupation([...new Set(occupations)].join(", ")));
   const own = cite(indi);
   return parts.join("; ") + (own ? ` ${own}` : "");
 }
@@ -90,10 +177,12 @@ function fatherMother(model: GedcomModel, indi: GedcomNode, kind: ParentKind = "
   return { father: model.individual(childValue(fam, "HUSB")), mother: model.individual(childValue(fam, "WIFE")) };
 }
 
-function marriageText(fam: GedcomNode): string {
+/** Heirat als Text, z. B. „∞ 1921 in Lahr“; ohne Zeichen nur Datum und Ort. */
+function marriageText(fam: GedcomNode, withSymbol = true): string {
   const m = eventsOf(fam).find((e) => e.tag === "MARR");
   if (!m) return "";
-  return ["∞", m.dateText, m.place ? `in ${m.place}` : ""].filter(Boolean).join(" ");
+  const T = texts();
+  return [withSymbol ? T.marriageSymbol : "", m.dateText, m.place ? T.inPlace(m.place) : ""].filter(Boolean).join(" ");
 }
 
 // --- Neutrales Dokument ------------------------------------------------------
@@ -177,15 +266,16 @@ export function generationStats(entries: AncestorEntry[], generations: number): 
   return stats;
 }
 
-const GENERATION_NAMES = ["Proband", "Eltern", "Großeltern", "Urgroßeltern", "Ururgroßeltern"];
 export function generationLabel(g: number): string {
-  return g <= GENERATION_NAMES.length ? `${g}. Generation: ${GENERATION_NAMES[g - 1]}` : `${g}. Generation`;
+  const T = texts();
+  return T.generation(g, T.generationNames[g - 1]);
 }
 
 export function ancestorReport(model: GedcomModel, rootXref: string, o: ReportOptions = {}): ReportDoc {
   const generations = Math.min(Math.max(o.generations ?? 8, 1), 30);
   const root = model.individual(rootXref);
-  if (!root) return { title: "Ahnenliste", blocks: [], footnotes: [] };
+  const T = texts();
+  if (!root) return { title: T.ancestorList, blocks: [], footnotes: [] };
   const entries = ancestorEntries(model, rootXref, generations);
   const f = newFootnotes();
   const blocks: ReportBlock[] = [];
@@ -197,7 +287,7 @@ export function ancestorReport(model: GedcomModel, rootXref: string, o: ReportOp
     }
     const indi = model.individual(e.xref)!;
     if (e.duplicateOf !== undefined) {
-      blocks.push({ type: "entry", label: `${e.number}.`, title: personName(indi), text: `siehe Nr. ${e.duplicateOf} (Ahnenschwund)`, muted: true });
+      blocks.push({ type: "entry", label: `${e.number}.`, title: personName(indi), text: T.seeNumber(e.duplicateOf), muted: true });
       continue;
     }
     blocks.push({
@@ -210,23 +300,23 @@ export function ancestorReport(model: GedcomModel, rootXref: string, o: ReportOp
   }
   const stats = generationStats(entries, generations);
   const implex = entries.filter((e) => e.duplicateOf !== undefined).length;
-  blocks.push({ type: "heading", level: 2, text: "Statistik" });
+  blocks.push({ type: "heading", level: 2, text: T.statistics });
   blocks.push({
     type: "table",
-    head: ["Generation", "möglich", "bekannt", "Vollständigkeit"],
+    head: T.ancestorTableHead,
     rows: stats.map((s) => [
       String(s.generation),
       String(s.possible),
-      s.distinct === s.known ? String(s.known) : `${s.known} (${s.distinct} verschiedene)`,
+      s.distinct === s.known ? String(s.known) : T.knownDistinct(s.known, s.distinct),
       `${Math.round((100 * s.known) / s.possible)} %`,
     ]),
   });
   if (implex) {
-    blocks.push({ type: "paragraph", text: `Ahnenschwund: ${implex} Ahnen kommen mehrfach vor (Verwandtenehen).`, muted: true });
+    blocks.push({ type: "paragraph", text: T.implex(implex), muted: true });
   }
   return {
-    title: `Ahnenliste von ${personName(root)}`,
-    subtitle: [lifespanOf(root), "Nummerierung nach Kekulé (Vater 2n, Mutter 2n+1)", `${generations} Generationen`]
+    title: T.ancestorListOf(personName(root)),
+    subtitle: [lifespanOf(root), T.kekule, T.generations(generations)]
       .filter(Boolean)
       .join(" · "),
     blocks,
@@ -264,7 +354,8 @@ export function descendantEntries(model: GedcomModel, rootXref: string, generati
 export function descendantReport(model: GedcomModel, rootXref: string, o: ReportOptions = {}): ReportDoc {
   const generations = Math.min(Math.max(o.generations ?? 5, 1), 30);
   const root = model.individual(rootXref);
-  if (!root) return { title: "Nachkommenliste", blocks: [], footnotes: [] };
+  const T = texts();
+  if (!root) return { title: T.descendantList, blocks: [], footnotes: [] };
   const f = newFootnotes();
   const blocks: ReportBlock[] = [];
   const entries = descendantEntries(model, rootXref, generations);
@@ -286,15 +377,15 @@ export function descendantReport(model: GedcomModel, rootXref: string, o: Report
       const children = model.childrenIn(fam).map((c) => numberOf.get(c.xref!) ?? personName(c));
       const text = [
         sp ? personFacts(model, sp, o, f) : "",
-        parents.length ? `${sexOf(sp!) === "F" ? "Tochter" : sexOf(sp!) === "M" ? "Sohn" : "Kind"} von ${parents.join(" und ")}` : "",
-        children.length ? `Kinder: ${children.join(", ")}` : "",
+        parents.length ? T.childOf(childWord(sp!), parents) : "",
+        children.length ? T.childrenList(children.join(", ")) : "",
       ]
         .filter(Boolean)
         .join("; ");
       blocks.push({
         type: "entry",
-        label: marriageText(fam) || "∞",
-        title: sp ? personName(sp) : "(Partner unbekannt)",
+        label: marriageText(fam) || T.marriageSymbol,
+        title: sp ? personName(sp) : T.partnerUnknown,
         text: text || undefined,
         indent: e.generation - 1,
         muted: true,
@@ -303,15 +394,15 @@ export function descendantReport(model: GedcomModel, rootXref: string, o: Report
   }
   const perGen = new Map<number, number>();
   for (const e of entries) perGen.set(e.generation, (perGen.get(e.generation) ?? 0) + 1);
-  blocks.push({ type: "heading", level: 2, text: "Statistik" });
+  blocks.push({ type: "heading", level: 2, text: T.statistics });
   blocks.push({
     type: "table",
-    head: ["Generation", "Nachkommen"],
+    head: T.descendantTableHead,
     rows: [...perGen].map(([g, n]) => [String(g), String(n)]),
   });
   return {
-    title: `Nachkommenliste von ${personName(root)}`,
-    subtitle: [lifespanOf(root), "Nummerierung nach d'Aboville", `${generations} Generationen`].filter(Boolean).join(" · "),
+    title: T.descendantListOf(personName(root)),
+    subtitle: [lifespanOf(root), T.aboville, T.generations(generations)].filter(Boolean).join(" · "),
     blocks,
     footnotes: f.list,
   };
@@ -321,33 +412,34 @@ export function descendantReport(model: GedcomModel, rootXref: string, o: Report
 
 export function familyGroupReport(model: GedcomModel, famXref: string, o: ReportOptions = {}): ReportDoc {
   const fam = model.family(famXref);
-  if (!fam) return { title: "Familienblatt", blocks: [], footnotes: [] };
+  const T = texts();
+  if (!fam) return { title: T.familySheet, blocks: [], footnotes: [] };
   const f = newFootnotes();
   const blocks: ReportBlock[] = [];
   const husb = model.individual(childValue(fam, "HUSB"));
   const wife = model.individual(childValue(fam, "WIFE"));
   for (const [role, p] of [
-    ["Ehemann", husb],
-    ["Ehefrau", wife],
+    [T.husband, husb],
+    [T.wife, wife],
   ] as const) {
     blocks.push({ type: "heading", level: 2, text: role });
     if (!p) {
-      blocks.push({ type: "paragraph", text: "unbekannt", muted: true });
+      blocks.push({ type: "paragraph", text: T.unknown, muted: true });
       continue;
     }
     blocks.push({ type: "entry", title: personName(p), text: personFacts(model, p, o, f) || undefined, notes: o.notes ? notesOf(p, model) : undefined });
     const { father, mother } = fatherMother(model, p);
-    if (father) blocks.push({ type: "entry", label: "Vater", title: personName(father), text: lifespanOf(father) || undefined, indent: 1, muted: true });
-    if (mother) blocks.push({ type: "entry", label: "Mutter", title: personName(mother), text: lifespanOf(mother) || undefined, indent: 1, muted: true });
+    if (father) blocks.push({ type: "entry", label: T.father, title: personName(father), text: lifespanOf(father) || undefined, indent: 1, muted: true });
+    if (mother) blocks.push({ type: "entry", label: T.mother, title: personName(mother), text: lifespanOf(mother) || undefined, indent: 1, muted: true });
   }
   const marriage = marriageText(fam);
   const famCites = o.sources
     ? citationsOf(model, child(fam, "MARR") ?? fam).map((c) => `[${footnote(f, [c.sourceTitle, c.page].filter(Boolean).join(", "))}]`).join("")
     : "";
-  if (marriage) blocks.push({ type: "paragraph", text: `Heirat: ${marriage.replace(/^∞ /, "")}${famCites ? ` ${famCites}` : ""}` });
+  if (marriage) blocks.push({ type: "paragraph", text: `${T.marriage(marriageText(fam, false))}${famCites ? ` ${famCites}` : ""}` });
 
   const children = model.childrenIn(fam);
-  blocks.push({ type: "heading", level: 2, text: `Kinder (${children.length})` });
+  blocks.push({ type: "heading", level: 2, text: T.childrenHeading(children.length) });
   children.forEach((c, i) => {
     const spouses = model
       .familiesAsSpouse(c)
@@ -358,20 +450,20 @@ export function familyGroupReport(model: GedcomModel, famXref: string, o: Report
       type: "entry",
       label: `${i + 1}.`,
       title: personName(c),
-      text: [personFacts(model, c, o, f), spouses.length ? `∞ ${spouses.join(", ")}` : ""].filter(Boolean).join("; ") || undefined,
+      text: [personFacts(model, c, o, f), spouses.length ? `${T.marriageSymbol} ${spouses.join(", ")}` : ""].filter(Boolean).join("; ") || undefined,
       notes: o.notes ? notesOf(c, model) : undefined,
     });
   });
   if (o.notes) {
     const famNotes = notesOf(fam, model);
     if (famNotes.length) {
-      blocks.push({ type: "heading", level: 2, text: "Notizen" });
+      blocks.push({ type: "heading", level: 2, text: T.notes });
       for (const n of famNotes) blocks.push({ type: "paragraph", text: n });
     }
   }
   const names = [husb, wife].filter(Boolean).map((p) => personName(p!));
   return {
-    title: `Familienblatt ${names.join(" und ") || famXref}`,
+    title: T.familySheetOf(names, famXref),
     subtitle: marriage || undefined,
     blocks,
     footnotes: f.list,
@@ -386,6 +478,7 @@ export function familyGroupReport(model: GedcomModel, famXref: string, o: Report
  */
 export function personListReport(model: GedcomModel, xrefs: Iterable<string>, o: ReportOptions & { title?: string } = {}): ReportDoc {
   const f = newFootnotes();
+  const T = texts();
   const people = [...xrefs]
     .map((x) => model.individual(x))
     .filter((p): p is GedcomNode => !!p)
@@ -406,18 +499,17 @@ export function personListReport(model: GedcomModel, xrefs: Iterable<string>, o:
     }
     const { father, mother } = fatherMother(model, p);
     const parents = [father, mother].filter(Boolean).map((x) => personName(x!));
-    const sex = sexOf(p);
     const text = [
       personFacts(model, p, o, f),
-      parents.length ? `${sex === "F" ? "Tochter" : sex === "M" ? "Sohn" : "Kind"} von ${parents.join(" und ")}` : "",
+      parents.length ? T.childOf(childWord(p), parents) : "",
     ]
       .filter(Boolean)
       .join("; ");
     blocks.push({ type: "entry", title: n.full, text: text || undefined, notes: o.notes ? notesOf(p, model) : undefined });
   }
   return {
-    title: o.title ?? "Personenliste",
-    subtitle: `${people.length} ${people.length === 1 ? "Person" : "Personen"}`,
+    title: o.title ?? T.personList,
+    subtitle: T.persons(people.length),
     blocks,
     footnotes: f.list,
   };

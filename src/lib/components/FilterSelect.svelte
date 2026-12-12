@@ -5,10 +5,11 @@
    */
   import { filters } from "../filters.svelte";
   import FilterDialog from "./FilterDialog.svelte";
+  import { i18n } from "../i18n.svelte";
 
   let {
     value = $bindable(null),
-    allLabel = "Alle Personen",
+    allLabel = i18n.t.filterSelect.allPersons,
     editable = true,
   }: { value?: string | null; allLabel?: string; editable?: boolean } = $props();
 
@@ -18,14 +19,14 @@
 <span class="filter-select">
   <select
     value={value ?? ""}
-    title="Gespeicherter Personenfilter"
+    title={i18n.t.filterSelect.title}
     onchange={(e) => (value = e.currentTarget.value || null)}
   >
     <option value="">{allLabel}</option>
-    {#each filters.saved as f (f.id)}<option value={f.id}>Filter: {f.name}</option>{/each}
+    {#each filters.saved as f (f.id)}<option value={f.id}>{i18n.t.filterSelect.option(f.name)}</option>{/each}
   </select>
   {#if editable}
-    <button title="Filter anlegen oder bearbeiten" onclick={() => (editing = value)}>Filter…</button>
+    <button title={i18n.t.filterSelect.editTitle} onclick={() => (editing = value)}>{i18n.t.filterSelect.edit}</button>
   {/if}
 </span>
 

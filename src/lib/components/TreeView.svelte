@@ -8,6 +8,7 @@
   import { lifespanOf, nameOf, sexOf, parentsHeadings } from "@stemmly/gedcom-core";
   import { CARD_H, CARD_W, layoutTree } from "../tree-layout";
   import { truncate } from "../util";
+  import { i18n } from "../i18n.svelte";
 
   let svgEl: SVGSVGElement;
   /** SVG für den Druckdialog (svgEl selbst bleibt bewusst nicht reaktiv). */
@@ -52,20 +53,20 @@
 <div class="tree">
   <div class="view-toolbar">
     <span class="group">
-      Vorfahren
+      {i18n.t.treeView.ancestors}
       <button onclick={() => (upDepth = Math.max(1, upDepth - 1))}>−</button>
       {upDepth}
       <button onclick={() => (upDepth = Math.min(10, upDepth + 1))}>+</button>
     </span>
     <span class="group">
-      Nachkommen
+      {i18n.t.treeView.descendants}
       <button onclick={() => (downDepth = Math.max(0, downDepth - 1))}>−</button>
       {downDepth}
       <button onclick={() => (downDepth = Math.min(10, downDepth + 1))}>+</button>
     </span>
-    <button onclick={center}>Zentrieren</button>
-    <button onclick={() => svgEl && downloadSvg(svgEl, "stammbaum.svg")}>SVG exportieren</button>
-    <button onclick={() => (printSvg = svgEl)}>Drucken / PDF…</button>
+    <button onclick={center}>{i18n.t.treeView.center}</button>
+    <button onclick={() => svgEl && downloadSvg(svgEl, `${i18n.t.treeView.fileName}.svg`)}>{i18n.t.common.exportSvg}</button>
+    <button onclick={() => (printSvg = svgEl)}>{i18n.t.common.printPdf}</button>
   </div>
 
   <svg bind:this={svgEl}>
@@ -101,7 +102,7 @@
                 }}
                 onkeydown={(e) => e.key === "Enter" && (app.focusXref = card.person.xref!)}
               >
-                <title>Weitere Vorfahren anzeigen</title>
+                <title>{i18n.t.treeView.moreAncestors}</title>
                 <circle cx={CARD_W / 2} cy="0" r="9" />
                 <text x={CARD_W / 2} y="4">+</text>
               </g>
@@ -120,7 +121,7 @@
                 }}
                 onkeydown={(e) => e.key === "Enter" && app.cycleParentFamily(card.person.xref!)}
               >
-                <title>{card.parentFamilies} Elternfamilien – gezeigt: {pf ? parentsHeadings()[pf.pedi] : ""}. Klicken zum Wechseln.</title>
+                <title>{i18n.t.treeView.parentFamilies(card.parentFamilies, pf ? parentsHeadings()[pf.pedi] : "")}</title>
                 <circle cx={CARD_W - 12} cy="0" r="9" />
                 <text x={CARD_W - 12} y="4">⇄</text>
               </g>
@@ -137,7 +138,7 @@
                 }}
                 onkeydown={(e) => e.key === "Enter" && (app.focusXref = card.person.xref!)}
               >
-                <title>Weitere Nachkommen anzeigen</title>
+                <title>{i18n.t.treeView.moreDescendants}</title>
                 <circle cx={CARD_W / 2} cy={CARD_H} r="9" />
                 <text x={CARD_W / 2} y={CARD_H + 4}>+</text>
               </g>
@@ -152,8 +153,8 @@
 {#if printSvg}
   <PrintDialog
     svg={printSvg}
-    defaultTitle={`Stammbaum von ${app.focusPerson() ? nameOf(app.focusPerson()!).full : ""}`}
-    fileName="stammbaum"
+    defaultTitle={i18n.t.treeView.printTitle(app.focusPerson() ? nameOf(app.focusPerson()!).full : "")}
+    fileName={i18n.t.treeView.fileName}
     onclose={() => (printSvg = null)}
   />
 {/if}

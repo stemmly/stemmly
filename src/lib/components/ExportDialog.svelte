@@ -5,6 +5,10 @@
   import { filters } from "../filters.svelte";
   import FilterSelect from "./FilterSelect.svelte";
   import { message, saveTextFile } from "../platform";
+  import { i18n } from "../i18n.svelte";
+
+  const t = i18n.t.exportDialog;
+  const tc = i18n.t.dialogsCommon;
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -33,12 +37,12 @@
     busy = true;
     try {
       const source = subset ? new GedcomModel(parseGedcom(subsetGedcom(app.model, subset).text)) : app.model;
-      const base = (app.fileName || "stammbaum").replace(/\.ged$/i, "");
-      const r = exportWebsite(source, { title: `Stammbaum ${base}`, notes: !removeNotes, sources: !removeSources, livingSet });
+      const base = (app.fileName || tc.defaultFileBase).replace(/\.ged$/i, "");
+      const r = exportWebsite(source, { title: t.websiteTitle(base), notes: !removeNotes, sources: !removeSources, livingSet });
       await saveTextFile(`${base}.html`, r.html, "text/html");
       onclose();
     } catch (e) {
-      await message(`Export fehlgeschlagen: ${e instanceof Error ? e.message : String(e)}`);
+      await message(t.failed(e instanceof Error ? e.message : String(e)));
     } finally {
       busy = false;
     }
@@ -52,12 +56,12 @@
       // ganzen Baum bestimmen (dort sind alle Verwandten für die Abschätzung)
       const source = subset ? new GedcomModel(parseGedcom(subsetGedcom(app.model, subset).text)) : app.model;
       const r = privatize(source, { living, removeNotes, removeMedia, removeSources, nowYear, livingSet });
-      const base = (app.fileName || "stammbaum").replace(/\.ged$/i, "");
-      const suffix = subset ? "-teilbaum" : living === "keep" && !removeNotes && !removeMedia && !removeSources ? "-kopie" : "-weitergabe";
+      const base = (app.fileName || tc.defaultFileBase).replace(/\.ged$/i, "");
+      const suffix = subset ? t.suffixSubset : living === "keep" && !removeNotes && !removeMedia && !removeSources ? t.suffixCopy : t.suffixShare;
       await saveTextFile(`${base}${suffix}.ged`, r.text, "text/plain");
       onclose();
     } catch (e) {
-      await message(`Export fehlgeschlagen: ${e instanceof Error ? e.message : String(e)}`);
+      await message(t.failed(e instanceof Error ? e.message : String(e)));
     } finally {
       busy = false;
     }
@@ -70,29 +74,27 @@
   onkeydown={(e) => e.key === "Escape" && onclose()}
   role="presentation"
 >
-  <div class="dialog" role="dialog" aria-label="GEDCOM exportieren">
-    <h3>GEDCOM exportieren</h3>
+  <div class="dialog" role="dialog" aria-label={t.title}>
+    <h3>{t.title}</h3>
     <p class="muted">
-      Erstellt eine Kopie zum Weitergeben (z. B. an Verwandte oder andere Programme). Die geöffnete
-      Datei bleibt unverändert.
+      {t.intro}
     </p>
 
     <fieldset>
-      <legend>Personen</legend>
-      <FilterSelect bind:value={filterId} allLabel="Alle Personen" />
+      <legend>{t.people}</legend>
+      <FilterSelect bind:value={filterId} allLabel={t.allPeople} />
       {#if subset}
         <p class="muted small">
-          Teilbaum mit {subset.size} von {app.model?.individuals.size ?? 0} Personen; Familien, Quellen und Notizen
-          ohne Bezug zu diesen Personen entfallen.
+          {t.subsetInfo(subset.size, app.model?.individuals.size ?? 0)}
         </p>
       {/if}
     </fieldset>
 
     <fieldset>
       <legend>
-        Lebende Personen
+        {tc.livingPeople}
         <button class="link" onclick={() => (showList = !showList)}>
-          {livingSet.size} erkannt {showList ? "▲" : "▼"}
+          {t.detected(livingSet.size)} {showList ? "▲" : "▼"}
         </button>
       </legend>
       {#if showList}
@@ -103,32 +105,31 @@
         </ul>
       {/if}
       <p class="muted small">
-        Als lebend gilt, wer keinen Tod/kein Begräbnis hat und nach {nowYear - 100} geboren ist bzw.
-        sein könnte (abgeschätzt über Eltern, Kinder, Partner und Heirat).
+        {t.livingRule(nowYear - 100)}
       </p>
-      <label><input type="radio" bind:group={living} value="anonymize" /> anonymisieren — Name „Lebende Person“ + Nachname, keine Daten, Beziehungen bleiben (empfohlen)</label>
-      <label><input type="radio" bind:group={living} value="remove" /> ganz entfernen</label>
-      <label><input type="radio" bind:group={living} value="keep" /> unverändert lassen</label>
+      <label><input type="radio" bind:group={living} value="anonymize" /> {t.livingAnonymize}</label>
+      <label><input type="radio" bind:group={living} value="remove" /> {t.livingRemove}</label>
+      <label><input type="radio" bind:group={living} value="keep" /> {t.livingKeep}</label>
     </fieldset>
 
     <fieldset>
-      <legend>Außerdem entfernen</legend>
-      <label><input type="checkbox" bind:checked={removeNotes} /> Notizen</label>
-      <label><input type="checkbox" bind:checked={removeMedia} /> Foto-Verweise</label>
-      <label><input type="checkbox" bind:checked={removeSources} /> Quellen</label>
+      <legend>{t.alsoRemove}</legend>
+      <label><input type="checkbox" bind:checked={removeNotes} /> {i18n.t.common.notes}</label>
+      <label><input type="checkbox" bind:checked={removeMedia} /> {t.photoLinks}</label>
+      <label><input type="checkbox" bind:checked={removeSources} /> {tc.sources}</label>
     </fieldset>
 
     <div class="buttons">
       <button
         onclick={exportWebsiteFile}
         disabled={busy}
-        title="Eine HTML-Datei mit Namensindex und Suche zum Weitergeben oder Hochladen — immer ohne lebende Personen"
+        title={t.websiteHint}
       >
-        Als Website (HTML)…
+        {t.website}
       </button>
       <span class="spacer"></span>
-      <button onclick={onclose} disabled={busy}>Abbrechen</button>
-      <button class="primary" onclick={exportFile} disabled={busy}>Exportieren…</button>
+      <button onclick={onclose} disabled={busy}>{i18n.t.common.cancel}</button>
+      <button class="primary" onclick={exportFile} disabled={busy}>{t.export}</button>
     </div>
   </div>
 </div>

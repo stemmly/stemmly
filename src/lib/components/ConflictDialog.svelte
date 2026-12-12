@@ -6,14 +6,17 @@
    */
   import { nameOf, type GedcomModel, type MergeSide, type RecordChange, type RecordConflict } from "@stemmly/gedcom-core";
   import type { PendingConflict } from "../state.svelte";
+  import { i18n } from "../i18n.svelte";
 
   let { pending }: { pending: PendingConflict } = $props();
 
   // svelte-ignore state_referenced_locally -- Startwert: eigene Fassung
   let choices = $state<Record<string, MergeSide>>(Object.fromEntries(pending.conflicts.map((c) => [c.key, "mine"])));
 
-  const KIND: Record<string, string> = { INDI: "Person", FAM: "Familie", SOUR: "Quelle", REPO: "Archiv", NOTE: "Notiz", OBJE: "Medium", HEAD: "Dateikopf" };
-  const CHANGE: Record<RecordChange, string> = { unchanged: "unverändert", changed: "geändert", added: "neu angelegt", deleted: "gelöscht" };
+  // Der Dialog liegt außerhalb des Sprach-Neuaufbaus in App.svelte → reaktiv lesen
+  const tx = $derived(i18n.t.conflictDialog);
+  const KIND: Record<string, string> = $derived(tx.kinds);
+  const CHANGE: Record<RecordChange, string> = $derived(tx.changes);
 
   function labelIn(m: GedcomModel, c: RecordConflict): string | undefined {
     if (c.tag === "INDI") {
@@ -50,19 +53,16 @@
 </script>
 
 <div class="backdrop" role="presentation">
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Speicherkonflikt">
-    <h2>Gleichzeitig geändert</h2>
+  <div class="dialog" role="dialog" aria-modal="true" aria-label={tx.ariaLabel}>
+    <h2>{tx.title}</h2>
     <p class="hint">
-      Seit du den Baum geöffnet hast, hat jemand anderes gespeichert.
-      {pending.fromTheirs + pending.fromMine > 0
-        ? `${pending.fromTheirs} fremde und ${pending.fromMine} eigene Änderung(en) an verschiedenen Datensätzen werden automatisch zusammengeführt.`
-        : ""}
-      Bei {pending.conflicts.length === 1 ? "einem Datensatz" : `${pending.conflicts.length} Datensätzen`} habt ihr beide etwas
-      geändert — bitte wähle jeweils eine Fassung.
+      {tx.intro}
+      {pending.fromTheirs + pending.fromMine > 0 ? tx.autoMerged(pending.fromTheirs, pending.fromMine) : ""}
+      {tx.choose(pending.conflicts.length)}
     </p>
     <div class="bulk">
-      <button onclick={() => setAll("mine")}>Überall meine Fassung</button>
-      <button onclick={() => setAll("theirs")}>Überall die fremde Fassung</button>
+      <button onclick={() => setAll("mine")}>{tx.allMine}</button>
+      <button onclick={() => setAll("theirs")}>{tx.allTheirs}</button>
     </div>
     <ul>
       {#each pending.conflicts as c (c.key)}
@@ -76,12 +76,12 @@
           <div class="sides">
             <label class:chosen={choices[c.key] === "mine"}>
               <input type="radio" name={c.key} value="mine" bind:group={choices[c.key]} />
-              Meine Fassung <span class="muted">({CHANGE[c.mine]})</span>
+              {tx.mine} <span class="muted">({CHANGE[c.mine]})</span>
               {#if onlyMine.length}<pre>{onlyMine.slice(0, 8).join("\n")}{onlyMine.length > 8 ? "\n…" : ""}</pre>{/if}
             </label>
             <label class:chosen={choices[c.key] === "theirs"}>
               <input type="radio" name={c.key} value="theirs" bind:group={choices[c.key]} />
-              Fremde Fassung <span class="muted">({CHANGE[c.theirs]})</span>
+              {tx.theirs} <span class="muted">({CHANGE[c.theirs]})</span>
               {#if onlyTheirs.length}<pre>{onlyTheirs.slice(0, 8).join("\n")}{onlyTheirs.length > 8 ? "\n…" : ""}</pre>{/if}
             </label>
           </div>
@@ -89,12 +89,11 @@
       {/each}
     </ul>
     <p class="hint">
-      Hängen Änderungen zusammen (z. B. ein neues Kind und seine Familie), wähle für beide dieselbe Seite.
-      Fehler in der Verknüpfung zeigt danach „Prüfen → Integrität“.
+      {tx.hint}
     </p>
     <div class="buttons">
-      <button onclick={() => pending.resolve(null)}>Abbrechen</button>
-      <button class="primary" onclick={() => pending.resolve($state.snapshot(choices))}>Zusammenführen und speichern</button>
+      <button onclick={() => pending.resolve(null)}>{i18n.t.common.cancel}</button>
+      <button class="primary" onclick={() => pending.resolve($state.snapshot(choices))}>{tx.mergeAndSave}</button>
     </div>
   </div>
 </div>

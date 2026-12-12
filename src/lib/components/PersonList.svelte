@@ -8,6 +8,7 @@
   import { tags } from "../tags.svelte";
   import { dateSortKey } from "@stemmly/gedcom-core";
   import { normalize } from "../util";
+  import { i18n } from "../i18n.svelte";
 
   interface Row {
     xref: string;
@@ -80,17 +81,17 @@
 
 <div class="list">
   <div class="bar">
-    <input type="search" placeholder="Filtern…" bind:value={filter} />
+    <input type="search" placeholder={i18n.t.common.filterPlaceholder} bind:value={filter} />
     <FilterSelect bind:value={filters.activeId} />
-    <span class="muted">{visible.length} von {rows.length} Personen</span>
+    <span class="muted">{i18n.t.personList.countOf(visible.length, rows.length)}</span>
     <span class="prefs">
-      <label title="Rufname (_RUFNAME) in Namen unterstreichen">
+      <label title={i18n.t.personList.callNameTitle}>
         <input type="checkbox" checked={prefs.value.highlightCallName} onchange={(e) => prefs.set("highlightCallName", e.currentTarget.checked)} />
-        Rufname unterstreichen
+        {i18n.t.personList.callName}
       </label>
-      <label title="„von Goethe“ unter G einsortieren statt unter V">
+      <label title={i18n.t.personList.ignorePrefixTitle}>
         <input type="checkbox" checked={prefs.value.sortIgnorePrefix} onchange={(e) => prefs.set("sortIgnorePrefix", e.currentTarget.checked)} />
-        „von“, „van“ … beim Sortieren übergehen
+        {i18n.t.personList.ignorePrefix}
       </label>
     </span>
   </div>
@@ -98,9 +99,9 @@
     <table>
       <thead>
         <tr>
-          <th><button onclick={() => sort("name")}>Name{arrow("name")}</button></th>
-          <th><button onclick={() => sort("birth")}>Geburt{arrow("birth")}</button></th>
-          <th><button onclick={() => sort("death")}>Tod{arrow("death")}</button></th>
+          <th><button onclick={() => sort("name")}>{i18n.t.common.name}{arrow("name")}</button></th>
+          <th><button onclick={() => sort("birth")}>{i18n.t.personList.birth}{arrow("birth")}</button></th>
+          <th><button onclick={() => sort("death")}>{i18n.t.personList.death}{arrow("death")}</button></th>
         </tr>
       </thead>
       <tbody>

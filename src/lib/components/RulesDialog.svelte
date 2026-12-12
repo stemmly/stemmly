@@ -6,13 +6,15 @@
    */
   import {
     DEFAULT_LIMITS,
-    LIMIT_LABELS_DE,
+    limitLabels,
+    ruleLabel,
     PLAUSIBILITY_RULES,
     effectiveLimits,
     ruleEnabled,
     type PlausibilityLimits,
   } from "@stemmly/gedcom-core";
   import { treeSettings } from "../settings.svelte";
+  import { i18n } from "../i18n.svelte";
 
   let { onClose }: { onClose: () => void } = $props();
 
@@ -43,7 +45,7 @@
     const value = Number(raw.replace(",", "."));
     const next = { ...settings.limits };
     if (raw.trim() === "" || value === DEFAULT_LIMITS[key]) delete next[key];
-    else if (Number.isFinite(value) && value >= 0 && value <= LIMIT_LABELS_DE[key].max) next[key] = value;
+    else if (Number.isFinite(value) && value >= 0 && value <= limitLabels()[key].max) next[key] = value;
     else return; // ungültig: Eingabe wird beim nächsten Rendern zurückgesetzt
     save({ limits: next });
   }
@@ -55,19 +57,19 @@
 
 {#snippet limitInput(key: keyof PlausibilityLimits)}
   <label class="limit">
-    <span>{LIMIT_LABELS_DE[key].label}</span>
+    <span>{limitLabels()[key].label}</span>
     <input
       type="number"
       min="0"
-      max={LIMIT_LABELS_DE[key].max}
+      max={limitLabels()[key].max}
       step="1"
       value={limits[key]}
       class:changed={limits[key] !== DEFAULT_LIMITS[key]}
       onchange={(e) => setLimit(key, e.currentTarget.value)}
-      aria-label={LIMIT_LABELS_DE[key].label}
+      aria-label={limitLabels()[key].label}
     />
-    <span class="unit">{LIMIT_LABELS_DE[key].unit}</span>
-    {#if limits[key] !== DEFAULT_LIMITS[key]}<span class="default">Standard {DEFAULT_LIMITS[key]}</span>{/if}
+    <span class="unit">{limitLabels()[key].unit}</span>
+    {#if limits[key] !== DEFAULT_LIMITS[key]}<span class="default">{i18n.t.rulesDialog.defaultValue(DEFAULT_LIMITS[key])}</span>{/if}
   </label>
 {/snippet}
 
@@ -77,18 +79,13 @@
   onkeydown={(e) => e.key === "Escape" && onClose()}
   role="presentation"
 >
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Prüfregeln">
+  <div class="dialog" role="dialog" aria-modal="true" aria-label={i18n.t.rulesDialog.title}>
     <div class="head">
-      <h2>Prüfregeln</h2>
-      {#if customized}<button onclick={reset}>Standard wiederherstellen</button>{/if}
-      <button class="close" onclick={onClose} title="Schließen">×</button>
+      <h2>{i18n.t.rulesDialog.title}</h2>
+      {#if customized}<button onclick={reset}>{i18n.t.rulesDialog.reset}</button>{/if}
+      <button class="close" onclick={onClose} title={i18n.t.common.close}>×</button>
     </div>
-    <p class="hint">
-      {treeSettings.shared
-        ? "Änderungen gelten für alle, die diesen Baum bearbeiten."
-        : "Änderungen gelten für diesen Baum."}
-      Ungenaue Daten lösen nur dann einen Befund aus, wenn der Widerspruch sicher ist.
-    </p>
+    <p class="hint">{i18n.t.rulesDialog.hint(treeSettings.shared)}</p>
 
     <div class="general">
       {#each generalLimits as key (key)}{@render limitInput(key)}{/each}
@@ -101,8 +98,8 @@
         <li class:off={!on}>
           <label class="rule">
             <input type="checkbox" checked={on} onchange={(e) => setEnabled(code, e.currentTarget.checked)} />
-            <span class="badge {rule.severity}">{rule.severity === "error" ? "Fehler" : "Hinweis"}</span>
-            {rule.label}
+            <span class="badge {rule.severity}">{rule.severity === "error" ? i18n.t.researchView.severityError : i18n.t.researchView.severityWarning}</span>
+            {ruleLabel(code)}
           </label>
           {#if rule.limits && on}
             <div class="limits">

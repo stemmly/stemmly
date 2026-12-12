@@ -6,6 +6,7 @@
   import { app } from "../state.svelte";
   import { lifespanOf, nameOf, relationship, sexOf, type GedcomNode, type StepKind } from "@stemmly/gedcom-core";
   import PersonPicker from "./PersonPicker.svelte";
+  import { i18n } from "../i18n.svelte";
 
   let picking = $state<"A" | "B" | null>(null);
 
@@ -17,7 +18,7 @@
   const b = $derived(app.model?.individual(app.relationB ?? undefined));
   const rel = $derived(app.model && a && b ? relationship(app.model, a.xref!, b.xref!) : null);
 
-  const STEP: Record<StepKind, string> = { parent: "Elternteil", child: "Kind", spouse: "Partner" };
+  const STEP: Record<StepKind, string> = i18n.t.relationView.steps;
 
   function person(x: string): GedcomNode {
     return app.model!.individual(x)!;
@@ -74,44 +75,46 @@
 <div class="relation">
   <div class="pickers">
     <div class="pick">
-      <span class="label">Person A</span>
+      <span class="label">{i18n.t.relationView.personA}</span>
       {#if a}{@render card(a.xref!, true)}{/if}
-      <button onclick={() => (picking = "A")}>ändern…</button>
+      <button onclick={() => (picking = "A")}>{i18n.t.common.change}</button>
     </div>
-    <button class="swap" onclick={swap} title="A und B tauschen" disabled={!b}>⇄</button>
+    <button class="swap" onclick={swap} title={i18n.t.relationView.swap} disabled={!b}>⇄</button>
     <div class="pick">
-      <span class="label">Person B</span>
+      <span class="label">{i18n.t.relationView.personB}</span>
       {#if b}
         {@render card(b.xref!, true)}
-        <button onclick={() => (picking = "B")}>ändern…</button>
+        <button onclick={() => (picking = "B")}>{i18n.t.common.change}</button>
       {:else}
-        <button class="primary" onclick={() => (picking = "B")}>Person wählen…</button>
+        <button class="primary" onclick={() => (picking = "B")}>{i18n.t.relationView.pickPerson}</button>
       {/if}
     </div>
   </div>
 
   {#if rel && a && b}
     <p class="result">
-      <strong>{nameOf(b).full}</strong> ist
+      <strong>{nameOf(b).full}</strong>
       {#if rel.kind === "path"}
-        über diese Kette mit {nameOf(a).full} verbunden:<br /><strong class="label-big">{rel.label}</strong>
+        {i18n.t.relationView.resultChain(nameOf(a).full)}<br /><strong class="label-big">{rel.label}</strong>
       {:else if rel.kind === "none" || rel.kind === "self"}
-        <strong class="label-big">{rel.label}</strong>
+        {i18n.t.relationView.resultIs} <strong class="label-big">{rel.label}</strong>
       {:else}
-        <strong class="label-big">{rel.label}</strong> von {nameOf(a).full}.
+        {i18n.t.relationView.resultBefore(nameOf(a).full)} <strong class="label-big">{rel.label}</strong>{i18n.t.relationView.resultAfter(nameOf(a).full)}
       {/if}
     </p>
     {#if rel.kind === "social"}
       <p class="muted">
-        Keine Blutsverwandtschaft – die Verbindung besteht über
-        {rel.pedigree === "adopted" ? "eine Adoption" : rel.pedigree === "foster" ? "ein Pflegeverhältnis" : "eine Siegelung"}.
+        {i18n.t.relationView.social(rel.pedigree)}
       </p>
     {/if}
     {#if rel.blood}
       <p class="muted">
-        Gemeinsame{rel.blood.ancestors.length > 1 ? " Vorfahren" : "r Vorfahr"}:
-        {rel.blood.ancestors.map((x) => nameOf(person(x)).full).join(" & ")}
-        · {rel.blood.up} Generation{rel.blood.up === 1 ? "" : "en"} über A, {rel.blood.down} über B
+        {i18n.t.relationView.commonAncestors(
+          rel.blood.ancestors.length,
+          rel.blood.ancestors.map((x) => nameOf(person(x)).full).join(" & "),
+          rel.blood.up,
+          rel.blood.down,
+        )}
       </p>
     {/if}
 
@@ -141,13 +144,13 @@
       </div>
     {/if}
   {:else if !b}
-    <p class="muted">Wähle Person B, um die Verwandtschaft zu {a ? nameOf(a).full : "Person A"} zu berechnen.</p>
+    <p class="muted">{i18n.t.relationView.pickHint(a ? nameOf(a).full : i18n.t.relationView.personA)}</p>
   {/if}
 </div>
 
 {#if picking}
   <PersonPicker
-    title={picking === "A" ? "Person A wählen" : "Person B wählen"}
+    title={picking === "A" ? i18n.t.relationView.pickA : i18n.t.relationView.pickB}
     allowCreate={false}
     onpick={(x) => {
       if (picking === "A") app.relationA = x;

@@ -4,6 +4,7 @@
  * svg2pdf werden erst bei Bedarf geladen.
  */
 import { exportableSvg } from "./svg-export";
+import { i18n } from "./i18n.svelte";
 
 export type Paper = "A4" | "A3" | "A2" | "A1" | "A0";
 export type Orientation = "auto" | "portrait" | "landscape";
@@ -88,7 +89,7 @@ export async function svgToPdf(source: SVGSVGElement, o: PdfOptions): Promise<Ui
     const th = pageH - 2 * MARGIN;
 
     const doc = new jsPDF({ unit: "mm", format: [pageW, pageH], orientation: pageW > pageH ? "landscape" : "portrait" });
-    doc.setProperties({ title: o.title ?? "Stammbaum", creator: "Stemmly" });
+    doc.setProperties({ title: o.title ?? i18n.t.pdfExport.defaultTitle, creator: "Stemmly" });
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
@@ -124,7 +125,7 @@ export async function svgToPdf(source: SVGSVGElement, o: PdfOptions): Promise<Ui
           doc.setFontSize(7);
           doc.setTextColor(120);
           doc.text(
-            `Teil ${String.fromCharCode(65 + r)}${c + 1} (Zeile ${r + 1}/${rows}, Spalte ${c + 1}/${cols})`,
+            i18n.t.pdfExport.tile(`${String.fromCharCode(65 + r)}${c + 1}`, r + 1, rows, c + 1, cols),
             MARGIN,
             pageH - MARGIN / 2,
           );

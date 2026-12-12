@@ -7,10 +7,42 @@
  * vorgruppiert; nur innerhalb einer Gruppe wird paarweise bewertet.
  */
 
+import { localized } from "./i18n";
 import { childValue, type GedcomNode } from "./parser";
 import { nameOf, sexOf, type GedcomModel, type Sex } from "./model";
 import { namesOf } from "./names";
 import { birthRange, deathRange, type DateRange } from "./lifedates";
+
+const REASONS_DE = {
+  sameGiven: "gleicher Vorname",
+  firstGivenOnly: "nur erster Vorname gleich",
+  similarGiven: "ähnlicher Vorname",
+  sameSurname: "gleicher Nachname",
+  similarSurname: "ähnlicher Nachname",
+  birthMatches: "Geburt passt",
+  birthApart: (years: number) => `Geburt ${years} Jahr(e) auseinander`,
+  deathMatches: "Tod passt",
+  sameBirthPlace: "gleicher Geburtsort",
+  sameParents: "gleiche Eltern",
+  sameParent: "gleicher Elternteil",
+  spouseSameGiven: "Partner mit gleichem Vornamen",
+  siblings: "Geschwister",
+};
+const REASONS_EN: typeof REASONS_DE = {
+  sameGiven: "same given name",
+  firstGivenOnly: "only first given name matches",
+  similarGiven: "similar given name",
+  sameSurname: "same surname",
+  similarSurname: "similar surname",
+  birthMatches: "birth matches",
+  birthApart: (years) => `births ${years} ${years === 1 ? "year" : "years"} apart`,
+  deathMatches: "death matches",
+  sameBirthPlace: "same birthplace",
+  sameParents: "same parents",
+  sameParent: "one parent in common",
+  spouseSameGiven: "partner with the same given name",
+  siblings: "siblings",
+};
 
 // --- Kölner Phonetik --------------------------------------------------------
 
@@ -56,6 +88,42 @@ export function colognePhonetic(word: string): string {
   let collapsed = "";
   for (const d of raw) if (d !== collapsed[collapsed.length - 1]) collapsed += d;
   return collapsed.length ? collapsed[0] + collapsed.slice(1).replace(/0/g, "") : "";
+}
+
+const SOUNDEX_CODES: Record<string, string> = {
+  b: "1", f: "1", p: "1", v: "1",
+  c: "2", g: "2", j: "2", k: "2", q: "2", s: "2", x: "2", z: "2",
+  d: "3", t: "3",
+  l: "4",
+  m: "5", n: "5",
+  r: "6",
+};
+
+/**
+ * Soundex (amerikanische Fassung) eines Worts, z. B. „Weber“ und „Weaver“ →
+ * „W160“. Ergänzt die Kölner Phonetik für englische Schreibweisen
+ * (ausgewanderte Zweige: Weber/Weaver, Schmidt/Smith, Müller/Miller).
+ */
+export function soundex(word: string): string {
+  const s = prepare(word);
+  if (!s) return "";
+  let out = s[0].toUpperCase();
+  let last = SOUNDEX_CODES[s[0]] ?? "";
+  for (let i = 1; i < s.length && out.length < 4; i++) {
+    const c = s[i];
+    const code = SOUNDEX_CODES[c] ?? "";
+    // h und w trennen gleiche Codes nicht, Vokale schon
+    if (code && code !== last) out += code;
+    if (c !== "h" && c !== "w") last = code;
+  }
+  return out.padEnd(4, "0");
+}
+
+/** Beide Lautcodes eines Worts (Kölner Phonetik und Soundex), für „klingt ähnlich“. */
+export function phoneticCodes(word: string): string[] {
+  const cologne = colognePhonetic(word);
+  const sx = soundex(word);
+  return [cologne && `K:${cologne}`, sx && `S:${sx}`].filter(Boolean) as string[];
 }
 
 /** Phonetik eines Namens aus mehreren Wörtern („Johann Georg“ → „06 474“). */
@@ -129,7 +197,8 @@ function profile(model: GedcomModel, node: GedcomNode): Profile {
     given: given.map((g) => normText(g)),
     givenCodes: given.map(colognePhonetic),
     surname: normText(n.surname),
-    surnameCodes: [...new Set(surnames.map((s) => phoneticName(s)).filter(Boolean))],
+    // Vorauswahl nach Kölner Phonetik und zusätzlich nach Soundex (Weber/Weaver)
+    surnameCodes: [...new Set(surnames.flatMap((s) => [phoneticName(s), soundex(s) && `S:${soundex(s)}`]).filter(Boolean))],
     sex: sexOf(node),
     birth: birthRange(node),
     death: deathRange(node),
@@ -162,23 +231,24 @@ function compare(p: Profile, q: Profile): { score: number; reasons: string[] } |
 
   let score = 0;
   const reasons: string[] = [];
+  const R = localized({ de: REASONS_DE, en: REASONS_EN });
 
   // Vornamen
   if (p.givenCodes.length && q.givenCodes.length) {
     if (p.givenCodes[0] !== q.givenCodes[0]) return null;
     if (p.given.join(" ") === q.given.join(" ")) {
       score += 40;
-      reasons.push("gleicher Vorname");
+      reasons.push(R.sameGiven);
     } else {
       const extra = p.givenCodes.slice(1).filter((c) => q.givenCodes.slice(1).includes(c)).length;
       const bothSeveral = p.givenCodes.length > 1 && q.givenCodes.length > 1;
       // „Johann Albert“ vs. „Johann Everhard“: nur der häufige erste Vorname stimmt
       if (bothSeveral && extra === 0) {
         score += 10;
-        reasons.push("nur erster Vorname gleich");
+        reasons.push(R.firstGivenOnly);
       } else {
         score += 30 + 5 * extra;
-        reasons.push("ähnlicher Vorname");
+        reasons.push(R.similarGiven);
       }
     }
   }
@@ -186,10 +256,10 @@ function compare(p: Profile, q: Profile): { score: number; reasons: string[] } |
   // Nachname (Gruppe ist schon phonetisch gleich)
   if (p.surname && p.surname === q.surname) {
     score += 15;
-    reasons.push("gleicher Nachname");
+    reasons.push(R.sameSurname);
   } else {
     score += 8;
-    reasons.push("ähnlicher Nachname");
+    reasons.push(R.similarSurname);
   }
 
   // Lebensdaten
@@ -197,10 +267,10 @@ function compare(p: Profile, q: Profile): { score: number; reasons: string[] } |
     const g = gap(p.birth, q.birth);
     if (g === 0) {
       score += 25;
-      reasons.push("Geburt passt");
+      reasons.push(R.birthMatches);
     } else if (g <= 2) {
       score += 15;
-      reasons.push(`Geburt ${Math.round(g) || 1} Jahr(e) auseinander`);
+      reasons.push(R.birthApart(Math.round(g) || 1));
     } else if (g > 10) return null;
     else if (g > 5) score -= 20;
   }
@@ -208,22 +278,22 @@ function compare(p: Profile, q: Profile): { score: number; reasons: string[] } |
     const g = gap(p.death, q.death);
     if (g === 0) {
       score += 15;
-      reasons.push("Tod passt");
+      reasons.push(R.deathMatches);
     } else if (g > 10) score -= 30;
   }
 
   if (p.birthPlace && p.birthPlace === q.birthPlace) {
     score += 10;
-    reasons.push("gleicher Geburtsort");
+    reasons.push(R.sameBirthPlace);
   }
   const sharedParents = p.parents.filter((x) => q.parents.includes(x)).length;
   if (sharedParents) {
     score += 10 * sharedParents;
-    reasons.push(sharedParents > 1 ? "gleiche Eltern" : "gleicher Elternteil");
+    reasons.push(sharedParents > 1 ? R.sameParents : R.sameParent);
   } else if (p.parents.length && q.parents.length) score -= 10;
   if (p.spouses.some((s) => q.spouses.includes(s))) {
     score += 10;
-    reasons.push("Partner mit gleichem Vornamen");
+    reasons.push(R.spouseSameGiven);
   }
   // Geschwister: nur bei exakt gleichem Vornamen denkbar (sonst verschiedene
   // Kinder); auch dann oft ein nach frühem Tod nachbenanntes Kind.
@@ -231,7 +301,7 @@ function compare(p: Profile, q: Profile): { score: number; reasons: string[] } |
     if (q.famc.has(f)) {
       if (p.given.join(" ") !== q.given.join(" ")) return null;
       score -= 25;
-      reasons.push("Geschwister");
+      reasons.push(R.siblings);
     }
   }
   return { score: Math.max(0, Math.min(100, score)), reasons };

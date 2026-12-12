@@ -9,7 +9,8 @@
  */
 
 import { childValue, type GedcomNode } from "./parser";
-import { nameOf, sexOf, type GedcomModel } from "./model";
+import { eventLabels, nameOf, sexOf, type GedcomModel } from "./model";
+import { localized } from "./i18n";
 import { APPROX_YEARS, birthRange, dateRange, deathRange, eventDate, type DateRange } from "./lifedates";
 
 export type Severity = "error" | "warning";
@@ -84,6 +85,27 @@ export const LIMIT_LABELS_DE: Record<keyof PlausibilityLimits, { label: string; 
   approxYears: { label: "Spielraum für „um/errechnet/geschätzt“", unit: "± Jahre", max: 50 },
 };
 
+export const LIMIT_LABELS_EN: Record<keyof PlausibilityLimits, { label: string; unit: string; max: number }> = {
+  motherMin: { label: "Mother at least", unit: "years", max: 30 },
+  motherMax: { label: "Mother at most", unit: "years", max: 70 },
+  fatherMin: { label: "Father at least", unit: "years", max: 30 },
+  fatherMax: { label: "Father at most", unit: "years", max: 100 },
+  maxAge: { label: "Highest age at death", unit: "years", max: 130 },
+  marriageMin: { label: "Marriage no earlier than age", unit: "", max: 30 },
+  marriageMax: { label: "Marriage no later than age", unit: "", max: 110 },
+  posthumous: { label: "Birth after the father's death up to", unit: "years", max: 2 },
+  spouseAgeGap: { label: "Age difference between partners up to", unit: "years", max: 80 },
+  maxMarriages: { label: "Marriages/partnerships at most", unit: "", max: 20 },
+  maxChildren: { label: "Children per family at most", unit: "", max: 40 },
+  burialDelayDays: { label: "Burial after death within", unit: "days", max: 3650 },
+  approxYears: { label: "Margin for “about/calculated/estimated”", unit: "± years", max: 50 },
+};
+
+/** Beschriftung der Grenzwerte in der aktuellen Sprache. */
+export function limitLabels(): Record<keyof PlausibilityLimits, { label: string; unit: string; max: number }> {
+  return localized({ de: LIMIT_LABELS_DE, en: LIMIT_LABELS_EN });
+}
+
 export interface PlausibilityRule {
   label: string;
   severity: Severity;
@@ -120,6 +142,40 @@ export const PLAUSIBILITY_RULES: Record<string, PlausibilityRule> = {
   siblingsTooClose: { label: "Geschwister weniger als 9 Monate auseinander", severity: "warning", enabled: true },
 };
 
+/** Englische Bezeichnungen der Regeln (deutsch: `PLAUSIBILITY_RULES[code].label`). */
+export const RULE_LABELS_EN: Record<string, string> = {
+  deathBeforeBirth: "Death before birth",
+  tooOld: "Very high age at death",
+  baptismBeforeBirth: "Baptism before birth",
+  deathBeforeBaptism: "Death before baptism",
+  burialBeforeBirth: "Burial before birth",
+  burialBeforeBaptism: "Burial before baptism",
+  burialBeforeDeath: "Burial before death",
+  burialLongAfterDeath: "Burial long after death",
+  futureEvent: "Event in the future",
+  marriageBeforeBirth: "Marriage before birth",
+  marriageTooYoung: "Very young at marriage",
+  marriageTooOld: "Very old at marriage",
+  marriageAfterDeath: "Marriage after death",
+  marriedOften: "Many marriages",
+  spouseAgeGap: "Large age difference between partners",
+  sameSurname: "Partners with the same surname",
+  husbandFemale: "Husband female / wife male",
+  tooManyChildren: "Very many children",
+  bornBeforeParent: "Born before a parent",
+  parentTooYoung: "Very young parent",
+  parentTooOld: "Very old parent",
+  bornAfterParentDeath: "Born after a parent's death",
+  bornBeforeMarriage: "Born before the parents' marriage",
+  siblingsTooClose: "Siblings less than 9 months apart",
+};
+
+/** Bezeichnung einer Regel in der aktuellen Sprache. */
+export function ruleLabel(code: string): string {
+  const de = PLAUSIBILITY_RULES[code]?.label ?? code;
+  return localized({ de, en: RULE_LABELS_EN[code] ?? de });
+}
+
 export interface PlausibilityOptions {
   limits?: Partial<PlausibilityLimits>;
   /** Regeln, die abweichend vom Standard ein- bzw. ausgeschaltet sind. */
@@ -142,7 +198,71 @@ export function ruleEnabled(code: string, enabled: Record<string, boolean> = {})
   return enabled[code] ?? PLAUSIBILITY_RULES[code]?.enabled ?? true;
 }
 
-const yearsText = (n: number) => (Math.round(n) === 1 ? "1 Jahr" : `${Math.round(n)} Jahre`);
+const yearsDe = (n: number) => (Math.round(n) === 1 ? "1 Jahr" : `${Math.round(n)} Jahre`);
+const yearsEn = (n: number) => (Math.round(n) === 1 ? "1 year" : `${Math.round(n)} years`);
+
+type ParentRole = "mother" | "father";
+
+const MESSAGES_DE = {
+  futureEvent: (event: string) => `Datum liegt in der Zukunft (${event}).`,
+  deathBeforeBirth: "Tod liegt vor der Geburt.",
+  tooOld: (years: number) => `Sterbealter mindestens ${yearsDe(years)}.`,
+  baptismBeforeBirth: "Taufe liegt vor der Geburt.",
+  deathBeforeBaptism: "Tod liegt vor der Taufe.",
+  burialBeforeBirth: "Bestattung liegt vor der Geburt.",
+  burialBeforeBaptism: "Bestattung liegt vor der Taufe.",
+  burialBeforeDeath: "Bestattung liegt vor dem Tod.",
+  burialLongAfterDeath: (days: number) => `Bestattung mindestens ${days} Tage nach dem Tod.`,
+  marriedOften: (count: number) => `${count} Ehen bzw. Partnerschaften erfasst.`,
+  marriageBeforeBirth: "Heirat liegt vor der Geburt.",
+  marriageTooYoung: (years: number) => `Bei der Heirat höchstens ${yearsDe(years)} alt.`,
+  marriageTooOld: (years: number) => `Bei der Heirat mindestens ${yearsDe(years)} alt.`,
+  marriageAfterDeath: "Heirat liegt nach dem Tod.",
+  husbandFemale: (fam: string) => `Als Ehemann in Familie ${fam} eingetragen, aber weiblich.`,
+  wifeMale: (fam: string) => `Als Ehefrau in Familie ${fam} eingetragen, aber männlich.`,
+  spouseAgeGap: (partner: string, years: number) => `Altersunterschied zu ${partner} mindestens ${yearsDe(years)}.`,
+  sameSurname: (partner: string) => `Gleicher Nachname wie Partnerin ${partner} (Ehename statt Geburtsname erfasst?).`,
+  tooManyChildren: (count: number, fam: string) => `${count} Kinder in Familie ${fam}.`,
+  bornBeforeParent: (parent: string) => `Vor dem Elternteil ${parent} geboren.`,
+  parentTooYoung: (role: ParentRole, parent: string, years: number) =>
+    `${ROLE_DE[role]} ${parent} war bei der Geburt höchstens ${yearsDe(years)} alt.`,
+  parentTooOld: (role: ParentRole, parent: string, years: number) =>
+    `${ROLE_DE[role]} ${parent} war bei der Geburt mindestens ${yearsDe(years)} alt.`,
+  bornAfterParentDeath: (role: ParentRole, parent: string) => `Nach dem Tod von ${ROLE_DE[role]} ${parent} geboren.`,
+  bornBeforeMarriage: "Vor der Heirat der Eltern geboren.",
+  siblingsTooClose: (months: number, sibling: string) => `Nur ${months} Monate nach Geschwister ${sibling} geboren.`,
+};
+
+const ROLE_DE: Record<ParentRole, string> = { mother: "Mutter", father: "Vater" };
+const ROLE_EN: Record<ParentRole, string> = { mother: "Mother", father: "Father" };
+
+const MESSAGES_EN: typeof MESSAGES_DE = {
+  futureEvent: (event) => `Date is in the future (${event}).`,
+  deathBeforeBirth: "Death is before birth.",
+  tooOld: (years) => `Age at death at least ${yearsEn(years)}.`,
+  baptismBeforeBirth: "Baptism is before birth.",
+  deathBeforeBaptism: "Death is before baptism.",
+  burialBeforeBirth: "Burial is before birth.",
+  burialBeforeBaptism: "Burial is before baptism.",
+  burialBeforeDeath: "Burial is before death.",
+  burialLongAfterDeath: (days) => `Burial at least ${days} days after death.`,
+  marriedOften: (count) => `${count} marriages or partnerships recorded.`,
+  marriageBeforeBirth: "Marriage is before birth.",
+  marriageTooYoung: (years) => `At most ${yearsEn(years)} old at marriage.`,
+  marriageTooOld: (years) => `At least ${yearsEn(years)} old at marriage.`,
+  marriageAfterDeath: "Marriage is after death.",
+  husbandFemale: (fam) => `Recorded as husband in family ${fam}, but female.`,
+  wifeMale: (fam) => `Recorded as wife in family ${fam}, but male.`,
+  spouseAgeGap: (partner, years) => `Age difference to ${partner} at least ${yearsEn(years)}.`,
+  sameSurname: (partner) => `Same surname as partner ${partner} (married name recorded instead of birth name?).`,
+  tooManyChildren: (count, fam) => `${count} children in family ${fam}.`,
+  bornBeforeParent: (parent) => `Born before parent ${parent}.`,
+  parentTooYoung: (role, parent, years) => `${ROLE_EN[role]} ${parent} was at most ${yearsEn(years)} old at the birth.`,
+  parentTooOld: (role, parent, years) => `${ROLE_EN[role]} ${parent} was at least ${yearsEn(years)} old at the birth.`,
+  bornAfterParentDeath: (role, parent) => `Born after the death of ${ROLE_EN[role].toLowerCase()} ${parent}.`,
+  bornBeforeMarriage: "Born before the parents' marriage.",
+  siblingsTooClose: (months, sibling) => `Born only ${months} months after sibling ${sibling}.`,
+};
 
 /** Sicher kleinstes/größtes Alter zwischen zwei Zeiträumen. */
 const ageMin = (from: DateRange, to: DateRange) => to.min - from.max;
@@ -158,6 +278,8 @@ const DATED_EVENTS = ["BIRT", "CHR", "BAPM", "DEAT", "BURI", "CREM", "MARR", "DI
 
 export function checkPlausibility(model: GedcomModel, opts: PlausibilityOptions = {}): PlausibilityIssue[] {
   const L = effectiveLimits(opts.limits);
+  const M = localized({ de: MESSAGES_DE, en: MESSAGES_EN });
+  const events = eventLabels() as Record<string, string>;
   const now = opts.now ?? nowAsYear();
   const issues: PlausibilityIssue[] = [];
   const add = (issue: Omit<PlausibilityIssue, "severity">) => {
@@ -176,7 +298,7 @@ export function checkPlausibility(model: GedcomModel, opts: PlausibilityOptions 
     for (const tag of DATED_EVENTS) {
       const r = range(node, tag);
       if (r && r.min > now) {
-        add({ xref, code: "futureEvent", message: `Datum liegt in der Zukunft (${tag === "MARR" ? "Heirat" : tag}).` });
+        add({ xref, code: "futureEvent", message: M.futureEvent(events[tag] ?? tag) });
         return;
       }
     }
@@ -193,36 +315,36 @@ export function checkPlausibility(model: GedcomModel, opts: PlausibilityOptions 
     const buri = range(indi, "BURI");
 
     if (birth && death && death.max <= birth.min) {
-      add({ xref, code: "deathBeforeBirth", message: "Tod liegt vor der Geburt." });
+      add({ xref, code: "deathBeforeBirth", message: M.deathBeforeBirth });
     } else if (birth && death && ageMin(birth, death) > L.maxAge) {
-      add({ xref, code: "tooOld", message: `Sterbealter mindestens ${yearsText(ageMin(birth, death))}.` });
+      add({ xref, code: "tooOld", message: M.tooOld(ageMin(birth, death)) });
     }
     if (realBirth && chr && chr.max <= realBirth.min) {
-      add({ xref, code: "baptismBeforeBirth", message: "Taufe liegt vor der Geburt." });
+      add({ xref, code: "baptismBeforeBirth", message: M.baptismBeforeBirth });
     }
     if (realDeath && chr && realDeath.max <= chr.min) {
-      add({ xref, code: "deathBeforeBaptism", message: "Tod liegt vor der Taufe." });
+      add({ xref, code: "deathBeforeBaptism", message: M.deathBeforeBaptism });
     }
     if (realBirth && buri && buri.max <= realBirth.min) {
-      add({ xref, code: "burialBeforeBirth", message: "Bestattung liegt vor der Geburt." });
+      add({ xref, code: "burialBeforeBirth", message: M.burialBeforeBirth });
     }
     if (chr && buri && buri.max <= chr.min) {
-      add({ xref, code: "burialBeforeBaptism", message: "Bestattung liegt vor der Taufe." });
+      add({ xref, code: "burialBeforeBaptism", message: M.burialBeforeBaptism });
     }
     if (realDeath && buri && buri.max <= realDeath.min) {
-      add({ xref, code: "burialBeforeDeath", message: "Bestattung liegt vor dem Tod." });
+      add({ xref, code: "burialBeforeDeath", message: M.burialBeforeDeath });
     } else if (realDeath && buri && ageMin(realDeath, buri) * 365 > L.burialDelayDays) {
       add({
         xref,
         code: "burialLongAfterDeath",
-        message: `Bestattung mindestens ${Math.round(ageMin(realDeath, buri) * 365)} Tage nach dem Tod.`,
+        message: M.burialLongAfterDeath(Math.round(ageMin(realDeath, buri) * 365)),
       });
     }
     future(indi, xref);
 
     const marriages = model.familiesAsSpouse(indi).length;
     if (marriages > L.maxMarriages) {
-      add({ xref, code: "marriedOften", message: `${marriages} Ehen bzw. Partnerschaften erfasst.` });
+      add({ xref, code: "marriedOften", message: M.marriedOften(marriages) });
     }
   }
 
@@ -240,23 +362,23 @@ export function checkPlausibility(model: GedcomModel, opts: PlausibilityOptions 
       const d = deathOf(sp);
       if (marr && b) {
         if (marr.max <= b.min) {
-          add({ xref: sp.xref!, code: "marriageBeforeBirth", message: "Heirat liegt vor der Geburt." });
+          add({ xref: sp.xref!, code: "marriageBeforeBirth", message: M.marriageBeforeBirth });
         } else if (ageMax(b, marr) < L.marriageMin) {
-          add({ xref: sp.xref!, code: "marriageTooYoung", message: `Bei der Heirat höchstens ${yearsText(ageMax(b, marr))} alt.` });
+          add({ xref: sp.xref!, code: "marriageTooYoung", message: M.marriageTooYoung(ageMax(b, marr)) });
         } else if (ageMin(b, marr) > L.marriageMax) {
-          add({ xref: sp.xref!, code: "marriageTooOld", message: `Bei der Heirat mindestens ${yearsText(ageMin(b, marr))} alt.` });
+          add({ xref: sp.xref!, code: "marriageTooOld", message: M.marriageTooOld(ageMin(b, marr)) });
         }
       }
       if (marr && d && d.max <= marr.min) {
-        add({ xref: sp.xref!, code: "marriageAfterDeath", message: "Heirat liegt nach dem Tod." });
+        add({ xref: sp.xref!, code: "marriageAfterDeath", message: M.marriageAfterDeath });
       }
     }
 
     if (husb && sexOf(husb) === "F") {
-      add({ xref: husb.xref!, code: "husbandFemale", message: `Als Ehemann in Familie ${fam.xref} eingetragen, aber weiblich.` });
+      add({ xref: husb.xref!, code: "husbandFemale", message: M.husbandFemale(fam.xref!) });
     }
     if (wife && sexOf(wife) === "M") {
-      add({ xref: wife.xref!, code: "husbandFemale", message: `Als Ehefrau in Familie ${fam.xref} eingetragen, aber männlich.` });
+      add({ xref: wife.xref!, code: "husbandFemale", message: M.wifeMale(fam.xref!) });
     }
 
     if (husb && wife) {
@@ -269,7 +391,7 @@ export function checkPlausibility(model: GedcomModel, opts: PlausibilityOptions 
             xref: husb.xref!,
             otherXref: wife.xref!,
             code: "spouseAgeGap",
-            message: `Altersunterschied zu ${name(wife)} mindestens ${yearsText(gap)}.`,
+            message: M.spouseAgeGap(name(wife), gap),
           });
         }
       }
@@ -279,7 +401,7 @@ export function checkPlausibility(model: GedcomModel, opts: PlausibilityOptions 
           xref: husb.xref!,
           otherXref: wife.xref!,
           code: "sameSurname",
-          message: `Gleicher Nachname wie Partnerin ${name(wife)} (Ehename statt Geburtsname erfasst?).`,
+          message: M.sameSurname(name(wife)),
         });
       }
     }
@@ -288,7 +410,7 @@ export function checkPlausibility(model: GedcomModel, opts: PlausibilityOptions 
     // Alters- und Datumsregeln nur für leibliche Kinder (nicht Adoptiv-/Pflegekinder)
     const children = allChildren.filter((ch) => (model.pedigreeIn(ch, fam.xref) ?? "birth") === "birth");
     if (allChildren.length > L.maxChildren && famPerson) {
-      add({ xref: famPerson, code: "tooManyChildren", message: `${allChildren.length} Kinder in Familie ${fam.xref}.` });
+      add({ xref: famPerson, code: "tooManyChildren", message: M.tooManyChildren(allChildren.length, fam.xref!) });
     }
 
     for (const parent of spouses) {
@@ -296,24 +418,24 @@ export function checkPlausibility(model: GedcomModel, opts: PlausibilityOptions 
       const pd = deathOf(parent);
       const female = sexOf(parent) === "F" || childValue(fam, "WIFE") === parent.xref;
       const [minAge, maxAge] = female ? [L.motherMin, L.motherMax] : [L.fatherMin, L.fatherMax];
-      const role = female ? "Mutter" : "Vater";
+      const role: ParentRole = female ? "mother" : "father";
 
       for (const ch of children) {
         const cb = birthOf(ch);
         if (!cb) continue;
         const base = { xref: ch.xref!, otherXref: parent.xref! };
         if (pb && cb.max <= pb.min) {
-          add({ ...base, code: "bornBeforeParent", message: `Vor dem Elternteil ${name(parent)} geboren.` });
+          add({ ...base, code: "bornBeforeParent", message: M.bornBeforeParent(name(parent)) });
           continue;
         }
         if (pb && ageMax(pb, cb) < minAge) {
-          add({ ...base, code: "parentTooYoung", message: `${role} ${name(parent)} war bei der Geburt höchstens ${yearsText(ageMax(pb, cb))} alt.` });
+          add({ ...base, code: "parentTooYoung", message: M.parentTooYoung(role, name(parent), ageMax(pb, cb)) });
         } else if (pb && ageMin(pb, cb) > maxAge) {
-          add({ ...base, code: "parentTooOld", message: `${role} ${name(parent)} war bei der Geburt mindestens ${yearsText(ageMin(pb, cb))} alt.` });
+          add({ ...base, code: "parentTooOld", message: M.parentTooOld(role, name(parent), ageMin(pb, cb)) });
         }
         const grace = female ? 0 : L.posthumous;
         if (pd && cb.min >= pd.max + grace) {
-          add({ ...base, code: "bornAfterParentDeath", message: `Nach dem Tod von ${role} ${name(parent)} geboren.` });
+          add({ ...base, code: "bornAfterParentDeath", message: M.bornAfterParentDeath(role, name(parent)) });
         }
       }
     }
@@ -322,7 +444,7 @@ export function checkPlausibility(model: GedcomModel, opts: PlausibilityOptions 
       for (const ch of children) {
         const cb = range(ch, "BIRT");
         if (cb && cb.max <= marr.min) {
-          add({ xref: ch.xref!, otherXref: famPerson, code: "bornBeforeMarriage", message: "Vor der Heirat der Eltern geboren." });
+          add({ xref: ch.xref!, otherXref: famPerson, code: "bornBeforeMarriage", message: M.bornBeforeMarriage });
         }
       }
     }
@@ -340,7 +462,7 @@ export function checkPlausibility(model: GedcomModel, opts: PlausibilityOptions 
           xref: exact[i].c.xref!,
           otherXref: exact[i - 1].c.xref!,
           code: "siblingsTooClose",
-          message: `Nur ${Math.round(gap * 12)} Monate nach Geschwister ${name(exact[i - 1].c)} geboren.`,
+          message: M.siblingsTooClose(Math.round(gap * 12), name(exact[i - 1].c)),
         });
       }
     }

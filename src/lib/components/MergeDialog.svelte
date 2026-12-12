@@ -19,6 +19,7 @@
     type GedcomNode,
   } from "@stemmly/gedcom-core";
   import { app } from "../state.svelte";
+  import { i18n } from "../i18n.svelte";
 
   let { a, b, onClose, onIgnore }: { a: string; b: string; onClose: () => void; onIgnore?: () => void } = $props();
 
@@ -51,7 +52,7 @@
   function ev(p: GedcomNode | undefined, tag: string): string {
     const e = p ? eventOf(p, tag) : undefined;
     if (!e) return "—";
-    return [e.dateText, e.place].filter(Boolean).join(", ") || "(ohne Angaben)";
+    return [e.dateText, e.place].filter(Boolean).join(", ") || i18n.t.mergeDialog.noDetails;
   }
   function names(p: GedcomNode | undefined, kind: "parents" | "spouses" | "children"): string {
     if (!p || !model) return "—";
@@ -92,10 +93,10 @@
   onkeydown={(e) => e.key === "Escape" && onClose()}
   role="presentation"
 >
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Personen zusammenführen">
+  <div class="dialog" role="dialog" aria-modal="true" aria-label={i18n.t.mergeDialog.title}>
     <div class="head">
-      <h2>Personen zusammenführen</h2>
-      <button class="close" onclick={onClose} title="Schließen">×</button>
+      <h2>{i18n.t.mergeDialog.title}</h2>
+      <button class="close" onclick={onClose} title={i18n.t.common.close}>×</button>
     </div>
     {#if pa && pb}
       <table>
@@ -106,7 +107,7 @@
               <th>
                 <label class="keep">
                   <input type="radio" name="keep" value={s} bind:group={keepSide} />
-                  {keepSide === s ? "behalten" : "einarbeiten"}
+                  {keepSide === s ? i18n.t.mergeDialog.keep : i18n.t.mergeDialog.mergeIn}
                 </label>
                 <div class="who">{nameOf(p as GedcomNode).full}</div>
                 <div class="muted small">{lifespanOf(p as GedcomNode)} · {(p as GedcomNode).xref}</div>
@@ -116,7 +117,7 @@
         </thead>
         <tbody>
           <tr class:diff={nameOf(pa).full !== nameOf(pb).full}>
-            <td>Hauptname</td>
+            <td>{i18n.t.mergeDialog.primaryName}</td>
             {#each ["a", "b"] as s (s)}
               <td>
                 {#if nameOf(pa).full !== nameOf(pb).full}
@@ -127,7 +128,7 @@
             {/each}
           </tr>
           <tr class:diff={sexOf(pa) && sexOf(pb) && sexOf(pa) !== sexOf(pb)}>
-            <td>Geschlecht</td>
+            <td>{i18n.t.mergeDialog.sex}</td>
             {#each ["a", "b"] as s (s)}
               <td>
                 {#if sexOf(pa) && sexOf(pb) && sexOf(pa) !== sexOf(pb)}
@@ -162,26 +163,24 @@
                 <td></td>
                 <td colspan="2">
                   <label><input type="checkbox" checked={eventSide(tag) === "both"} onchange={(e) => (eventSides[tag] = e.currentTarget.checked ? "both" : keepSide)} />
-                    beide Angaben behalten (als zwei {eventLabels()[tag]}-Einträge)</label>
+                    {i18n.t.mergeDialog.keepBoth(eventLabels()[tag])}</label>
                 </td>
               </tr>
             {/if}
           {/each}
-          <tr><td>Eltern</td><td>{names(pa, "parents")}</td><td>{names(pb, "parents")}</td></tr>
-          <tr><td>Partner</td><td>{names(pa, "spouses")}</td><td>{names(pb, "spouses")}</td></tr>
-          <tr><td>Kinder</td><td>{names(pa, "children")}</td><td>{names(pb, "children")}</td></tr>
-          <tr><td>Quellen / Fotos</td><td>{count(pa)} / {mediaOf(pa).length}</td><td>{count(pb)} / {mediaOf(pb).length}</td></tr>
+          <tr><td>{i18n.t.common.parents}</td><td>{names(pa, "parents")}</td><td>{names(pb, "parents")}</td></tr>
+          <tr><td>{i18n.t.mergeDialog.partners}</td><td>{names(pa, "spouses")}</td><td>{names(pb, "spouses")}</td></tr>
+          <tr><td>{i18n.t.common.children}</td><td>{names(pa, "children")}</td><td>{names(pb, "children")}</td></tr>
+          <tr><td>{i18n.t.mergeDialog.sourcesPhotos}</td><td>{count(pa)} / {mediaOf(pa).length}</td><td>{count(pb)} / {mediaOf(pb).length}</td></tr>
         </tbody>
       </table>
       <p class="hint">
-        {nameOf(model!.individual(dropX)!).full} ({dropX}) wird in {nameOf(model!.individual(keepX)!).full} ({keepX})
-        eingearbeitet: Familien, weitere Namen, Ereignisse, Zitate, Notizen und Fotos werden übernommen;
-        Familien mit demselben Partner werden ebenfalls zusammengeführt. Rückgängig mit Strg+Z.
+        {i18n.t.mergeDialog.hint(nameOf(model!.individual(dropX)!).full, dropX, nameOf(model!.individual(keepX)!).full, keepX)}
       </p>
       <div class="buttons">
-        {#if onIgnore}<button onclick={onIgnore}>Kein Duplikat</button>{/if}
-        <button onclick={onClose}>Abbrechen</button>
-        <button class="primary" onclick={merge}>Zusammenführen</button>
+        {#if onIgnore}<button onclick={onIgnore}>{i18n.t.mergeDialog.notDuplicate}</button>{/if}
+        <button onclick={onClose}>{i18n.t.common.cancel}</button>
+        <button class="primary" onclick={merge}>{i18n.t.mergeDialog.merge}</button>
       </div>
     {/if}
   </div>

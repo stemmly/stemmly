@@ -5,7 +5,7 @@
    * „+ Quelle“ wählt eine vorhandene Quelle oder legt eine neue an.
    */
   import {
-    QUALITY_LABELS_DE,
+    qualityLabels,
     addCitation,
     citationsOf,
     createSource,
@@ -18,11 +18,12 @@
   import { app } from "../state.svelte";
   import { normalize } from "../util";
   import DateInput from "./DateInput.svelte";
+  import { i18n } from "../i18n.svelte";
 
   let {
     /** Liefert den Knoten im aktuellen Modell (nach jedem Commit neu). */
     target,
-    label = "Quellen",
+    label = i18n.t.citationEditor.sources,
   }: { target: () => GedcomNode | undefined; label?: string } = $props();
 
   const node = $derived(app.model ? target() : undefined);
@@ -77,13 +78,13 @@
     <button class="toggle" onclick={() => (open = !open)} aria-expanded={open}>
       {open ? "▾" : "▸"} {label} ({citations.length})
     </button>
-    <button class="add" onclick={() => ((picking = !picking), (open = true))}>+ Quelle</button>
+    <button class="add" onclick={() => ((picking = !picking), (open = true))}>{i18n.t.citationEditor.addSource}</button>
   </div>
 
   {#if picking}
     <div class="picker">
       <!-- svelte-ignore a11y_autofocus -->
-      <input type="search" placeholder="Quelle suchen oder neuen Titel eingeben…" bind:value={query} autofocus />
+      <input type="search" placeholder={i18n.t.citationEditor.searchPlaceholder} bind:value={query} autofocus />
       <ul>
         {#each matches as s (s.xref)}
           <li>
@@ -95,7 +96,7 @@
           </li>
         {/each}
         {#if query.trim()}
-          <li><button class="new" onclick={createAndPick}>+ Neue Quelle „{query.trim()}“</button></li>
+          <li><button class="new" onclick={createAndPick}>{i18n.t.citationEditor.newSource(query.trim())}</button></li>
         {/if}
       </ul>
     </div>
@@ -105,35 +106,35 @@
     {#each citations as c (c.node)}
       <div class="cit">
         <div class="cit-head">
-          <strong>{c.sourceTitle ?? c.sourceXref ?? "Quelle"}</strong>
-          <button class="x" title="Zitat entfernen" onclick={() => remove(c.node)}>×</button>
+          <strong>{c.sourceTitle ?? c.sourceXref ?? i18n.t.citationEditor.source}</strong>
+          <button class="x" title={i18n.t.citationEditor.removeCitation} onclick={() => remove(c.node)}>×</button>
         </div>
         <div class="row">
           <input
             type="text"
-            placeholder="Fundstelle (Seite, Nr., Link)"
+            placeholder={i18n.t.citationEditor.pagePlaceholder}
             value={c.page ?? ""}
             onchange={(e) => update(c.node, { page: e.currentTarget.value })}
           />
           <select
             value={c.quality ?? ""}
-            title={c.quality ? QUALITY_LABELS_DE[c.quality]?.hint : "Vertrauensstufe"}
+            title={c.quality ? qualityLabels()[c.quality]?.hint : i18n.t.citationEditor.qualityTitle}
             onchange={(e) => update(c.node, { quality: e.currentTarget.value })}
           >
-            <option value="">Vertrauen?</option>
-            {#each Object.entries(QUALITY_LABELS_DE) as [q, l] (q)}
+            <option value="">{i18n.t.citationEditor.qualityNone}</option>
+            {#each Object.entries(qualityLabels()) as [q, l] (q)}
               <option value={q} title={l.hint}>{l.label}</option>
             {/each}
           </select>
         </div>
         <DateInput
           value={c.date}
-          placeholder="Datum des Eintrags"
+          placeholder={i18n.t.citationEditor.datePlaceholder}
           oncommit={(date) => update(c.node, { date })}
         />
         <textarea
           rows="2"
-          placeholder="Transkription / Text aus der Quelle"
+          placeholder={i18n.t.citationEditor.textPlaceholder}
           value={c.text ?? ""}
           onchange={(e) => update(c.node, { text: e.currentTarget.value })}
         ></textarea>

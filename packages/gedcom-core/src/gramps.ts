@@ -7,6 +7,7 @@
  * Medienobjekte und Tags werden nicht übernommen (im Bericht genannt).
  */
 
+import { getLocale, localized } from "./i18n";
 import { parseXml, xmlChild, xmlChildren, xmlText, type XmlElement } from "./xml";
 import { GEDCOM_MONTHS } from "./dates";
 import { formatLat, formatLon } from "./places";
@@ -64,6 +65,9 @@ const ROLE_DE: Record<string, string> = {
   Informant: "Anzeigender", Aide: "Helfer",
 };
 
+/** Gramps-Rolle (englisch) für die Datei: deutsch übersetzt, englisch unverändert. */
+const role = (gramps: string) => (getLocale() === "de" ? ROLE_DE[gramps] ?? gramps : gramps);
+
 const NAME_TYPES: Record<string, string> = { "Birth Name": "birth", "Married Name": "married", "Also Known As": "aka", Unknown: "" };
 
 const PEDI: Record<string, string> = { Adopted: "adopted", Foster: "foster", Sponsored: "foster" };
@@ -110,7 +114,7 @@ export function grampsDate(el: XmlElement | undefined): string | undefined {
 export function importGrampsXml(text: string): GrampsImport {
   const doc = parseXml(text);
   const db = doc.children.find((c) => c.name.endsWith("database"));
-  if (!db) throw new Error("Keine Gramps-XML-Datei (Element <database> fehlt).");
+  if (!db) throw new Error(localized({ de: "Keine Gramps-XML-Datei (Element <database> fehlt).", en: "Not a Gramps XML file (element <database> is missing)." }));
 
   const section = (name: string, item: string) => xmlChildren(xmlChild(db, name), item);
   const byHandle = (list: XmlElement[]) => new Map(list.map((e) => [e.attrs.handle, e]));
@@ -229,7 +233,7 @@ export function importGrampsXml(text: string): GrampsImport {
       if (!r.attrs.role || r.attrs.role === "Primary" || r.attrs.role === "Family") continue;
       for (const owner of primaryOf.get(r.attrs.hlink) ?? []) {
         const list = extraAsso.get(owner) ?? [];
-        list.push({ target: p.attrs.handle, rela: ROLE_DE[r.attrs.role] ?? r.attrs.role });
+        list.push({ target: p.attrs.handle, rela: role(r.attrs.role) });
         extraAsso.set(owner, list);
       }
     }
@@ -299,7 +303,7 @@ export function importGrampsXml(text: string): GrampsImport {
       const target = xrefOf.get(r.attrs.hlink);
       if (!target) continue;
       line(1, "ASSO", target);
-      if (r.attrs.rel) line(2, "RELA", gedText(ROLE_DE[r.attrs.rel] ?? r.attrs.rel));
+      if (r.attrs.rel) line(2, "RELA", gedText(role(r.attrs.rel)));
     }
     for (const a of extraAsso.get(p.attrs.handle) ?? []) {
       const target = xrefOf.get(a.target);

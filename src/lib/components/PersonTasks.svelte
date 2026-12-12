@@ -2,6 +2,7 @@
   /** Forschungsaufgaben einer Person (Notizen „Aufgabe: …“). */
   import { addTask, removeTask, setTaskDone, tasksOf, type TaskInfo } from "@stemmly/gedcom-core";
   import { app } from "../state.svelte";
+  import { i18n } from "../i18n.svelte";
 
   let { xref }: { xref: string } = $props();
 
@@ -22,7 +23,7 @@
 </script>
 
 {#if tasks.length || app.canEdit}
-  <h3>Aufgaben</h3>
+  <h3>{i18n.t.personTasks.title}</h3>
   <ul class="tasks">
     {#each tasks as t (t.node)}
       <li class:done={t.done}>
@@ -30,13 +31,13 @@
           <input type="checkbox" checked={t.done} disabled={!app.canEdit} onchange={(e) => done(t, e.currentTarget.checked)} />
           {t.text}
         </label>
-        {#if app.canEdit}<button class="x" title="Aufgabe löschen" onclick={() => remove(t)}>×</button>{/if}
+        {#if app.canEdit}<button class="x" title={i18n.t.personTasks.deleteTask} onclick={() => remove(t)}>×</button>{/if}
       </li>
     {/each}
   </ul>
   {#if app.canEdit}
     <div class="new">
-      <input type="text" placeholder="Neue Aufgabe, z. B. Taufbuch 1750 prüfen" bind:value={text} onkeydown={(e) => e.key === "Enter" && add()} />
+      <input type="text" placeholder={i18n.t.personTasks.newTaskPlaceholder} bind:value={text} onkeydown={(e) => e.key === "Enter" && add()} />
       <button onclick={add} disabled={!text.trim()}>+</button>
     </div>
   {/if}

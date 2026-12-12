@@ -23,16 +23,14 @@
   import PersonPicker from "./PersonPicker.svelte";
   import FilterSelect from "./FilterSelect.svelte";
   import { filters } from "../filters.svelte";
+  import { i18n } from "../i18n.svelte";
 
   let { onClose }: { onClose: () => void } = $props();
 
   type Kind = "ancestors" | "descendants" | "family" | "list";
-  const KIND_LABELS: Record<Kind, string> = {
-    ancestors: "Ahnenliste (Kekulé)",
-    descendants: "Nachkommenliste (d'Aboville)",
-    family: "Familienblatt",
-    list: "Personenliste (Filter)",
-  };
+  const t = i18n.t.reportDialog;
+  const tc = i18n.t.dialogsCommon;
+  const KIND_LABELS: Record<Kind, string> = t.kinds;
   // svelte-ignore state_referenced_locally -- Vorbelegung mit dem aktiven Filter
   let listFilter = $state<string | null>(filters.activeId);
 
@@ -55,13 +53,13 @@
     if (!m || !person) return [];
     const own = m.familiesAsSpouse(person).map((f) => {
       const sp = m.spouseIn(f, person);
-      return { xref: f.xref!, label: `mit ${sp ? nameOf(sp).full : "unbekannt"}` };
+      return { xref: f.xref!, label: t.withSpouse(sp ? nameOf(sp).full : undefined) };
     });
     const several = m.parentFamiliesOf(person).length > 1;
     for (const pf of m.parentFamiliesOf(person)) {
       const parents = m.parentsIn(pf.fam);
-      const heading = several || pf.pedi !== "birth" ? parentsHeadings()[pf.pedi] : "Eltern";
-      own.push({ xref: pf.fam.xref!, label: `${heading}: ${parents.map((p) => nameOf(p).full).join(" und ") || pf.fam.xref}` });
+      const heading = several || pf.pedi !== "birth" ? parentsHeadings()[pf.pedi] : i18n.t.common.parents;
+      own.push({ xref: pf.fam.xref!, label: t.parentsOption(heading, parents.map((p) => nameOf(p).full), pf.fam.xref) });
     }
     return own;
   });
@@ -85,7 +83,7 @@
     if (kind === "list") {
       const f = filters.byId(listFilter);
       const xrefs = f ? filters.apply(f) : new Set(m.individuals.keys());
-      return personListReport(m, xrefs, { ...o, title: f ? `Personenliste: ${f.name}` : "Personenliste" });
+      return personListReport(m, xrefs, { ...o, title: t.listTitle(f?.name) });
     }
     if (!personXref) return null;
     return kind === "ancestors"
@@ -94,7 +92,7 @@
   });
 
   const fileBase = $derived(
-    (doc?.title ?? "Bericht")
+    (doc?.title ?? t.fileFallback)
       .replace(/[^\p{L}\p{N}]+/gu, "_")
       .replace(/^_|_$/g, ""),
   );
@@ -103,10 +101,10 @@
     if (!doc) return;
     busy = true;
     try {
-      const bytes = await reportToPdf(doc, `${doc.title} · erstellt ${new Date().toLocaleDateString("de-DE")}`);
+      const bytes = await reportToPdf(doc, t.pdfFooter(doc.title, new Date().toLocaleDateString(i18n.intl)));
       await saveBinaryFile(`${fileBase}.pdf`, bytes, "application/pdf", "PDF");
     } catch (e) {
-      await message(`PDF konnte nicht erstellt werden: ${e instanceof Error ? e.message : String(e)}`);
+      await message(tc.pdfFailed(e instanceof Error ? e.message : String(e)));
     } finally {
       busy = false;
     }
@@ -119,51 +117,51 @@
   onkeydown={(e) => e.key === "Escape" && !picking && onClose()}
   role="presentation"
 >
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Berichte">
+  <div class="dialog" role="dialog" aria-modal="true" aria-label={t.title}>
     <div class="head">
-      <h2>Berichte</h2>
-      <button class="close" onclick={onClose} title="Schließen">×</button>
+      <h2>{t.title}</h2>
+      <button class="close" onclick={onClose} title={i18n.t.common.close}>×</button>
     </div>
 
     <div class="options">
-      <div class="kinds" role="radiogroup" aria-label="Bericht">
+      <div class="kinds" role="radiogroup" aria-label={t.kindLabel}>
         {#each Object.entries(KIND_LABELS) as [k, label] (k)}
           <label><input type="radio" name="kind" value={k} bind:group={kind} /> {label}</label>
         {/each}
       </div>
       {#if kind === "list"}
-        <div class="row"><span class="muted">Personen:</span> <FilterSelect bind:value={listFilter} /></div>
+        <div class="row"><span class="muted">{t.people}</span> <FilterSelect bind:value={listFilter} /></div>
       {:else}
       <div class="row">
-        <span class="muted">Person:</span>
+        <span class="muted">{t.person}</span>
         <strong>{person ? nameOf(person).full : "—"}</strong>
         {#if person}<span class="muted">{lifespanOf(person)}</span>{/if}
-        <button onclick={() => (picking = true)}>ändern…</button>
+        <button onclick={() => (picking = true)}>{i18n.t.common.change}</button>
       </div>
       {/if}
       {#if kind === "family"}
         <label class="row">
-          Familie
+          {t.family}
           <select bind:value={familyXref} disabled={familyOptions.length === 0}>
             {#each familyOptions as f (f.xref)}<option value={f.xref}>{f.label}</option>{/each}
           </select>
-          {#if familyOptions.length === 0}<span class="muted">keine Familie erfasst</span>{/if}
+          {#if familyOptions.length === 0}<span class="muted">{t.noFamily}</span>{/if}
         </label>
       {:else if kind === "ancestors"}
-        <label class="row">Generationen <input type="number" min="1" max="30" bind:value={ancestorGens} /></label>
+        <label class="row">{i18n.t.common.generations} <input type="number" min="1" max="30" bind:value={ancestorGens} /></label>
       {:else if kind === "descendants"}
-        <label class="row">Generationen <input type="number" min="1" max="30" bind:value={descendantGens} /></label>
+        <label class="row">{i18n.t.common.generations} <input type="number" min="1" max="30" bind:value={descendantGens} /></label>
       {/if}
       <div class="row checks">
-        <label><input type="checkbox" bind:checked={withSources} /> Quellen als Fußnoten</label>
-        <label><input type="checkbox" bind:checked={withNotes} /> Notizen</label>
-        <label title="Wie beim Datenschutz-Export: Namen ohne Daten, Orte, Notizen"><input type="checkbox" bind:checked={anonymize} /> Lebende anonymisieren</label>
+        <label><input type="checkbox" bind:checked={withSources} /> {t.sourcesAsFootnotes}</label>
+        <label><input type="checkbox" bind:checked={withNotes} /> {i18n.t.common.notes}</label>
+        <label title={t.anonymizeTitle}><input type="checkbox" bind:checked={anonymize} /> {t.anonymize}</label>
       </div>
     </div>
 
     <div class="preview report-print">
       {#if !doc}
-        <p class="muted">Bitte eine Person{kind === "family" ? " mit Familie" : ""} wählen.</p>
+        <p class="muted">{t.choosePerson(kind === "family")}</p>
       {:else}
         <h1>{doc.title}</h1>
         {#if doc.subtitle}<p class="subtitle">{doc.subtitle}</p>{/if}
@@ -188,23 +186,23 @@
           {/if}
         {/each}
         {#if doc.footnotes.length}
-          <h2>Quellen</h2>
+          <h2>{tc.sources}</h2>
           <ol class="footnotes">{#each doc.footnotes as f, i (i)}<li>{f}</li>{/each}</ol>
         {/if}
       {/if}
     </div>
 
     <div class="buttons">
-      <span class="muted small">{doc ? `${doc.blocks.filter((b) => b.type === "entry").length} Einträge` : ""}</span>
-      {#if !IS_DESKTOP}<button onclick={() => window.print()} disabled={!doc}>Drucken</button>{/if}
-      <button class="primary" onclick={savePdf} disabled={!doc || busy}>{busy ? "Erstelle PDF…" : "PDF speichern"}</button>
+      <span class="muted small">{doc ? t.entries(doc.blocks.filter((b) => b.type === "entry").length) : ""}</span>
+      {#if !IS_DESKTOP}<button onclick={() => window.print()} disabled={!doc}>{t.print}</button>{/if}
+      <button class="primary" onclick={savePdf} disabled={!doc || busy}>{busy ? tc.creatingPdf : tc.savePdf}</button>
     </div>
   </div>
 </div>
 
 {#if picking}
   <PersonPicker
-    title="Person für den Bericht"
+    title={t.pickerTitle}
     allowCreate={false}
     onpick={(x) => {
       personXref = x;

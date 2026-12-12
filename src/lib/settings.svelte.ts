@@ -20,6 +20,7 @@ import {
 } from "@stemmly/gedcom-core";
 import { api } from "./api";
 import { desktop, errorText } from "./platform/desktop";
+import { i18n } from "./i18n.svelte";
 
 export type SettingsSource =
   | { kind: "server"; treeId: string; canWrite: boolean }
@@ -87,7 +88,7 @@ class TreeSettingsState {
     try {
       loaded = await this.read(source);
     } catch (e) {
-      this.error = `Einstellungen konnten nicht geladen werden: ${errorText(e)}`;
+      this.error = i18n.t.settingsState.loadFailed(errorText(e));
     }
     if (seq !== this.seq) return; // inzwischen anderer Baum geöffnet
 
@@ -113,7 +114,7 @@ class TreeSettingsState {
       await this.write(source, {});
       this.error = null;
     } catch (e) {
-      this.error = `Einstellungen konnten nicht gespeichert werden: ${errorText(e)}`;
+      this.error = i18n.t.settingsState.saveFailed(errorText(e));
     }
   }
 
@@ -134,7 +135,7 @@ class TreeSettingsState {
       this.error = null;
       return true;
     } catch (e) {
-      this.error = `Einstellungen konnten nicht gespeichert werden: ${errorText(e)}`;
+      this.error = i18n.t.settingsState.saveFailed(errorText(e));
       return false;
     }
   }
@@ -158,7 +159,7 @@ class TreeSettingsState {
       try {
         return normalizeTreeSettings(JSON.parse(text));
       } catch {
-        this.error = "Die Einstellungsdatei ist beschädigt und wird beim nächsten Speichern ersetzt.";
+        this.error = i18n.t.settingsState.corrupt;
         return defaultTreeSettings();
       }
     }

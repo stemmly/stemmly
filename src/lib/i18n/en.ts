@@ -1,6 +1,10 @@
 import type { Messages } from "./de";
 
-const n = (count: number, one: string, other: string) => `${count} ${count === 1 ? one : other}`;
+import { n } from "./plural";
+import { editing } from "./en/editing";
+import { viewing } from "./en/viewing";
+import { research } from "./en/research";
+import { dialogs } from "./en/dialogs";
 
 export const en: Messages = {
   language: {
@@ -21,6 +25,31 @@ export const en: Messages = {
     families: (count: number) => n(count, "family", "families"),
     sources: (count: number) => n(count, "source", "sources"),
     unknownError: "Unknown error.",
+    yes: "Yes",
+    no: "No",
+    delete: "Delete",
+    remove: "Remove",
+    add: "Add",
+    edit: "Edit",
+    apply: "Apply",
+    back: "Back",
+    change: "change…",
+    filterPlaceholder: "Filter…",
+    name: "Name",
+    givenNames: "Given name(s)",
+    surname: "Surname",
+    date: "Date",
+    place: "Place",
+    notes: "Notes",
+    photos: "Photos",
+    events: "Events",
+    parents: "Parents",
+    children: "Children",
+    generations: "Generations",
+    unknown: "unknown",
+    exportSvg: "Export SVG",
+    printPdf: "Print / PDF…",
+    error: (message: string) => `Error: ${message}`,
   },
   views: {
     tree: "Family tree",
@@ -93,4 +122,36 @@ export const en: Messages = {
     recent: "Recently opened",
     removeRecent: "Remove from list",
   },
+  cmdErrors: {
+    io: (context: string, cause: string) => `${context}: ${cause}`,
+    notFound: "file not found",
+    permissionDenied: "permission denied",
+    dirUnreadable: "Could not read the file’s folder",
+    readFailed: "Could not read the file",
+    checkFailed: "Could not check the file",
+    backupRotateFailed: "Could not move older backups",
+    backupFailed: "Backup copy (.bak) failed",
+    saveFailed: "Saving failed",
+    mediaDirFailed: "Could not create the folder medien/",
+    imageCopyFailed: "Could not copy the image",
+    imageSaveFailed: "Could not save the image",
+    writeFailed: "Could not write the file",
+    settingsReadFailed: "Could not read the settings",
+    settingsSaveFailed: "Could not save the settings",
+    notUtf8: "The file is not UTF-8 encoded. Please export it as UTF-8 (GEDCOM “1 CHAR UTF-8”).",
+    changedOutside: "The file was changed outside the app.",
+    unsupportedFileType: (ext: string) => `File type .${ext} is not supported.`,
+    invalidUrl: "Invalid URL",
+    onlyHttp: "Only http(s) URLs are supported.",
+    downloadFailed: (cause: string) => cause,
+    httpStatus: (status: string) => `HTTP ${status}`,
+    binaryExpected: "Binary data expected",
+    targetMissing: "Target path is missing",
+    settingsOnlyGed: "Settings exist only for .ged files.",
+    settingsTooLarge: "The settings are too large.",
+  },
+  ...editing,
+  ...viewing,
+  ...research,
+  ...dialogs,
 };

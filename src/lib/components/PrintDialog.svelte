@@ -4,6 +4,10 @@
   import { message, saveBinaryFile } from "../platform";
   import { PAPER_MM, pdfLayout, svgToPdf, type Orientation, type Paper } from "../pdf-export";
   import { exportableSvg } from "../svg-export";
+  import { i18n } from "../i18n.svelte";
+
+  const t = i18n.t.printDialog;
+  const tc = i18n.t.dialogsCommon;
 
   let {
     svg,
@@ -29,7 +33,7 @@
   const size = $derived(exportableSvg(svg));
   const footer = $derived(
     withFooter
-      ? `Stand ${new Date().toLocaleDateString("de-DE")} · ${app.fileName} · erstellt mit Stemmly`
+      ? t.footer(new Date().toLocaleDateString(i18n.intl), app.fileName)
       : undefined,
   );
   const layout = $derived(
@@ -47,7 +51,7 @@
       await saveBinaryFile(`${fileName}${suffix}.pdf`, bytes, "application/pdf", "PDF");
       onclose();
     } catch (e) {
-      await message(`PDF konnte nicht erstellt werden: ${e instanceof Error ? e.message : String(e)}`);
+      await message(tc.pdfFailed(e instanceof Error ? e.message : String(e)));
     } finally {
       busy = false;
     }
@@ -60,17 +64,17 @@
   onkeydown={(e) => e.key === "Escape" && onclose()}
   role="presentation"
 >
-  <div class="dialog" role="dialog" aria-label="Drucken / PDF">
-    <h3>Drucken / PDF</h3>
+  <div class="dialog" role="dialog" aria-label={t.title}>
+    <h3>{t.title}</h3>
 
     <label class="field">
-      Titel
+      {t.titleField}
       <input type="text" bind:value={title} />
     </label>
 
     <div class="row">
       <label class="field">
-        Papierformat
+        {t.paper}
         <select bind:value={paper}>
           {#each Object.keys(PAPER_MM) as p (p)}
             <option value={p}>{p} ({PAPER_MM[p as Paper][0]} × {PAPER_MM[p as Paper][1]} mm)</option>
@@ -78,36 +82,36 @@
         </select>
       </label>
       <label class="field">
-        Ausrichtung
+        {t.orientation}
         <select bind:value={orientation}>
-          <option value="auto">automatisch</option>
-          <option value="portrait">Hochformat</option>
-          <option value="landscape">Querformat</option>
+          <option value="auto">{t.auto}</option>
+          <option value="portrait">{t.portrait}</option>
+          <option value="landscape">{t.landscape}</option>
         </select>
       </label>
     </div>
 
     <label class="check">
       <input type="checkbox" bind:checked={tileA4} disabled={paper === "A4"} />
-      Als Poster auf A4-Seiten aufteilen (mit Schnittmarken zum Zusammenkleben)
+      {t.tile}
     </label>
     <label class="check">
       <input type="checkbox" bind:checked={withFooter} />
-      Fußzeile mit Datum und Dateiname
+      {t.withFooter}
     </label>
 
     <p class="info">
       {#if tileA4 && paper !== "A4"}
-        {pages} A4-Seiten ({layout.cols} × {layout.rows}) ergeben ein {paper}-Poster.
+        {t.posterInfo(pages, layout.cols, layout.rows, paper)}
       {:else}
-        Ein Blatt {paper}{layout.pageW > layout.pageH ? " quer" : ""}.
+        {t.sheetInfo(paper, layout.pageW > layout.pageH)}
       {/if}
-      Namen erscheinen etwa {fontPt.toFixed(1)} pt groß{fontPt < 6 ? " — eher klein, größeres Format wählen" : ""}.
+      {t.nameSize(fontPt.toFixed(1), fontPt < 6)}
     </p>
 
     <div class="buttons">
-      <button onclick={onclose} disabled={busy}>Abbrechen</button>
-      <button class="primary" onclick={create} disabled={busy}>{busy ? "Erstelle PDF…" : "PDF speichern"}</button>
+      <button onclick={onclose} disabled={busy}>{i18n.t.common.cancel}</button>
+      <button class="primary" onclick={create} disabled={busy}>{busy ? tc.creatingPdf : tc.savePdf}</button>
     </div>
   </div>
 </div>

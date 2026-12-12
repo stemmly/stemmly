@@ -12,8 +12,8 @@
   import TasksTab from "./TasksTab.svelte";
   import { DEFAULT_DUPLICATE_THRESHOLD, duplicateKey, findDuplicates, type DuplicateCandidate } from "@stemmly/gedcom-core";
   import {
-    GAP_LABELS_DE,
-    INTEGRITY_LABELS_DE,
+    gapLabels,
+    integrityLabels,
     integrityKey,
     lifespanOf,
     nameOf,
@@ -24,6 +24,7 @@
     type InvalidDate,
   } from "@stemmly/gedcom-core";
   import { normalize } from "../util";
+  import { i18n } from "../i18n.svelte";
 
   let showChecked = $state(false);
   let showRules = $state(false);
@@ -31,7 +32,7 @@
   let category = $state<GapCategory>("noBirth");
   let filter = $state("");
 
-  const categories = Object.keys(GAP_LABELS_DE) as GapCategory[];
+  const categories = Object.keys(gapLabels()) as GapCategory[];
 
   const gapCounts = $derived.by(() => {
     const counts = Object.fromEntries(categories.map((c) => [c, 0])) as Record<GapCategory, number>;
@@ -93,7 +94,7 @@
   const dateRows = $derived(analysis.invalidDates.filter((d) => matches(label(d.personXref), d.raw, d.label)));
   const integrityRows = $derived(
     analysis.integrity
-      .filter((i) => matches(label(i.personXref), i.message, INTEGRITY_LABELS_DE[i.code]))
+      .filter((i) => matches(label(i.personXref), i.message, integrityLabels()[i.code]))
       .sort((a, b) => (a.severity === b.severity ? 0 : a.severity === "error" ? -1 : 1)),
   );
   const integrityCount = $derived(analysis.invalidDates.length + analysis.integrity.length);
@@ -121,10 +122,10 @@
   <div class="bar">
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected={app.researchTab === "issues"} class:active={app.researchTab === "issues"} onclick={() => (app.researchTab = "issues")}>
-        Unstimmigkeiten <span class="count">{openIssues.length}</span>
+        {i18n.t.researchView.tabIssues} <span class="count">{openIssues.length}</span>
       </button>
       <button role="tab" aria-selected={app.researchTab === "gaps"} class:active={app.researchTab === "gaps"} onclick={() => (app.researchTab = "gaps")}>
-        Lücken <span class="count">{analysis.gaps.length}</span>
+        {i18n.t.researchView.tabGaps} <span class="count">{analysis.gaps.length}</span>
       </button>
       <button
         role="tab"
@@ -132,7 +133,7 @@
         class:active={app.researchTab === "integrity"}
         onclick={() => (app.researchTab = "integrity")}
       >
-        Integrität <span class="count" class:alert={integrityCount > 0}>{integrityCount}</span>
+        {i18n.t.researchView.tabIntegrity} <span class="count" class:alert={integrityCount > 0}>{integrityCount}</span>
       </button>
       <button
         role="tab"
@@ -140,7 +141,7 @@
         class:active={app.researchTab === "duplicates"}
         onclick={() => (app.researchTab = "duplicates")}
       >
-        Duplikate{#if app.researchTab === "duplicates"}<span class="count">{duplicates.length}</span>{/if}
+        {i18n.t.researchView.tabDuplicates}{#if app.researchTab === "duplicates"}<span class="count">{duplicates.length}</span>{/if}
       </button>
       <button
         role="tab"
@@ -148,7 +149,7 @@
         class:active={app.researchTab === "changes"}
         onclick={() => (app.researchTab = "changes")}
       >
-        Änderungen
+        {i18n.t.researchView.tabChanges}
       </button>
       <button
         role="tab"
@@ -156,27 +157,23 @@
         class:active={app.researchTab === "tasks"}
         onclick={() => (app.researchTab = "tasks")}
       >
-        Aufgaben
+        {i18n.t.researchView.tabTasks}
       </button>
     </div>
-    <input type="search" placeholder="Filtern…" bind:value={filter} />
+    <input type="search" placeholder={i18n.t.common.filterPlaceholder} bind:value={filter} />
     {#if app.researchTab === "issues"}
-      <label class="muted"><input type="checkbox" bind:checked={showChecked} /> geprüfte anzeigen</label>
-      <button onclick={() => (showRules = true)} title="Regeln ein-/ausschalten, Grenzwerte anpassen">Prüfregeln…</button>
+      <label class="muted"><input type="checkbox" bind:checked={showChecked} /> {i18n.t.researchView.showChecked}</label>
+      <button onclick={() => (showRules = true)} title={i18n.t.researchView.rulesTitle}>{i18n.t.researchView.rules}</button>
     {/if}
   </div>
 
   {#if treeSettings.error}<p class="hint err">{treeSettings.error}</p>{/if}
 
   {#if app.researchTab === "issues"}
-    <p class="hint muted">
-      Widersprüche in Lebensdaten (z. B. Kind vor den Eltern geboren, Mutter bei der Geburt unter
-      12 oder über 55). Ungenaue Angaben lösen nur dann einen Befund aus, wenn der Widerspruch sicher ist.
-      Bewusst korrekte Fälle lassen sich als „geprüft" markieren.
-    </p>
+    <p class="hint muted">{i18n.t.researchView.issuesHint}</p>
     <div class="table-wrap">
       {#if issueRows.length === 0}
-        <p class="empty muted">Keine offenen Unstimmigkeiten. 🎉</p>
+        <p class="empty muted">{i18n.t.researchView.noIssues}</p>
       {:else}
         <table>
           <tbody>
@@ -184,7 +181,7 @@
               {@const checked = analysis.checked.has(issueKey(i))}
               <tr class:checked onclick={() => app.show(i.xref)}>
                 <td class="sev">
-                  <span class="badge {i.severity}">{i.severity === "error" ? "Fehler" : "Hinweis"}</span>
+                  <span class="badge {i.severity}">{i.severity === "error" ? i18n.t.researchView.severityError : i18n.t.researchView.severityWarning}</span>
                 </td>
                 <td class="who">
                   {label(i.xref)}
@@ -193,13 +190,13 @@
                 <td>{i.message}</td>
                 <td class="act">
                   <button
-                    title={checked ? "Wieder als offen markieren" : "Als geprüft markieren (ausblenden)"}
+                    title={checked ? i18n.t.researchView.markOpenTitle : i18n.t.researchView.markCheckedTitle}
                     onclick={(e) => {
                       e.stopPropagation();
                       analysis.setChecked(i, !checked);
                     }}
                   >
-                    {checked ? "↺ offen" : "✓ geprüft"}
+                    {checked ? i18n.t.researchView.markOpen : i18n.t.researchView.markChecked}
                   </button>
                 </td>
               </tr>
@@ -210,11 +207,9 @@
     </div>
   {:else if app.researchTab === "duplicates"}
     <p class="hint muted">
-      Personen, die vermutlich doppelt erfasst sind (ähnlich klingende Namen nach Kölner Phonetik,
-      passende Lebensdaten, Orte, Eltern und Partner). Vergleichen zeigt beide nebeneinander;
-      „Kein Duplikat“ blendet ein Paar dauerhaft aus.
+      {i18n.t.researchView.duplicatesHint}
       <label class="thr">
-        Mindestpunktzahl
+        {i18n.t.researchView.minScore}
         <select
           value={String(threshold)}
           onchange={(e) => treeSettings.update({ duplicates: { ...dupSettings, threshold: Number(e.currentTarget.value) } })}
@@ -226,19 +221,19 @@
         <button
           class="link"
           onclick={() => treeSettings.update({ duplicates: { ...dupSettings, ignored: [] } })}
-          title="Als „kein Duplikat“ markierte Paare wieder anzeigen"
-        >{dupSettings.ignored.length} ausgeblendete wieder anzeigen</button>
+          title={i18n.t.researchView.showIgnoredTitle}
+        >{i18n.t.researchView.showIgnored(dupSettings.ignored.length)}</button>
       {/if}
     </p>
     <div class="table-wrap">
       {#if dupRows.length === 0}
-        <p class="empty muted">Keine möglichen Duplikate gefunden. 🎉</p>
+        <p class="empty muted">{i18n.t.researchView.noDuplicates}</p>
       {:else}
         <table>
           <tbody>
             {#each dupRows as d (duplicateKey(d.a, d.b))}
               <tr onclick={() => app.show(d.a)}>
-                <td class="sev"><span class="score" title="Punktzahl">{d.score}</span></td>
+                <td class="sev"><span class="score" title={i18n.t.researchView.scoreTitle}>{d.score}</span></td>
                 <td class="who">
                   {label(d.a)} <span class="years">{person(d.a) ? lifespanOf(person(d.a)!) : ""}</span>
                 </td>
@@ -252,13 +247,13 @@
                       onclick={(e) => {
                         e.stopPropagation();
                         comparing = d;
-                      }}>Vergleichen…</button
+                      }}>{i18n.t.researchView.compare}</button
                     >
                     <button
                       onclick={(e) => {
                         e.stopPropagation();
                         ignoreDuplicate(d);
-                      }}>Kein Duplikat</button
+                      }}>{i18n.t.researchView.notDuplicate}</button
                     >
                   {/if}
                 </td>
@@ -269,20 +264,17 @@
       {/if}
     </div>
   {:else if app.researchTab === "integrity"}
-    <p class="hint muted">
-      Ungültige Datumswerte und Fehler in der Verknüpfung (Ahnenschleifen, einseitige Verweise,
-      leere Familien, Verweise ins Leere). Jede Reparatur lässt sich rückgängig machen (Strg+Z).
-    </p>
+    <p class="hint muted">{i18n.t.researchView.integrityHint}</p>
     <div class="table-wrap">
       {#if dateRows.length === 0 && integrityRows.length === 0}
-        <p class="empty muted">Keine Integritätsprobleme gefunden. 🎉</p>
+        <p class="empty muted">{i18n.t.researchView.noIntegrity}</p>
       {/if}
       {#if dateRows.length > 0}
         <div class="section-head">
-          <h3>Ungültige Datumswerte <span class="count">{dateRows.length}</span></h3>
+          <h3>{i18n.t.researchView.invalidDates} <span class="count">{dateRows.length}</span></h3>
           {#if app.canEdit && autoDates.length > 0}
             <button onclick={() => applyDates(autoDates)}>
-              Alle {autoDates.length} erkannten Daten korrigieren
+              {i18n.t.researchView.fixAllDates(autoDates.length)}
             </button>
           {/if}
         </div>
@@ -302,13 +294,13 @@
                 <td class="act">
                   {#if app.canEdit}
                     <button
-                      title={d.kind === "date" ? `Als ${d.suggestion} speichern` : "Als Datumstext kennzeichnen (bleibt lesbar, wird nicht als Datum ausgewertet)"}
+                      title={d.kind === "date" ? i18n.t.researchView.saveAsTitle(d.suggestion) : i18n.t.researchView.markAsTextTitle}
                       onclick={(e) => {
                         e.stopPropagation();
                         applyDates([d]);
                       }}
                     >
-                      {d.kind === "date" ? "Korrigieren" : "Als Text kennzeichnen"}
+                      {d.kind === "date" ? i18n.t.researchView.fixDate : i18n.t.researchView.markAsText}
                     </button>
                   {/if}
                 </td>
@@ -319,14 +311,14 @@
       {/if}
       {#if integrityRows.length > 0}
         <div class="section-head">
-          <h3>Verknüpfungen und Datensätze <span class="count">{integrityRows.length}</span></h3>
+          <h3>{i18n.t.researchView.linksAndRecords} <span class="count">{integrityRows.length}</span></h3>
         </div>
         <table>
           <tbody>
             {#each integrityRows as i (integrityKey(i))}
               <tr onclick={() => open(i.personXref)} class:static={!i.personXref}>
                 <td class="sev">
-                  <span class="badge {i.severity}">{INTEGRITY_LABELS_DE[i.code]}</span>
+                  <span class="badge {i.severity}">{integrityLabels()[i.code]}</span>
                 </td>
                 <td>{i.message}</td>
                 <td class="act">
@@ -340,7 +332,7 @@
                       {i.repairLabel}
                     </button>
                   {:else if !i.repairLabel}
-                    <span class="muted small">von Hand</span>
+                    <span class="muted small">{i18n.t.researchView.manualRepair}</span>
                   {/if}
                 </td>
               </tr>
@@ -356,15 +348,15 @@
   {:else}
     <div class="chips">
       {#each categories as c (c)}
-        <button class:active={category === c} onclick={() => (category = c)} title={GAP_LABELS_DE[c].hint}>
-          {GAP_LABELS_DE[c].title} <span class="count">{gapCounts[c]}</span>
+        <button class:active={category === c} onclick={() => (category = c)} title={gapLabels()[c].hint}>
+          {gapLabels()[c].title} <span class="count">{gapCounts[c]}</span>
         </button>
       {/each}
     </div>
-    <p class="hint muted">{GAP_LABELS_DE[category].hint}</p>
+    <p class="hint muted">{gapLabels()[category].hint}</p>
     <div class="table-wrap">
       {#if gapRows.length === 0}
-        <p class="empty muted">Keine Einträge.</p>
+        <p class="empty muted">{i18n.t.researchView.noEntries}</p>
       {:else}
         <table>
           <tbody>

@@ -187,17 +187,37 @@ Katalog hat den Typ des deutschen, fehlende Texte sind Typfehler (damit ist
   Umschalter in der Kopfzeile; Umschalten baut die Ansichten neu auf, offene
   Datei und ungespeicherte Änderungen bleiben
 - ✅ Umgestellt: Kopfzeile, Banner, Startbildschirm; Smoke `smoke:i18n`
-- ☐ Übrige Komponenten (ca. 650 Texte in 36 Dateien), größte zuerst:
-  `PersonEdit`, `ResearchView`, `PlacesPanel`, `SourcesView`,
-  `PersonDetail`, `ReportDialog`, `ShareDialog`, `StatsView`, `FilterDialog` …
-- ☐ Kernmodul-Texte: Prüfhinweise (`plausibility`, `integrity`, `research`),
-  Filter, Berichte, Quellen, Namen, Statistik, Gramps-Rollen, Orte
-- ☐ **Datumseingabe auf Englisch** („abt 1880“, „3/12/1890“ vs. „12.3.1890“
-  je nach Sprache, „before May 1945“)
-- ☐ Phonetik: zusätzlich Soundex/Daitch-Mokotoff für englische Namen
-- ☐ PDF-Berichte und Website-Export in beiden Sprachen
-- ☐ Feste `"de-DE"`-Formate in Komponenten durch `i18n.intl` ersetzen
-- ☐ Native Dialogtitel/-knöpfe der Desktop-App („Ja“/„Nein“)
+- ✅ Alle Komponenten und Bibliotheksdateien umgestellt (ca. 590 Texte).
+  Kataloge je Bereich unter `src/lib/i18n/de/` und `en/` (`editing`,
+  `viewing`, `research`, `dialogs`), zusammengeführt in `de.ts`/`en.ts`
+- ✅ Kernmodul-Texte zweisprachig: Prüfhinweise (`plausibility`, `integrity`,
+  `research`), Filter, Berichte, Quellen, Namen, Duplikatgründe,
+  Änderungsübersicht, Gramps-Rollen, Orte/Geokodierung, Datenschutz-Platzhalter
+  („Lebende Person“/„Living person“). Zugriff über Getter (`gapLabels()`,
+  `integrityLabels()`, `limitLabels()`, `ruleLabel()`, `filterRuleLabels()`,
+  `qualityLabels()`, `nameTypeLabels()`, `associationRoles()`)
+- ✅ **Datumseingabe auf Englisch**: „3 March 1690“, „March 3, 1690“,
+  „about 1880“, „between 1900 and 1910“, „3 March 1690 O.S.“. Beide Sprachen
+  werden immer verstanden; Vorschau und Fehlermeldungen folgen der Sprache.
+  Reine Zahlendaten mit Schrägstrich („3/4/1890“) werden nur angenommen, wenn
+  sie eindeutig sind (Tag > 12) — sonst Hinweis, den Monat auszuschreiben
+  (Tag/Monat vs. Monat/Tag lässt sich nicht erraten)
+- ✅ Phonetik: **Soundex** zusätzlich zur Kölner Phonetik (Filter „ähnlich
+  klingend“ und Vorauswahl der Duplikatsuche; findet Weber/Weaver)
+- ✅ PDF-Berichte und Website-Export in beiden Sprachen (englisch mit
+  „b./bap./d./bur./m.“ statt „* ~ † ∞“)
+- ✅ Feste `"de-DE"`-Formate durch `i18n.intl` ersetzt
+- ✅ Native Dialoge der Desktop-App („Ja“/„Nein“, Dateidialoge) und
+  Fehlermeldungen des Rust-Teils (Code + Übersetzung im Katalog `cmdErrors`)
+- ✅ Aufgaben-Notizen: gelesen werden „Aufgabe:“/„Erledigt:“ und
+  „Task:“/„Done:“, geschrieben wird in der aktuellen Sprache
+- ✅ Prüfung `smoke:english`: geht englisch alle Ansichten, Reiter, Dialoge
+  und Berichte durch und meldet übrig gebliebenen deutschen Programmtext
+- ☐ Daitch-Mokotoff-Phonetik (osteuropäische/jüdische Namen) — zurückgestellt
+- ☐ Server (Selbst-Hosting): Fehlermeldungen und die gespeicherte
+  Änderungsübersicht der Versionen sind noch deutsch
+- ☐ Englische Texte von einer Muttersprachlerin/einem Muttersprachler
+  gegenlesen lassen (vor 1.0)
 
 ## Phase 2 — Professionelle, einfache Oberfläche
 

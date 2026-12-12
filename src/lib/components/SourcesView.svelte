@@ -24,6 +24,7 @@
   import { app } from "../state.svelte";
   import { ask } from "../platform";
   import { normalize } from "../util";
+  import { i18n } from "../i18n.svelte";
 
   let filter = $state("");
   let selected = $state<string | null>(null);
@@ -59,7 +60,7 @@
   function addSource() {
     let xref = "";
     app.commit((m) => {
-      xref = createSource(m, { title: "Neue Quelle" }).xref!;
+      xref = createSource(m, { title: i18n.t.sourcesView.newSourceTitle }).xref!;
     });
     selected = xref;
     filter = "";
@@ -69,8 +70,8 @@
     if (!current) return;
     const n = currentUses.length;
     const text = n
-      ? `„${current.title}“ wird ${n}-mal zitiert. Quelle und alle ${n} Zitate löschen?`
-      : `Quelle „${current.title}“ löschen?`;
+      ? i18n.t.sourcesView.confirmDeleteCited(current.title, n)
+      : i18n.t.sourcesView.confirmDelete(current.title);
     if (!(await ask(text))) return;
     const x = current.xref;
     app.commit((m) => {
@@ -137,22 +138,22 @@
 <div class="sources">
   <section class="list">
     <div class="bar">
-      <input type="search" placeholder="Quellen filtern…" bind:value={filter} />
-      {#if !ro}<button onclick={addSource}>+ Neue Quelle</button>{/if}
+      <input type="search" placeholder={i18n.t.sourcesView.filterPlaceholder} bind:value={filter} />
+      {#if !ro}<button onclick={addSource}>{i18n.t.sourcesView.addSource}</button>{/if}
     </div>
-    <p class="muted small">{sources.length} Quellen · {repositories.length} Archive</p>
+    <p class="muted small">{i18n.t.sourcesView.summary(sources.length, repositories.length)}</p>
     {#if duplicates.length > 0}
       <button class="dup-toggle" onclick={() => (showDuplicates = !showDuplicates)}>
-        ⚠ {duplicates.length} mögliche doppelte Quelle{duplicates.length === 1 ? "" : "n"}
+        {i18n.t.sourcesView.possibleDuplicates(duplicates.length)}
       </button>
       {#if showDuplicates}
         <ul class="dups">
           {#each duplicates as g (g[0].xref)}
             <li>
               <div><strong>{g[0].title}</strong>{#if g[0].author}<span class="muted"> · {g[0].author}</span>{/if}</div>
-              <div class="muted small">{g.map((s) => `${s.xref} (${s.citationCount} Zitate)`).join(", ")}</div>
+              <div class="muted small">{g.map((s) => i18n.t.sourcesView.duplicateEntry(s.xref, s.citationCount)).join(", ")}</div>
               {#if !ro}
-                <button onclick={() => merge(g)} title="Zitate auf {g[0].xref} umhängen, Rest löschen">Zusammenführen</button>
+                <button onclick={() => merge(g)} title={i18n.t.sourcesView.mergeTitle(g[0].xref)}>{i18n.t.sourcesView.merge}</button>
               {/if}
             </li>
           {/each}
@@ -165,7 +166,7 @@
           <button class:active={selected === s.xref} onclick={() => (selected = s.xref)}>
             <span class="title">{s.title}</span>
             <span class="meta muted">{s.author ?? ""}</span>
-            <span class="count" title="Anzahl Zitate">{s.citationCount}</span>
+            <span class="count" title={i18n.t.sourcesView.citationCountTitle}>{s.citationCount}</span>
           </button>
         </li>
       {/each}
@@ -174,58 +175,58 @@
 
   <section class="detail">
     {#if !current}
-      <p class="muted empty">Quelle links auswählen{ro ? "" : " oder neu anlegen"}.</p>
+      <p class="muted empty">{i18n.t.sourcesView.selectHint(ro)}</p>
     {:else}
       <div class="head">
         <h2>{current.title}</h2>
         <span class="muted">{current.xref}</span>
-        {#if !ro}<button class="danger" onclick={removeSource}>Löschen</button>{/if}
+        {#if !ro}<button class="danger" onclick={removeSource}>{i18n.t.common.delete}</button>{/if}
       </div>
-      <label>Titel<input type="text" value={current.title} disabled={ro} onchange={(e) => setField({ title: e.currentTarget.value })} /></label>
+      <label>{i18n.t.sourcesView.fieldTitle}<input type="text" value={current.title} disabled={ro} onchange={(e) => setField({ title: e.currentTarget.value })} /></label>
       <div class="two">
-        <label>Autor / Herausgeber<input type="text" value={current.author ?? ""} disabled={ro} onchange={(e) => setField({ author: e.currentTarget.value })} /></label>
-        <label>Kurztitel<input type="text" value={current.abbreviation ?? ""} disabled={ro} onchange={(e) => setField({ abbreviation: e.currentTarget.value })} /></label>
+        <label>{i18n.t.sourcesView.fieldAuthor}<input type="text" value={current.author ?? ""} disabled={ro} onchange={(e) => setField({ author: e.currentTarget.value })} /></label>
+        <label>{i18n.t.sourcesView.fieldAbbreviation}<input type="text" value={current.abbreviation ?? ""} disabled={ro} onchange={(e) => setField({ abbreviation: e.currentTarget.value })} /></label>
       </div>
-      <label>Veröffentlichung<input type="text" value={current.publication ?? ""} disabled={ro} onchange={(e) => setField({ publication: e.currentTarget.value })} /></label>
-      <label>Text / Beschreibung<textarea rows="3" value={current.text ?? ""} disabled={ro} onchange={(e) => setField({ text: e.currentTarget.value })}></textarea></label>
+      <label>{i18n.t.sourcesView.fieldPublication}<input type="text" value={current.publication ?? ""} disabled={ro} onchange={(e) => setField({ publication: e.currentTarget.value })} /></label>
+      <label>{i18n.t.sourcesView.fieldText}<textarea rows="3" value={current.text ?? ""} disabled={ro} onchange={(e) => setField({ text: e.currentTarget.value })}></textarea></label>
 
-      <h3>Archive</h3>
+      <h3>{i18n.t.sourcesView.repositories}</h3>
       {#each current.repositories as r (r.xref)}
         <div class="repo">
           <input
             type="text"
             value={r.name ?? r.xref}
             disabled={ro}
-            title="Name des Archivs (gilt für alle Quellen dieses Archivs)"
+            title={i18n.t.sourcesView.repositoryNameTitle}
             onchange={(e) => renameRepo(r.xref, e.currentTarget.value)}
           />
           <input
             type="text"
             class="caln"
-            placeholder="Signatur"
+            placeholder={i18n.t.sourcesView.callNumber}
             value={r.callNumber ?? ""}
             disabled={ro}
             onchange={(e) => setCallNumber(r.xref, e.currentTarget.value)}
           />
-          {#if !ro}<button class="x" title="Verknüpfung lösen" onclick={() => unlinkRepo(r.xref)}>×</button>{/if}
+          {#if !ro}<button class="x" title={i18n.t.sourcesView.unlinkTitle} onclick={() => unlinkRepo(r.xref)}>×</button>{/if}
         </div>
       {/each}
       {#if !ro}
         <div class="repo add">
           <select onchange={(e) => (linkRepo(e.currentTarget.value), (e.currentTarget.value = ""))}>
-            <option value="">Vorhandenes Archiv verknüpfen…</option>
+            <option value="">{i18n.t.sourcesView.linkExisting}</option>
             {#each repositories.filter((r) => !current?.repositories.some((c) => c.xref === r.xref)) as r (r.xref)}
               <option value={r.xref}>{r.name}</option>
             {/each}
           </select>
-          <input type="text" placeholder="… oder neues Archiv" bind:value={newRepoName} onkeydown={(e) => e.key === "Enter" && newRepo()} />
+          <input type="text" placeholder={i18n.t.sourcesView.newRepositoryPlaceholder} bind:value={newRepoName} onkeydown={(e) => e.key === "Enter" && newRepo()} />
           <button onclick={newRepo} disabled={!newRepoName.trim()}>+</button>
         </div>
       {/if}
 
-      <h3>Zitiert bei ({currentUses.length})</h3>
+      <h3>{i18n.t.sourcesView.citedBy(currentUses.length)}</h3>
       {#if currentUses.length === 0}
-        <p class="muted small">Diese Quelle wird noch nirgends zitiert.</p>
+        <p class="muted small">{i18n.t.sourcesView.notCited}</p>
       {:else}
         <ul class="uses">
           {#each currentUses as u (u.node)}

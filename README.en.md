@@ -11,7 +11,8 @@ account, no cloud. Your data stays on your computer.
 
 > **Status:** in development, no release yet.
 > Roadmap to 1.0 (German): [`PLAN-RELEASE.md`](PLAN-RELEASE.md).
-> The app is German-first today; an English user interface is part of 1.0.
+> The app is available in German and English; the language follows your
+> system and can be switched in the header.
 
 ## What Stemmly does
 

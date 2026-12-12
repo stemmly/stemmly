@@ -7,10 +7,11 @@
 
 import { childValue, decodeValue, parseGedcom, type GedcomNode } from "./parser";
 import { serializeGedcom } from "./serializer";
-import { GedcomModel, eventsOf, sexOf, eventLabels } from "./model";
+import { GedcomModel, eventsOf, sexOf, eventLabels, sexLabels } from "./model";
+import { getLocale, localized } from "./i18n";
 import { namesOf } from "./names";
 import { birthRange, deathRange } from "./lifedates";
-import { colognePhonetic } from "./duplicates";
+import { phoneticCodes } from "./duplicates";
 import { changeDateOf } from "./changes";
 import { deleteIndividual, removeRecord } from "./edit";
 
@@ -59,6 +60,53 @@ export const FILTER_RULE_LABELS_DE: Record<FilterRuleType, string> = {
   changedSince: "Geändert seit",
   hasIssue: "Hat Prüfbefund",
   tag: "Hat Markierung",
+};
+
+export const FILTER_RULE_LABELS_EN: Record<FilterRuleType, string> = {
+  name: "Name contains",
+  sex: "Sex",
+  born: "Born between",
+  died: "Died between",
+  lived: "Lived between",
+  place: "Place contains",
+  event: "Has event",
+  ancestorOf: "Ancestor of",
+  descendantOf: "Descendant of",
+  relatedTo: "Blood relative of",
+  noSource: "No source",
+  quality: "Best reliability below",
+  living: "Living (presumably)",
+  changedSince: "Changed since",
+  hasIssue: "Has finding",
+  tag: "Has tag",
+};
+
+/** Bezeichnungen der Regelarten in der aktuellen Sprache. */
+export function filterRuleLabels(): Record<FilterRuleType, string> {
+  return localized({ de: FILTER_RULE_LABELS_DE, en: FILTER_RULE_LABELS_EN });
+}
+
+const DESCRIBE_DE = {
+  not: "NICHT ",
+  and: "und",
+  from: "ab",
+  to: "bis",
+  any: "(beliebig)",
+  quote: (text: string) => `„${text}“`,
+  phonetic: " (ähnlich klingend)",
+  noSex: "ohne Angabe",
+  generations: (count: number) => ` (${count} Gen.)`,
+};
+const DESCRIBE_EN: typeof DESCRIBE_DE = {
+  not: "NOT ",
+  and: "and",
+  from: "from",
+  to: "to",
+  any: "(any)",
+  quote: (text) => `“${text}”`,
+  phonetic: " (sounds like)",
+  noSex: "not specified",
+  generations: (count) => ` (${count} gen.)`,
 };
 
 /** Daten von außen, die nicht aus dem GEDCOM selbst kommen. */
@@ -171,10 +219,11 @@ function compileRule(model: GedcomModel, rule: FilterRule, ctx: FilterContext): 
       const q = words(norm(rule.text));
       if (!q.length) return () => true;
       if (rule.phonetic) {
-        const codes = q.map(colognePhonetic);
+        // Ähnlich klingend: Kölner Phonetik oder Soundex stimmen überein
+        const codes = q.map(phoneticCodes);
         return (indi) => {
-          const own = new Set(namesOf(indi).flatMap((n) => words([n.given, n.surname, n.marriedName ?? "", n.nickname ?? ""].join(" ")).map(colognePhonetic)));
-          return codes.every((c) => c && own.has(c));
+          const own = new Set(namesOf(indi).flatMap((n) => words([n.given, n.surname, n.marriedName ?? "", n.nickname ?? ""].join(" ")).flatMap(phoneticCodes)));
+          return codes.every((cs) => cs.some((c) => own.has(c)));
         };
       }
       return (indi) => {
@@ -265,34 +314,37 @@ export function describeRule(
   personName: (xref: string) => string = (x) => x,
   tagName?: (id: string) => string | undefined,
 ): string {
-  const not = rule.not ? "NICHT " : "";
-  const L = FILTER_RULE_LABELS_DE[rule.type];
+  const D = localized({ de: DESCRIBE_DE, en: DESCRIBE_EN });
+  const not = rule.not ? D.not : "";
+  const L = filterRuleLabels()[rule.type];
   const range = (from?: number, to?: number) =>
-    from !== undefined && to !== undefined ? `${from} und ${to}` : from !== undefined ? `ab ${from}` : to !== undefined ? `bis ${to}` : "(beliebig)";
+    from !== undefined && to !== undefined ? `${from} ${D.and} ${to}` : from !== undefined ? `${D.from} ${from}` : to !== undefined ? `${D.to} ${to}` : D.any;
+  // Tagesdatum: deutsch 05.03.2026, englisch unverändert als ISO-Datum (eindeutig)
+  const day = (iso: string) => (getLocale() === "de" ? iso.split("-").reverse().join(".") : iso);
   switch (rule.type) {
     case "name":
-      return `${not}${L} „${rule.text}“${rule.phonetic ? " (ähnlich klingend)" : ""}`;
+      return `${not}${L} ${D.quote(rule.text)}${rule.phonetic ? D.phonetic : ""}`;
     case "sex":
-      return `${not}${L}: ${{ M: "männlich", F: "weiblich", U: "unbekannt", none: "ohne Angabe" }[rule.sex]}`;
+      return `${not}${L}: ${rule.sex === "none" ? D.noSex : sexLabels()[rule.sex]}`;
     case "born":
     case "died":
     case "lived":
       return `${not}${L} ${range(rule.from, rule.to)}`;
     case "place":
-      return `${not}${L} „${rule.text}“`;
+      return `${not}${L} ${D.quote(rule.text)}`;
     case "event":
       return `${not}${L}: ${eventLabels()[rule.tag] ?? rule.tag}`;
     case "ancestorOf":
     case "descendantOf":
-      return `${not}${L} ${personName(rule.xref)}${rule.generations ? ` (${rule.generations} Gen.)` : ""}`;
+      return `${not}${L} ${personName(rule.xref)}${rule.generations ? D.generations(rule.generations) : ""}`;
     case "relatedTo":
       return `${not}${L} ${personName(rule.xref)}`;
     case "quality":
       return `${not}${L} ${rule.below}`;
     case "changedSince":
-      return `${not}${L} ${rule.date.split("-").reverse().join(".")}`;
+      return `${not}${L} ${day(rule.date)}`;
     case "tag":
-      return `${not}${L} „${tagName?.(rule.tag) ?? rule.tag}“`;
+      return `${not}${L} ${D.quote(tagName?.(rule.tag) ?? rule.tag)}`;
     default:
       return `${not}${L}`;
   }

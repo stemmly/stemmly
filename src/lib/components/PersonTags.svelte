@@ -1,6 +1,7 @@
 <script lang="ts">
   /** Markierungen einer Person anzeigen, setzen und neu anlegen. */
   import { tags } from "../tags.svelte";
+  import { i18n } from "../i18n.svelte";
 
   let { xref }: { xref: string } = $props();
 
@@ -27,14 +28,14 @@
   {#each own as t (t.id)}
     <span class="tag" style="--c:{t.color}">
       {t.name}
-      <button title="Markierung entfernen" onclick={() => tags.toggle(xref, t.id)}>×</button>
+      <button title={i18n.t.personTags.removeTag} onclick={() => tags.toggle(xref, t.id)}>×</button>
     </span>
   {/each}
   {#if adding}
     <!-- svelte-ignore a11y_autofocus -->
     <input
       type="text"
-      placeholder="Neue Markierung"
+      placeholder={i18n.t.personTags.newTagPlaceholder}
       bind:value={newName}
       autofocus
       onkeydown={(e) => {
@@ -42,20 +43,20 @@
         if (e.key === "Escape") adding = false;
       }}
     />
-    <button class="small" onclick={create}>OK</button>
+    <button class="small" onclick={create}>{i18n.t.common.ok}</button>
   {:else}
     <select
       class="add"
       value=""
-      title="Markierung setzen"
+      title={i18n.t.personTags.setTagTitle}
       onchange={(e) => {
         void pick(e.currentTarget.value);
         e.currentTarget.value = "";
       }}
     >
-      <option value="">+ Markierung</option>
+      <option value="">{i18n.t.personTags.addTag}</option>
       {#each tags.defs.filter((d) => !own.includes(d)) as d (d.id)}<option value={d.id}>{d.name}</option>{/each}
-      <option value="__new">Neue Markierung…</option>
+      <option value="__new">{i18n.t.personTags.newTag}</option>
     </select>
   {/if}
 </div>

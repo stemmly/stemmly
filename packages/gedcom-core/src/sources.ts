@@ -13,6 +13,7 @@
  * Unbekannte Unterstrukturen (z. B. MyHeritage `EVEN`/`ROLE`) bleiben erhalten.
  */
 
+import { localized } from "./i18n";
 import { child, childrenOf, childValue, decodeValue, type GedcomFile, type GedcomNode } from "./parser";
 import { fullText } from "./notes";
 import { eventLabels, nameOf, type GedcomModel } from "./model";
@@ -24,6 +25,20 @@ export const QUALITY_LABELS_DE: Record<string, { label: string; hint: string }> 
   "2": { label: "sekundär", hint: "Sekundärquelle, Eintrag erst später erfolgt" },
   "3": { label: "primär", hint: "Direkter, zeitnaher Beleg (z. B. Kirchenbucheintrag)" },
 };
+
+export const QUALITY_LABELS_EN: Record<string, { label: string; hint: string }> = {
+  "0": { label: "unreliable", hint: "Unreliable evidence or a mere estimate" },
+  "1": { label: "questionable", hint: "Evidence of questionable reliability (memory, family tradition)" },
+  "2": { label: "secondary", hint: "Secondary source, recorded some time after the event" },
+  "3": { label: "primary", hint: "Direct, contemporary evidence (e.g. a church register entry)" },
+};
+
+/** Vertrauensstufen (QUAY 0–3) in der aktuellen Sprache. */
+export function qualityLabels(): Record<string, { label: string; hint: string }> {
+  return localized({ de: QUALITY_LABELS_DE, en: QUALITY_LABELS_EN });
+}
+
+const RECORD_KIND = { de: { FAM: "Familie", INDI: "Person" }, en: { FAM: "Family", INDI: "Person" } };
 
 export interface RepositoryRef {
   xref: string;
@@ -125,7 +140,7 @@ export function citationUses(model: GedcomModel): Map<string, CitationUse[]> {
         walk(c, eventLabels()[c.tag] ?? context);
       }
     };
-    walk(record, record.tag === "FAM" ? "Familie" : record.tag === "INDI" ? "Person" : record.tag);
+    walk(record, (localized(RECORD_KIND) as Record<string, string>)[record.tag] ?? record.tag);
   }
   return out;
 }

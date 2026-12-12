@@ -7,6 +7,7 @@
   import { downloadSvg } from "../svg-export";
   import PrintDialog from "./PrintDialog.svelte";
   import { truncate } from "../util";
+  import { i18n } from "../i18n.svelte";
 
   const R0 = 80; // Radius des Zentrums
   const RING = 88; // Dicke eines Generationenrings
@@ -91,13 +92,13 @@
 <div class="fan">
   <div class="view-toolbar">
     <span class="group">
-      Generationen
+      {i18n.t.common.generations}
       <button onclick={() => (generations = Math.max(3, generations - 1))}>−</button>
       {generations}
       <button onclick={() => (generations = Math.min(7, generations + 1))}>+</button>
     </span>
-    <button onclick={() => svgEl && downloadSvg(svgEl, "faecherdiagramm.svg")}>SVG exportieren</button>
-    <button onclick={() => (printing = true)} disabled={!svgEl}>Drucken / PDF…</button>
+    <button onclick={() => svgEl && downloadSvg(svgEl, `${i18n.t.fanView.fileName}.svg`)}>{i18n.t.common.exportSvg}</button>
+    <button onclick={() => (printing = true)} disabled={!svgEl}>{i18n.t.common.printPdf}</button>
   </div>
 
   <div class="scroll">
@@ -140,8 +141,8 @@
 {#if printing && svgEl}
   <PrintDialog
     svg={svgEl}
-    defaultTitle={`Fächerdiagramm von ${app.focusPerson() ? nameOf(app.focusPerson()!).full : ""}`}
-    fileName="faecherdiagramm"
+    defaultTitle={i18n.t.fanView.printTitle(app.focusPerson() ? nameOf(app.focusPerson()!).full : "")}
+    fileName={i18n.t.fanView.fileName}
     onclose={() => (printing = false)}
   />
 {/if}

@@ -8,19 +8,28 @@
   import { treeSettings } from "../settings.svelte";
   import { childValue, lifespanOf, nameOf, recentlyChanged, type ChangedRecord } from "@stemmly/gedcom-core";
   import { normalize } from "../util";
+  import { i18n } from "../i18n.svelte";
 
   let { filter = "" }: { filter?: string } = $props();
 
   const RANGES = [
-    { days: 1, label: "seit gestern" },
-    { days: 7, label: "letzte 7 Tage" },
-    { days: 30, label: "letzte 30 Tage" },
-    { days: 365, label: "letztes Jahr" },
-    { days: 0, label: "alle" },
+    { days: 1, label: i18n.t.changesTab.rangeYesterday },
+    { days: 7, label: i18n.t.changesTab.range7 },
+    { days: 30, label: i18n.t.changesTab.range30 },
+    { days: 365, label: i18n.t.changesTab.rangeYear },
+    { days: 0, label: i18n.t.changesTab.rangeAll },
   ];
   let days = $state(30);
 
-  const KIND: Record<string, string> = { INDI: "Person", FAM: "Familie", SOUR: "Quelle", REPO: "Archiv", NOTE: "Notiz", OBJE: "Medium" };
+  const KIND: Record<string, string> = {
+    INDI: i18n.t.changesTab.kindPerson,
+    FAM: i18n.t.changesTab.kindFamily,
+    SOUR: i18n.t.changesTab.kindSource,
+    REPO: i18n.t.changesTab.kindRepository,
+    NOTE: i18n.t.changesTab.kindNote,
+    OBJE: i18n.t.changesTab.kindMedia,
+  };
+  const [hintStart, hintMiddle, hintEnd] = i18n.t.changesTab.hint.split(/\{chan\}|\{upd\}/);
 
   function label(r: ChangedRecord): string {
     const m = app.model!;
@@ -43,7 +52,7 @@
     return filtered.slice(0, 500);
   });
 
-  const fmt = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" });
+  const fmt = new Intl.DateTimeFormat(i18n.intl, { dateStyle: "medium", timeStyle: "short" });
 
   function open(r: ChangedRecord & { label: string }) {
     if (r.tag === "INDI") app.show(r.xref);
@@ -55,26 +64,23 @@
 </script>
 
 <div class="opts">
-  <select bind:value={days} title="Zeitraum">
+  <select bind:value={days} title={i18n.t.changesTab.rangeTitle}>
     {#each RANGES as r (r.days)}<option value={r.days}>{r.label}</option>{/each}
   </select>
-  <label title="Beim Bearbeiten das GEDCOM-Änderungsdatum (CHAN) an geänderten Datensätzen setzen. Abschalten, wenn Dateien byte-genau verglichen werden sollen.">
+  <label title={i18n.t.changesTab.changeDatesTitle}>
     <input
       type="checkbox"
       checked={treeSettings.data.changeDates}
       disabled={!app.canEdit}
       onchange={(e) => treeSettings.update({ changeDates: e.currentTarget.checked })}
     />
-    Änderungsdatum (CHAN) beim Bearbeiten setzen
+    {i18n.t.changesTab.changeDates}
   </label>
 </div>
-<p class="hint muted">
-  Zuletzt geänderte Personen, Familien und Quellen. Grundlage ist das GEDCOM-Änderungsdatum
-  (<code>CHAN</code>); fehlt es, wird das MyHeritage-Datum (<code>_UPD</code>) verwendet.
-</p>
+<p class="hint muted">{hintStart}<code>CHAN</code>{hintMiddle}<code>_UPD</code>{hintEnd}</p>
 <div class="table-wrap">
   {#if rows.length === 0}
-    <p class="empty muted">Keine Änderungen in diesem Zeitraum.</p>
+    <p class="empty muted">{i18n.t.changesTab.empty}</p>
   {:else}
     <table>
       <tbody>

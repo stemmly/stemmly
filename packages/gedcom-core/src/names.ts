@@ -7,6 +7,7 @@
  * Der erste `NAME` ist nach GEDCOM-Konvention der Hauptname.
  */
 
+import { localized } from "./i18n";
 import { childrenOf, childValue, decodeValue, type GedcomNode } from "./parser";
 
 export interface PersonName {
@@ -48,12 +49,27 @@ export const NAME_TYPE_LABELS_DE: Record<string, string> = {
   professional: "Künstlername",
 };
 
+export const NAME_TYPE_LABELS_EN: Record<string, string> = {
+  birth: "Birth name",
+  married: "Married name",
+  maiden: "Maiden name",
+  aka: "also known as",
+  immigrant: "Name after immigration",
+  religious: "Religious name",
+  professional: "Professional name",
+};
+
+/** Bezeichnungen der Namensarten in der aktuellen Sprache. */
+export function nameTypeLabels(): Record<string, string> {
+  return localized({ de: NAME_TYPE_LABELS_DE, en: NAME_TYPE_LABELS_EN });
+}
+
 /** Auswahl im Editor (GEDCOM 5.5.1 plus übliche Erweiterungen). */
 export const NAME_TYPES = ["birth", "married", "aka", "immigrant", "maiden", "religious", "professional"] as const;
 
 export function nameTypeLabel(type: string | undefined): string {
   if (!type) return "Name";
-  return NAME_TYPE_LABELS_DE[type.toLowerCase()] ?? type;
+  return nameTypeLabels()[type.toLowerCase()] ?? type;
 }
 
 const opt = (v: string | undefined): string | undefined => {
@@ -84,7 +100,7 @@ export function parseNameNode(nameNode: GedcomNode | undefined): PersonName {
 
   const givenFull = [prefix, given].filter(Boolean).join(" ");
   const surnameFull = [surnamePrefix, surname].filter(Boolean).join(" ");
-  const full = [givenFull, surnameFull, suffix].filter(Boolean).join(" ") || "(unbekannt)";
+  const full = [givenFull, surnameFull, suffix].filter(Boolean).join(" ") || localized({ de: "(unbekannt)", en: "(unknown)" });
 
   const name: PersonName = { given, surname, full };
   const marriedName = sub("_MARNM");

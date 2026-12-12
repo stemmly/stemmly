@@ -17,8 +17,9 @@ der [Verhaltenskodex](CODE_OF_CONDUCT.md).
   Speichern byte-identisch; unbekannte Tags anderer Programme bleiben erhalten.
 - **Logik gehört nach `packages/gedcom-core`** — mit Unit-Tests. Die
   Oberfläche (`src/`) ist für Desktop und Web gemeinsam.
-- **Zweisprachig:** Neue sichtbare Texte müssen übersetzbar sein (Deutsch und
-  Englisch).
+- **Zweisprachig:** Neue sichtbare Texte kommen in die Kataloge
+  (`src/lib/i18n/`, Deutsch und Englisch) — siehe
+  [`docs/entwicklung.md`](docs/entwicklung.md#zweisprachigkeit-deutschenglisch).
 - **Lizenz:** Beiträge stehen unter Apache-2.0 (siehe `LICENSE`, Abschnitt 5).
   Code aus GPL-Programmen (z. B. Gramps) bitte nicht übernehmen — Ideen und
   Spezifikationen ja.
@@ -55,7 +56,8 @@ code are welcome — in English or German. Please follow our
   save; unknown tags from other programs are preserved.
 - **Logic belongs in `packages/gedcom-core`**, with unit tests. The UI
   (`src/`) is shared by desktop and web.
-- **Bilingual:** New UI texts must be translatable (German and English).
+- **Bilingual:** New UI texts go into the catalogs (`src/lib/i18n/`, German
+  and English); a text missing in English fails `npm run check`.
 - **License:** Contributions are licensed under Apache-2.0 (see `LICENSE`,
   section 5). Please do not copy code from GPL programs (e.g. Gramps); ideas
   and specifications are fine.

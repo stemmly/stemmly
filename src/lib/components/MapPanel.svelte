@@ -13,19 +13,15 @@
   import { app } from "../state.svelte";
   import { analysis } from "../analysis.svelte";
   import { distanceKm, eventLabel, nameOf, type PlaceInfo } from "@stemmly/gedcom-core";
-  import { GEO_ATTRIBUTION, loadWorld } from "../geo";
+  import { geoAttribution, loadWorld } from "../geo";
   import { filters } from "../filters.svelte";
   import FilterSelect from "./FilterSelect.svelte";
+  import { i18n } from "../i18n.svelte";
 
   let { ongotoPlaces }: { ongotoPlaces: () => void } = $props();
 
   type Kind = "birth" | "marriage" | "death" | "other";
-  const KIND_LABELS: Record<Kind, string> = {
-    birth: "Geburt/Taufe",
-    marriage: "Heirat",
-    death: "Tod/Bestattung",
-    other: "Wohnort & Sonstiges",
-  };
+  const KIND_LABELS: Record<Kind, string> = i18n.t.mapPanel.kinds;
   const KIND_COLORS: Record<Kind, string> = {
     birth: "#2f6f4f",
     marriage: "#b8860b",
@@ -164,16 +160,16 @@
       </label>
     {/each}
     <span class="group">
-      von <input type="number" min={minYear} max={to} value={from} onchange={(e) => (fromYear = Number(e.currentTarget.value))} />
-      bis <input type="number" min={from} max={maxYear} value={to} onchange={(e) => (toYear = Number(e.currentTarget.value))} />
-      <label><input type="checkbox" bind:checked={includeUndated} /> ohne Datum</label>
+      {i18n.t.mapPanel.from} <input type="number" min={minYear} max={to} value={from} onchange={(e) => (fromYear = Number(e.currentTarget.value))} />
+      {i18n.t.mapPanel.to} <input type="number" min={from} max={maxYear} value={to} onchange={(e) => (toYear = Number(e.currentTarget.value))} />
+      <label><input type="checkbox" bind:checked={includeUndated} /> {i18n.t.mapPanel.undated}</label>
     </span>
     <span class="group">
       <FilterSelect bind:value={filters.activeId} />
     </span>
     <span class="group">
-      <button class:active={extent === "main"} onclick={() => showExtent("main")} title="Auf die Region mit den meisten Orten zoomen">Hauptgebiet</button>
-      <button class:active={extent === "all"} onclick={() => showExtent("all")}>Alle Orte</button>
+      <button class:active={extent === "main"} onclick={() => showExtent("main")} title={i18n.t.mapPanel.mainAreaTitle}>{i18n.t.mapPanel.mainArea}</button>
+      <button class:active={extent === "all"} onclick={() => showExtent("all")}>{i18n.t.mapPanel.allPlaces}</button>
     </span>
   </div>
 
@@ -207,7 +203,7 @@
             onclick={() => (selected = selected === p.place.name ? null : p.place.name)}
             onkeydown={(e) => e.key === "Enter" && (selected = p.place.name)}
           >
-            <title>{p.place.name}: {p.refs.length} Ereignis{p.refs.length === 1 ? "" : "se"}</title>
+            <title>{i18n.t.mapPanel.placeTitle(p.place.name, p.refs.length)}</title>
           </circle>
         {/each}
         {#each lifePath as s, i (i)}
@@ -220,15 +216,15 @@
     </svg>
 
     <div class="info">
-      {points.length} Orte auf der Karte
+      {i18n.t.mapPanel.placesOnMap(points.length)}
       {#if missing > 0}
-        · {missing} ohne Koordinaten <button class="link" onclick={ongotoPlaces}>Orte bereinigen…</button>
+        {i18n.t.mapPanel.withoutCoords(missing)} <button class="link" onclick={ongotoPlaces}>{i18n.t.mapPanel.cleanPlaces}</button>
       {/if}
     </div>
 
     {#if lifePath.length > 0 && app.detailXref}
       <div class="legend">
-        <strong>Lebensweg: {nameOf(app.model!.individual(app.detailXref)!).full}</strong>
+        <strong>{i18n.t.mapPanel.lifePath(nameOf(app.model!.individual(app.detailXref)!).full)}</strong>
         <ol>
           {#each lifePath as s, i (i)}
             <li>{s.label}{s.year ? ` ${s.year}` : ""} — {s.place}</li>
@@ -259,11 +255,11 @@
 
     {#if located.length === 0}
       <div class="empty">
-        <p>Noch keine Orte mit Koordinaten.</p>
-        <button class="primary" onclick={ongotoPlaces}>Koordinaten aus dem Ortsverzeichnis vorschlagen…</button>
+        <p>{i18n.t.mapPanel.empty}</p>
+        <button class="primary" onclick={ongotoPlaces}>{i18n.t.mapPanel.suggestCoords}</button>
       </div>
     {/if}
-    <p class="attribution">{GEO_ATTRIBUTION}</p>
+    <p class="attribution">{geoAttribution()}</p>
   </div>
 </div>
 

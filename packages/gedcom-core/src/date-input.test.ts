@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { setLocale } from "./i18n";
 import { dateInputToGedcom, dateToInput, parseDateInput } from "./date-input";
 import { formatDateDe, isValidGedcomDate, parseGedcomDate } from "./dates";
 
@@ -165,5 +166,92 @@ describe("GEDCOM-Datum: neue Formen", () => {
     expect(isValidGedcomDate("31 FEB 1890")).toBe(false);
     expect(isValidGedcomDate("UM 1880")).toBe(false);
     expect(isValidGedcomDate("BET 1900")).toBe(false);
+  });
+});
+
+describe("Datumseingabe auf Englisch", () => {
+  beforeEach(() => setLocale("en"));
+  afterEach(() => setLocale("de"));
+
+  it.each([
+    ["3 March 1690", "3 MAR 1690", "3 March 1690"],
+    ["3rd March 1690", "3 MAR 1690", "3 March 1690"],
+    ["3rd of March 1690", "3 MAR 1690", "3 March 1690"],
+    ["March 3, 1690", "3 MAR 1690", "3 March 1690"],
+    ["Mar 3 1690", "3 MAR 1690", "3 March 1690"],
+    ["Sept. 21st, 1914", "21 SEP 1914", "21 September 1914"],
+    ["March 1690", "MAR 1690", "March 1690"],
+    ["25/12/1890", "25 DEC 1890", "25 December 1890"],
+    ["12/25/1890", "25 DEC 1890", "25 December 1890"],
+    ["4/4/1890", "4 APR 1890", "4 April 1890"],
+    ["1979-07-10", "10 JUL 1979", "10 July 1979"],
+    ["about 1880", "ABT 1880", "about 1880"],
+    ["around May 1880", "ABT MAY 1880", "about May 1880"],
+    ["c. 1880", "ABT 1880", "about 1880"],
+    ["circa 1880", "ABT 1880", "about 1880"],
+    ["before 21 February 1966", "BEF 21 FEB 1966", "before 21 February 1966"],
+    ["after 1 April 1945", "AFT 1 APR 1945", "after 1 April 1945"],
+    ["estimated 1850", "EST 1850", "estimated 1850"],
+    ["calculated 1850", "CAL 1850", "calculated 1850"],
+    ["between 1900 and 1910", "BET 1900 AND 1910", "between 1900 and 1910"],
+    ["from 1900 to 1910", "FROM 1900 TO 1910", "from 1900 to 1910"],
+    ["from 1900 until 1910", "FROM 1900 TO 1910", "from 1900 to 1910"],
+    ["since May 1900", "FROM MAY 1900", "from May 1900"],
+    ["until 1900", "TO 1900", "to 1900"],
+    ["3 March 1690 O.S.", "@#DJULIAN@ 3 MAR 1690", "3 March 1690 (Julian)"],
+    ["3 March 1690 (Julian)", "@#DJULIAN@ 3 MAR 1690", "3 March 1690 (Julian)"],
+    // Deutsche Schreibweisen bleiben verständlich
+    ["um 1880", "ABT 1880", "about 1880"],
+    ["10.07.1979", "10 JUL 1979", "10 July 1979"],
+    ["1890 (per church book)", "INT 1890 (per church book)", "1890 (per church book)"],
+  ])("%s → %s", (input, gedcom, display) => {
+    const r = parseDateInput(input);
+    expect(r.error).toBeUndefined();
+    expect(r.phrase).toBeUndefined();
+    expect(r.gedcom).toBe(gedcom);
+    expect(r.display).toBe(display);
+  });
+
+  it.each([
+    ["31 February 1890", "31 February 1890 does not exist."],
+    ["February 31, 1890", "31 February 1890 does not exist."],
+    ["3/4/1890", "“3/4/1890” is ambiguous (day/month or month/day?). Please write the month as a word, e.g. 3 April 1890."],
+    ["10 July 79", "Please enter the full year (e.g. 1879 instead of 79)."],
+    ["between 1910 and 1900", "The first date is after the second."],
+    ["12345", "“12345” is not a valid year."],
+    ["13/1890", "There is no month 13."],
+  ])("Fehler: %s", (input, error) => {
+    const r = parseDateInput(input);
+    expect(r.gedcom).toBeUndefined();
+    expect(r.error).toBe(error);
+  });
+
+  it.each([
+    ["10 JUL 1979", "10 July 1979"],
+    ["ABT 1880", "about 1880"],
+    ["BEF 21 FEB 1966", "before 21 February 1966"],
+    ["BET 1900 AND 1910", "between 1900 and 1910"],
+    ["FROM 1900 TO 1910", "from 1900 to 1910"],
+    ["FROM 1900", "from 1900"],
+    ["TO 1900", "to 1900"],
+    ["EST 1850", "estimated 1850"],
+    ["CAL 1850", "calculated 1850"],
+    ["@#DJULIAN@ 3 MAR 1690", "3 March 1690 (Julian)"],
+    ["(Easter 1920)", "Easter 1920"],
+  ])("Eingabefeld: %s → %s", (raw, text) => {
+    expect(dateToInput(raw)).toBe(text);
+    expect(parseDateInput(text).gedcom).toBe(raw);
+  });
+
+  it("freier Text bleibt Datumstext", () => {
+    expect(parseDateInput("Easter 1920")).toMatchObject({ gedcom: "(Easter 1920)", phrase: true });
+  });
+});
+
+describe("Mehrdeutige Zahlendaten (deutsch)", () => {
+  it("meldet 3/4/1890 als nicht eindeutig", () => {
+    expect(parseDateInput("3/4/1890").error).toBe(
+      "„3/4/1890“ ist nicht eindeutig (Tag/Monat oder Monat/Tag?). Bitte den Monat ausschreiben, z. B. 3. April 1890.",
+    );
   });
 });

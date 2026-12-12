@@ -5,6 +5,10 @@
   import { app } from "../state.svelte";
   import { readGedcomFile } from "../fileio";
   import ShareDialog from "./ShareDialog.svelte";
+  import { i18n } from "../i18n.svelte";
+
+  const t = i18n.t.treesView;
+  const tc = i18n.t.dialogsCommon;
 
   let trees = $state<TreeMeta[]>([]);
   let loading = $state(true);
@@ -13,11 +17,8 @@
   let fileInput: HTMLInputElement;
   let sharing = $state<TreeMeta | null>(null);
 
-  const ROLE_LABEL: Record<TreeRole, string> = {
-    owner: "Eigentümer",
-    editor: "Bearbeiter",
-    viewer: "Leser",
-  };
+  const ROLE_LABEL: Record<TreeRole, string> = tc.roles;
+  const [emptyHintBefore, emptyHintAfter] = t.emptyHint.split("{ext}");
 
   async function refresh() {
     loading = true;
@@ -25,7 +26,7 @@
     try {
       trees = (await api.listTrees()).trees;
     } catch (e) {
-      error = e instanceof Error ? e.message : "Laden fehlgeschlagen.";
+      error = e instanceof Error ? e.message : tc.loadFailed;
     } finally {
       loading = false;
     }
@@ -42,7 +43,7 @@
       const { tree } = await api.getTree(id);
       app.loadServerTree(tree);
     } catch (e) {
-      error = e instanceof Error ? e.message : "Öffnen fehlgeschlagen.";
+      error = e instanceof Error ? e.message : t.openFailed;
     } finally {
       busy = false;
     }
@@ -57,26 +58,26 @@
     error = null;
     try {
       const { text, convertedFrom } = await readGedcomFile(file);
-      const name = file.name.replace(/\.(ged|gramps)$/i, "") || "Unbenannter Baum";
+      const name = file.name.replace(/\.(ged|gramps)$/i, "") || i18n.t.app.untitledTree;
       const { tree } = await api.createTree(name, text);
       await openTree(tree.id);
       app.noteConversion(convertedFrom);
     } catch (e) {
-      if (e instanceof ApiError && e.status === 400) error = "Die Datei ist keine gültige GEDCOM-Datei.";
-      else error = e instanceof Error ? e.message : "Hochladen fehlgeschlagen.";
+      if (e instanceof ApiError && e.status === 400) error = t.invalidGedcom;
+      else error = e instanceof Error ? e.message : i18n.t.app.uploadFailed;
     } finally {
       busy = false;
     }
   }
 
   async function remove(tree: TreeMeta) {
-    if (!(await ask(`Baum „${tree.name}" wirklich löschen? Das kann nicht rückgängig gemacht werden.`))) return;
+    if (!(await ask(t.deleteAsk(tree.name)))) return;
     busy = true;
     try {
       await api.deleteTree(tree.id);
       await refresh();
     } catch (e) {
-      error = e instanceof Error ? e.message : "Löschen fehlgeschlagen.";
+      error = e instanceof Error ? e.message : t.deleteFailed;
     } finally {
       busy = false;
     }
@@ -85,36 +86,36 @@
   /** Selbst aus einem geteilten Baum austreten (eigene Freigabe entziehen). */
   async function leave(tree: TreeMeta) {
     if (!auth.user) return;
-    if (!(await ask(`Zugriff auf „${tree.name}" verlassen?`))) return;
+    if (!(await ask(t.leaveAsk(tree.name)))) return;
     busy = true;
     try {
       await api.removeMember(tree.id, auth.user.id);
       await refresh();
     } catch (e) {
-      error = e instanceof Error ? e.message : "Verlassen fehlgeschlagen.";
+      error = e instanceof Error ? e.message : t.leaveFailed;
     } finally {
       busy = false;
     }
   }
 
-  const fmt = (d: string) => new Date(d).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" });
+  const fmt = (d: string) => new Date(d).toLocaleString(i18n.intl, { dateStyle: "medium", timeStyle: "short" });
 </script>
 
 <div class="trees">
   <div class="head">
-    <h2>Meine Stammbäume</h2>
-    <button class="primary" onclick={() => fileInput.click()} disabled={busy}>+ GEDCOM hochladen</button>
+    <h2>{t.title}</h2>
+    <button class="primary" onclick={() => fileInput.click()} disabled={busy}>{t.upload}</button>
     <input bind:this={fileInput} type="file" accept=".ged,.gramps" onchange={onUpload} hidden />
   </div>
 
   {#if error}<p class="error">{error}</p>{/if}
 
   {#if loading}
-    <p class="muted">Lädt…</p>
+    <p class="muted">{i18n.t.common.loading}</p>
   {:else if trees.length === 0}
     <div class="empty">
-      <p>Noch keine Stammbäume.</p>
-      <p class="muted">Lade eine GEDCOM-Datei (<code>.ged</code>) hoch, um zu starten.</p>
+      <p>{t.none}</p>
+      <p class="muted">{emptyHintBefore}<code>.ged</code>{emptyHintAfter}</p>
     </div>
   {:else}
     <ul>
@@ -126,15 +127,15 @@
               {#if tree.role !== "owner"}<span class="badge">{ROLE_LABEL[tree.role]}</span>{/if}
             </span>
             <span class="meta">
-              Version {tree.version} · zuletzt {fmt(tree.updatedAt)}
-              {#if tree.role !== "owner"} · von {tree.ownerEmail}{/if}
+              {t.meta(tree.version, fmt(tree.updatedAt))}
+              {#if tree.role !== "owner"} {t.sharedBy(tree.ownerEmail)}{/if}
             </span>
           </button>
           {#if tree.role === "owner"}
-            <button class="action" title="Teilen" onclick={() => (sharing = tree)} disabled={busy}>Teilen</button>
-            <button class="del" title="Löschen" onclick={() => remove(tree)} disabled={busy}>🗑</button>
+            <button class="action" title={t.share} onclick={() => (sharing = tree)} disabled={busy}>{t.share}</button>
+            <button class="del" title={i18n.t.common.delete} onclick={() => remove(tree)} disabled={busy}>🗑</button>
           {:else}
-            <button class="action" title="Zugriff verlassen" onclick={() => leave(tree)} disabled={busy}>Verlassen</button>
+            <button class="action" title={t.leaveTitle} onclick={() => leave(tree)} disabled={busy}>{t.leave}</button>
           {/if}
         </li>
       {/each}

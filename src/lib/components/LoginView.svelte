@@ -1,6 +1,9 @@
 <script lang="ts">
   import { auth } from "../auth.svelte";
   import { ApiError } from "../api";
+  import { i18n } from "../i18n.svelte";
+
+  const t = i18n.t.loginView;
 
   let mode = $state<"login" | "register">("login");
   let email = $state("");
@@ -17,12 +20,12 @@
       else await auth.register(email, password);
     } catch (err) {
       if (err instanceof ApiError) {
-        if (err.status === 401) error = "E-Mail oder Passwort falsch.";
-        else if (err.status === 409) error = "Diese E-Mail ist bereits registriert.";
-        else if (err.status === 400) error = "Bitte gültige E-Mail und Passwort (min. 8 Zeichen) eingeben.";
+        if (err.status === 401) error = t.wrongCredentials;
+        else if (err.status === 409) error = t.emailTaken;
+        else if (err.status === 400) error = t.invalidInput;
         else error = err.message;
       } else {
-        error = "Server nicht erreichbar.";
+        error = t.serverUnreachable;
       }
     } finally {
       busy = false;
@@ -32,17 +35,17 @@
 
 <div class="auth">
   <form class="box" onsubmit={submit}>
-    <h2>🌳 Stammbaum</h2>
+    <h2>{t.title}</h2>
     <p class="muted">
-      {mode === "login" ? "Melde dich an, um deine Stammbäume zu verwalten." : "Erstelle ein neues Konto."}
+      {mode === "login" ? t.loginIntro : t.registerIntro}
     </p>
 
     <label>
-      E-Mail
+      {t.email}
       <input type="email" bind:value={email} autocomplete="username" required />
     </label>
     <label>
-      Passwort
+      {t.password}
       <input
         type="password"
         bind:value={password}
@@ -55,16 +58,16 @@
     {#if error}<p class="error">{error}</p>{/if}
 
     <button class="primary" type="submit" disabled={busy}>
-      {busy ? "…" : mode === "login" ? "Anmelden" : "Registrieren"}
+      {busy ? "…" : mode === "login" ? t.login : t.register}
     </button>
 
     <p class="switch">
       {#if mode === "login"}
-        Noch kein Konto?
-        <button type="button" class="link" onclick={() => ((mode = "register"), (error = null))}>Registrieren</button>
+        {t.noAccount}
+        <button type="button" class="link" onclick={() => ((mode = "register"), (error = null))}>{t.register}</button>
       {:else}
-        Schon ein Konto?
-        <button type="button" class="link" onclick={() => ((mode = "login"), (error = null))}>Anmelden</button>
+        {t.hasAccount}
+        <button type="button" class="link" onclick={() => ((mode = "login"), (error = null))}>{t.login}</button>
       {/if}
     </p>
   </form>

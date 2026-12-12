@@ -6,6 +6,7 @@
  * „Narrated Web Site“-Bericht in Gramps, hier bewusst als eine Datei.
  */
 
+import { localized } from "./i18n";
 import { parseGedcom, type GedcomNode } from "./parser";
 import { GedcomModel, citationsOf, eventsOf, lifespanOf, nameOf, notesOf } from "./model";
 import { surnameSortKey } from "./names";
@@ -24,6 +25,38 @@ export interface WebsiteOptions {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const anchor = (xref: string) => `p-${xref.replace(/[^A-Za-z0-9]/g, "")}`;
 
+const TEXT_DE = {
+  lang: "de",
+  intl: "de-DE",
+  parents: "Eltern:",
+  and: "und",
+  family: "Familie",
+  children: "Kinder:",
+  sources: "Quellen:",
+  defaultTitle: "Stammbaum",
+  intro: (count: number) =>
+    `${count} verstorbene Personen. Lebende Personen sind aus Datenschutzgründen nicht enthalten.`,
+  search: "Namen suchen …",
+  searchLabel: "Namen suchen",
+  footer: (date: string) => `Stand ${date} · erstellt mit Stemmly`,
+};
+const TEXT_EN: typeof TEXT_DE = {
+  lang: "en",
+  intl: "en-GB",
+  parents: "Parents:",
+  and: "and",
+  family: "Family",
+  children: "Children:",
+  sources: "Sources:",
+  defaultTitle: "Family tree",
+  intro: (count) =>
+    `${count} deceased ${count === 1 ? "person" : "people"}. Living people are not included for privacy reasons.`,
+  search: "Search names …",
+  searchLabel: "Search names",
+  footer: (date) => `As of ${date} · created with Stemmly`,
+};
+const texts = () => localized({ de: TEXT_DE, en: TEXT_EN });
+
 function link(p: GedcomNode): string {
   const ls = lifespanOf(p);
   return `<a href="#${anchor(p.xref!)}">${esc(nameOf(p).full)}</a>${ls ? ` <span class="ls">${esc(ls)}</span>` : ""}`;
@@ -32,6 +65,7 @@ function link(p: GedcomNode): string {
 function personSection(model: GedcomModel, p: GedcomNode, o: WebsiteOptions): string {
   const n = nameOf(p);
   const parts: string[] = [];
+  const T = texts();
   const events = eventsOf(p).filter((e) => e.dateText || e.place || e.detail);
   if (events.length) {
     parts.push(
@@ -41,22 +75,22 @@ function personSection(model: GedcomModel, p: GedcomNode, o: WebsiteOptions): st
     );
   }
   const parents = model.parentsOf(p);
-  if (parents.length) parts.push(`<p><b>Eltern:</b> ${parents.map((x) => link(x)).join(" und ")}</p>`);
+  if (parents.length) parts.push(`<p><b>${T.parents}</b> ${parents.map((x) => link(x)).join(` ${T.and} `)}</p>`);
   for (const fam of model.familiesAsSpouse(p)) {
     const sp = model.spouseIn(fam, p);
     const marr = eventsOf(fam).find((e) => e.tag === "MARR");
     const kids = model.childrenIn(fam);
-    const head = sp ? `∞ ${link(sp)}` : "Familie";
+    const head = sp ? `∞ ${link(sp)}` : T.family;
     const when = marr ? ` <span class="ls">${esc([marr.dateText, marr.place].filter(Boolean).join(", "))}</span>` : "";
     parts.push(
-      `<p><b>${head}</b>${when}${kids.length ? `<br>Kinder: ${kids.map((k) => link(k)).join(", ")}` : ""}</p>`,
+      `<p><b>${head}</b>${when}${kids.length ? `<br>${T.children} ${kids.map((k) => link(k)).join(", ")}` : ""}</p>`,
     );
   }
   if (o.notes) for (const t of notesOf(p, model)) parts.push(`<p class="note">${esc(t).replace(/\n/g, "<br>")}</p>`);
   if (o.sources) {
     const cites = [p, ...eventsOf(p).map((e) => e.node)].flatMap((node) => citationsOf(model, node));
     const titles = [...new Set(cites.map((c) => [c.sourceTitle ?? c.sourceXref, c.page].filter(Boolean).join(", ")).filter(Boolean))];
-    if (titles.length) parts.push(`<p class="src"><b>Quellen:</b> ${titles.map(esc).join("; ")}</p>`);
+    if (titles.length) parts.push(`<p class="src"><b>${T.sources}</b> ${titles.map(esc).join("; ")}</p>`);
   }
   const ls = lifespanOf(p);
   return `<section id="${anchor(p.xref!)}"><h3>${esc(n.full)}${ls ? ` <span class="ls">${esc(ls)}</span>` : ""}</h3>${parts.join("")}</section>`;
@@ -88,7 +122,8 @@ export function exportWebsite(model: GedcomModel, o: WebsiteOptions = {}): { htm
     .map((p) => ({ p, n: nameOf(p) }))
     .sort((a, b) => surnameSortKey(a.n).localeCompare(surnameSortKey(b.n), "de") || a.n.given.localeCompare(b.n.given, "de"));
 
-  const title = o.title ?? "Stammbaum";
+  const T = texts();
+  const title = o.title ?? T.defaultTitle;
   const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const index = people
     .map(({ p, n }) => `<li data-k="${esc(fold(`${n.full} ${n.marriedName ?? ""}`))}">${link(p)}</li>`)
@@ -105,9 +140,9 @@ export function exportWebsite(model: GedcomModel, o: WebsiteOptions = {}): { htm
     sections.push(personSection(m, p, o));
   }
 
-  const date = (o.now ?? new Date()).toLocaleDateString("de-DE");
+  const date = (o.now ?? new Date()).toLocaleDateString(T.intl);
   const html = `<!DOCTYPE html>
-<html lang="de">
+<html lang="${T.lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -117,11 +152,11 @@ export function exportWebsite(model: GedcomModel, o: WebsiteOptions = {}): { htm
 </head>
 <body>
 <h1>${esc(title)}</h1>
-<p>${people.length} verstorbene Personen. Lebende Personen sind aus Datenschutzgründen nicht enthalten.</p>
-<input id="q" type="search" placeholder="Namen suchen …" aria-label="Namen suchen">
+<p>${T.intro(people.length)}</p>
+<input id="q" type="search" placeholder="${T.search}" aria-label="${T.searchLabel}">
 <ul class="index">${index}</ul>
 ${sections.join("\n")}
-<footer>Stand ${esc(date)} · erstellt mit Stammbaum</footer>
+<footer>${esc(T.footer(date))}</footer>
 <script>${SCRIPT}</script>
 </body>
 </html>

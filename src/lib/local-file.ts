@@ -4,16 +4,17 @@
 import type { GedcomNode } from "@stemmly/gedcom-core";
 import { app } from "./state.svelte";
 import { ask } from "./platform";
-import { desktop, errorText } from "./platform/desktop";
+import { desktop, errorText, isNotFound } from "./platform/desktop";
 import { addRecent, removeRecent } from "./platform/recent";
 import { invalidateMediaCache } from "./media";
+import { i18n } from "./i18n.svelte";
 
 /**
  * Öffnet eine Datei per Pfad. Fragt bei ungespeicherten Änderungen nach.
  * Liefert einen Fehlertext oder null.
  */
 export async function openLocalPath(path: string): Promise<string | null> {
-  if (app.dirty && !(await ask("Es gibt ungespeicherte Änderungen. Verwerfen und andere Datei öffnen?"))) {
+  if (app.dirty && !(await ask(i18n.t.localFile.discardAsk))) {
     return null;
   }
   try {
@@ -22,9 +23,8 @@ export async function openLocalPath(path: string): Promise<string | null> {
     addRecent(file.path, file.name);
     return null;
   } catch (e) {
-    const msg = errorText(e);
-    if (/nicht gefunden|not found/i.test(msg)) removeRecent(path);
-    return msg;
+    if (isNotFound(e)) removeRecent(path);
+    return errorText(e);
   }
 }
 

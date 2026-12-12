@@ -6,6 +6,7 @@
  * Peter“. Die Verwandtschaftsberechnung beachtet ASSO nicht.
  */
 
+import { localized } from "./i18n";
 import { childValue, decodeValue, type GedcomNode } from "./parser";
 import { eventLabels, type GedcomModel } from "./model";
 import { encodeValue, insertChild, makeNode, removeChild, setChildValue } from "./edit";
@@ -30,6 +31,16 @@ export const ASSOCIATION_ROLES_DE = [
   "Zeuge", "Zeugin", "Vormund", "Hebamme", "Pfarrer", "Freund", "Freundin",
   "Nachbar", "Nachbarin", "Dienstherr", "Lehrherr",
 ];
+
+export const ASSOCIATION_ROLES_EN = [
+  "Godfather", "Godmother", "Confirmation sponsor", "Best man", "Maid of honor",
+  "Witness", "Guardian", "Midwife", "Minister", "Friend", "Neighbor", "Employer", "Master (apprenticeship)",
+];
+
+/** Rollenvorschläge in der aktuellen Sprache (gespeichert wird, was eingegeben wurde). */
+export function associationRoles(): string[] {
+  return localized({ de: ASSOCIATION_ROLES_DE, en: ASSOCIATION_ROLES_EN });
+}
 
 function collect(model: GedcomModel, owner: GedcomNode, node: GedcomNode, context: string | undefined, out: AssociationInfo[]): void {
   for (const c of node.children) {
@@ -62,13 +73,13 @@ export function associationsTo(model: GedcomModel, xref: string): AssociationInf
 
 /** Beschriftung aus Sicht der Person mit ASSO: „Taufpate“. */
 export function associationLabel(a: AssociationInfo): string {
-  return a.rela?.trim() || "Bezugsperson";
+  return a.rela?.trim() || localized({ de: "Bezugsperson", en: "Associated person" });
 }
 
 /** Beschriftung aus Sicht der verwiesenen Person: „Taufpate von“. */
 export function inverseAssociationLabel(a: AssociationInfo): string {
-  const r = a.rela?.trim();
-  return r ? `${r} von` : "Bezugsperson von";
+  const r = a.rela?.trim() || localized({ de: "Bezugsperson", en: "Associated person" });
+  return localized({ de: `${r} von`, en: `${r} of` });
 }
 
 export function addAssociation(indi: GedcomNode, targetXref: string, rela: string): GedcomNode {

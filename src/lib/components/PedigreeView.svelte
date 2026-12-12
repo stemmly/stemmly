@@ -6,6 +6,7 @@
   import { downloadSvg } from "../svg-export";
   import PrintDialog from "./PrintDialog.svelte";
   import { truncate } from "../util";
+  import { i18n } from "../i18n.svelte";
 
   const W = 175;
   const H = 50;
@@ -74,13 +75,13 @@
 <div class="pedigree">
   <div class="view-toolbar">
     <span class="group">
-      Generationen
+      {i18n.t.common.generations}
       <button onclick={() => (generations = Math.max(2, generations - 1))}>−</button>
       {generations}
       <button onclick={() => (generations = Math.min(8, generations + 1))}>+</button>
     </span>
-    <button onclick={() => svgEl && downloadSvg(svgEl, "ahnentafel.svg")}>SVG exportieren</button>
-    <button onclick={() => (printing = true)} disabled={!svgEl}>Drucken / PDF…</button>
+    <button onclick={() => svgEl && downloadSvg(svgEl, `${i18n.t.pedigreeView.fileName}.svg`)}>{i18n.t.common.exportSvg}</button>
+    <button onclick={() => (printing = true)} disabled={!svgEl}>{i18n.t.common.printPdf}</button>
   </div>
 
   <div class="scroll">
@@ -119,7 +120,7 @@
               }}
               onkeydown={(e) => e.key === "Enter" && app.cycleParentFamily(n.person.xref!)}
             >
-              <title>Mehrere Elternfamilien (leiblich, Adoption, Pflege) – klicken zum Wechseln</title>
+              <title>{i18n.t.pedigreeView.switchParents}</title>
               <circle cx={W - 2} cy={H / 2} r="8" fill="#fffdf6" stroke="#8f8a7c" />
               <text x={W - 2} y={H / 2 + 4} text-anchor="middle" font-size="10" fill="#5d584d">⇄</text>
             </g>
@@ -133,8 +134,8 @@
 {#if printing && svgEl}
   <PrintDialog
     svg={svgEl}
-    defaultTitle={`Ahnentafel von ${app.focusPerson() ? nameOf(app.focusPerson()!).full : ""}`}
-    fileName="ahnentafel"
+    defaultTitle={i18n.t.pedigreeView.printTitle(app.focusPerson() ? nameOf(app.focusPerson()!).full : "")}
+    fileName={i18n.t.pedigreeView.fileName}
     onclose={() => (printing = false)}
   />
 {/if}

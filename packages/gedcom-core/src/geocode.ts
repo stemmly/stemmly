@@ -8,6 +8,7 @@
  * Schwerpunkt der sicher erkannten Orte (Familien leben meist regional).
  */
 
+import { localized } from "./i18n";
 import { normalizePlaceText, type LatLon } from "./places";
 import { modernNamesFor } from "./place-names";
 
@@ -127,7 +128,7 @@ const DISTRICT_PREFIX = /^(landkreis|kreis|stadtkreis|kreisfreie stadt|stadt|reg
  * Treffern erzeugt (schneller Start bei >100 000 Orten).
  */
 export function buildIndex(g: Gazetteer): GazetteerIndex {
-  if (g.v !== 2) throw new Error("Unbekanntes Format des Ortsverzeichnisses");
+  if (g.v !== 2) throw new Error(localized({ de: "Unbekanntes Format des Ortsverzeichnisses", en: "Unknown gazetteer format" }));
   const names = g.names.split("\n");
   const keys = g.keys.split("\n");
   const ids = new Map<string, number[]>();
@@ -345,7 +346,11 @@ const REGION_NAMES = new Set(
 function adminNote(p: ParsedPlace, s: Scored): string | undefined {
   const e = s.entry;
   if (p.modern[s.matched]) {
-    return `historischer Name „${p.raw[p.modern[s.matched]] ?? p.modern[s.matched]}“, heute ${e.name}`;
+    const historic = p.raw[p.modern[s.matched]] ?? p.modern[s.matched];
+    return localized({
+      de: `historischer Name „${historic}“, heute ${e.name}`,
+      en: `historical name “${historic}”, today ${e.name}`,
+    });
   }
   const known = new Set(
     [e.name, e.municipality, e.district, e.state]
@@ -375,10 +380,13 @@ function adminNote(p: ParsedPlace, s: Scored): string | undefined {
       ![...known].some((k) => words(k).includes(n)),
   );
   if (!extra.length || !(e.district || e.municipality)) return undefined;
-  const today = [e.municipality && e.municipality !== e.name ? `Gemeinde ${e.municipality}` : undefined, e.district]
-    .filter(Boolean)
-    .join(", ");
-  return `„${extra.map((n) => p.raw[n] ?? n).join(", ")}“ passt nicht zum Ortsverzeichnis (heute ${today}) – Gebietsreform oder Tippfehler?`;
+  const municipality = e.municipality && e.municipality !== e.name ? e.municipality : undefined;
+  const given = extra.map((n) => p.raw[n] ?? n).join(", ");
+  const today = (prefix: string) => [municipality ? `${prefix} ${municipality}` : undefined, e.district].filter(Boolean).join(", ");
+  return localized({
+    de: `„${given}“ passt nicht zum Ortsverzeichnis (heute ${today("Gemeinde")}) – Gebietsreform oder Tippfehler?`,
+    en: `“${given}” does not match the gazetteer (today ${today("municipality")}) – boundary reform or typo?`,
+  });
 }
 
 /**

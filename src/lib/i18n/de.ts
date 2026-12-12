@@ -6,7 +6,11 @@
  * Bezeichnungen aus dem Kernmodul (Ereignisse, Verwandtschaft, Datum …)
  * stehen nicht hier, sondern in `@stemmly/gedcom-core`.
  */
-const n = (count: number, one: string, other: string) => `${count} ${count === 1 ? one : other}`;
+import { n } from "./plural";
+import { editing } from "./de/editing";
+import { viewing } from "./de/viewing";
+import { research } from "./de/research";
+import { dialogs } from "./de/dialogs";
 
 export const de = {
   language: {
@@ -27,6 +31,31 @@ export const de = {
     families: (count: number) => n(count, "Familie", "Familien"),
     sources: (count: number) => n(count, "Quelle", "Quellen"),
     unknownError: "Unbekannter Fehler.",
+    yes: "Ja",
+    no: "Nein",
+    delete: "Löschen",
+    remove: "Entfernen",
+    add: "Hinzufügen",
+    edit: "Bearbeiten",
+    apply: "Übernehmen",
+    back: "Zurück",
+    change: "ändern…",
+    filterPlaceholder: "Filtern…",
+    name: "Name",
+    givenNames: "Vorname(n)",
+    surname: "Nachname",
+    date: "Datum",
+    place: "Ort",
+    notes: "Notizen",
+    photos: "Fotos",
+    events: "Ereignisse",
+    parents: "Eltern",
+    children: "Kinder",
+    generations: "Generationen",
+    unknown: "unbekannt",
+    exportSvg: "SVG exportieren",
+    printPdf: "Drucken / PDF…",
+    error: (message: string) => `Fehler: ${message}`,
   },
   views: {
     tree: "Stammbaum",
@@ -99,6 +128,39 @@ export const de = {
     recent: "Zuletzt geöffnet",
     removeRecent: "Aus der Liste entfernen",
   },
+  cmdErrors: {
+    // Fehler des Desktop-Teils (Rust), nach Code; `{detail}` = Ursache
+    io: (context: string, cause: string) => `${context}: ${cause}`,
+    notFound: "Datei nicht gefunden",
+    permissionDenied: "keine Berechtigung",
+    dirUnreadable: "Ordner der Datei nicht lesbar",
+    readFailed: "Datei konnte nicht gelesen werden",
+    checkFailed: "Datei konnte nicht geprüft werden",
+    backupRotateFailed: "Ältere Sicherungen konnten nicht verschoben werden",
+    backupFailed: "Sicherungskopie (.bak) fehlgeschlagen",
+    saveFailed: "Speichern fehlgeschlagen",
+    mediaDirFailed: "Ordner medien/ konnte nicht angelegt werden",
+    imageCopyFailed: "Bild konnte nicht kopiert werden",
+    imageSaveFailed: "Bild konnte nicht gespeichert werden",
+    writeFailed: "Datei konnte nicht geschrieben werden",
+    settingsReadFailed: "Einstellungen konnten nicht gelesen werden",
+    settingsSaveFailed: "Einstellungen konnten nicht gespeichert werden",
+    notUtf8: "Die Datei ist nicht UTF-8-kodiert. Bitte als UTF-8 exportieren (GEDCOM „1 CHAR UTF-8“).",
+    changedOutside: "Die Datei wurde außerhalb der App geändert.",
+    unsupportedFileType: (ext: string) => `Dateityp .${ext} wird nicht unterstützt.`,
+    invalidUrl: "Ungültige URL",
+    onlyHttp: "Nur http(s)-URLs werden unterstützt.",
+    downloadFailed: (cause: string) => cause,
+    httpStatus: (status: string) => `HTTP ${status}`,
+    binaryExpected: "Binärdaten erwartet",
+    targetMissing: "Zielpfad fehlt",
+    settingsOnlyGed: "Einstellungen gibt es nur zu .ged-Dateien.",
+    settingsTooLarge: "Einstellungen sind zu groß.",
+  },
+  ...editing,
+  ...viewing,
+  ...research,
+  ...dialogs,
 };
 
 export type Messages = typeof de;
