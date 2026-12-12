@@ -7,7 +7,7 @@
 
 import { childValue, decodeValue, parseGedcom, type GedcomNode } from "./parser";
 import { serializeGedcom } from "./serializer";
-import { GedcomModel, eventsOf, sexOf, EVENT_LABELS_DE } from "./model";
+import { GedcomModel, eventsOf, sexOf, eventLabels } from "./model";
 import { namesOf } from "./names";
 import { birthRange, deathRange } from "./lifedates";
 import { colognePhonetic } from "./duplicates";
@@ -281,7 +281,7 @@ export function describeRule(
     case "place":
       return `${not}${L} „${rule.text}“`;
     case "event":
-      return `${not}${L}: ${EVENT_LABELS_DE[rule.tag] ?? rule.tag}`;
+      return `${not}${L}: ${eventLabels()[rule.tag] ?? rule.tag}`;
     case "ancestorOf":
     case "descendantOf":
       return `${not}${L} ${personName(rule.xref)}${rule.generations ? ` (${rule.generations} Gen.)` : ""}`;

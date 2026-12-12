@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { app, VIEW_LABELS, applyHashToState, syncHashFromState, type ViewId } from "./lib/state.svelte";
+  import { i18n } from "./lib/i18n.svelte";
+  import LanguageSwitch from "./lib/components/LanguageSwitch.svelte";
   import { auth } from "./lib/auth.svelte";
   import { api } from "./lib/api";
   import { readDroppedFile } from "./lib/fileio";
@@ -27,7 +29,7 @@
   import { desktop } from "./lib/platform/desktop";
   import { openLocalPath, remoteFileNodes, rescueRemoteMedia } from "./lib/local-file";
 
-  const views = Object.entries(VIEW_LABELS) as [ViewId, string][];
+  const views = Object.keys(VIEW_LABELS) as ViewId[];
 
   let dragging = $state(false);
   let exporting = $state(false);
@@ -62,13 +64,13 @@
           dragging = false;
           const ged = e.paths.find((p) => /\.(ged|gramps)$/i.test(p));
           if (ged) open(ged);
-          else if (e.paths.length > 0) message("Bitte eine GEDCOM-Datei (.ged) oder Gramps-Datei (.gramps) ablegen.");
+          else if (e.paths.length > 0) message(i18n.t.app.dropOnlyGedcom);
         }
       }),
     );
     unlisten.push(
       desktop.onCloseRequested(
-        async () => !app.dirty || (await ask("Es gibt ungespeicherte Änderungen. Trotzdem beenden?")),
+        async () => !app.dirty || (await ask(i18n.t.app.quitUnsaved)),
       ),
     );
     const onFocus = () => void app.checkExternalChange();
@@ -97,27 +99,15 @@
   let rescuing = $state<string | null>(null);
 
   async function rescue() {
-    if (
-      !(await ask(
-        `${remoteMediaCount} Foto-Verweis(e) zeigen auf entfernte URLs (z. B. MyHeritage, Links laufen ab).\n\n` +
-          "Fotos jetzt in den Ordner medien/ neben der Datei herunterladen und Verweise umstellen?",
-      ))
-    ) {
-      return;
-    }
+    if (!(await ask(i18n.t.app.rescueAsk(remoteMediaCount)))) return;
     rescuing = "0 %";
     try {
       const { ok, failed } = await rescueRemoteMedia((done, total) => {
         rescuing = `${Math.round((done / total) * 100)} %`;
       });
-      let text = `${ok} Foto(s) gesichert.`;
-      if (ok > 0) text += " Bitte speichern, um die geänderten Verweise zu übernehmen.";
-      if (failed.length > 0) {
-        text +=
-          `\n\n${failed.length} Download(s) fehlgeschlagen:\n` +
-          failed.slice(0, 8).join("\n") +
-          "\n\nBei HTTP 403 ist der Link abgelaufen — hilft nur ein frischer Export.";
-      }
+      let text = i18n.t.app.rescueDone(ok);
+      if (ok > 0) text += i18n.t.app.rescueSaveHint;
+      if (failed.length > 0) text += i18n.t.app.rescueFailed(failed.length, failed.slice(0, 8).join("\n"));
       await message(text);
     } finally {
       rescuing = null;
@@ -130,20 +120,20 @@
   }
 
   async function reload() {
-    if (app.dirty && !(await ask("Ungespeicherte Änderungen verwerfen und die Datei neu laden?"))) return;
+    if (app.dirty && !(await ask(i18n.t.app.reloadUnsaved))) return;
     const error = await app.reloadLocal();
     if (error) await message(error);
   }
 
   async function logout() {
-    if (app.dirty && !(await ask("Es gibt ungespeicherte Änderungen. Wirklich abmelden?"))) return;
+    if (app.dirty && !(await ask(i18n.t.app.logoutUnsaved))) return;
     app.closeTree();
     await auth.logout();
   }
 
   async function back() {
-    const where = IS_DESKTOP ? "Datei schließen" : "Wirklich zur Übersicht zurück";
-    if (app.dirty && !(await ask(`Es gibt ungespeicherte Änderungen. ${where}?`))) return;
+    const question = IS_DESKTOP ? i18n.t.app.closeUnsavedDesktop : i18n.t.app.closeUnsavedWeb;
+    if (app.dirty && !(await ask(question))) return;
     app.closeTree();
   }
 
@@ -175,13 +165,13 @@
     const f = await readDroppedFile(e.dataTransfer);
     if (!f) return;
     try {
-      const name = f.name.replace(/\.(ged|gramps)$/i, "") || "Unbenannter Baum";
+      const name = f.name.replace(/\.(ged|gramps)$/i, "") || i18n.t.app.untitledTree;
       const { tree } = await api.createTree(name, f.text);
       const { tree: full } = await api.getTree(tree.id);
       app.loadServerTree(full);
       app.noteConversion(f.convertedFrom);
     } catch (err) {
-      await message(err instanceof Error ? err.message : "Hochladen fehlgeschlagen.");
+      await message(err instanceof Error ? err.message : i18n.t.app.uploadFailed);
     }
   }
 
@@ -206,8 +196,9 @@
 />
 
 <div class="app">
+  {#key i18n.locale}
   {#if !IS_DESKTOP && !auth.ready}
-    <div class="loading">Lädt…</div>
+    <div class="loading">{i18n.t.common.loading}</div>
   {:else if !IS_DESKTOP && !auth.user}
     <LoginView />
   {:else}
@@ -215,97 +206,96 @@
       <h1>🌳 Stemmly</h1>
       {#if app.model}
         {#if IS_DESKTOP}
-          <button class="back" onclick={back} title="Datei schließen">← Start</button>
+          <button class="back" onclick={back} title={i18n.t.app.backDesktopTitle}>{i18n.t.app.backDesktop}</button>
         {:else}
-          <button class="back" onclick={back} title="Zurück zur Übersicht">← Bäume</button>
+          <button class="back" onclick={back} title={i18n.t.app.backWebTitle}>{i18n.t.app.backWeb}</button>
         {/if}
         <nav>
-          {#each views as [id, label] (id)}
-            <button class:active={app.view === id} onclick={() => (app.view = id)}>{label}</button>
+          {#each views as id (id)}
+            <button class:active={app.view === id} onclick={() => (app.view = id)}>{i18n.t.views[id]}</button>
           {/each}
         </nav>
         <SearchBox />
         {#if app.canEdit}
           <span class="edit-controls">
-            <button onclick={() => app.undo()} disabled={!app.canUndo} title="Rückgängig (Strg+Z)">↶</button>
-            <button onclick={() => app.redo()} disabled={!app.canRedo} title="Wiederholen (Strg+Y)">↷</button>
-            <button onclick={save} title="Speichern (Strg+S)">
-              Speichern{#if app.dirty}<span class="dirty">●</span>{/if}
+            <button onclick={() => app.undo()} disabled={!app.canUndo} title={i18n.t.app.undo}>↶</button>
+            <button onclick={() => app.redo()} disabled={!app.canRedo} title={i18n.t.app.redo}>↷</button>
+            <button onclick={save} title={i18n.t.app.saveTitle}>
+              {i18n.t.common.save}{#if app.dirty}<span class="dirty">●</span>{/if}
             </button>
           </span>
         {:else}
-          <span class="readonly" title="Nur-Lese-Zugriff (Leserolle)">👁 Nur lesen</span>
+          <span class="readonly" title={i18n.t.app.readOnlyTitle}>{i18n.t.app.readOnly}</span>
         {/if}
         {#if remoteMediaCount > 0 && app.canEdit}
-          <button onclick={rescue} disabled={!!rescuing} title="Entfernte Foto-URLs lokal sichern">
-            {rescuing ? `Fotos sichern… ${rescuing}` : `⤓ ${remoteMediaCount} Fotos sichern`}
+          <button onclick={rescue} disabled={!!rescuing} title={i18n.t.app.rescuePhotosTitle}>
+            {rescuing ? i18n.t.app.rescuingPhotos(rescuing) : i18n.t.app.rescuePhotos(remoteMediaCount)}
           </button>
         {/if}
         {#if app.treeId}
-          <button onclick={() => (showVersions = true)} title="Gespeicherte Stände ansehen und wiederherstellen">
-            Versionen…
+          <button onclick={() => (showVersions = true)} title={i18n.t.app.versionsTitle}>
+            {i18n.t.app.versions}
           </button>
         {/if}
-        <button onclick={() => (showReports = true)} title="Ahnenliste, Nachkommenliste, Familienblatt als PDF">
-          Berichte…
+        <button onclick={() => (showReports = true)} title={i18n.t.app.reportsTitle}>
+          {i18n.t.app.reports}
         </button>
-        <button onclick={() => (exporting = true)} title="Kopie zum Weitergeben, mit Schutz lebender Personen">
-          Exportieren…
+        <button onclick={() => (exporting = true)} title={i18n.t.app.exportTitle}>
+          {i18n.t.app.export}
         </button>
         <span class="filename" title={app.localPath ?? undefined}>
-          {app.fileName} · {app.model.individuals.size} Personen
+          {i18n.t.app.fileInfo(app.fileName, app.model.individuals.size)}
         </span>
       {/if}
       {#if auth.user}
         <span class="userbar">
           <span class="user">{auth.user.email}</span>
-          <button onclick={logout}>Abmelden</button>
+          <button onclick={logout}>{i18n.t.app.logout}</button>
         </span>
       {/if}
+      <span class="lang-slot"><LanguageSwitch /></span>
     </header>
 
     {#if app.model && app.importReport && (reportProblems > 0 || app.importReport.convertedFrom)}
       {@const r = app.importReport}
       <div class="banner report" role="status">
-        <span title={r.vendorTags.length ? `Herstellerangaben bleiben erhalten: ${r.vendorTags.slice(0, 12).map(([t, n]) => `${t} (${n})`).join(", ")}` : undefined}>
-          <strong>Importbericht:</strong>
-          {r.individuals} {r.individuals === 1 ? "Person" : "Personen"}, {r.families}
-          {r.families === 1 ? "Familie" : "Familien"}, {r.sources} {r.sources === 1 ? "Quelle" : "Quellen"}{r.sourceSystem ? ` aus „${r.sourceSystem}“` : ""}
-          {#if r.invalidDates}· {r.invalidDates} ungültige{r.invalidDates === 1 ? "r" : ""} Datumswert{r.invalidDates === 1 ? "" : "e"}{/if}
-          {#if r.integrityErrors}· {r.integrityErrors} Verknüpfungsfehler{/if}
-          {#if r.integrityWarnings}· {r.integrityWarnings} Hinweis{r.integrityWarnings === 1 ? "" : "e"}{/if}
-          {#if r.convertedFrom}· {r.convertedFrom.startsWith("Gramps") ? `Aus ${r.convertedFrom} nach GEDCOM umgewandelt (ohne Medienobjekte)` : `Zeichenkodierung ${r.convertedFrom} wurde nach UTF-8 umgewandelt`}{app.localPath ? " (beim Speichern als neue Datei, das Original bleibt erhalten)" : ""}{/if}
+        <span title={r.vendorTags.length ? i18n.t.app.vendorTagsKept(r.vendorTags.slice(0, 12).map(([t, n]) => `${t} (${n})`).join(", ")) : undefined}>
+          <strong>{i18n.t.app.importReport}</strong>
+          {i18n.t.common.persons(r.individuals)}, {i18n.t.common.families(r.families)}, {i18n.t.common.sources(r.sources)}{r.sourceSystem ? i18n.t.app.importFrom(r.sourceSystem) : ""}
+          {#if r.invalidDates}{i18n.t.app.invalidDates(r.invalidDates)}{/if}
+          {#if r.integrityErrors}{i18n.t.app.linkErrors(r.integrityErrors)}{/if}
+          {#if r.integrityWarnings}{i18n.t.app.hints(r.integrityWarnings)}{/if}
+          {#if r.convertedFrom}{r.convertedFrom.startsWith("Gramps") ? i18n.t.app.convertedGramps(r.convertedFrom) : i18n.t.app.convertedEncoding(r.convertedFrom)}{app.localPath ? i18n.t.app.convertedSavedAsNew : ""}{/if}
         </span>
         {#if reportProblems > 0}<button
           onclick={() => {
             app.view = "research";
             app.researchTab = "integrity";
             app.importReport = null;
-          }}>Ansehen</button
+          }}>{i18n.t.common.show}</button
         >{/if}
-        <button onclick={() => (app.importReport = null)}>Ausblenden</button>
+        <button onclick={() => (app.importReport = null)}>{i18n.t.common.hide}</button>
       </div>
     {/if}
 
     {#if app.model && app.privacyFiltered !== null}
       <div class="banner privacy" role="status">
-        🔒 Datenschutz: {app.privacyFiltered === 1 ? "Eine lebende Person ist" : `${app.privacyFiltered} lebende Personen sind`}
-        für dich anonymisiert oder ausgeblendet. Die Eigentümerin bzw. der Eigentümer kann dir die Freigabe erteilen.
+        {i18n.t.app.privacyBanner(app.privacyFiltered)}
       </div>
     {/if}
 
     {#if app.notice}
       <div class="banner notice" role="status">
         {app.notice}
-        <button onclick={() => (app.notice = null)}>OK</button>
+        <button onclick={() => (app.notice = null)}>{i18n.t.common.ok}</button>
       </div>
     {/if}
 
     {#if app.externalChange}
       <div class="banner">
-        Die Datei wurde außerhalb der App geändert.
-        <button onclick={reload}>Neu laden</button>
-        <button onclick={() => (app.externalChange = false)}>Ignorieren</button>
+        {i18n.t.app.externalChange}
+        <button onclick={reload}>{i18n.t.app.reload}</button>
+        <button onclick={() => (app.externalChange = false)}>{i18n.t.common.ignore}</button>
       </div>
     {/if}
 
@@ -359,9 +349,10 @@
 
   {#if dragging && canDrop}
     <div class="dropzone">
-      {IS_DESKTOP ? "GEDCOM-Datei hier ablegen zum Öffnen" : "GEDCOM-Datei hier ablegen (neuer Baum)"}
+      {IS_DESKTOP ? i18n.t.app.dropDesktop : i18n.t.app.dropWeb}
     </div>
   {/if}
+  {/key}
 </div>
 
 {#if app.conflict}
@@ -407,6 +398,14 @@
     font-size: 0.8rem;
     color: var(--muted, #666);
     white-space: nowrap;
+  }
+  /* Sprachumschalter ganz rechts; sitzt schon etwas rechts (Dateiname, Nutzer), dahinter. */
+  .lang-slot {
+    margin-left: auto;
+  }
+  :global(.filename) ~ .lang-slot,
+  .userbar ~ .lang-slot {
+    margin-left: 0.5rem;
   }
   /* Wenn ein Baum offen ist, sitzt .filename bereits rechts; userbar dahinter. */
   .filename + .userbar {

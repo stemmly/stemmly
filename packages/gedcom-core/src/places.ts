@@ -5,7 +5,7 @@
  */
 
 import { child, childValue, decodeValue, type GedcomNode } from "./parser";
-import { EVENT_LABELS_DE, type GedcomModel } from "./model";
+import { eventLabels, type GedcomModel } from "./model";
 import { encodeValue, makeNode } from "./edit";
 import { parseGedcomDate, yearOf } from "./dates";
 
@@ -90,7 +90,7 @@ export function collectPlaces(model: GedcomModel): Map<string, PlaceInfo> {
 
 /** Bezeichnung eines Ereignisses für Listen („Geburt", „Heirat" …). */
 export function eventLabel(event: GedcomNode): string {
-  return EVENT_LABELS_DE[event.tag] ?? event.tag;
+  return eventLabels()[event.tag] ?? event.tag;
 }
 
 function setMap(plac: GedcomNode, c: LatLon | null): void {

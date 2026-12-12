@@ -20,7 +20,7 @@ function check(name, ok, extra = "") {
 }
 
 const browser = await chromium.launch({ args: ["--no-sandbox"], executablePath: process.env.CHROMIUM_PATH || undefined });
-const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+const page = await (await browser.newContext({ locale: "de-DE", viewport: { width: 1440, height: 900 } })).newPage();
 const errors = [];
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 page.on("pageerror", (e) => errors.push(String(e)));
@@ -144,7 +144,7 @@ check("Ahnentafel als PDF (A3, 1 Seite)", ahnen.isPdf && ahnen.pages === 1, `${a
 check("PDF enthält Namen als Text (Vektor)", ahnen.text.includes("Jonas Wegener") && ahnen.text.includes("Ahnentafel von"));
 
 const poster = await makePdf("Fächer", "/fake/faecher-poster.pdf", async () => {
-  await page.locator("select").first().selectOption("A1");
+  await page.getByRole("dialog", { name: "Drucken / PDF" }).locator("select").first().selectOption("A1");
   await page.getByLabel(/Als Poster auf A4-Seiten/).check();
   const info = await page.locator(".dialog .info").innerText();
   check("Dialog nennt Seitenzahl des Posters", /A4-Seiten \(\d+ × \d+\) ergeben ein A1-Poster/.test(info), info);

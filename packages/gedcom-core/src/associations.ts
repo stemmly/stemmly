@@ -7,7 +7,7 @@
  */
 
 import { childValue, decodeValue, type GedcomNode } from "./parser";
-import { EVENT_LABELS_DE, type GedcomModel } from "./model";
+import { eventLabels, type GedcomModel } from "./model";
 import { encodeValue, insertChild, makeNode, removeChild, setChildValue } from "./edit";
 
 export interface AssociationInfo {
@@ -38,7 +38,7 @@ function collect(model: GedcomModel, owner: GedcomNode, node: GedcomNode, contex
       out.push({ node: c, owner, target: model.individuals.get(targetXref), targetXref, rela: childValue(c, "RELA"), context });
     } else if (node === owner && c.children.length) {
       // ASSO an Ereignissen (z. B. Paten direkt an der Taufe)
-      collect(model, owner, c, EVENT_LABELS_DE[c.tag] ?? c.tag, out);
+      collect(model, owner, c, eventLabels()[c.tag] ?? c.tag, out);
     }
   }
 }

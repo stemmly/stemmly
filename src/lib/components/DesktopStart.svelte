@@ -2,6 +2,7 @@
   /** Startbildschirm der Desktop-App: Datei öffnen und zuletzt geöffnete Dateien. */
   import { pickAndOpen, openLocalPath } from "../local-file";
   import { recentFiles, removeRecent, type RecentFile } from "../platform/recent";
+  import { i18n } from "../i18n.svelte";
 
   let recent = $state<RecentFile[]>(recentFiles());
   let error = $state<string | null>(null);
@@ -23,23 +24,21 @@
     recent = recentFiles();
   }
 
-  const fmt = (d: string) => new Date(d).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" });
+  const fmt = (d: string) => new Date(d).toLocaleString(i18n.intl, { dateStyle: "medium", timeStyle: "short" });
+  const [hintBefore, hintAfter] = i18n.t.start.mediaHint.split("{medien}");
 </script>
 
 <div class="start">
   <div class="head">
-    <h2>Stammbaum öffnen</h2>
-    <button class="primary" onclick={() => run(pickAndOpen)} disabled={busy}>GEDCOM-Datei öffnen…</button>
+    <h2>{i18n.t.start.title}</h2>
+    <button class="primary" onclick={() => run(pickAndOpen)} disabled={busy}>{i18n.t.start.open}</button>
   </div>
-  <p class="muted">
-    Fotos werden relativ zur Datei im Unterordner <code>medien/</code> gesucht und abgelegt.
-    Dateien lassen sich auch per Drag &amp; Drop öffnen.
-  </p>
+  <p class="muted">{hintBefore}<code>medien/</code>{hintAfter}</p>
 
   {#if error}<p class="error">{error}</p>{/if}
 
   {#if recent.length > 0}
-    <h3>Zuletzt geöffnet</h3>
+    <h3>{i18n.t.start.recent}</h3>
     <ul>
       {#each recent as r (r.path)}
         <li>
@@ -47,7 +46,7 @@
             <span class="name">{r.name}</span>
             <span class="meta">{r.path} · {fmt(r.openedAt)}</span>
           </button>
-          <button class="del" title="Aus der Liste entfernen" onclick={() => forget(r.path)} disabled={busy}>×</button>
+          <button class="del" title={i18n.t.start.removeRecent} onclick={() => forget(r.path)} disabled={busy}>×</button>
         </li>
       {/each}
     </ul>

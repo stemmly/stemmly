@@ -3,15 +3,15 @@
   import {
     citationsOf,
     QUALITY_LABELS_DE,
-    formatDateDe,
-    PARENTS_HEADING_DE,
+    formatDate,
+    parentsHeadings,
     associationsOf,
     associationsTo,
     associationLabel,
     inverseAssociationLabel,
     namesOf,
     nameTypeLabel,
-    gregorianEquivalentDe,
+    gregorianEquivalent,
     parseGedcomDate,
     eventsOf,
     eventOf,
@@ -159,7 +159,7 @@
         {#each events as ev (ev.node)}
           <li>
             <span class="ev-label">{ev.label}{ev.detail ? `: ${ev.detail}` : ""}</span>
-            <span class="ev-data" title={ev.date ? gregorianEquivalentDe(ev.date) && `gregorianisch: ${gregorianEquivalentDe(ev.date)}` : undefined}>
+            <span class="ev-data" title={ev.date ? gregorianEquivalent(ev.date) && `gregorianisch: ${gregorianEquivalent(ev.date)}` : undefined}>
               {[ev.dateText, ev.place].filter(Boolean).join(" · ")}
             </span>
           </li>
@@ -190,7 +190,7 @@
     {#each parentFams as pf (pf.fam.xref)}
       {@const ps = model.parentsIn(pf.fam)}
       <h3>
-        {parentFams.length > 1 || pf.pedi !== "birth" ? PARENTS_HEADING_DE[pf.pedi] : "Eltern"}
+        {parentFams.length > 1 || pf.pedi !== "birth" ? parentsHeadings()[pf.pedi] : "Eltern"}
         {#if parentFams.length > 1 && pf.fam === preferredFam}<span class="pref" title="Bevorzugte Elternfamilie">★</span>{/if}
       </h3>
       <div class="chips">
@@ -211,7 +211,7 @@
       {@const famEvents = familyEvents.get(fam.xref!) ?? []}
       <h3>Familie{spouse ? ` mit ${nameOf(spouse).full}` : ""}</h3>
       {#each famEvents as ev (ev.node)}
-        <div class="muted small" title={ev.date && gregorianEquivalentDe(ev.date) ? `gregorianisch: ${gregorianEquivalentDe(ev.date)}` : undefined}>
+        <div class="muted small" title={ev.date && gregorianEquivalent(ev.date) ? `gregorianisch: ${gregorianEquivalent(ev.date)}` : undefined}>
           {ev.label}{ev.detail ? ` (${ev.detail})` : ""} {[ev.dateText, ev.place].filter(Boolean).join(" · ")}
         </div>
       {/each}
@@ -258,7 +258,7 @@
                   {#if c.quality}<span class="quay q{c.quality}" title={QUALITY_LABELS_DE[c.quality]?.hint}
                       >{QUALITY_LABELS_DE[c.quality]?.label ?? c.quality}</span
                     >{/if}
-                  {#if c.date}Eintrag {formatDateDe(parseGedcomDate(c.date))}{/if}
+                  {#if c.date}Eintrag {formatDate(parseGedcomDate(c.date))}{/if}
                 </div>
               {/if}
               {#if c.text}<p class="note small">{c.text}</p>{/if}

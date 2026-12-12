@@ -5,7 +5,7 @@
   import { select } from "d3-selection";
   import { zoom, zoomIdentity, type D3ZoomEvent } from "d3-zoom";
   import { app } from "../state.svelte";
-  import { lifespanOf, nameOf, sexOf, PARENTS_HEADING_DE } from "@stemmly/gedcom-core";
+  import { lifespanOf, nameOf, sexOf, parentsHeadings } from "@stemmly/gedcom-core";
   import { CARD_H, CARD_W, layoutTree } from "../tree-layout";
   import { truncate } from "../util";
 
@@ -120,7 +120,7 @@
                 }}
                 onkeydown={(e) => e.key === "Enter" && app.cycleParentFamily(card.person.xref!)}
               >
-                <title>{card.parentFamilies} Elternfamilien – gezeigt: {pf ? PARENTS_HEADING_DE[pf.pedi] : ""}. Klicken zum Wechseln.</title>
+                <title>{card.parentFamilies} Elternfamilien – gezeigt: {pf ? parentsHeadings()[pf.pedi] : ""}. Klicken zum Wechseln.</title>
                 <circle cx={CARD_W - 12} cy="0" r="9" />
                 <text x={CARD_W - 12} y="4">⇄</text>
               </g>

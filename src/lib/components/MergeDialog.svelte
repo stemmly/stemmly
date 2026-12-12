@@ -5,7 +5,7 @@
    * (weitere Namen, Ereignisse, Zitate, Notizen, Fotos). Ein Undo-Schritt.
    */
   import {
-    EVENT_LABELS_DE,
+    eventLabels,
     citationsOf,
     conflictingEvents,
     eventOf,
@@ -14,7 +14,7 @@
     mergeIndividuals,
     nameOf,
     sexOf,
-    SEX_LABELS_DE,
+    sexLabels,
     type EventChoice,
     type GedcomNode,
   } from "@stemmly/gedcom-core";
@@ -63,7 +63,7 @@
           : model.childrenOfPerson(p);
     return list.map((x) => nameOf(x).full).join(", ") || "—";
   }
-  const SEX_LABELS: Record<string, string> = SEX_LABELS_DE;
+  const SEX_LABELS: Record<string, string> = sexLabels();
   const sexLabel = (p: GedcomNode | undefined) => (p && SEX_LABELS[sexOf(p) ?? ""]) || "—";
   const count = (p: GedcomNode | undefined) =>
     p && model ? p.children.reduce((n, c) => n + citationsOf(model, c).length, citationsOf(model, p).length) : 0;
@@ -140,7 +140,7 @@
           {#each rows as tag (tag)}
             {@const conflict = conflicts.includes(tag)}
             <tr class:diff={conflict}>
-              <td>{EVENT_LABELS_DE[tag]}</td>
+              <td>{eventLabels()[tag]}</td>
               {#each ["a", "b"] as s (s)}
                 <td>
                   {#if conflict}
@@ -162,7 +162,7 @@
                 <td></td>
                 <td colspan="2">
                   <label><input type="checkbox" checked={eventSide(tag) === "both"} onchange={(e) => (eventSides[tag] = e.currentTarget.checked ? "both" : keepSide)} />
-                    beide Angaben behalten (als zwei {EVENT_LABELS_DE[tag]}-Einträge)</label>
+                    beide Angaben behalten (als zwei {eventLabels()[tag]}-Einträge)</label>
                 </td>
               </tr>
             {/if}

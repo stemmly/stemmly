@@ -10,7 +10,7 @@
 import { child, childValue, type GedcomNode } from "./parser";
 import { surnameSortKey } from "./names";
 import {
-  EVENT_LABELS_DE,
+  eventLabels,
   citationsOf,
   eventsOf,
   lifespanOf,
@@ -66,7 +66,7 @@ function personFacts(model: GedcomModel, indi: GedcomNode, o: ReportOptions, f: 
     if (!SHOWN_EVENTS.includes(ev.tag)) continue;
     const what = [ev.dateText, ev.place ? `in ${ev.place}` : ""].filter(Boolean).join(" ");
     if (!what) continue;
-    parts.push(`${EVENT_SYMBOL[ev.tag] ?? EVENT_LABELS_DE[ev.tag]} ${what}${cite(ev.node)}`);
+    parts.push(`${EVENT_SYMBOL[ev.tag] ?? eventLabels()[ev.tag]} ${what}${cite(ev.node)}`);
   }
   const occupations = eventsOf(indi)
     .filter((e) => e.tag === "OCCU" && e.detail)

@@ -30,6 +30,19 @@ export const CALENDAR_SUFFIX_DE: Record<Exclude<Calendar, "gregorian">, string> 
   french: "frz. Rev.",
 };
 
+export const CALENDAR_SUFFIX_EN: Record<Exclude<Calendar, "gregorian">, string> = {
+  julian: "Julian",
+  hebrew: "Hebrew",
+  french: "French Rep.",
+};
+
+export const CALENDAR_LABELS_EN: Record<Calendar, string> = {
+  gregorian: "Gregorian",
+  julian: "Julian",
+  hebrew: "Hebrew",
+  french: "French Republican calendar",
+};
+
 export const CALENDAR_LABELS_DE: Record<Calendar, string> = {
   gregorian: "gregorianisch",
   julian: "julianisch",
@@ -44,6 +57,14 @@ export const FRENCH_MONTHS = ["VEND", "BRUM", "FRIM", "NIVO", "PLUV", "VENT", "G
 export const HEBREW_MONTH_NAMES_DE = [
   "Tischri", "Cheschwan", "Kislew", "Tevet", "Schevat", "Adar", "Adar II",
   "Nisan", "Ijjar", "Siwan", "Tammus", "Aw", "Elul",
+];
+export const HEBREW_MONTH_NAMES_EN = [
+  "Tishrei", "Cheshvan", "Kislev", "Tevet", "Shevat", "Adar", "Adar II",
+  "Nisan", "Iyar", "Sivan", "Tammuz", "Av", "Elul",
+];
+export const FRENCH_MONTH_NAMES_EN = [
+  "Vendémiaire", "Brumaire", "Frimaire", "Nivôse", "Pluviôse", "Ventôse", "Germinal",
+  "Floréal", "Prairial", "Messidor", "Thermidor", "Fructidor", "complementary day",
 ];
 export const FRENCH_MONTH_NAMES_DE = [
   "Vendémiaire", "Brumaire", "Frimaire", "Nivôse", "Pluviôse", "Ventôse", "Germinal",

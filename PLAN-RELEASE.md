@@ -169,18 +169,35 @@ Veröffentlichung; TMview-Suche `stemm*` (Klassen 9/42).
 
 ## Phase 1 — Zweisprachigkeit (i18n)
 
-- ☐ Bibliothek wählen (Favorit: Paraglide JS — typsicher, klein, Svelte 5)
-- ☐ Sprache: Systemsprache, umschaltbar in den Einstellungen
-- ☐ Alle UI-Texte auslagern (ca. 60 Komponenten), Deutsch als Quelle
-- ☐ `gedcom-core`: Texte für Berichte, Prüfhinweise, Ereignistypen,
-  Datumsausgabe sprachabhängig
-- ☐ **Verwandtschaft auf Englisch** — eigenes System (*first cousin once
-  removed*, *great-grandaunt*, *in-law*), eigene Tests
+**Entscheidung:** eigene, typisierte Kataloge statt Paraglide — funktionieren
+ohne Build-Schritt in Oberfläche, Kernmodul, Server und Tests; der englische
+Katalog hat den Typ des deutschen, fehlende Texte sind Typfehler (damit ist
+„keine fehlenden Übersetzungen“ Teil von `npm run check`).
+
+- ✅ Kernmodul: `setLocale`/`getLocale` (`i18n.ts`), Tabellen `*_DE`/`*_EN`
+  mit Zugriff über `eventLabels()`, `sexLabels()`, `pedigreeLabels()`,
+  `parentsHeadings()`
+- ✅ Datumsausgabe zweisprachig (`formatDate`, „about 1880“, „3 March 1690
+  (Julian)“); `formatDateDe` bleibt für ausdrücklich Deutsches
+- ✅ **Verwandtschaft auf Englisch** (*great-grandfather*, *4th great-uncle*,
+  *first cousin once removed*, *half-sister*, *brother-in-law*,
+  *adoptive father*, *(by adoption)*) mit Tests
+- ✅ Oberfläche: Kataloge `src/lib/i18n/de.ts`/`en.ts`, Zustand
+  `i18n.svelte.ts` (Systemsprache, gespeicherte Wahl, `<html lang>`),
+  Umschalter in der Kopfzeile; Umschalten baut die Ansichten neu auf, offene
+  Datei und ungespeicherte Änderungen bleiben
+- ✅ Umgestellt: Kopfzeile, Banner, Startbildschirm; Smoke `smoke:i18n`
+- ☐ Übrige Komponenten (ca. 650 Texte in 36 Dateien), größte zuerst:
+  `PersonEdit`, `ResearchView`, `PlacesPanel`, `SourcesView`,
+  `PersonDetail`, `ReportDialog`, `ShareDialog`, `StatsView`, `FilterDialog` …
+- ☐ Kernmodul-Texte: Prüfhinweise (`plausibility`, `integrity`, `research`),
+  Filter, Berichte, Quellen, Namen, Statistik, Gramps-Rollen, Orte
 - ☐ **Datumseingabe auf Englisch** („abt 1880“, „3/12/1890“ vs. „12.3.1890“
   je nach Sprache, „before May 1945“)
 - ☐ Phonetik: zusätzlich Soundex/Daitch-Mokotoff für englische Namen
 - ☐ PDF-Berichte und Website-Export in beiden Sprachen
-- ☐ CI-Prüfung: keine fehlenden Übersetzungen
+- ☐ Feste `"de-DE"`-Formate in Komponenten durch `i18n.intl` ersetzen
+- ☐ Native Dialogtitel/-knöpfe der Desktop-App („Ja“/„Nein“)
 
 ## Phase 2 — Professionelle, einfache Oberfläche
 

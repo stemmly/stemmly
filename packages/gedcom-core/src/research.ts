@@ -5,7 +5,7 @@
 import { child, childValue, type GedcomNode } from "./parser";
 import { birthYearOf, nameOf, type GedcomModel } from "./model";
 import { birthRange, hasDeathEvidence } from "./lifedates";
-import { formatDateDe, parseGedcomDate } from "./dates";
+import { formatDate, parseGedcomDate } from "./dates";
 
 export type GapCategory =
   | "noBirth"
@@ -87,10 +87,10 @@ export function findGaps(model: GedcomModel, nowYear = new Date().getFullYear())
       if (!raw) continue;
       const d = parseGedcomDate(raw);
       if (!d.date || d.qualifier || d.date.month === undefined) {
-        items.push({ xref, category: "imprecise", detail: `${ev.label}: ${formatDateDe(d)}` });
+        items.push({ xref, category: "imprecise", detail: `${ev.label}: ${formatDate(d)}` });
       }
       if (!childValue(ev.node, "PLAC")) {
-        items.push({ xref, category: "noPlace", detail: `${ev.label}: ${formatDateDe(d)}` });
+        items.push({ xref, category: "noPlace", detail: `${ev.label}: ${formatDate(d)}` });
       }
     }
   }

@@ -16,6 +16,7 @@
 
 import type { GedcomNode } from "./parser";
 import { sexOf, type GedcomModel, type Pedigree } from "./model";
+import { getLocale, type Locale } from "./i18n";
 
 type Sex = "M" | "F" | "U" | undefined;
 
@@ -72,7 +73,8 @@ function lowerAfterUr(prefix: string, word: string): string {
  * Bezeichnung für B aus Sicht von A bei Blutsverwandtschaft.
  * `up` = Generationen A→Vorfahr, `down` = Generationen B→Vorfahr.
  */
-export function bloodLabel(up: number, down: number, sex: Sex, half = false): string {
+export function bloodLabel(up: number, down: number, sex: Sex, half = false, locale: Locale = getLocale()): string {
+  if (locale === "en") return bloodLabelEn(up, down, sex, half);
   const halfP = half ? "Halb" : "";
   if (up === 0 && down === 0) return "dieselbe Person";
   if (up === 0) {
@@ -109,6 +111,45 @@ export function bloodLabel(up: number, down: number, sex: Sex, half = false): st
     w += down > up ? `, ${gen} jünger` : `, ${gen} älter`;
   }
   return half ? `${w} (halbbürtig)` : w;
+}
+
+// --- Englische Bezeichnungen -----------------------------------------------
+
+const ORDINAL_WORDS = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
+
+/** 1 → "1st", 2 → "2nd", 3 → "3rd", 11 → "11th" … */
+function ordinal(n: number): string {
+  const s = n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
+  return `${n}${s}`;
+}
+
+/** „great-“ n-mal; ab 3 als „3rd great-“ (wie in englischsprachigen Genealogie-Programmen). */
+function greats(n: number): string {
+  if (n <= 0) return "";
+  return n <= 2 ? "great-".repeat(n) : `${ordinal(n)} great-`;
+}
+
+/** Englische Bezeichnung für B aus Sicht von A bei Blutsverwandtschaft. */
+function bloodLabelEn(up: number, down: number, sex: Sex, half: boolean): string {
+  const halfP = half ? "half-" : "";
+  if (up === 0 && down === 0) return "the same person";
+  if (up === 0) {
+    if (down === 1) return pick(sex, "son", "daughter", "child");
+    return greats(down - 2) + pick(sex, "grandson", "granddaughter", "grandchild");
+  }
+  if (down === 0) {
+    if (up === 1) return pick(sex, "father", "mother", "parent");
+    return greats(up - 2) + pick(sex, "grandfather", "grandmother", "grandparent");
+  }
+  if (up === 1 && down === 1) return halfP + pick(sex, "brother", "sister", "sibling");
+  if (up === 1) return halfP + greats(down - 2) + pick(sex, "nephew", "niece", "nephew or niece");
+  if (down === 1) return halfP + greats(up - 2) + pick(sex, "uncle", "aunt", "uncle or aunt");
+  const degree = Math.min(up, down) - 1;
+  const removed = Math.abs(up - down);
+  const deg = ORDINAL_WORDS[degree] ?? ordinal(degree);
+  let w = `${half ? "half " : ""}${deg} cousin`;
+  if (removed > 0) w += ` ${removed === 1 ? "once" : removed === 2 ? "twice" : `${removed} times`} removed`;
+  return w;
 }
 
 // --- Suche ----------------------------------------------------------------
@@ -197,10 +238,17 @@ export function bloodRelation(model: GedcomModel, a: GedcomNode, b: GedcomNode, 
   return { up, down, ancestors, half, pathA, pathB };
 }
 
-const STEP_LABEL: Record<StepKind, (sex: Sex) => string> = {
-  parent: (s) => pick(s, "Vater", "Mutter", "Elternteil"),
-  child: (s) => pick(s, "Sohn", "Tochter", "Kind"),
-  spouse: (s) => pick(s, "Ehemann", "Ehefrau", "Partner"),
+const STEP_LABEL: Record<Locale, Record<StepKind, (sex: Sex) => string>> = {
+  de: {
+    parent: (s) => pick(s, "Vater", "Mutter", "Elternteil"),
+    child: (s) => pick(s, "Sohn", "Tochter", "Kind"),
+    spouse: (s) => pick(s, "Ehemann", "Ehefrau", "Partner"),
+  },
+  en: {
+    parent: (s) => pick(s, "father", "mother", "parent"),
+    child: (s) => pick(s, "son", "daughter", "child"),
+    spouse: (s) => pick(s, "husband", "wife", "partner"),
+  },
 };
 
 /** Kürzester Weg über Eltern, Kinder und Partner (BFS). */
@@ -233,22 +281,23 @@ export function shortestPath(model: GedcomModel, a: GedcomNode, b: GedcomNode): 
 }
 
 /** Kettenbeschreibung, z. B. „Ehefrau des Sohnes" → hier als „Sohn → Ehefrau". */
-export function pathLabel(model: GedcomModel, path: PathStep[]): string {
+export function pathLabel(model: GedcomModel, path: PathStep[], locale: Locale = getLocale()): string {
   return path
     .slice(1)
-    .map((s) => STEP_LABEL[s.via!](sexOf(model.individual(s.xref)!)))
+    .map((s) => STEP_LABEL[locale][s.via!](sexOf(model.individual(s.xref)!)))
     .join(" → ");
 }
 
-function inlawLabel(rel: BloodRelation, spouseOf: "A" | "B", sexB: Sex, model: GedcomModel): string {
+function inlawLabel(rel: BloodRelation, spouseOf: "A" | "B", sexB: Sex, model: GedcomModel, locale: Locale): string {
   const { up, down } = rel;
+  if (locale === "en") return inlawLabelEn(rel, spouseOf, sexB, model);
   if (spouseOf === "B") {
     // B ist Partner eines Blutsverwandten R von A
     if (up === 0 && down === 1) return pick(sexB, "Schwiegersohn", "Schwiegertochter", "Schwiegerkind");
     if (up === 1 && down === 1) return pick(sexB, "Schwager", "Schwägerin", "Schwager/Schwägerin");
     if (up === 1 && down === 0) return pick(sexB, "Stiefvater", "Stiefmutter", "Stiefelternteil");
     const relSex = sexOf(model.individual(rel.pathB[0])!);
-    const r = bloodLabel(up, down, relSex, rel.half);
+    const r = bloodLabel(up, down, relSex, rel.half, "de");
     return `${pick(sexB, "Ehemann", "Ehefrau", "Partner")} ${genitiv(relSex, r)}`;
   }
   // B ist Blutsverwandter des Partners P von A
@@ -256,7 +305,23 @@ function inlawLabel(rel: BloodRelation, spouseOf: "A" | "B", sexB: Sex, model: G
   if (up === 1 && down === 1) return pick(sexB, "Schwager", "Schwägerin", "Schwager/Schwägerin");
   if (up === 0 && down === 1) return pick(sexB, "Stiefsohn", "Stieftochter", "Stiefkind");
   const spouseSex = sexOf(model.individual(rel.pathA[0])!);
-  return `${bloodLabel(up, down, sexB, rel.half)} ${pick(spouseSex, "des Ehemanns", "der Ehefrau", "des Partners")}`;
+  return `${bloodLabel(up, down, sexB, rel.half, "de")} ${pick(spouseSex, "des Ehemanns", "der Ehefrau", "des Partners")}`;
+}
+
+function inlawLabelEn(rel: BloodRelation, spouseOf: "A" | "B", sexB: Sex, model: GedcomModel): string {
+  const { up, down } = rel;
+  if (spouseOf === "B") {
+    if (up === 0 && down === 1) return pick(sexB, "son-in-law", "daughter-in-law", "child-in-law");
+    if (up === 1 && down === 1) return pick(sexB, "brother-in-law", "sister-in-law", "sibling-in-law");
+    if (up === 1 && down === 0) return pick(sexB, "stepfather", "stepmother", "stepparent");
+    const relSex = sexOf(model.individual(rel.pathB[0])!);
+    return `${pick(sexB, "husband", "wife", "partner")} of the ${bloodLabelEn(up, down, relSex, rel.half)}`;
+  }
+  if (up === 1 && down === 0) return pick(sexB, "father-in-law", "mother-in-law", "parent-in-law");
+  if (up === 1 && down === 1) return pick(sexB, "brother-in-law", "sister-in-law", "sibling-in-law");
+  if (up === 0 && down === 1) return pick(sexB, "stepson", "stepdaughter", "stepchild");
+  const spouseSex = sexOf(model.individual(rel.pathA[0])!);
+  return `${bloodLabelEn(up, down, sexB, rel.half)} of the ${pick(spouseSex, "husband", "wife", "partner")}`;
 }
 
 /** Nicht-leibliche Verbindungen auf den Pfaden (Kind → Elternteil). */
@@ -271,21 +336,29 @@ function pedigreesOnPaths(model: GedcomModel, rel: BloodRelation): Set<Pedigree>
   return out;
 }
 
-const SOCIAL_SUFFIX: Record<Pedigree, string> = {
-  birth: "",
-  adopted: "durch Adoption",
-  foster: "durch Pflegschaft",
-  sealing: "durch Siegelung",
+const SOCIAL_SUFFIX: Record<Locale, Record<Pedigree, string>> = {
+  de: { birth: "", adopted: "durch Adoption", foster: "durch Pflegschaft", sealing: "durch Siegelung" },
+  en: { birth: "", adopted: "by adoption", foster: "by fostering", sealing: "by sealing" },
 };
 
 /** „Adoptivvater“, „Pflegeschwester“, „Großmutter (durch Adoption)“ … */
-function socialLabel(rel: BloodRelation, sexB: Sex, kind: Pedigree): string {
+function socialLabel(rel: BloodRelation, sexB: Sex, kind: Pedigree, locale: Locale): string {
+  if (locale === "en") {
+    const { up, down } = rel;
+    if (kind === "adopted" || kind === "foster") {
+      const adj = kind === "adopted" ? "adoptive" : "foster";
+      if (up === 1 && down === 0) return `${adj} ${pick(sexB, "father", "mother", "parent")}`;
+      if (up === 0 && down === 1) return `${kind === "adopted" ? "adopted" : "foster"} ${pick(sexB, "son", "daughter", "child")}`;
+      if (up === 1 && down === 1) return `${adj} ${pick(sexB, "brother", "sister", "sibling")}`;
+    }
+    return `${bloodLabelEn(up, down, sexB, false)} (${SOCIAL_SUFFIX.en[kind]})`;
+  }
   const prefix = kind === "adopted" ? "Adoptiv" : kind === "foster" ? "Pflege" : "";
   const { up, down } = rel;
   if (prefix && up === 1 && down === 0) return prefix + pick(sexB, "vater", "mutter", "elternteil");
   if (prefix && up === 0 && down === 1) return prefix + pick(sexB, "sohn", "tochter", "kind");
   if (prefix && up === 1 && down === 1) return prefix + pick(sexB, "bruder", "schwester", "geschwister");
-  return `${bloodLabel(up, down, sexB, false)} (${SOCIAL_SUFFIX[kind]})`;
+  return `${bloodLabel(up, down, sexB, false, "de")} (${SOCIAL_SUFFIX.de[kind]})`;
 }
 
 /** Genitiv: „der Tante", „des Cousins 2. Grades", „des Großneffen". */
@@ -296,18 +369,19 @@ function genitiv(sex: Sex, label: string): string {
 }
 
 /** Hauptfunktion: Wie ist B mit A verwandt? */
-export function relationship(model: GedcomModel, aXref: string, bXref: string): Relationship {
+export function relationship(model: GedcomModel, aXref: string, bXref: string, locale: Locale = getLocale()): Relationship {
+  const en = locale === "en";
   const a = model.individual(aXref);
   const b = model.individual(bXref);
-  if (!a || !b) return { kind: "none", label: "Person nicht gefunden" };
-  if (aXref === bXref) return { kind: "self", label: "dieselbe Person" };
+  if (!a || !b) return { kind: "none", label: en ? "person not found" : "Person nicht gefunden" };
+  if (aXref === bXref) return { kind: "self", label: en ? "the same person" : "dieselbe Person" };
   const sexB = sexOf(b);
 
   const blood = bloodRelation(model, a, b);
-  if (blood) return { kind: "blood", label: bloodLabel(blood.up, blood.down, sexB, blood.half), blood };
+  if (blood) return { kind: "blood", label: bloodLabel(blood.up, blood.down, sexB, blood.half, locale), blood };
 
   if (spousesOf(model, a).some((s) => s.xref === bXref)) {
-    return { kind: "spouse", label: pick(sexB, "Ehemann", "Ehefrau", "Partner") };
+    return { kind: "spouse", label: en ? pick(sexB, "husband", "wife", "partner") : pick(sexB, "Ehemann", "Ehefrau", "Partner") };
   }
 
   // Adoptiv-/Pflegeverhältnis: über alle Elternfamilien verbunden
@@ -316,7 +390,7 @@ export function relationship(model: GedcomModel, aXref: string, bXref: string): 
     const kinds = pedigreesOnPaths(model, social);
     const kind: Pedigree = kinds.has("adopted") ? "adopted" : kinds.has("foster") ? "foster" : kinds.has("sealing") ? "sealing" : "birth";
     if (kind !== "birth") {
-      return { kind: "social", label: socialLabel(social, sexB, kind), blood: social, pedigree: kind };
+      return { kind: "social", label: socialLabel(social, sexB, kind, locale), blood: social, pedigree: kind };
     }
   }
 
@@ -327,19 +401,19 @@ export function relationship(model: GedcomModel, aXref: string, bXref: string): 
     const r = bloodRelation(model, a, sp);
     if (r && r.up + r.down < bestScore) {
       bestScore = r.up + r.down;
-      best = { kind: "inlaw", label: inlawLabel(r, "B", sexB, model), via: { spouseOf: "B", spouseXref: sp.xref!, blood: r } };
+      best = { kind: "inlaw", label: inlawLabel(r, "B", sexB, model, locale), via: { spouseOf: "B", spouseXref: sp.xref!, blood: r } };
     }
   }
   for (const sp of spousesOf(model, a)) {
     const r = bloodRelation(model, sp, b);
     if (r && r.up + r.down < bestScore) {
       bestScore = r.up + r.down;
-      best = { kind: "inlaw", label: inlawLabel(r, "A", sexB, model), via: { spouseOf: "A", spouseXref: sp.xref!, blood: r } };
+      best = { kind: "inlaw", label: inlawLabel(r, "A", sexB, model, locale), via: { spouseOf: "A", spouseXref: sp.xref!, blood: r } };
     }
   }
   if (best) return best;
 
   const path = shortestPath(model, a, b);
-  if (path) return { kind: "path", label: pathLabel(model, path), path };
-  return { kind: "none", label: "keine Verbindung im Stammbaum" };
+  if (path) return { kind: "path", label: pathLabel(model, path, locale), path };
+  return { kind: "none", label: en ? "no connection in the family tree" : "keine Verbindung im Stammbaum" };
 }

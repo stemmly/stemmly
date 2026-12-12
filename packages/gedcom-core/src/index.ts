@@ -25,6 +25,7 @@ export * from "./merge";
 export * from "./reports";
 export * from "./encoding";
 export * from "./calendar";
+export * from "./i18n";
 export * from "./names";
 export * from "./associations";
 export * from "./changes";

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { app } from "../state.svelte";
   import {
-    EVENT_LABELS_DE,
+    eventLabels,
     FAMILY_EVENT_TAGS,
     INDIVIDUAL_EVENT_TAGS,
     ASSOCIATION_ROLES_DE,
@@ -19,7 +19,7 @@
     namesOf,
     notesOf,
     sexOf,
-    PARENTS_HEADING_DE,
+    parentsHeadings,
     type ParentFamily,
     NAME_TYPES,
     NAME_TYPE_LABELS_DE,
@@ -80,7 +80,7 @@
   const adoptionChoices = $derived(
     parentFams.map((pf) => ({
       xref: pf.fam.xref!,
-      label: `${PARENTS_HEADING_DE[pf.pedi]}: ${model!.parentsIn(pf.fam).map((p) => nameOf(p).full).join(" und ") || pf.fam.xref}`,
+      label: `${parentsHeadings()[pf.pedi]}: ${model!.parentsIn(pf.fam).map((p) => nameOf(p).full).join(" und ") || pf.fam.xref}`,
     })),
   );
   const families = $derived(model && person ? model.familiesAsSpouse(person) : []);
@@ -232,7 +232,7 @@
 
   async function removeParentFamily(pf: ParentFamily) {
     const names = model!.parentsIn(pf.fam).map((p) => nameOf(p).full).join(" und ") || pf.fam.xref;
-    if (!(await ask(`Verbindung zu den ${PARENTS_HEADING_DE[pf.pedi]} (${names}) lösen?`))) return;
+    if (!(await ask(`Verbindung zu den ${parentsHeadings()[pf.pedi]} (${names}) lösen?`))) return;
     app.commit((m) => {
       const fam = m.family(pf.fam.xref!)!;
       unlinkChild(fam, m.individual(person!.xref!)!);
@@ -473,7 +473,7 @@
     <div class="row">
       <select bind:value={newEventTag}>
         {#each INDIVIDUAL_EVENT_TAGS as tag (tag)}
-          <option value={tag}>{EVENT_LABELS_DE[tag]}</option>
+          <option value={tag}>{eventLabels()[tag]}</option>
         {/each}
       </select>
       <button onclick={commitAddEvent}>+ Ereignis</button>
@@ -485,7 +485,7 @@
       <div class="parent-fam">
         <div class="ev-head">
           <select value={pf.pedi} title="Art der Elternschaft" onchange={(e) => commitPedigree(pf, e.currentTarget.value)}>
-            {#each PEDIGREES as p (p)}<option value={p}>{PARENTS_HEADING_DE[p]}</option>{/each}
+            {#each PEDIGREES as p (p)}<option value={p}>{parentsHeadings()[p]}</option>{/each}
           </select>
           {#if parentFams.length > 1}
             <label class="small" title="Diese Eltern in Stammbaum und Ahnentafel zuerst zeigen">
@@ -546,7 +546,7 @@
       <div class="row">
         <select bind:value={newFamilyEventTag[fam.xref!]}>
           {#each FAMILY_EVENT_TAGS as tag (tag)}
-            <option value={tag}>{EVENT_LABELS_DE[tag]}</option>
+            <option value={tag}>{eventLabels()[tag]}</option>
           {/each}
         </select>
         <button onclick={() => commitAddFamilyEvent(fam)}>+ Familienereignis</button>

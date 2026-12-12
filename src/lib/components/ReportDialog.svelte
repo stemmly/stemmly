@@ -14,7 +14,7 @@
     nameOf,
     parseGedcom,
     privatize,
-    PARENTS_HEADING_DE,
+    parentsHeadings,
     type ReportDoc,
   } from "@stemmly/gedcom-core";
   import { app } from "../state.svelte";
@@ -60,7 +60,7 @@
     const several = m.parentFamiliesOf(person).length > 1;
     for (const pf of m.parentFamiliesOf(person)) {
       const parents = m.parentsIn(pf.fam);
-      const heading = several || pf.pedi !== "birth" ? PARENTS_HEADING_DE[pf.pedi] : "Eltern";
+      const heading = several || pf.pedi !== "birth" ? parentsHeadings()[pf.pedi] : "Eltern";
       own.push({ xref: pf.fam.xref!, label: `${heading}: ${parents.map((p) => nameOf(p).full).join(" und ") || pf.fam.xref}` });
     }
     return own;

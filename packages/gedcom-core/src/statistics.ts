@@ -6,7 +6,7 @@
  */
 
 import type { GedcomNode } from "./parser";
-import { GedcomModel, eventOf, nameOf, sexOf, EVENT_LABELS_DE } from "./model";
+import { GedcomModel, eventOf, nameOf, sexOf, eventLabels } from "./model";
 import { birthRange, deathRange, eventDate, type DateRange } from "./lifedates";
 import { gregorianStart, type GedcomDate } from "./dates";
 
@@ -216,7 +216,7 @@ export function anniversaries(model: GedcomModel, from: Date, days = 0, opts: { 
       const when = new Date(y, d.month - 1, day);
       const inDays = Math.round((when.getTime() - start.getTime()) / 86400000);
       if (inDays < 0 || inDays > days || y <= d.year) continue;
-      out.push({ xref, famXref, tag, label: EVENT_LABELS_DE[tag] ?? tag, ...d, years: y - d.year, inDays });
+      out.push({ xref, famXref, tag, label: eventLabels()[tag] ?? tag, ...d, years: y - d.year, inDays });
       break;
     }
   };

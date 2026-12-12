@@ -25,7 +25,7 @@ for (const [file, label] of [
 ]) {
   const gedPath = `/fake/ordner/${file}`;
   const original = [...readFileSync(new URL(`../testdata/${file}`, import.meta.url))];
-  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  const page = await (await browser.newContext({ locale: "de-DE", viewport: { width: 1280, height: 800 } })).newPage();
   const errors = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(String(e)));

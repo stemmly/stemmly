@@ -20,7 +20,7 @@ const errors = [];
 const benign = (t) => /Failed to load resource.*401/.test(t) || /\/api\/auth\/me/.test(t);
 
 async function user(prefix) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await browser.newContext({ locale: "de-DE", viewport: { width: 1440, height: 900 } });
   const email = `${prefix}+${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
   const res = await ctx.request.post(`${BASE}/api/auth/register`, { data: { email, password: "supersecret123" } });
   if (!res.ok()) throw new Error(`Registrierung fehlgeschlagen: ${res.status()}`);

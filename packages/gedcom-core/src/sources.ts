@@ -15,7 +15,7 @@
 
 import { child, childrenOf, childValue, decodeValue, type GedcomFile, type GedcomNode } from "./parser";
 import { fullText } from "./notes";
-import { EVENT_LABELS_DE, nameOf, type GedcomModel } from "./model";
+import { eventLabels, nameOf, type GedcomModel } from "./model";
 import { encodeValue, insertChild, insertRecord, makeNode, removeChild, removeRecord, setChildValue } from "./edit";
 
 export const QUALITY_LABELS_DE: Record<string, { label: string; hint: string }> = {
@@ -122,7 +122,7 @@ export function citationUses(model: GedcomModel): Map<string, CitationUse[]> {
           }
           continue;
         }
-        walk(c, EVENT_LABELS_DE[c.tag] ?? context);
+        walk(c, eventLabels()[c.tag] ?? context);
       }
     };
     walk(record, record.tag === "FAM" ? "Familie" : record.tag === "INDI" ? "Person" : record.tag);

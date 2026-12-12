@@ -12,16 +12,20 @@
 import {
   CALENDAR_ESCAPES,
   CALENDAR_SUFFIX_DE,
+  CALENDAR_SUFFIX_EN,
   FRENCH_MONTHS,
   FRENCH_MONTH_NAMES_DE,
+  FRENCH_MONTH_NAMES_EN,
   HEBREW_MONTHS,
   HEBREW_MONTH_NAMES_DE,
+  HEBREW_MONTH_NAMES_EN,
   daysInMonthOf,
   jdnBounds,
   jdnToGregorian,
   roman,
   type Calendar,
 } from "./calendar";
+import { getLocale, type Locale } from "./i18n";
 
 export interface SimpleDate {
   year: number;
@@ -57,6 +61,23 @@ export const MONTH_NAMES_DE = [
   "Januar", "Februar", "März", "April", "Mai", "Juni",
   "Juli", "August", "September", "Oktober", "November", "Dezember",
 ];
+
+export const MONTH_NAMES_EN = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/** Monatsnamen je Sprache und Kalender. */
+function monthNames(calendar: Calendar | undefined, locale: Locale): string[] {
+  if (calendar === "hebrew") return locale === "de" ? HEBREW_MONTH_NAMES_DE : HEBREW_MONTH_NAMES_EN;
+  if (calendar === "french") return locale === "de" ? FRENCH_MONTH_NAMES_DE : FRENCH_MONTH_NAMES_EN;
+  return locale === "de" ? MONTH_NAMES_DE : MONTH_NAMES_EN;
+}
+
+/** Monatsname des gregorianischen Kalenders (1–12) in der aktuellen Sprache. */
+export function monthName(month: number, locale: Locale = getLocale()): string {
+  return monthNames(undefined, locale)[month - 1];
+}
 
 /** Tage im Monat (gregorianisch). */
 export function daysInMonth(year: number, month: number): number {
@@ -197,61 +218,83 @@ export function isValidGedcomDate(raw: string): boolean {
   return ok(u) || unknown;
 }
 
-function formatSimpleDe(d: SimpleDate, withCalendar = false): string {
+function formatSimple(d: SimpleDate, locale: Locale, withCalendar = false): string {
   const year =
     d.calendar === "french" ? roman(d.year) : d.dual ? `${d.year}/${d.dual}` : String(d.year);
-  const names = d.calendar === "hebrew" ? HEBREW_MONTH_NAMES_DE : d.calendar === "french" ? FRENCH_MONTH_NAMES_DE : MONTH_NAMES_DE;
   let text = year;
   if (d.month !== undefined) {
-    const monthName = names[d.month - 1];
-    text = d.day === undefined ? `${monthName} ${year}` : `${d.day}. ${monthName} ${year}`;
+    const month = monthNames(d.calendar, locale)[d.month - 1];
+    // Deutsch „3. März 1690“, Englisch (wie in der Genealogie üblich) „3 March 1690“
+    text = d.day === undefined ? `${month} ${year}` : locale === "de" ? `${d.day}. ${month} ${year}` : `${d.day} ${month} ${year}`;
   }
-  return withCalendar && d.calendar ? `${text} (${CALENDAR_SUFFIX_DE[d.calendar]})` : text;
+  const suffix = locale === "de" ? CALENDAR_SUFFIX_DE : CALENDAR_SUFFIX_EN;
+  return withCalendar && d.calendar ? `${text} (${suffix[d.calendar]})` : text;
 }
 
+/** Wörter für Datumsangaben je Sprache. */
+const DATE_WORDS: Record<Locale, Record<Exclude<DateQualifier, "BET" | "FROM"> | "between" | "and" | "from" | "fromTo" | "range", string>> = {
+  de: { ABT: "um", CAL: "errechnet", EST: "geschätzt", BEF: "vor", AFT: "nach", TO: "bis", between: "zwischen", and: "und", from: "ab", fromTo: "von", range: "bis" },
+  en: { ABT: "about", CAL: "calculated", EST: "estimated", BEF: "before", AFT: "after", TO: "to", between: "between", and: "and", from: "from", fromTo: "from", range: "to" },
+};
+
 /**
- * Deutsche Anzeige, z. B. "um 1918", "vor 21. Februar 1966", "zwischen 1900
- * und 1910", "3. März 1690 (jul.)".
+ * Anzeige in der aktuellen (oder angegebenen) Sprache, z. B. „um 1918“,
+ * „vor 21. Februar 1966“, „zwischen 1900 und 1910“, „3. März 1690 (jul.)“
+ * bzw. „about 1918“, „before 21 February 1966“, „3 March 1690 (Julian)“.
  */
-export function formatDateDe(date: GedcomDate): string {
+export function formatDate(date: GedcomDate, locale: Locale = getLocale()): string {
   if (!date.date) return date.phrase ?? date.raw;
   // Kalenderzusatz einmal am Ende — außer die beiden Daten einer Spanne
   // stehen in verschiedenen Kalendern oder es folgt ein Datumstext.
   const mixed = date.date2 !== undefined && date.date2.calendar !== date.date.calendar;
-  const a = formatSimpleDe(date.date, mixed || !!date.interpreted);
+  const a = formatSimple(date.date, locale, mixed || !!date.interpreted);
   if (date.interpreted) return date.phrase ? `${a} (${date.phrase})` : a;
-  const b = date.date2 ? formatSimpleDe(date.date2, mixed) : "";
+  const b = date.date2 ? formatSimple(date.date2, locale, mixed) : "";
+  const w = DATE_WORDS[locale];
   let text: string;
   switch (date.qualifier) {
-    case "ABT": text = `um ${a}`; break;
-    case "CAL": text = `errechnet ${a}`; break;
-    case "EST": text = `geschätzt ${a}`; break;
-    case "BEF": text = `vor ${a}`; break;
-    case "AFT": text = `nach ${a}`; break;
-    case "BET": text = date.date2 ? `zwischen ${a} und ${b}` : a; break;
-    case "FROM": text = date.date2 ? `von ${a} bis ${b}` : `ab ${a}`; break;
-    case "TO": text = `bis ${a}`; break;
+    case "ABT":
+    case "CAL":
+    case "EST":
+    case "BEF":
+    case "AFT":
+    case "TO":
+      text = `${w[date.qualifier]} ${a}`;
+      break;
+    case "BET": text = date.date2 ? `${w.between} ${a} ${w.and} ${b}` : a; break;
+    case "FROM": text = date.date2 ? `${w.fromTo} ${a} ${w.range} ${b}` : `${w.from} ${a}`; break;
     default: text = a;
   }
   const cal = date.date.calendar;
-  return !mixed && cal ? `${text} (${CALENDAR_SUFFIX_DE[cal]})` : text;
+  const suffix = locale === "de" ? CALENDAR_SUFFIX_DE : CALENDAR_SUFFIX_EN;
+  return !mixed && cal ? `${text} (${suffix[cal]})` : text;
+}
+
+/** Deutsche Anzeige unabhängig von der eingestellten Sprache. */
+export function formatDateDe(date: GedcomDate): string {
+  return formatDate(date, "de");
 }
 
 /**
  * Gregorianische Entsprechung eines nicht-gregorianischen Datums, z. B.
  * „13. März 1690“ für `@#DJULIAN@ 3 MAR 1690`; sonst undefined.
  */
-export function gregorianEquivalentDe(date: GedcomDate): string | undefined {
+export function gregorianEquivalent(date: GedcomDate, locale: Locale = getLocale()): string | undefined {
   const parts = [date.date, date.date2].filter((d): d is SimpleDate => !!d);
   if (!parts.some((d) => d.calendar)) return undefined;
   const one = (d: SimpleDate): string => {
     const s = gregorianStart(d);
     const e = gregorianEnd(d);
     return s.year === e.year && s.month === e.month && s.day === e.day
-      ? formatSimpleDe(s)
-      : `${formatSimpleDe(s)} – ${formatSimpleDe(e)}`;
+      ? formatSimple(s, locale)
+      : `${formatSimple(s, locale)} – ${formatSimple(e, locale)}`;
   };
-  return parts.map(one).join(" bis ");
+  return parts.map(one).join(` ${DATE_WORDS[locale].range} `);
+}
+
+/** Gregorianische Entsprechung auf Deutsch, unabhängig von der eingestellten Sprache. */
+export function gregorianEquivalentDe(date: GedcomDate): string | undefined {
+  return gregorianEquivalent(date, "de");
 }
 
 /** Vollständiges gregorianisches Datum zu einer Julianischen Tageszahl. */

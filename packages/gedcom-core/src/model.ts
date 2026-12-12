@@ -12,9 +12,10 @@ import {
   type GedcomFile,
   type GedcomNode,
 } from "./parser";
-import { dateSortKey, formatDateDe, parseGedcomDate, yearOf, type GedcomDate } from "./dates";
+import { dateSortKey, formatDate, parseGedcomDate, yearOf, type GedcomDate } from "./dates";
 import { fullText } from "./notes";
 import { parseNameNode, type PersonName } from "./names";
+import { localized } from "./i18n";
 export type { PersonName } from "./names";
 
 export const EVENT_LABELS_DE: Record<string, string> = {
@@ -69,6 +70,60 @@ export const EVENT_LABELS_DE: Record<string, string> = {
   EVEN: "Ereignis",
 };
 
+export const EVENT_LABELS_EN: Record<keyof typeof EVENT_LABELS_DE, string> = {
+  BIRT: "Birth",
+  CHR: "Christening",
+  BAPM: "Baptism",
+  CHRA: "Adult christening",
+  ADOP: "Adoption",
+  BLES: "Blessing",
+  BARM: "Bar Mitzvah",
+  BASM: "Bat Mitzvah",
+  FCOM: "First communion",
+  CONF: "Confirmation",
+  ORDN: "Ordination",
+  GRAD: "Graduation",
+  RETI: "Retirement",
+  NATU: "Naturalization",
+  IMMI: "Immigration",
+  EMIG: "Emigration",
+  CENS: "Census",
+  WILL: "Will",
+  PROB: "Probate",
+  DEAT: "Death",
+  BURI: "Burial",
+  CREM: "Cremation",
+  ENGA: "Engagement",
+  MARB: "Marriage banns",
+  MARC: "Marriage contract",
+  MARL: "Marriage license",
+  MARS: "Marriage settlement",
+  MARR: "Marriage",
+  DIVF: "Divorce filed",
+  DIV: "Divorce",
+  ANUL: "Annulment",
+  OCCU: "Occupation",
+  EDUC: "Education",
+  TITL: "Title",
+  RESI: "Residence",
+  RELI: "Religion",
+  NATI: "Nationality",
+  CAST: "Caste",
+  PROP: "Property",
+  DSCR: "Physical description",
+  NCHI: "Number of children",
+  NMR: "Number of marriages",
+  IDNO: "ID number",
+  SSN: "Social Security number",
+  FACT: "Fact",
+  EVEN: "Event",
+};
+
+/** Bezeichnungen der Ereignisse/Merkmale in der aktuellen Sprache. */
+export function eventLabels(): Record<string, string> {
+  return localized({ de: EVENT_LABELS_DE, en: EVENT_LABELS_EN });
+}
+
 /** Tags, die in der Detailansicht als Ereignis/Fakt gelistet werden. */
 export const EVENT_TAGS = Object.keys(EVENT_LABELS_DE);
 
@@ -104,6 +159,17 @@ export const PEDIGREE_LABELS_DE: Record<Pedigree, string> = {
   sealing: "gesiegelt (HLT)",
 };
 
+export const PEDIGREE_LABELS_EN: Record<Pedigree, string> = {
+  birth: "biological",
+  adopted: "adopted",
+  foster: "foster child",
+  sealing: "sealed (LDS)",
+};
+
+export function pedigreeLabels(): Record<Pedigree, string> {
+  return localized({ de: PEDIGREE_LABELS_DE, en: PEDIGREE_LABELS_EN });
+}
+
 /** Überschrift der Elternfamilie aus Sicht des Kindes. */
 export const PARENTS_HEADING_DE: Record<Pedigree, string> = {
   birth: "Leibliche Eltern",
@@ -111,6 +177,17 @@ export const PARENTS_HEADING_DE: Record<Pedigree, string> = {
   foster: "Pflegeeltern",
   sealing: "Eltern (Siegelung)",
 };
+
+export const PARENTS_HEADING_EN: Record<Pedigree, string> = {
+  birth: "Biological parents",
+  adopted: "Adoptive parents",
+  foster: "Foster parents",
+  sealing: "Parents (sealing)",
+};
+
+export function parentsHeadings(): Record<Pedigree, string> {
+  return localized({ de: PARENTS_HEADING_DE, en: PARENTS_HEADING_EN });
+}
 
 export interface ParentFamily {
   fam: GedcomNode;
@@ -295,6 +372,11 @@ export function nameOf(indi: GedcomNode): PersonName {
 export type Sex = "M" | "F" | "U";
 
 export const SEX_LABELS_DE: Record<Sex, string> = { M: "männlich", F: "weiblich", U: "unbekannt" };
+export const SEX_LABELS_EN: Record<Sex, string> = { M: "male", F: "female", U: "unknown" };
+
+export function sexLabels(): Record<Sex, string> {
+  return localized({ de: SEX_LABELS_DE, en: SEX_LABELS_EN });
+}
 
 /** Geschlecht laut `SEX`; undefined = keine (gültige) Angabe. */
 export function sexOf(indi: GedcomNode): Sex | undefined {
@@ -313,10 +395,10 @@ function eventFromNode(node: GedcomNode): EventInfo {
   return {
     node,
     tag,
-    label: EVENT_LABELS_DE[tag] ?? tag,
+    label: eventLabels()[tag] ?? tag,
     detail,
     date,
-    dateText: date ? formatDateDe(date) : undefined,
+    dateText: date ? formatDate(date) : undefined,
     place: childValue(node, "PLAC"),
     sortKey: (date && dateSortKey(date)) ?? Number.MAX_SAFE_INTEGER,
   };

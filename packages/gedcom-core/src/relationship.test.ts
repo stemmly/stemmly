@@ -165,3 +165,44 @@ describe.skipIf(!REAL_GED)("Verwandtschaft in der eigenen Datei (STEMMLY_REAL_GE
     expect(ms / real.individuals.size).toBeLessThan(20);
   });
 });
+
+describe("Verwandtschaft auf Englisch", () => {
+  const en = (up: number, down: number, sex: "M" | "F" | "U" | undefined, half = false) => bloodLabel(up, down, sex, half, "en");
+  it.each([
+    [0, 1, "M", false, "son"],
+    [0, 2, "F", false, "granddaughter"],
+    [0, 3, "M", false, "great-grandson"],
+    [0, 4, "M", false, "great-great-grandson"],
+    [0, 5, "F", false, "3rd great-granddaughter"],
+    [1, 0, "F", false, "mother"],
+    [3, 0, "M", false, "great-grandfather"],
+    [6, 0, "M", false, "4th great-grandfather"],
+    [1, 1, "M", false, "brother"],
+    [1, 1, "F", true, "half-sister"],
+    [1, 2, "F", false, "niece"],
+    [1, 3, "M", false, "great-nephew"],
+    [2, 1, "F", false, "aunt"],
+    [3, 1, "M", true, "half-great-uncle"],
+    [2, 2, undefined, false, "first cousin"],
+    [3, 3, "F", false, "second cousin"],
+    [2, 3, "M", false, "first cousin once removed"],
+    [4, 2, "M", false, "first cousin twice removed"],
+    [5, 2, "M", false, "first cousin 3 times removed"],
+    [3, 3, "M", true, "half second cousin"],
+    [12, 12, "M", false, "11th cousin"],
+  ] as const)("up %i, down %i, %s, halb %s → %s", (up, down, sex, half, label) => {
+    expect(en(up, down, sex, half)).toBe(label);
+  });
+});
+
+describe("Musterfamilie auf Englisch", () => {
+  const { model } = loadSample();
+  const label = (xref: string) => relationship(model, "@I500001@", xref, "en").label;
+  it("Blutsverwandte, Adoption, Angeheiratete", () => {
+    expect(label("@I500255@")).toBe("first cousin");
+    expect(label("@I500035@")).toBe("great-grandfather");
+    expect(label("@I500184@")).toBe("half-great-uncle");
+    expect(label("@I500257@")).toBe("first cousin (by adoption)");
+    expect(label("@I500192@")).toBe("4th great-uncle"); // „Urururgroßonkel“
+  });
+});

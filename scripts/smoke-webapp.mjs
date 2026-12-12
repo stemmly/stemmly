@@ -12,7 +12,7 @@ function check(name, ok, extra = "") {
 }
 
 const browser = await chromium.launch({ args: ["--no-sandbox"], executablePath: process.env.CHROMIUM_PATH || undefined });
-const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+const page = await (await browser.newContext({ locale: "de-DE", viewport: { width: 1440, height: 900 } })).newPage();
 const errors = [];
 // Der Session-Probe `GET /api/auth/me` liefert vor dem Login bewusst 401;
 // dessen Konsolen-Logeintrag ist kein App-Fehler und wird ignoriert.

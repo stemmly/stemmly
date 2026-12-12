@@ -4,7 +4,7 @@
    * Trefferzahl live, speichern in den Baum-Einstellungen und anwenden.
    */
   import {
-    EVENT_LABELS_DE,
+    eventLabels,
     FILTER_RULE_LABELS_DE,
     QUALITY_LABELS_DE,
     nameOf,
@@ -151,7 +151,7 @@
               <input class="year" type="number" placeholder="bis" value={rule.to ?? ""} onchange={(e) => (rule.to = num(e.currentTarget.value))} />
             {:else if rule.type === "event"}
               <select bind:value={rule.tag}>
-                {#each Object.entries(EVENT_LABELS_DE) as [tag, label] (tag)}<option value={tag}>{label}</option>{/each}
+                {#each Object.entries(eventLabels()) as [tag, label] (tag)}<option value={tag}>{label}</option>{/each}
               </select>
             {:else if rule.type === "ancestorOf" || rule.type === "descendantOf" || rule.type === "relatedTo"}
               <button class="person" onclick={() => (picking = i)}>{personName(rule.xref)}</button>
