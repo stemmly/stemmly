@@ -1,0 +1,232 @@
+0 HEAD
+1 SOUR STAMMBAUM-TEST
+2 NAME Testdaten Sonderfälle
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 LANG German
+1 NOTE Erfundene Personen für Tests: Adoption, Mehrfachnamen, Rollen,
+2 CONC Kalender, Datumsformen, Quellen mit Archiv, Duplikate, Lebende.
+0 @I1@ INDI
+1 _UID 6B1F0C2E4A9D4E1B8C3A7F5D2E9B0A11
+1 NAME Johann Georg /Brenner/
+2 GIVN Johann Georg
+2 SURN Brenner
+2 NICK Schorsch
+2 _RUFNAME Georg
+1 SEX M
+1 BIRT
+2 DATE @#DJULIAN@ 3 MAR 1690
+2 PLAC Lahr, Ortenaukreis, Baden-Württemberg, Deutschland
+2 SOUR @S1@
+3 PAGE Taufen 1690, S. 14, Nr. 7
+3 QUAY 3
+3 DATA
+4 DATE 5 MAR 1690
+4 TEXT Den 3. Martii ist Johann Georg, des Hans Brenner ehelicher Sohn, getauft worden.
+1 DEAT
+2 DATE BET 1750 AND 1760
+2 PLAC Lahr, Ortenaukreis, Baden-Württemberg, Deutschland
+1 OCCU Küfer
+2 DATE TO 1740
+1 RESI
+2 DATE FROM 1715 TO 1740
+2 PLAC Lahr, Ortenaukreis, Baden-Württemberg, Deutschland
+1 FAMS @F1@
+1 NOTE @N1@
+0 @I2@ INDI
+1 NAME Anna Maria /Keller/
+2 GIVN Anna Maria
+2 SURN Keller
+2 TYPE birth
+1 NAME Anna Maria /Brenner/
+2 GIVN Anna Maria
+2 SURN Brenner
+2 TYPE married
+1 SEX F
+1 BIRT
+2 DATE ABT 1695
+2 PLAC Offenburg, Ortenaukreis, Baden-Württemberg, Deutschland
+1 DEAT
+2 DATE AFT 1760
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Peter /Brenner/
+1 SEX M
+1 BIRT
+2 DATE INT 1725 (laut Kirchenbuch „im Frühjahr“)
+2 SOUR @S1@
+3 PAGE Taufen 1725, S. 88
+3 QUAY 2
+1 BAPM
+2 DATE 2 APR 1725
+2 PLAC Lahr, Ortenaukreis, Baden-Württemberg, Deutschland
+1 ASSO @I4@
+2 RELA Taufpate
+1 DEAT
+2 DATE CAL 1790
+1 FAMC @F1@
+1 FAMS @F2@
+0 @I4@ INDI
+1 NAME Jakob /Wendel/
+1 SEX M
+1 BIRT
+2 DATE EST 1700
+1 DEAT
+2 DATE BEF 1780
+0 @I5@ INDI
+1 NAME Maria /Brenner/
+2 GIVN Maria
+2 SURN Brenner
+2 TYPE birth
+1 NAME Maria /Seiler/
+2 GIVN Maria
+2 SURN Seiler
+2 TYPE aka
+1 SEX F
+1 BIRT
+2 DATE 12 JAN 1752
+2 PLAC Lahr, Ortenaukreis, Baden-Württemberg, Deutschland
+1 ADOP
+2 DATE 1758
+2 FAMC @F3@
+3 ADOP BOTH
+1 DEAT
+2 DATE 1801
+1 FAMC @F2@
+2 PEDI birth
+1 FAMC @F3@
+2 PEDI adopted
+2 _PRIMARY Y
+0 @I6@ INDI
+1 NAME Eva /Roth/
+1 SEX F
+1 BIRT
+2 DATE 1728
+1 DEAT
+2 DATE 1756
+1 FAMS @F2@
+0 @I7@ INDI
+1 NAME Karl /Seiler/
+1 SEX M
+1 BIRT
+2 DATE 1720
+1 DEAT
+2 DATE 1785
+1 FAMS @F3@
+0 @I8@ INDI
+1 NAME Rosa /Seiler/
+1 SEX F
+1 BIRT
+2 DATE 1724
+1 DEAT
+2 DATE 1790
+1 FAMS @F3@
+0 @I9@ INDI
+1 NAME Lena /Seiler/
+1 SEX F
+1 BIRT
+2 DATE 1755
+1 DEAT
+2 DATE 1820
+1 FAMC @F3@
+2 PEDI foster
+0 @I10@ INDI
+1 NAME /Brenner/
+1 SEX U
+1 BIRT
+2 DATE (tot geboren)
+1 DEAT
+2 DATE 1754
+1 FAMC @F2@
+0 @I11@ INDI
+1 NAME Dr. Friedrich /von Brenner/
+2 NPFX Dr.
+2 GIVN Friedrich
+2 SPFX von
+2 SURN Brenner
+1 SEX M
+1 BIRT
+2 DATE 1760/61
+1 DEAT
+2 DATE 1830
+0 @I12@ INDI
+1 NAME Johan Georg /Prenner/
+1 SEX M
+1 BIRT
+2 DATE 1690
+2 PLAC Lahr
+1 FAMS @F4@
+0 @I13@ INDI
+1 NAME Anna Maria /Keler/
+1 SEX F
+1 BIRT
+2 DATE 1695
+1 FAMS @F4@
+0 @I14@ INDI
+1 NAME Johann Georg /Brenner/
+1 SEX M
+1 BIRT
+2 DATE 1790
+2 PLAC Lahr, Ortenaukreis, Baden-Württemberg, Deutschland
+1 DEAT
+2 DATE 1850
+0 @I15@ INDI
+1 NAME Sophie /Brenner/
+1 SEX F
+1 BIRT
+2 DATE 14 MAY 1985
+2 PLAC Freiburg im Breisgau, Baden-Württemberg, Deutschland
+1 FAMS @F5@
+0 @I16@ INDI
+1 NAME Paul /Brenner/
+1 SEX M
+1 BIRT
+2 DATE 2015
+1 FAMC @F5@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 MARR
+2 DATE 14 FEB 1720/21
+2 PLAC Lahr, Ortenaukreis, Baden-Württemberg, Deutschland
+2 SOUR @S1@
+3 PAGE Trauungen 1721, S. 3
+3 QUAY 3
+1 CHIL @I3@
+0 @F2@ FAM
+1 HUSB @I3@
+1 WIFE @I6@
+1 MARR
+2 DATE 1750
+1 CHIL @I5@
+1 CHIL @I10@
+0 @F3@ FAM
+1 HUSB @I7@
+1 WIFE @I8@
+1 CHIL @I5@
+1 CHIL @I9@
+0 @F4@ FAM
+1 HUSB @I12@
+1 WIFE @I13@
+1 MARR
+2 DATE 1721
+0 @F5@ FAM
+1 WIFE @I15@
+1 CHIL @I16@
+0 @N1@ NOTE Erwähnt in der Familienchronik als „der alte Küfer“.
+0 @S1@ SOUR
+1 TITL Evangelisches Kirchenbuch Lahr 1680–1750
+1 AUTH Evangelische Kirchengemeinde Lahr
+1 REPO @R1@
+2 CALN KB 12
+0 @S2@ SOUR
+1 TITL Familienchronik Brenner
+1 AUTH Friedrich von Brenner
+1 PUBL Handschrift, um 1820
+0 @R1@ REPO
+1 NAME Evangelisches Kirchenbuchamt Lahr
+1 ADDR Kirchstraße 1
+2 CITY Lahr
+0 TRLR

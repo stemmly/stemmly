@@ -1,0 +1,68 @@
+/**
+ * Abgeleitete Auswertungen des offenen Baums (Lücken, Plausibilität, Orte), einmal
+ * pro Modellstand berechnet und von mehreren Ansichten geteilt. Dazu die
+ * Liste der als „geprüft" markierten Befunde (Baum-Einstellungen, siehe
+ * `settings.svelte.ts`).
+ */
+import {
+  checkIntegrity,
+  checkPlausibility,
+  findInvalidDates,
+  type IntegrityIssue,
+  type InvalidDate,
+  collectPlaces,
+  findGaps,
+  type GapItem,
+  type PlaceInfo,
+  type PlausibilityIssue,
+} from "@stemmly/gedcom-core";
+import { app } from "./state.svelte";
+import { treeSettings } from "./settings.svelte";
+
+/** Schlüssel eines Befunds; bleibt über Bearbeitungen stabil. */
+export function issueKey(i: PlausibilityIssue): string {
+  return `${i.code}|${i.xref}|${i.otherXref ?? ""}`;
+}
+
+class AnalysisState {
+  readonly issues: PlausibilityIssue[] = $derived(
+    app.model
+      ? checkPlausibility(app.model, {
+          limits: treeSettings.data.plausibility.limits,
+          enabled: treeSettings.data.plausibility.enabled,
+        })
+      : [],
+  );
+  readonly gaps: GapItem[] = $derived(app.model ? findGaps(app.model) : []);
+  /** Ungültige Datumswerte mit Korrekturvorschlag. */
+  readonly invalidDates: InvalidDate[] = $derived(app.model ? findInvalidDates(app.model) : []);
+  /** Strukturfehler (Schleifen, einseitige Verweise, leere Familien …). */
+  readonly integrity: IntegrityIssue[] = $derived(app.model ? checkIntegrity(app.model) : []);
+  /** Alle Orte des Baums mit Verwendungen und Koordinaten. */
+  readonly places: Map<string, PlaceInfo> = $derived(app.model ? collectPlaces(app.model) : new Map());
+
+  /** Befunde pro Person (für das Detailpanel). */
+  readonly issuesByXref: Map<string, PlausibilityIssue[]> = $derived.by(() => {
+    const map = new Map<string, PlausibilityIssue[]>();
+    for (const i of this.issues) {
+      for (const x of [i.xref, i.otherXref]) {
+        if (!x) continue;
+        if (!map.has(x)) map.set(x, []);
+        map.get(x)!.push(i);
+      }
+    }
+    return map;
+  });
+
+  /** Als geprüft markierte Befunde des offenen Baums (Baum-Einstellungen). */
+  readonly checked: Set<string> = $derived(new Set(treeSettings.data.checkedIssues));
+
+  setChecked(issue: PlausibilityIssue, checked: boolean) {
+    const set = new Set(treeSettings.data.checkedIssues);
+    if (checked) set.add(issueKey(issue));
+    else set.delete(issueKey(issue));
+    void treeSettings.update({ checkedIssues: [...set] });
+  }
+}
+
+export const analysis = new AnalysisState();

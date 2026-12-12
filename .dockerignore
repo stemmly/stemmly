@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+dist
+dist-ssr
+.git
+.vscode
+apps/server/data
+apps/server/.env
+testdata
+*.ged
+*.ged.bak
+*.local
+*.log
+dist-desktop
+apps/desktop/src-tauri/target

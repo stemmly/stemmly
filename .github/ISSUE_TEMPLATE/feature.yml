@@ -1,0 +1,20 @@
+name: Idee vorschlagen / Feature request
+description: Eine neue Funktion oder Verbesserung. / A new feature or improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Worum geht es? / What problem would this solve?
+      description: Beschreibe die Situation, nicht nur die Lösung. / Describe the situation, not just the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Vorschlag / Proposal
+  - type: textarea
+    id: context
+    attributes:
+      label: Wie lösen andere Programme das? / How do other programs handle this?
+      description: Optional, z. B. Gramps, MyHeritage, Ahnenblatt. / Optional.

@@ -1,0 +1,44 @@
+name: Fehler melden / Bug report
+description: Etwas funktioniert nicht wie erwartet. / Something does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Bitte keine echten Personendaten** (Namen, Daten, Fotos lebender Personen) hochladen.
+        Nutze zur Veranschaulichung die Beispiel-Familie oder eine anonymisierte Datei
+        („Exportieren… → Lebende anonymisieren“).
+
+        **Please do not upload real personal data** (names, dates, photos of living people).
+        Use the sample family or an anonymized export instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist passiert? / What happened?
+      description: Und was hättest du erwartet? / And what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zum Nachvollziehen / Steps to reproduce
+      placeholder: |
+        1. …
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Stemmly-Version
+      placeholder: "z. B. / e.g. 1.0.0"
+  - type: dropdown
+    id: os
+    attributes:
+      label: Betriebssystem / Operating system
+      options: [Windows, macOS, Linux, "Web (selbst gehostet / self-hosted)"]
+  - type: input
+    id: source
+    attributes:
+      label: Herkunft der GEDCOM-Datei / Origin of the GEDCOM file
+      placeholder: "z. B. / e.g. MyHeritage, Ancestry, Gramps, Ahnenblatt"

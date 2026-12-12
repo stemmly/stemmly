@@ -1,0 +1,45 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Persönliche Stammbaumdaten – nie einchecken.
+# Ausnahme: die erfundenen Testdaten in testdata/ (siehe PLAN-RELEASE.md, 0.1).
+*.ged
+*.ged.bak
+*.ged.bak.*
+*.ged.stammbaum.json
+*.ged.stemmly.json
+!testdata/*.ged
+!testdata/*.ged.stemmly.json
+
+# Backend
+.env
+apps/server/drizzle/meta/_journal.json.lock
+# Hochgeladene Medien (Dateispeicher)
+apps/server/data/
+
+# Desktop-App (Tauri)
+dist-desktop
+apps/desktop/src-tauri/target
+apps/desktop/src-tauri/gen/schemas

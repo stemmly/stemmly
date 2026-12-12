@@ -1,0 +1,65 @@
+# Produktions-Stack: Postgres + App (API und ausgeliefertes Frontend in einem
+# Node-Prozess). Vor dem ersten Start einmalig das Schema anlegen:
+#
+#   POSTGRES_PASSWORD=… COOKIE_SECRET=… docker compose -f docker-compose.prod.yml run --rm migrate
+#   POSTGRES_PASSWORD=… COOKIE_SECRET=… docker compose -f docker-compose.prod.yml up -d
+#
+# TLS/HTTPS übernimmt ein vorgelagerter Reverse-Proxy (nginx, Traefik, Caddy);
+# dann TRUST_PROXY=true setzen. COOKIE_SECRET ist Pflicht (hoch-entropisch).
+
+name: stemmly
+
+x-app-env: &app-env
+  NODE_ENV: production
+  DATABASE_URL: postgresql://stemmly:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD setzen}@db:5432/stemmly
+  COOKIE_SECRET: ${COOKIE_SECRET:?COOKIE_SECRET setzen}
+  PORT: 3001
+  STATIC_DIR: /app/dist
+  MEDIA_DIR: /app/data/media
+  TRUST_PROXY: ${TRUST_PROXY:-false}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: stemmly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD setzen}
+      POSTGRES_DB: stemmly
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stemmly -d stemmly"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment: *app-env
+    ports:
+      - "${PORT:-3001}:3001"
+    volumes:
+      - media:/app/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Einmalig (und nach Schemaänderungen) ausführen: legt/aktualisiert die Tabellen.
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment: *app-env
+    command: ["npm", "run", "db:push", "-w", "@stemmly/server"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  pgdata:
+  media:

@@ -1,0 +1,195 @@
+:root {
+  --bg: #f6f4ef;
+  --panel: #ffffff;
+  --border: #ddd8cd;
+  --text: #2b2a26;
+  --muted: #7c776b;
+  --accent: #2f6f4f;
+  --accent-soft: #e3efe8;
+  --male: #dbeafe;
+  --male-border: #60a5fa;
+  --female: #fce7f3;
+  --female-border: #f472b6;
+  /* Geschlecht ausdrücklich unbekannt (SEX U): neutral, gestrichelter Rand */
+  --unknown: #f1f0ec;
+  --unknown-border: #8f8a7c;
+  --neutral: #f1f0ec;
+  --neutral-border: #b9b4a7;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+#app {
+  height: 100%;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.35rem 0.8rem;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+input[type="text"],
+input[type="search"] {
+  font: inherit;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+input:focus,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.app > header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.app > header h1 {
+  font-size: 1.05rem;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.app > header nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.edit-controls {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.edit-controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dirty {
+  color: #b3261e;
+  margin-left: 0.3rem;
+}
+
+.filename {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-left: auto;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.content > main {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.dropzone {
+  position: fixed;
+  inset: 0;
+  background: rgba(47, 111, 79, 0.15);
+  border: 4px dashed var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: var(--accent);
+  pointer-events: none;
+  z-index: 100;
+}
+
+.person-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  border: 1px solid var(--border);
+  background: var(--neutral);
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+.person-chip:hover {
+  background: var(--accent-soft);
+}
+
+.person-chip .years {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.view-toolbar {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 5;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+.view-toolbar .group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.view-toolbar button {
+  padding: 0.1rem 0.5rem;
+}
+
+.muted {
+  color: var(--muted);
+}

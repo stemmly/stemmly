@@ -1,0 +1,86 @@
+0 HEAD
+1 SOUR STAMMBAUM-TEST
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 NOTE Erfundene Personen mit absichtlichen Integritäts- und Datumsfehlern.
+0 @I1@ INDI
+1 NAME Anton /Schleife/
+1 SEX M
+1 BIRT
+2 DATE 1850
+1 FAMC @F1@
+1 FAMS @F2@
+0 @I2@ INDI
+1 NAME Bernd /Schleife/
+1 SEX M
+1 BIRT
+2 DATE UM 1820
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Clara /Schleife/
+1 SEX F
+1 BIRT
+2 DATE VOR 1830
+1 FAMC @F2@
+1 FAMS @F1@
+0 @I4@ INDI
+1 NAME Dora /Einseitig/
+1 SEX F
+1 BIRT
+2 DATE MAI 1890
+1 FAMC @F3@
+0 @I5@ INDI
+1 NAME Emil /Einseitig/
+1 SEX M
+1 BIRT
+2 DATE 31 FEB 1890
+0 @I6@ INDI
+1 NAME Franz /Ohnefrau/
+1 SEX M
+1 BIRT
+2 DATE tot geboren
+1 FAMS @F4@
+0 @I7@ INDI
+1 NAME Gerda /Ohnefrau/
+1 SEX F
+1 BIRT
+2 DATE FROM ABT 1670
+1 FAMS @F4@
+0 @I8@ INDI
+1 NAME Hans /Verweis/
+1 SEX M
+1 FAMC @F99@
+1 SOUR @S99@
+1 NOTE @N99@
+1 OBJE @O99@
+0 @I9@ INDI
+1 SEX F
+1 BIRT
+2 DATE 1900
+0 @I10@ INDI
+1 NAME Ida /Selbst/
+1 SEX F
+1 FAMC @F6@
+1 FAMS @F6@
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 CHIL @I1@
+0 @F2@ FAM
+1 HUSB @I1@
+1 CHIL @I3@
+0 @F3@ FAM
+1 CHIL @I5@
+1 CHIL @I5@
+0 @F4@ FAM
+1 WIFE @I7@
+0 @F5@ FAM
+0 @F6@ FAM
+1 WIFE @I10@
+1 CHIL @I10@
+0 @S1@ SOUR
+1 TITL Nie zitierte Quelle
+0 @N1@ NOTE Nie verwendete Notiz
+0 TRLR

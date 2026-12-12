@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE database PUBLIC "-//Gramps//DTD Gramps XML 1.7.1//EN"
+"http://gramps-project.org/xml/1.7.1/grampsxml.dtd">
+<database xmlns="http://gramps-project.org/xml/1.7.1/">
+  <header>
+    <created date="2026-12-12" version="5.2.3"/>
+    <researcher><resname>Testdaten (erfunden)</resname></researcher>
+  </header>
+  <tags>
+    <tag handle="_t1" name="ToDo" color="#000000000000" priority="0"/>
+  </tags>
+  <events>
+    <event handle="_e1" id="E0001"><type>Birth</type><dateval val="1690-03-03" cformat="Julian"/><place hlink="_p1"/><citationref hlink="_c1"/></event>
+    <event handle="_e2" id="E0002"><type>Death</type><daterange start="1750" stop="1760"/></event>
+    <event handle="_e3" id="E0003"><type>Occupation</type><description>Küfer &amp; Bauer</description></event>
+    <event handle="_e4" id="E0004"><type>Marriage</type><dateval val="1721-05-00" type="about"/><place hlink="_p1"/></event>
+    <event handle="_e5" id="E0005"><type>Baptism</type><dateval val="1725-04-02"/></event>
+    <event handle="_e6" id="E0006"><type>Hofübergabe</type><dateval val="1745" quality="estimated"/></event>
+    <event handle="_e7" id="E0007"><type>Birth</type><datestr val="im Frühjahr 1755"/></event>
+  </events>
+  <people>
+    <person handle="_i1" id="I0001">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Johann Georg</first><call>Georg</call>
+        <surname prefix="von" prim="1">Brenner</surname>
+        <title>Dr.</title><nick>Schorsch</nick>
+      </name>
+      <eventref hlink="_e1" role="Primary"/>
+      <eventref hlink="_e2" role="Primary"/>
+      <eventref hlink="_e3" role="Primary"/>
+      <eventref hlink="_e6" role="Primary"/>
+      <parentin hlink="_f1"/>
+      <noteref hlink="_n1"/>
+    </person>
+    <person handle="_i2" id="I0002">
+      <gender>F</gender>
+      <name type="Birth Name"><first>Anna Maria</first><surname>Keller</surname></name>
+      <name alt="1" type="Married Name"><first>Anna Maria</first><surname>Brenner</surname></name>
+      <parentin hlink="_f1"/>
+    </person>
+    <person handle="_i3" id="I0003">
+      <gender>M</gender>
+      <name type="Birth Name"><first>Peter</first><surname>Brenner</surname></name>
+      <eventref hlink="_e5" role="Primary"/>
+      <childof hlink="_f1"/>
+    </person>
+    <person handle="_i4" id="I0004">
+      <gender>M</gender>
+      <name type="Birth Name"><first>Jakob</first><surname>Wendel</surname></name>
+      <eventref hlink="_e5" role="Godfather"/>
+    </person>
+    <person handle="_i5" id="I0005">
+      <gender>F</gender>
+      <name type="Birth Name"><first>Lena</first><surname>Seiler</surname></name>
+      <eventref hlink="_e7" role="Primary"/>
+      <childof hlink="_f1"/>
+      <personref hlink="_i4" rel="Vormund"/>
+    </person>
+  </people>
+  <families>
+    <family handle="_f1" id="F0001">
+      <rel type="Married"/>
+      <father hlink="_i1"/><mother hlink="_i2"/>
+      <eventref hlink="_e4" role="Family"/>
+      <childref hlink="_i3"/>
+      <childref hlink="_i5" frel="Foster" mrel="Foster"/>
+    </family>
+  </families>
+  <citations>
+    <citation handle="_c1" id="C0001"><page>Taufen 1690, S. 14</page><confidence>3</confidence><sourceref hlink="_s1"/></citation>
+  </citations>
+  <sources>
+    <source handle="_s1" id="S0001"><stitle>Kirchenbuch Lahr 1680–1750</stitle><sauthor>Evangelisches Pfarramt</sauthor><reporef hlink="_r1" callno="KB 12" medium="Book"/></source>
+  </sources>
+  <places>
+    <placeobj handle="_p0" id="P0000" type="Country"><pname value="Deutschland"/></placeobj>
+    <placeobj handle="_p1" id="P0001" type="City"><pname value="Lahr"/><coord long="7.873" lat="48.339"/><placeref hlink="_p0"/></placeobj>
+  </places>
+  <objects>
+    <object handle="_o1" id="O0001"><file src="bild.jpg" mime="image/jpeg" description="Bild"/></object>
+  </objects>
+  <repositories>
+    <repository handle="_r1" id="R0001"><rname>Landeskirchliches Archiv Karlsruhe</rname><type>Archive</type></repository>
+  </repositories>
+  <notes>
+    <note handle="_n1" id="N0001" type="Person Note"><text>Erwähnt als „der alte Küfer“.
+Zweite Zeile mit @-Zeichen.</text></note>
+  </notes>
+</database>

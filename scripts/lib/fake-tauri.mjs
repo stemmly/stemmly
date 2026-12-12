@@ -1,0 +1,137 @@
+// Nachbildung der Tauri-IPC für Browser-Tests des Desktop-Frontends
+// (siehe smoke-desktop-ui.mjs, smoke-features.mjs).
+
+/** Läuft im Browser vor dem App-Code: Fake-Tauri + Fake-Dateisystem. */
+export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPath = null }) {
+  let startup = startupPath;
+  // gedBytes (Zahlen-Array): Datei mit Rohbytes, z. B. ANSEL oder ANSI
+  const fs = new Map([[gedPath, gedBytes ? Uint8Array.from(gedBytes) : gedText]]);
+  const stamps = new Map([[gedPath, 1]]);
+  let stampCounter = 1;
+  const calls = [];
+  const callbacks = new Map();
+  const listeners = new Map();
+  const stampOf = (p) => (fs.has(p) ? `s${stamps.get(p)}` : null);
+  const write = (p, text) => {
+    fs.set(p, text);
+    stamps.set(p, ++stampCounter);
+  };
+  const err = (kind, message) => Promise.reject({ kind, message });
+
+  window.__fake = {
+    fs,
+    calls,
+    dialogQueue: [], // Antworten für plugin:dialog|open/save
+    externalChange(p) {
+      write(p, fs.get(p) + "");
+    },
+    emit(event, payload) {
+      for (const id of listeners.get(event) ?? []) callbacks.get(id)?.({ event, id, payload });
+    },
+  };
+
+  window.__TAURI_INTERNALS__ = {
+    metadata: { currentWindow: { label: "main" }, currentWebview: { windowLabel: "main", label: "main" } },
+    convertFileSrc: (p, protocol) => `${location.origin}/__${protocol}/${encodeURIComponent(p)}`,
+    transformCallback(cb, once) {
+      const id = Math.floor(Math.random() * 2 ** 31);
+      callbacks.set(id, (d) => {
+        if (once) callbacks.delete(id);
+        cb?.(d);
+      });
+      return id;
+    },
+    unregisterCallback: (id) => callbacks.delete(id),
+    async invoke(cmd, args = {}, options = {}) {
+      calls.push({ cmd, args, options });
+      switch (cmd) {
+        case "plugin:event|listen":
+          if (!listeners.has(args.event)) listeners.set(args.event, []);
+          listeners.get(args.event).push(args.handler);
+          return args.handler;
+        case "plugin:event|unlisten":
+          return null;
+        case "plugin:dialog|open":
+        case "plugin:dialog|save":
+          return window.__fake.dialogQueue.shift() ?? null;
+        case "plugin:dialog|message":
+          // ask() mit eigenen Buttons: Rückgabe = Beschriftung des gewählten Buttons
+          if (args.buttons?.OkCancelCustom) return args.buttons.OkCancelCustom[0];
+          if (args.buttons?.OkCustom) return args.buttons.OkCustom;
+          return "Ok";
+        case "plugin:window|set_title":
+        case "plugin:window|destroy":
+          return null;
+        case "startup_file": {
+          const p = startup;
+          startup = null;
+          return p;
+        }
+        case "open_gedcom": {
+          if (!fs.has(args.path)) return err("io", "Datei konnte nicht gelesen werden: Datei nicht gefunden");
+          let text = fs.get(args.path);
+          if (text instanceof Uint8Array) {
+            try {
+              text = new TextDecoder("utf-8", { fatal: true }).decode(text);
+            } catch {
+              return err("encoding", "Die Datei ist nicht UTF-8-kodiert.");
+            }
+          }
+          return { path: args.path, name: args.path.split("/").pop(), text, stamp: stampOf(args.path) };
+        }
+        case "read_gedcom_raw": {
+          if (!fs.has(args.path)) return err("io", "Datei konnte nicht gelesen werden: Datei nicht gefunden");
+          const v = fs.get(args.path);
+          const bytes = v instanceof Uint8Array ? v : new TextEncoder().encode(v);
+          return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+        }
+        case "save_gedcom": {
+          const cur = stampOf(args.path);
+          if (args.expectedStamp && cur && cur !== args.expectedStamp)
+            return err("conflict", "Die Datei wurde außerhalb der App geändert.");
+          if (cur && (args.backup || !args.expectedStamp)) fs.set(args.path + ".bak", fs.get(args.path));
+          write(args.path, args.text);
+          return stampOf(args.path);
+        }
+        case "read_settings":
+          return fs.get(args.gedPath + ".stemmly.json") ?? fs.get(args.gedPath + ".stammbaum.json") ?? null;
+        case "write_settings":
+          fs.set(args.gedPath + ".stemmly.json", args.text);
+          return null;
+        case "file_stamp":
+          return stampOf(args.path);
+        case "download_media": {
+          const name = new URL(args.url).pathname.split("/").pop().replace(/[^\w.\-]/g, "_");
+          return `medien/${name}`;
+        }
+        case "import_media":
+          return `medien/${args.source.split("/").pop()}`;
+        case "write_binary_file":
+          fs.set(decodeURIComponent(options.headers["x-path"]), args);
+          return null;
+        case "write_text_file":
+          fs.set(args.path, args.text);
+          return null;
+        default:
+          return err("invalid", `unbekannter Befehl ${cmd}`);
+      }
+    },
+  };
+}
+
+/**
+ * Beantwortet `gedmedia:`-Anfragen der nachgebildeten Desktop-App mit den
+ * Dateien neben der geöffneten GEDCOM-Datei (z. B. Fotos der Musterfamilie);
+ * fehlende Dateien → 404.
+ */
+export async function serveMedia(page, gedFile) {
+  const { existsSync, readFileSync } = await import("node:fs");
+  const { dirname, resolve, sep } = await import("node:path");
+  const base = dirname(gedFile);
+  await page.route("**/__gedmedia/**", (route) => {
+    const rel = decodeURIComponent(new URL(route.request().url()).pathname.replace("/__gedmedia/", ""));
+    const file = resolve(base, rel);
+    if (!file.startsWith(base + sep) || !existsSync(file)) return route.fulfill({ status: 404, body: "" });
+    return route.fulfill({ status: 200, body: readFileSync(file), contentType: file.endsWith(".png") ? "image/png" : "image/jpeg" });
+  });
+}

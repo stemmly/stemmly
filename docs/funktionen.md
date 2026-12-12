@@ -1,0 +1,97 @@
+# Funktionen im Detail
+
+Kurzfassung und Einstieg: [README](../README.md).
+
+- **Stammbaum**: interaktive „Sanduhr"-Ansicht (Vorfahren ↑, Nachkommen ↓) mit
+  Pan/Zoom, einstellbarer Tiefe und Klick-Navigation
+- **Personenliste**: durchsuch- und sortierbare Tabelle aller Personen
+- **Detailpanel**: Ereignisse, Familienbeziehungen, Notizen, Quellen, Fotos
+- **Ahnentafel & Fächerdiagramm**: mit SVG-Export
+- **Editor**: Namen, Ereignisse, Notizen und Beziehungen (Eltern/Partner/Kinder)
+  bearbeiten, Personen anlegen/löschen, Undo/Redo (Strg+Z/Y), Speichern (Strg+S).
+  Daten lassen sich deutsch eingeben („um 1880“, „12.3.1890“, „zwischen 1900
+  und 1910“, „vor Mai 1945“); das Feld zeigt beim Tippen, was gespeichert wird,
+  und lehnt ungültige Daten (31.02.) ab
+- **Fotos**: bei einem Server-Baum werden Bilder über den autorisierten
+  Medien-Endpunkt (`/api/trees/:id/media/…`) ausgeliefert. Im Editor lassen sich
+  Fotos hochladen (Upload nach `medien/`, relative `FILE`-Pfade), entfernen und
+  als Hauptfoto (★ → `_PRIM Y`) markieren. In der Desktop-App liegen Fotos im
+  Ordner `medien/` neben der .ged-Datei.
+- **Freigabe mit Rollen**: Eigentümer können Bäume per E-Mail für andere
+  registrierte Nutzer freigeben — `editor` (lesen + speichern) oder `viewer`
+  (nur lesen). Geteilte Bäume erscheinen in „Meine Stammbäume" mit Rollenbadge;
+  für Leser sind die Bearbeiten-/Speichern-Steuerungen ausgeblendet.
+- **Prüfen**: Unstimmigkeiten in Lebensdaten (z. B. Kind vor den Eltern oder
+  nach dem Tod der Mutter geboren, Mutter bei der Geburt unter 12/über 55,
+  Taufe vor Geburt). Ungenaue Daten („um 1880“, „vor 1900“) lösen nur dann
+  einen Befund aus, wenn der Widerspruch sicher ist; bewusst korrekte Fälle
+  lassen sich als „geprüft“ markieren. Dazu Forschungslücken als Listen
+  (Geburtsdatum fehlt, Linienende, Tod fehlt, ungenaue Daten, Ort fehlt, ohne
+  Quelle …). Prüfhinweise erscheinen auch im Detailpanel.
+- **Verwandtschaft**: „Wie ist B mit A verwandt?“ — deutsche Bezeichnungen
+  (Großonkel, Cousine 2. Grades, 1 Generation jünger, halbbürtig), angeheiratete
+  Verwandte (Schwager, Schwiegervater, „Großvater der Ehefrau“) und sonst der
+  kürzeste Weg als Kette; Diagramm über den gemeinsamen Vorfahren.
+- **Drucken / PDF**: Stammbaum, Ahnentafel und Fächer als Vektor-PDF in A4–A0
+  oder als Poster auf A4-Seiten mit Schnittmarken; Titel und Fußzeile.
+- **Datenschutz-Export**: GEDCOM-Kopie zum Weitergeben, lebende Personen
+  anonymisiert oder entfernt (Erkennung auch ohne eigenes Geburtsdatum über
+  Eltern, Kinder, Partner, Heirat); optional ohne Notizen/Fotos/Quellen.
+- **Karte & Orte**: Familienorte auf einer Karte (Filter nach Ereignisart und
+  Zeitraum, Lebensweg der gewählten Person); Orte bereinigen —
+  Schreibweisen vereinheitlichen („Germany“ ↔ „Deutschland“, „NRW“), umbenennen,
+  Koordinaten aus einem **Offline-Ortsverzeichnis** (GeoNames) vorschlagen.
+  Koordinaten werden als GEDCOM-Standard (`PLAC/MAP/LATI/LONG`) gespeichert.
+  Es werden keine Ortsnamen an Online-Dienste geschickt.
+- **Integrität**: Reiter „Integrität“ unter „Prüfen“ findet ungültige
+  Datumswerte (mit Korrekturvorschlag, auch als Sammelkorrektur),
+  Ahnenschleifen, einseitige Verweise, leere Familien, Verweise ins Leere und
+  unbenutzte Datensätze; Reparaturen mit einem Klick, rückgängig machbar.
+  Beim Öffnen fasst ein Importbericht die Datei zusammen.
+- **Versionsverlauf** (Server-Bäume): „Versionen…“ zeigt alle gespeicherten
+  Stände mit Autor und Änderungen; herunterladen oder als neue Version
+  wiederherstellen. Desktop: fünf rotierende Sicherungen (`.bak` … `.bak.4`).
+- **Baum-Einstellungen**: „geprüft“-Markierungen u. a. gelten für alle Nutzer
+  eines Server-Baums bzw. liegen am Desktop in `<datei>.ged.stemmly.json`.
+- **Quellen**: Ansicht „Quellen“ mit Archiven (Signatur), Fundstellen
+  („zitiert bei …“), Löschen und Zusammenführen doppelter Quellen; im Editor
+  Zitate je Person und Ereignis mit Fundstelle, Vertrauensstufe
+  (primär/sekundär/fraglich/unzuverlässig), Datum und Transkription.
+- **Duplikate**: Reiter „Duplikate“ unter „Prüfen“ (Kölner Phonetik,
+  Lebensdaten, Orte, Eltern, Partner) und „Zusammenführen mit…“ im
+  Detailpanel; Vergleich nebeneinander, nichts geht verloren, rückgängig machbar.
+- **Berichte**: Ahnenliste nach Kekulé (mit Ahnenschwund und Statistik),
+  Nachkommenliste nach d'Aboville, Familienblatt — Vorschau und PDF mit
+  Quellen als Fußnoten, Lebende optional anonymisiert.
+- **Datenschutz für Leser** (Server-Bäume): Leser ohne Freigabe „sieht
+  Lebende“ erhalten Baum, Versionen und Fotos nur bereinigt (Modus pro Baum
+  im Freigabe-Dialog).
+- **Erweitertes Datenmodell**: mehrere Elternfamilien (leiblich, adoptiert,
+  Pflege) mit Umschalter „⇄“ in Stammbaum und Ahnentafel; mehrere Namen
+  (Geburts-, Ehename …) mit Titel, Namenszusatz („von“), Rufname
+  (unterstrichen) und Spitzname; Geschlecht „unbekannt“; 47 Ereignistypen inkl.
+  Familienereignissen; Paten, Trauzeugen u. a. (`ASSO`) in beiden Richtungen;
+  julianischer, jüdischer und französischer Kalender („3. März 1690 (jul.)“,
+  Eingabe „3.3.1690 jul.“) und Doppeldatierung („1700/01“)
+- **Import alter Dateien**: ANSEL, ANSI (Windows-1252), IBM-PC und UTF-16
+  werden beim Öffnen bzw. Hochladen nach UTF-8 umgewandelt; die Desktop-App
+  speichert dann als neue Datei, das Original bleibt erhalten
+- **Filter**: kombinierbare Personenfilter (Name auch ähnlich klingend,
+  Lebensdaten, Ort, Ereignis, Vorfahren/Nachkommen von X, verwandt mit X,
+  Quellen, Lebende, Markierung, geändert seit …) mit UND/ODER/NICHT; gelten für
+  Personenliste und Karte, als Teilbaum-Export und als Bericht „Personenliste“
+- **Orte**: Hierarchie (Land → Region → Kreis → Ort), historische Ortsnamen
+  („Breslau – heute Wrocław“), Hinweis auf abweichende Kreise (Gebietsreform)
+- **Gleichzeitiges Bearbeiten** (Server-Bäume): Speicherkonflikte werden nach
+  Datensätzen zusammengeführt; nur bei derselben Person entscheidet man selbst
+- **Änderungsdatum**: geänderte Datensätze erhalten `CHAN` (abschaltbar);
+  Reiter „Änderungen“ unter „Prüfen“
+- **Statistik & Jahrestage**: Lebenserwartung, häufigste Namen und Orte,
+  Rekorde; „heute vor … Jahren“ und Geburtstage der nächsten Tage
+- **Aufgaben & Markierungen**: Forschungsaufgaben je Person (als GEDCOM-Notiz),
+  farbige Markierungen (z. B. „Forschung offen“)
+- **Website-Export**: eine HTML-Datei mit Namensindex und Suche, nur Verstorbene
+- **Gramps-Import**: `.gramps`-Dateien (Gramps XML) öffnen bzw. hochladen
+- **Verlustfreies Speichern**: unbekannte Hersteller-Tags (`_UID`, `RIN`, …)
+  bleiben erhalten; ohne Änderungen ist der Round-Trip byte-identisch.
+  Vor dem ersten Überschreiben wird der Originalstand als `.bak` gesichert.

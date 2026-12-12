@@ -1,0 +1,14 @@
+# Quelltext: LF im Repository
+* text=auto eol=lf
+
+# GEDCOM-Testdateien byte-genau lassen (BOM, CRLF, gemischte Zeilenenden,
+# alte Kodierungen) — die Round-Trip-Tests vergleichen Bytes.
+*.ged -text
+*.gramps -text
+testdata/*.xml -text
+
+# Binärdateien
+*.png binary
+*.jpg binary
+*.ico binary
+*.icns binary

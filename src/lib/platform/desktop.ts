@@ -1,0 +1,191 @@
+/**
+ * Dünne Hülle um die Rust-Befehle der Desktop-App (apps/desktop/src-tauri)
+ * und die Tauri-Plugins. Nur im Desktop-Build aufrufen (`IS_DESKTOP`); im
+ * Web-Build ersetzt Vite dieses Modul durch `desktop.web.ts`.
+ */
+import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
+import { ask, message, open, save } from "@tauri-apps/plugin-dialog";
+import { decodeGedcomBytes, ENCODING_LABELS_DE, importGrampsBytes, importGrampsXml, isGrampsXml, isGzip } from "@stemmly/gedcom-core";
+import { isCmdError, type LocalFile } from "./types";
+
+export { errorText, isCmdError, type CmdError, type LocalFile } from "./types";
+
+const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff"];
+
+/** Ordner der geöffneten .ged-Datei: Startordner für Speichern-/Öffnen-Dialoge. */
+let defaultDir: string | undefined;
+
+/** Vorgeschlagener Pfad im Ordner der geöffneten Datei (sonst nur der Name). */
+function inDefaultDir(name: string): string {
+  if (!defaultDir) return name;
+  const sep = defaultDir.includes("\\") && !defaultDir.includes("/") ? "\\" : "/";
+  return `${defaultDir}${sep}${name}`;
+}
+
+export const desktop = {
+  // --- Dialoge ---
+  ask: (text: string) => ask(text, { title: "Stemmly", kind: "warning", okLabel: "Ja", cancelLabel: "Nein" }),
+  message: (text: string) => message(text, { title: "Stemmly", okLabel: "OK" }),
+
+  /** Merkt sich den Ordner der geöffneten Datei für spätere Dialoge. */
+  setDefaultDirFromFile: (filePath: string) => {
+    const i = Math.max(filePath.lastIndexOf("/"), filePath.lastIndexOf("\\"));
+    defaultDir = i > 0 ? filePath.slice(0, i) : undefined;
+  },
+
+  /** Öffnen-Dialog für eine GEDCOM-Datei; null bei Abbruch. */
+  pickGedcom: async (): Promise<string | null> => {
+    const p = await open({
+      title: "GEDCOM-Datei öffnen",
+      defaultPath: defaultDir,
+      multiple: false,
+      directory: false,
+      filters: [
+        { name: "GEDCOM- oder Gramps-Datei", extensions: ["ged", "GED", "gramps"] },
+        { name: "GEDCOM-Datei", extensions: ["ged", "GED"] },
+        { name: "Gramps XML", extensions: ["gramps"] },
+      ],
+    });
+    return typeof p === "string" ? p : null;
+  },
+
+  /** Öffnen-Dialog für Bilder (Mehrfachauswahl); leeres Array bei Abbruch. */
+  pickImages: async (): Promise<string[]> => {
+    const p = await open({
+      title: "Fotos auswählen",
+      defaultPath: defaultDir,
+      multiple: true,
+      directory: false,
+      filters: [{ name: "Bilder", extensions: IMAGE_EXTENSIONS }],
+    });
+    if (!p) return [];
+    return Array.isArray(p) ? p : [p];
+  },
+
+  // --- Dateien (Rust-Befehle) ---
+  /**
+   * Öffnet eine GEDCOM-Datei. Nicht-UTF-8-Dateien (ANSEL, ANSI, UTF-16 …)
+   * werden als Rohbytes geholt und umgewandelt (`convertedFrom` gesetzt).
+   */
+  openGedcom: async (path: string): Promise<LocalFile> => {
+    let file: LocalFile | null = null;
+    try {
+      file = await invoke<LocalFile>("open_gedcom", { path });
+      // Unkomprimiertes Gramps XML → GEDCOM
+      if (isGrampsXml(file.text)) return { ...file, text: importGrampsXml(file.text).gedcom, convertedFrom: "Gramps XML" };
+      // UTF-16 ohne BOM ist formal gültiges UTF-8 (Nullbytes)
+      if (!file.text.slice(0, 8).includes("\0")) return file;
+    } catch (e) {
+      if (!isCmdError(e) || e.kind !== "encoding") throw e;
+    }
+    const raw = new Uint8Array(await invoke<ArrayBuffer>("read_gedcom_raw", { path }));
+    const stamp = file?.stamp ?? (await invoke<string | null>("file_stamp", { path })) ?? "";
+    const name = path.split(/[\\/]/).pop() ?? path;
+    if (isGzip(raw)) {
+      return { path, name, text: (await importGrampsBytes(raw)).gedcom, stamp, convertedFrom: "Gramps XML" };
+    }
+    const decoded = decodeGedcomBytes(raw);
+    return {
+      path,
+      name,
+      text: decoded.text,
+      stamp,
+      convertedFrom: decoded.converted ? ENCODING_LABELS_DE[decoded.encoding] : undefined,
+    };
+  },
+
+  /** Speichern-Dialog für eine GEDCOM-Datei; null bei Abbruch. */
+  pickSaveGedcom: async (suggestedName: string): Promise<string | null> => {
+    const p = await save({
+      title: "Als UTF-8-Datei speichern unter",
+      defaultPath: inDefaultDir(suggestedName),
+      filters: [{ name: "GEDCOM-Datei", extensions: ["ged"] }],
+    });
+    return p ?? null;
+  },
+
+  /**
+   * Schreibt die Datei atomar. `expectedStamp` = Stand beim Öffnen/letzten
+   * Speichern (null = ohne Prüfung überschreiben); `backup` legt vorher
+   * `<datei>.bak` an. Liefert den neuen Fingerabdruck.
+   */
+  saveGedcom: (path: string, text: string, expectedStamp: string | null, backup: boolean) =>
+    invoke<string>("save_gedcom", { path, text, expectedStamp, backup }),
+
+  /** Aktueller Fingerabdruck der Datei auf der Platte (null = nicht vorhanden). */
+  fileStamp: (path: string) => invoke<string | null>("file_stamp", { path }),
+
+  /** Kopiert ein Bild nach `<ged-ordner>/medien/`; liefert den relativen Pfad. */
+  importMedia: (gedPath: string, source: string) => invoke<string>("import_media", { gedPath, source }),
+
+  /** Lädt eine entfernte Bild-URL nach `<ged-ordner>/medien/`; liefert den relativen Pfad. */
+  downloadMedia: (gedPath: string, url: string) => invoke<string>("download_media", { gedPath, url }),
+
+  /** Speichern-Dialog + Schreiben einer Textdatei (z. B. SVG-Export). */
+  saveTextFile: async (suggestedName: string, text: string): Promise<boolean> => {
+    const ext = suggestedName.split(".").pop() ?? "txt";
+    const path = await save({
+      title: "Speichern unter",
+      defaultPath: inDefaultDir(suggestedName),
+      filters: [{ name: ext.toUpperCase(), extensions: [ext] }],
+    });
+    if (!path) return false;
+    await invoke("write_text_file", { path, text });
+    return true;
+  },
+
+  /**
+   * Speichern-Dialog + Schreiben einer Binärdatei (z. B. PDF). Die Bytes gehen
+   * als roher IPC-Body an Rust, der Zielpfad als Header.
+   */
+  saveBinaryFile: async (suggestedName: string, bytes: Uint8Array, filterName: string): Promise<boolean> => {
+    const ext = suggestedName.split(".").pop() ?? "bin";
+    const path = await save({
+      title: "Speichern unter",
+      defaultPath: inDefaultDir(suggestedName),
+      filters: [{ name: filterName, extensions: [ext] }],
+    });
+    if (!path) return false;
+    await invoke("write_binary_file", bytes, { headers: { "x-path": encodeURIComponent(path) } });
+    return true;
+  },
+
+  /** Baum-Einstellungen aus `<datei>.ged.stemmly.json` bzw. der früheren
+   *  `<datei>.ged.stammbaum.json` (null = keine vorhanden). */
+  readSettings: (gedPath: string) => invoke<string | null>("read_settings", { gedPath }),
+
+  /** Schreibt die Baum-Einstellungen atomar neben die .ged-Datei. */
+  writeSettings: (gedPath: string, text: string) => invoke<void>("write_settings", { gedPath, text }),
+
+  /** Beim Start übergebene Datei (Kommandozeile bzw. Dateizuordnung). */
+  startupFile: () => invoke<string | null>("startup_file"),
+
+  /**
+   * URL eines relativen Medienpfads über das eigene Protokoll `gedmedia:`.
+   * Der Rust-Teil löst ihn nur innerhalb des Ordners der geöffneten Datei auf.
+   */
+  mediaUrl: (relPath: string, version: number): string =>
+    `${convertFileSrc(relPath, "gedmedia")}?v=${version}`,
+
+  // --- Fenster & Ereignisse ---
+  setTitle: (title: string) => getCurrentWindow().setTitle(title),
+
+  /** Schließen abfangen: `allow()` false → Fenster bleibt offen. */
+  onCloseRequested: (allow: () => Promise<boolean>) =>
+    getCurrentWindow().onCloseRequested(async (event) => {
+      if (!(await allow())) event.preventDefault();
+    }),
+
+  /** Datei-Drag&Drop (Tauri liefert echte Pfade statt File-Objekten). */
+  onDragDrop: (handler: (e: { type: "enter" | "over" | "drop" | "leave"; paths: string[] }) => void) =>
+    getCurrentWebview().onDragDropEvent((event) => {
+      const p = event.payload;
+      handler({ type: p.type, paths: "paths" in p ? p.paths : [] });
+    }),
+
+  /** macOS: Datei per Finder/Dock geöffnet, während die App schon läuft. */
+  onOpenFile: (handler: (path: string) => void) => listen<string>("open-file", (e) => handler(e.payload)),
+};

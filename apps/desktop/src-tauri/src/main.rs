@@ -1,0 +1,120 @@
+//! Stemmly Desktop: dünne native Schicht um das Svelte-Frontend.
+//!
+//! Das Frontend (gemeinsam mit der Web-App) parst und bearbeitet GEDCOM
+//! selbst (`@stemmly/gedcom-core`). Rust übernimmt nur, was der Browser
+//! nicht kann: Dateien byte-genau lesen/atomar schreiben, Medien neben der
+//! .ged-Datei verwalten und über das Protokoll `gedmedia:` ausliefern.
+
+// Unter Windows im Release kein zusätzliches Konsolenfenster.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod commands;
+mod files;
+mod media;
+
+use std::path::PathBuf;
+use std::sync::Mutex;
+
+#[cfg(target_os = "macos")]
+use tauri::{Emitter, Manager};
+
+/// Gemeinsamer Zustand der App.
+#[derive(Default)]
+pub struct AppState {
+    /// Ordner der aktuell geöffneten .ged-Datei (kanonisch). Nur daraus
+    /// liefert das Protokoll `gedmedia:` Dateien aus.
+    pub media_root: Mutex<Option<PathBuf>>,
+    /// Beim Start übergebene Datei (Kommandozeile/Dateizuordnung).
+    pub startup_file: Mutex<Option<PathBuf>>,
+}
+
+/// Erstes Kommandozeilenargument, das eine .ged-Datei ist (Linux/Windows:
+/// so übergeben Dateizuordnung und „Öffnen mit“ die Datei).
+fn startup_file_from_args() -> Option<PathBuf> {
+    std::env::args_os()
+        .skip(1)
+        .map(PathBuf::from)
+        .find(|p| files::has_ged_extension(p) && p.is_file())
+}
+
+/// App-Kennung (muss `identifier` in `tauri.conf.json` entsprechen).
+const IDENTIFIER: &str = "app.stemmly.desktop";
+/// Kennung vor der Umbenennung in Stemmly.
+const LEGACY_IDENTIFIER: &str = "local.stammbaum.desktop";
+
+/// Basisordner, unter denen Tauri bzw. die WebView App-Daten je Kennung ablegen.
+fn data_bases() -> Vec<PathBuf> {
+    let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let home = env("HOME");
+    let mut out = Vec::new();
+    if cfg!(target_os = "linux") {
+        out.extend(env("XDG_DATA_HOME").or_else(|| home.as_ref().map(|h| h.join(".local/share"))));
+    } else if cfg!(target_os = "windows") {
+        out.extend(env("LOCALAPPDATA"));
+        out.extend(env("APPDATA"));
+    } else if cfg!(target_os = "macos") {
+        if let Some(h) = &home {
+            out.push(h.join("Library/Application Support"));
+            out.push(h.join("Library/WebKit"));
+        }
+    }
+    out
+}
+
+/// Übernimmt „Zuletzt geöffnet“ und Einstellungen aus dem Datenordner der
+/// früheren App-Kennung — einmalig, vor dem Anlegen der WebView; der alte
+/// Ordner bleibt erhalten.
+fn migrate_legacy_data() {
+    for base in data_bases() {
+        let (old, new) = (base.join(LEGACY_IDENTIFIER), base.join(IDENTIFIER));
+        if let Err(e) = files::migrate_dir(&old, &new) {
+            eprintln!("App-Daten aus {} nicht übernommen: {e}", old.display());
+        }
+    }
+}
+
+fn main() {
+    migrate_legacy_data();
+    let state = AppState::default();
+    *state.startup_file.lock().unwrap() = startup_file_from_args();
+
+    let app = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .manage(state)
+        .register_uri_scheme_protocol("gedmedia", media::protocol)
+        .invoke_handler(tauri::generate_handler![
+            commands::open_gedcom,
+            commands::read_gedcom_raw,
+            commands::save_gedcom,
+            commands::file_stamp,
+            commands::import_media,
+            commands::download_media,
+            commands::write_text_file,
+            commands::write_binary_file,
+            commands::startup_file,
+            commands::read_settings,
+            commands::write_settings,
+        ])
+        .build(tauri::generate_context!())
+        .expect("Fehler beim Starten von Stemmly");
+
+    app.run(|_handle, _event| {
+        // macOS liefert per Finder/Dock geöffnete Dateien als Ereignis.
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Opened { urls } = &_event {
+            if let Some(path) = urls.iter().find_map(|u| u.to_file_path().ok()) {
+                *_handle.state::<AppState>().startup_file.lock().unwrap() = Some(path.clone());
+                let _ = _handle.emit("open-file", path.to_string_lossy().to_string());
+            }
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn identifier_matches_config() {
+        let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        assert_eq!(conf["identifier"], super::IDENTIFIER);
+    }
+}

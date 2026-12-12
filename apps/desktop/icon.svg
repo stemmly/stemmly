@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- App-Icon Stammbaum: Ahnentafel-Knoten auf grünem Grund (Quelle für `tauri icon`). -->
+  <rect x="32" y="32" width="960" height="960" rx="200" fill="#2f6f4f"/>
+  <g stroke="#e9f3ec" stroke-width="36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M512 760 V600 M512 600 H300 V430 M512 600 H724 V430"/>
+    <path d="M300 430 V360 M300 360 H210 V270 M300 360 H390 V270"/>
+    <path d="M724 430 V360 M724 360 H634 V270 M724 360 H814 V270"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="512" cy="790" r="72"/>
+    <circle cx="300" cy="430" r="58"/>
+    <circle cx="724" cy="430" r="58"/>
+    <circle cx="210" cy="240" r="46"/>
+    <circle cx="390" cy="240" r="46"/>
+    <circle cx="634" cy="240" r="46"/>
+    <circle cx="814" cy="240" r="46"/>
+  </g>
+</svg>

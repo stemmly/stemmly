@@ -1,0 +1,19 @@
+Stemmly
+Copyright 2026 Nico Hilgert
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+Dieses Produkt steht unter der Apache License, Version 2.0 (siehe LICENSE).
+
+This product includes data from third parties:
+
+- Place gazetteer (public/geo/gazetteer.json), derived from GeoNames
+  (https://www.geonames.org/), licensed under Creative Commons Attribution 4.0
+  (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). The data was
+  filtered and restructured (scripts/build-gazetteer.ts).
+- Country boundaries from Natural Earth (https://www.naturalearthdata.com/),
+  public domain, distributed via the world-atlas package (ISC).
+
+The sample family in testdata/ is fictional. Any resemblance to real persons
+is coincidental.
+
+Licenses of third-party software shipped with Stemmly: THIRD-PARTY-LICENSES.md

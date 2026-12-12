@@ -1,0 +1,257 @@
+# Umsetzungsplan: Stemmly 1.0 – Veröffentlichung als Open Source
+
+Stand: 12.12.2026. Ziel: Aus der Stammbaum-App wird **Stemmly**, eine
+zweisprachige (Deutsch/Englisch) Desktop-App für normale und ambitionierte
+Familienforscher, veröffentlicht unter **Apache 2.0** auf GitHub, mit eigener
+Homepage (DE/EN) und Unterstützen-Link.
+
+Legende: ☐ offen · ◐ in Arbeit · ✅ erledigt — Aufwand: S (≤ 1 Tag),
+M (2–4 Tage), L (1–2 Wochen).
+
+---
+
+## Getroffene Entscheidungen
+
+| Thema | Entscheidung |
+|---|---|
+| **Produkt** | Die **Desktop-App (Tauri)** ist das Produkt: lokal, ohne Konto („Deine Daten bleiben bei dir“). |
+| **Server** | Bleibt als **Self-Hosting-Angebot** (Docker) für Familien und Fortgeschrittene. Kein zentral betriebener Dienst. |
+| **Name** | **Stemmly** (Kunstwort aus *stemma* = Stammbaum). Genorama und Stemma wurden wegen Markenkonflikten verworfen. |
+| **Sprachen** | **Deutsch und Englisch** für App, Hilfe und Homepage. Deutsch bleibt Ausgangssprache. |
+| **Lizenz** | Apache 2.0. Gramps-Konzepte (GPL) nur als Idee übernehmen, keinen Code. |
+| **Austausch** | Zuerst **dateibasiert** (Änderungspaket per E-Mail o. Ä.), unabhängig von einem Server. |
+
+## Leitlinien
+
+- Alle bisherigen Leitlinien aus `PLAN-VERBESSERUNGEN.md` gelten weiter
+  (GEDCOM als Quelle der Wahrheit, verlustfreier Round-Trip, Logik in
+  `gedcom-core` mit Tests).
+- **Keine echten Personendaten im Repository.** Tests, Demo und Screenshots
+  nutzen ausschließlich die erfundene Musterfamilie.
+- **Jeder neue sichtbare Text ist übersetzbar** (ab Phase 1 Pflicht).
+- **Einfach zuerst:** Fortgeschrittenes wird schrittweise sichtbar, nicht
+  über einen Experten-Schalter.
+- **Definition of Done:** `npm test`, `npm run check`, betroffene Smokes grün,
+  beide Sprachen vollständig, README/Plan aktualisiert.
+
+## Übersicht
+
+| Phase | Inhalt | Aufwand |
+|---|---|---|
+| 0 | Veröffentlichung vorbereiten: Musterfamilie, Bereinigung, Umbenennung, Lizenz, Repo | L |
+| 1 | Zweisprachigkeit (i18n) | L |
+| 2 | Professionelle, einfache Oberfläche | 2× L |
+| 3 | Austausch in der Familie (Änderungspakete) | 2× L |
+| 4 | Geschichten & Umzugshilfe (MyHeritage/Ancestry) | M + M |
+| 5 | Releases: macOS/Windows, Signierung, Auto-Update | M |
+| 6 | Homepage (DE/EN) mit Unterstützen-Link | M |
+| — | **Release 1.0** | |
+| 7 | Nach 1.0: GEDCOM 7/GEDZIP vollständig, Fotos, Austausch über Server | je M–L |
+
+---
+
+## Phase 0 — Veröffentlichung vorbereiten
+
+### 0.1 Musterfamilie als Testdaten und Demo · M — ✅ erledigt
+
+Eine **erfundene**, deterministisch erzeugte Familie
+(`scripts/build-sample-family.ts` → `testdata/musterfamilie.ged`), die die
+echte Datei in allen Tests ersetzt und zugleich Beispiel-Familie für
+Einstieg, Online-Demo und Screenshots ist.
+
+- ca. 200 Personen über 7 Generationen (ca. 1750–heute), deutscher Stamm und
+  ein **nach Pennsylvania ausgewanderter Zweig** (englische Namen und Orte,
+  für die englische Demo)
+- MyHeritage-Eigenheiten: BOM, CRLF mit eingestreuten LF/CR, `_UID`, `_UPD`,
+  `RIN`, `_MARNM`, `_PRIM`, Hersteller-Kopf
+- Lebende und verstorbene Personen, Cousins verschiedener Grade,
+  Halbgeschwister, angeheiratete Verwandte
+- Quellen, Archive, Zitate mit Fundstelle; Orte mit Koordinaten
+- gezielte Prüffälle: genau 3 ungültige Datumswerte, ein Duplikat-Paar,
+  Plausibilitätsfehler, Linienenden
+- lizenzfreie, selbst erzeugte Platzhalter-Fotos
+- [x] Generator + Datei: 264 Personen (79 lebend), 81 Familien, 29 Quellen,
+  10 Archive, 16 Fotos, Geburtsjahre 1779–2024; Proband Jonas Wegener
+  (`@I500001@`)
+- [x] Round-Trip byte-identisch, keine Integritätsfehler; Prüfungen finden
+  genau die eingebauten Fälle (3 ungültige Daten, Taufe vor Geburt, Kind nach
+  Tod der Mutter, Altersunterschied, Nachzügler mit 47, ein Duplikat,
+  Ahnenschwund ab Nr. 26/27, Adoption, Halbgeschwister)
+- [ ] Platzhalter-Fotos (Silhouetten) für Demo/Screenshots durch schönere,
+  lizenzfreie Illustrationen ersetzen (Phase 2)
+
+### 0.2 Tests auf die Musterfamilie umstellen · M — ✅ erledigt
+
+- [x] 10 Unit-Tests mit `REAL_FILE` → Musterfamilie mit festen Erwartungen
+  (312 grün; mit `STEMMLY_REAL_GED` 317 grün)
+- [x] Desktop-Smokes (`features`, `dates`, `filters`, `reports`,
+  `desktop-ui`) → Musterfamilie, alle grün; Medien werden aus `testdata/`
+  ausgeliefert (`serveMedia` in `scripts/lib/fake-tauri.mjs`)
+- [x] Web-Smokes (`smoke:web`, `privacy-web`, `conflict-web`) gegen Server +
+  Postgres: grün
+- [x] veraltete Skripte `scripts/smoke.mjs`, `smoke-edit.mjs`,
+  `smoke-media.mjs` gelöscht (feste private Pfade, liefen nicht mehr)
+- [x] eigene Datei weiterhin optional prüfbar über Umgebungsvariable
+  `STEMMLY_REAL_GED` (nur lokal, nie im Repo)
+- [x] `testdata/` darf ins Repo; `.gitignore` ignoriert weiterhin `*.ged`
+- [x] echte Namen aus `PLAN-VERBESSERUNGEN.md`, README und
+  `scripts/rescue-media.ts` entfernt (Skript außerdem repariert)
+
+### 0.3 Umbenennung in Stemmly · S — ◐ fast erledigt
+
+- [x] Paketnamen `@stammbaum/*` → `@stemmly/*`, Wurzelpaket `stemmly`
+- [x] Tauri: `productName` „Stemmly“, `identifier` `app.stemmly.desktop`
+  (danach nicht mehr ändern), Crate `stemmly-desktop`; Test prüft, dass
+  Code und Konfiguration dieselbe Kennung nutzen
+- [x] App-Daten der alten Kennung (`local.stammbaum.desktop`: „Zuletzt
+  geöffnet“, Einstellungen) werden beim ersten Start kopiert, der alte Ordner
+  bleibt (Linux, Windows, macOS)
+- [x] Fenstertitel, `<title>`, Dialogtitel, PDF-Metadaten, Fußzeile
+- [x] localStorage-Schlüssel `stemmly.*` (alte `stammbaum.*` werden beim
+  ersten Zugriff übernommen) und Begleitdatei `.ged.stemmly.json` (alte
+  `.ged.stammbaum.json` wird weiter gelesen, nie überschrieben)
+- [x] Docker/DB-Namen: Compose-Projekte `stemmly` (Produktion) und
+  `stemmly-dev` (Entwicklung, Container `stemmly-db`, eigenes Volume); alter
+  Container `stammbaum-db` samt Daten unangetastet; Hinweis für bestehende
+  Installationen in `apps/server/README.md`
+- [ ] App-Icon und Favicon für Stemmly (Phase 2, Design)
+
+### 0.4 Lizenz · S — ✅ erledigt
+
+- [x] `LICENSE` (Apache 2.0, Originaltext von apache.org), `NOTICE`
+  (GeoNames CC BY 4.0, Natural Earth, Hinweis auf erfundene Musterfamilie)
+- [x] `license`-Felder in allen `package.json` und `Cargo.toml`
+- [x] Lizenzprüfung: `npm run licenses` erzeugt `THIRD-PARTY-LICENSES.md`
+  (157 npm-, 444 Cargo-Pakete, alle mit Apache-2.0 verträglich; 5 Crates
+  MPL-2.0 unverändert genutzt); `--check` läuft in der CI
+- [x] Rechteinhaber in `NOTICE`: Nico Hilgert
+
+### 0.5 Repository · M — ◐ fast erledigt
+
+- [x] README Deutsch + `README.en.md` (Projektseite für Anwender), Details
+  nach `docs/funktionen.md` und `docs/entwicklung.md` ausgelagert
+- [x] `CONTRIBUTING.md`, `SECURITY.md` (zweisprachig), Issue-/PR-Vorlagen
+  (zweisprachig, mit Hinweis „keine echten Personendaten“)
+- [x] `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, Deutsch + Englisch,
+  Originaltexte) mit Kontakt `conduct@stemmly.app` — **Adresse muss vor der
+  Veröffentlichung eingerichtet sein**
+- [x] CI (`.github/workflows/ci.yml`): Typprüfung, Unit-Tests, Rust-Tests,
+  Lizenzprüfung, Musterfamilie aktuell, gitleaks
+- [x] `.gitattributes`: GEDCOM-Testdateien byte-genau (keine
+  Zeilenende-Umwandlung unter Windows)
+- [x] Secret-Scan (gitleaks: keine Funde) und Namenssuche
+  (`npm run check:private`: keine vollständigen Namen) über alle
+  veröffentlichbaren Dateien
+- [ ] Frische Historie: Das lokale Repository (7 Commits, `master`) enthält in
+  alten Testdateien echte Namen → Veröffentlichung von einem neuen Branch
+  `main` ohne Vorgeschichte; `master` bleibt lokal (vorgemerkter Zwischenstand
+  zusätzlich gesichert als `backup/master-index`). Commits mit Name
+  „Nico Hilgert“ und GitHub-noreply-Adresse
+- [ ] Veröffentlichung auf GitHub erst nach Freigabe
+
+**Manuell (Nico):** ✅ stemmly.app registriert (stemmly.de bewusst nicht),
+✅ GitHub-Organisation `stemmly` angelegt, ✅ noreply-Adresse für Commits.
+Offen: Postfach `conduct@stemmly.app` (und ggf. `hallo@`) einrichten — vor der
+Veröffentlichung; TMview-Suche `stemm*` (Klassen 9/42).
+
+---
+
+### Beim Umstellen gefundene Schwächen (für Phase 2)
+
+- Orte bereinigen: „Lich“ und „Lich, Hessen“ werden nicht als unvollständige
+  Form von „Lich, Gießen, Hessen, Deutschland“ vorgeschlagen (bei „Butzbach“
+  klappt es)
+- Ortshierarchie: „Lich, Hessen“ legt „Hessen“ als eigenes Land an
+- Ortsverzeichnis findet „New York, New York, USA“ nicht (GeoNames:
+  „New York City“)
+- Playwright 1.60 erwartet einen anderen Chromium-Build als installiert →
+  `npx playwright install` bzw. `CHROMIUM_PATH`
+
+## Phase 1 — Zweisprachigkeit (i18n)
+
+- ☐ Bibliothek wählen (Favorit: Paraglide JS — typsicher, klein, Svelte 5)
+- ☐ Sprache: Systemsprache, umschaltbar in den Einstellungen
+- ☐ Alle UI-Texte auslagern (ca. 60 Komponenten), Deutsch als Quelle
+- ☐ `gedcom-core`: Texte für Berichte, Prüfhinweise, Ereignistypen,
+  Datumsausgabe sprachabhängig
+- ☐ **Verwandtschaft auf Englisch** — eigenes System (*first cousin once
+  removed*, *great-grandaunt*, *in-law*), eigene Tests
+- ☐ **Datumseingabe auf Englisch** („abt 1880“, „3/12/1890“ vs. „12.3.1890“
+  je nach Sprache, „before May 1945“)
+- ☐ Phonetik: zusätzlich Soundex/Daitch-Mokotoff für englische Namen
+- ☐ PDF-Berichte und Website-Export in beiden Sprachen
+- ☐ CI-Prüfung: keine fehlenden Übersetzungen
+
+## Phase 2 — Professionelle, einfache Oberfläche
+
+- ☐ **UI-Audit** mit Screenshots aller Ansichten (vorher/nachher)
+- ☐ Design-System: Tokens (Farben, Abstände, Typografie), Dunkelmodus,
+  Icon-Set (Lucide), einheitliche Dialoge/Buttons/Formulare
+- ☐ **Startbildschirm**: Neuen Stammbaum beginnen · Datei öffnen ·
+  Beispiel-Familie ansehen
+- ☐ **Neuer Stammbaum** (gibt es heute nicht) mit Assistent
+  „Fang bei dir an“ (du, Eltern, Großeltern)
+- ☐ Navigation: Hauptbereiche Stammbaum · Personen · Karte · Familie;
+  Werkzeuge (Prüfen, Quellen, Duplikate, Statistik, Berichte,
+  Verwandtschaft) gebündelt
+- ☐ Schrittweise Offenlegung in Editor und Dialogen
+- ☐ Befehlspalette (Strg+K)
+- ☐ Leere Zustände mit Hinweis auf den nächsten Schritt
+- ☐ Barrierefreiheit: Tastatur, Fokus, Kontrast WCAG AA, Schriftgröße
+- ☐ „Über Stemmly“ mit Version, Lizenzen, Unterstützen-Link (zurückhaltend)
+
+## Phase 3 — Austausch in der Familie
+
+- ☐ **Stabile Kennungen:** `_UID` für alle Datensätze (vorhandene bleiben)
+- ☐ **Zuordnung** beim ersten Austausch („Ist das dieselbe Person?“,
+  Duplikat-Logik), gespeichert in der Begleitdatei
+- ☐ **Änderungspaket** `.stemmly` (ZIP, angelehnt an GEDZIP):
+  `manifest.json` (Absender, Datum, Nachricht, Ausgangsstand), Datensätze,
+  Medien mit Hash
+- ☐ Erstellen: „seit dem letzten Austausch mit …“ oder Auswahl
+  (Personen/Ast); Datenschutz-Optionen aus dem Export
+- ☐ **Übernehmen:** Vorschau auf Feldebene, einzeln annehmen/ablehnen,
+  Widersprüche nebeneinander, Sicherung + Undo
+- ☐ **Herkunft:** übernommene Angaben erhalten automatisch eine Quelle
+  „Mitteilung von …, Datum“
+- ☐ Versand: „Per E-Mail senden“ (Mailprogramm mit Anhang) und
+  „Speichern unter“
+- ☐ Sicherheit: Größenlimits, Medientypen, ZIP-Pfadprüfung, `validate()`
+
+## Phase 4 — Geschichten und Umzugshilfe
+
+- ☐ **Geschichten:** eigener Bereich je Person/Familie für Erinnerungen
+  (formatiert, mit Fotos), GEDCOM-kompatibel gespeichert, im Austausch und
+  in Berichten enthalten
+- ☐ **Umzugshilfe** MyHeritage/Ancestry: Import-Assistent mit Anleitung,
+  Fotos sichern (vorhandenes „Fotos sichern“), Importbericht
+
+## Phase 5 — Releases für normale Anwender
+
+- ☐ macOS- und Windows-Build testen
+- ☐ Code-Signierung: Apple Developer (Notarisierung), Windows über
+  SignPath Foundation (kostenlos für Open Source)
+- ☐ Auto-Update (Tauri-Updater, GitHub Releases)
+- ☐ Linux: Flathub; optional winget, Homebrew
+- ☐ SemVer, CHANGELOG, Release-Workflow
+
+## Phase 6 — Homepage (stemmly.app)
+
+- ☐ Statische Seite (Astro), DE/EN, Hosting GitHub Pages; kein Tracking
+- ☐ Start, Funktionen, Download (Betriebssystem-Erkennung), Online-Demo
+  (Web-Build mit Musterfamilie, ohne Server), Hilfe/Anleitungen, Projekt,
+  Unterstützen
+- ☐ Impressum (§ 5 DDG), Datenschutzerklärung
+- ☐ Unterstützen: GitHub Sponsors, Liberapay/Ko-fi — als „Unterstützen“
+  formuliert (keine steuerlich abziehbare Spende); Link erst aktiv, wenn
+  ein Download verfügbar ist
+
+## Phase 7 — Nach 1.0
+
+- ☐ **GEDCOM 7** lesen/schreiben, **GEDZIP** (Datei + Medien) importieren/exportieren
+- ☐ **Fotos:** Personen auf Gruppenfotos markieren, Galerie je Familie,
+  Fotos in PDF-Diagrammen
+- ☐ Austausch über den Self-Hosting-Server: Postfach „Vorschläge“, Rolle
+  „Vorschlagen“
+- ☐ Optional: Ende-zu-Ende-verschlüsselter Link für Änderungspakete
+- Zurückgestellt: Fragebogen „Frag Oma“, Familien-Website als Austausch

@@ -1,0 +1,271 @@
+/**
+ * Mögliche Duplikate finden (Plan 2.2; Vorbild: Gramps „Find Possible
+ * Duplicate People“). Statt Soundex wird die Kölner Phonetik verwendet, die
+ * deutsche Schreibvarianten besser zusammenfasst (Meyer/Maier, Schmidt/Schmitt).
+ *
+ * Personen werden über den Phonetik-Code des Nachnamens (auch Ehename)
+ * vorgruppiert; nur innerhalb einer Gruppe wird paarweise bewertet.
+ */
+
+import { childValue, type GedcomNode } from "./parser";
+import { nameOf, sexOf, type GedcomModel, type Sex } from "./model";
+import { namesOf } from "./names";
+import { birthRange, deathRange, type DateRange } from "./lifedates";
+
+// --- Kölner Phonetik --------------------------------------------------------
+
+function prepare(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/ä/g, "a")
+    .replace(/ö/g, "o")
+    .replace(/ü/g, "u")
+    .replace(/ß/g, "s")
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z]/g, "");
+}
+
+/** Kölner Phonetik (Postel 1969) eines Worts, z. B. „Müller“ → „657“. */
+export function colognePhonetic(word: string): string {
+  const s = prepare(word);
+  let raw = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    const prev = s[i - 1] ?? "";
+    const next = s[i + 1] ?? "";
+    let code = "";
+    if ("aeijouy".includes(c)) code = "0";
+    else if (c === "h") code = "";
+    else if (c === "b") code = "1";
+    else if (c === "p") code = next === "h" ? "3" : "1";
+    else if (c === "d" || c === "t") code = "csz".includes(next) && next ? "8" : "2";
+    else if ("fvw".includes(c)) code = "3";
+    else if ("gkq".includes(c)) code = "4";
+    else if (c === "c") {
+      if (i === 0) code = "ahkloqrux".includes(next) && next ? "4" : "8";
+      else code = "ahkoqux".includes(next) && next && !"sz".includes(prev) ? "4" : "8";
+    } else if (c === "x") code = "ckq".includes(prev) && prev ? "8" : "48";
+    else if (c === "l") code = "5";
+    else if (c === "m" || c === "n") code = "6";
+    else if (c === "r") code = "7";
+    else if (c === "s" || c === "z") code = "8";
+    raw += code;
+  }
+  // Gleiche aufeinanderfolgende Ziffern zusammenfassen, dann „0“ außer am Anfang entfernen.
+  let collapsed = "";
+  for (const d of raw) if (d !== collapsed[collapsed.length - 1]) collapsed += d;
+  return collapsed.length ? collapsed[0] + collapsed.slice(1).replace(/0/g, "") : "";
+}
+
+/** Phonetik eines Namens aus mehreren Wörtern („Johann Georg“ → „06 474“). */
+export function phoneticName(name: string): string {
+  return name
+    .split(/[\s\-/]+/)
+    .map(colognePhonetic)
+    .filter(Boolean)
+    .join(" ");
+}
+
+const normText = (s: string | undefined) => prepare(s ?? "");
+
+// --- Kandidaten ------------------------------------------------------------
+
+export interface DuplicateCandidate {
+  a: string;
+  b: string;
+  /** 0–100, höher = wahrscheinlicher dieselbe Person. */
+  score: number;
+  /** Begründungen für die Anzeige. */
+  reasons: string[];
+}
+
+export interface DuplicateOptions {
+  /** Mindestpunktzahl (Standard 60). */
+  threshold?: number;
+  /** Ignorierte Paare (Schlüssel aus `duplicateKey`). */
+  ignored?: Iterable<string>;
+}
+
+export const DEFAULT_DUPLICATE_THRESHOLD = 60;
+
+/** Reihenfolgeunabhängiger Schlüssel eines Paars. */
+export function duplicateKey(a: string, b: string): string {
+  return a < b ? `${a}|${b}` : `${b}|${a}`;
+}
+
+interface Profile {
+  xref: string;
+  node: GedcomNode;
+  given: string[];
+  givenCodes: string[];
+  surname: string;
+  surnameCodes: string[];
+  sex?: Sex;
+  birth?: DateRange;
+  death?: DateRange;
+  birthPlace: string;
+  parents: string[];
+  spouses: string[];
+  famc: Set<string>;
+  fams: Set<string>;
+}
+
+function firstPlacePart(p: string | undefined): string {
+  return normText((p ?? "").split(",")[0]);
+}
+
+function profile(model: GedcomModel, node: GedcomNode): Profile {
+  const n = nameOf(node);
+  const given = n.given.split(/\s+/).filter(Boolean);
+  // Alle Nachnamen (Geburts-, Ehe-, weitere Namen) für die Vorauswahl
+  const surnames = namesOf(node)
+    .flatMap((x) => [x.surname, x.marriedName])
+    .filter((s): s is string => !!s && !!s.trim());
+  const birthNode = node.children.find((c) => c.tag === "BIRT") ?? node.children.find((c) => c.tag === "CHR" || c.tag === "BAPM");
+  return {
+    xref: node.xref!,
+    node,
+    given: given.map((g) => normText(g)),
+    givenCodes: given.map(colognePhonetic),
+    surname: normText(n.surname),
+    surnameCodes: [...new Set(surnames.map((s) => phoneticName(s)).filter(Boolean))],
+    sex: sexOf(node),
+    birth: birthRange(node),
+    death: deathRange(node),
+    birthPlace: firstPlacePart(birthNode ? childValue(birthNode, "PLAC") : undefined),
+    parents: model.parentsOf(node).map((p) => phoneticName(nameOf(p).full)),
+    spouses: model.familiesAsSpouse(node).flatMap((f) => {
+      const sp = model.spouseIn(f, node);
+      return sp ? [phoneticName(nameOf(sp).given)] : [];
+    }),
+    famc: new Set(node.children.filter((c) => c.tag === "FAMC").map((c) => c.value ?? "")),
+    fams: new Set(node.children.filter((c) => c.tag === "FAMS").map((c) => c.value ?? "")),
+  };
+}
+
+/** Abstand zweier Zeiträume in Jahren (0 bei Überlappung). */
+function gap(a: DateRange, b: DateRange): number {
+  return Math.max(0, a.min - b.max, b.min - a.max);
+}
+
+/** Bewertung eines Paars; null = sicher verschiedene Personen. */
+function compare(p: Profile, q: Profile): { score: number; reasons: string[] } | null {
+  // Nur männlich/weiblich schließen sich aus; „unbekannt“ passt zu beidem
+  if (p.sex && q.sex && p.sex !== "U" && q.sex !== "U" && p.sex !== q.sex) return null;
+  // Partner voneinander oder Elternteil/Kind → nicht dieselbe Person
+  for (const f of p.fams) if (q.fams.has(f) || q.famc.has(f)) return null;
+  for (const f of q.fams) if (p.famc.has(f)) return null;
+  // Lebenszeiten schließen sich aus
+  if (p.birth && q.death && p.birth.min > q.death.max + 1) return null;
+  if (q.birth && p.death && q.birth.min > p.death.max + 1) return null;
+
+  let score = 0;
+  const reasons: string[] = [];
+
+  // Vornamen
+  if (p.givenCodes.length && q.givenCodes.length) {
+    if (p.givenCodes[0] !== q.givenCodes[0]) return null;
+    if (p.given.join(" ") === q.given.join(" ")) {
+      score += 40;
+      reasons.push("gleicher Vorname");
+    } else {
+      const extra = p.givenCodes.slice(1).filter((c) => q.givenCodes.slice(1).includes(c)).length;
+      const bothSeveral = p.givenCodes.length > 1 && q.givenCodes.length > 1;
+      // „Johann Albert“ vs. „Johann Everhard“: nur der häufige erste Vorname stimmt
+      if (bothSeveral && extra === 0) {
+        score += 10;
+        reasons.push("nur erster Vorname gleich");
+      } else {
+        score += 30 + 5 * extra;
+        reasons.push("ähnlicher Vorname");
+      }
+    }
+  }
+
+  // Nachname (Gruppe ist schon phonetisch gleich)
+  if (p.surname && p.surname === q.surname) {
+    score += 15;
+    reasons.push("gleicher Nachname");
+  } else {
+    score += 8;
+    reasons.push("ähnlicher Nachname");
+  }
+
+  // Lebensdaten
+  if (p.birth && q.birth) {
+    const g = gap(p.birth, q.birth);
+    if (g === 0) {
+      score += 25;
+      reasons.push("Geburt passt");
+    } else if (g <= 2) {
+      score += 15;
+      reasons.push(`Geburt ${Math.round(g) || 1} Jahr(e) auseinander`);
+    } else if (g > 10) return null;
+    else if (g > 5) score -= 20;
+  }
+  if (p.death && q.death) {
+    const g = gap(p.death, q.death);
+    if (g === 0) {
+      score += 15;
+      reasons.push("Tod passt");
+    } else if (g > 10) score -= 30;
+  }
+
+  if (p.birthPlace && p.birthPlace === q.birthPlace) {
+    score += 10;
+    reasons.push("gleicher Geburtsort");
+  }
+  const sharedParents = p.parents.filter((x) => q.parents.includes(x)).length;
+  if (sharedParents) {
+    score += 10 * sharedParents;
+    reasons.push(sharedParents > 1 ? "gleiche Eltern" : "gleicher Elternteil");
+  } else if (p.parents.length && q.parents.length) score -= 10;
+  if (p.spouses.some((s) => q.spouses.includes(s))) {
+    score += 10;
+    reasons.push("Partner mit gleichem Vornamen");
+  }
+  // Geschwister: nur bei exakt gleichem Vornamen denkbar (sonst verschiedene
+  // Kinder); auch dann oft ein nach frühem Tod nachbenanntes Kind.
+  for (const f of p.famc) {
+    if (q.famc.has(f)) {
+      if (p.given.join(" ") !== q.given.join(" ")) return null;
+      score -= 25;
+      reasons.push("Geschwister");
+    }
+  }
+  return { score: Math.max(0, Math.min(100, score)), reasons };
+}
+
+/** Mögliche Duplikate, wahrscheinlichste zuerst. */
+export function findDuplicates(model: GedcomModel, opts: DuplicateOptions = {}): DuplicateCandidate[] {
+  const threshold = opts.threshold ?? DEFAULT_DUPLICATE_THRESHOLD;
+  const ignored = new Set(opts.ignored ?? []);
+  const blocks = new Map<string, Profile[]>();
+  for (const node of model.individuals.values()) {
+    const p = profile(model, node);
+    if (!p.givenCodes.length && !p.surnameCodes.length) continue;
+    for (const code of p.surnameCodes.length ? p.surnameCodes : ["?"]) {
+      if (!blocks.has(code)) blocks.set(code, []);
+      blocks.get(code)!.push(p);
+    }
+  }
+  const seen = new Set<string>();
+  const out: DuplicateCandidate[] = [];
+  for (const block of blocks.values()) {
+    for (let i = 0; i < block.length; i++) {
+      for (let j = i + 1; j < block.length; j++) {
+        const key = duplicateKey(block[i].xref, block[j].xref);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (ignored.has(key)) continue;
+        const r = compare(block[i], block[j]);
+        if (r && r.score >= threshold) {
+          const [a, b] = key.split("|");
+          out.push({ a, b, score: r.score, reasons: r.reasons });
+        }
+      }
+    }
+  }
+  return out.sort((x, y) => y.score - x.score || x.a.localeCompare(y.a));
+}

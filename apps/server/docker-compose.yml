@@ -1,0 +1,24 @@
+# Isolierte Postgres-Instanz für die Entwicklung (Port 5544, um eine ggf.
+# bereits laufende lokale Postgres-Instanz auf 5432 nicht zu stören).
+# Eigener Projektname → eigenes Volume (stemmly-dev_pgdata).
+name: stemmly-dev
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: stemmly-db
+    environment:
+      POSTGRES_USER: stemmly
+      POSTGRES_PASSWORD: stemmly
+      POSTGRES_DB: stemmly_dev
+    ports:
+      - "5544:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stemmly -d stemmly_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
