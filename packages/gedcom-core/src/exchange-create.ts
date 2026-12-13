@@ -10,6 +10,7 @@ import { applyFilter, subsetGedcom } from "./filters";
 import { livingPersons, privatize } from "./privacy";
 import { recentlyChanged } from "./changes";
 import { isTaskText } from "./tasks";
+import { storyImages } from "./stories";
 import { fullText } from "./notes";
 import { newUid, uidOf, type RandomBytes } from "./uid";
 import {
@@ -166,6 +167,8 @@ export function draftExchange(model: GedcomModel, o: ExchangeContentOptions): Ex
     const walk = (n: GedcomNode) => {
       for (const c of n.children) {
         if (c.tag === "FILE" && c.value?.trim() && !isRemote(c.value.trim())) mediaPaths.add(c.value.trim());
+        // Fotos in Geschichten gehen mit, auch wenn sie nicht eigens als Foto verknüpft sind
+        if (c.tag === "NOTE") for (const path of storyImages(fullText(c))) if (!isRemote(path)) mediaPaths.add(path);
         walk(c);
       }
     };

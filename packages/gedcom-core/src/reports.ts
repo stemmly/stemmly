@@ -22,6 +22,7 @@ import {
   type GedcomModel,
   type ParentKind,
 } from "./model";
+import { storiesOf, storyPlainText } from "./stories";
 
 // --- Bausteine --------------------------------------------------------------
 
@@ -30,6 +31,8 @@ export interface ReportOptions {
   generations?: number;
   notes?: boolean;
   sources?: boolean;
+  /** Geschichten der Personen (und beim Familienblatt der Familie) mit ausgeben. */
+  stories?: boolean;
 }
 
 interface Footnotes {
@@ -94,6 +97,7 @@ const TEXT_DE = {
   marriage: (text: string) => `Heirat: ${text}`,
   childrenHeading: (count: number) => `Kinder (${count})`,
   notes: "Notizen",
+  stories: "Geschichten",
   personList: "Personenliste",
   persons: (count: number) => `${count} ${count === 1 ? "Person" : "Personen"}`,
 };
@@ -132,6 +136,7 @@ const TEXT_EN: typeof TEXT_DE = {
   marriage: (text) => `Marriage: ${text}`,
   childrenHeading: (count) => `Children (${count})`,
   notes: "Notes",
+  stories: "Stories",
   personList: "List of people",
   persons: (count) => `${count} ${count === 1 ? "person" : "people"}`,
 };
@@ -189,9 +194,22 @@ function marriageText(fam: GedcomNode, withSymbol = true): string {
 
 export type ReportBlock =
   | { type: "heading"; level: 2 | 3; text: string }
-  | { type: "entry"; label?: string; title: string; text?: string; notes?: string[]; indent?: number; muted?: boolean }
+  | { type: "entry"; label?: string; title: string; text?: string; notes?: string[]; stories?: ReportStory[]; indent?: number; muted?: boolean }
   | { type: "paragraph"; text: string; muted?: boolean }
   | { type: "table"; head: string[]; rows: string[][] };
+
+/** Geschichte in einem Bericht: Titel und Text ohne Formatierungszeichen. */
+export interface ReportStory {
+  title: string;
+  text: string;
+}
+
+/** Geschichten eines Datensatzes für den Bericht (undefined, wenn nicht gewünscht oder keine vorhanden). */
+function reportStories(node: GedcomNode, o: ReportOptions): ReportStory[] | undefined {
+  if (!o.stories) return undefined;
+  const list = storiesOf(node).map((s) => ({ title: s.title, text: storyPlainText(s.body) }));
+  return list.length ? list : undefined;
+}
 
 export interface ReportDoc {
   title: string;
@@ -295,7 +313,7 @@ export function ancestorReport(model: GedcomModel, rootXref: string, o: ReportOp
       label: `${e.number}.`,
       title: personName(indi),
       text: personFacts(model, indi, o, f) || undefined,
-      notes: o.notes ? notesOf(indi, model) : undefined,
+      notes: o.notes ? notesOf(indi, model) : undefined, stories: reportStories(indi, o),
     });
   }
   const stats = generationStats(entries, generations);
@@ -367,7 +385,7 @@ export function descendantReport(model: GedcomModel, rootXref: string, o: Report
       label: e.number,
       title: personName(indi),
       text: personFacts(model, indi, o, f) || undefined,
-      notes: o.notes ? notesOf(indi, model) : undefined,
+      notes: o.notes ? notesOf(indi, model) : undefined, stories: reportStories(indi, o),
       indent: e.generation - 1,
     });
     for (const fam of model.familiesAsSpouse(indi)) {
@@ -427,7 +445,7 @@ export function familyGroupReport(model: GedcomModel, famXref: string, o: Report
       blocks.push({ type: "paragraph", text: T.unknown, muted: true });
       continue;
     }
-    blocks.push({ type: "entry", title: personName(p), text: personFacts(model, p, o, f) || undefined, notes: o.notes ? notesOf(p, model) : undefined });
+    blocks.push({ type: "entry", title: personName(p), text: personFacts(model, p, o, f) || undefined, notes: o.notes ? notesOf(p, model) : undefined, stories: reportStories(p, o) });
     const { father, mother } = fatherMother(model, p);
     if (father) blocks.push({ type: "entry", label: T.father, title: personName(father), text: lifespanOf(father) || undefined, indent: 1, muted: true });
     if (mother) blocks.push({ type: "entry", label: T.mother, title: personName(mother), text: lifespanOf(mother) || undefined, indent: 1, muted: true });
@@ -451,7 +469,7 @@ export function familyGroupReport(model: GedcomModel, famXref: string, o: Report
       label: `${i + 1}.`,
       title: personName(c),
       text: [personFacts(model, c, o, f), spouses.length ? `${T.marriageSymbol} ${spouses.join(", ")}` : ""].filter(Boolean).join("; ") || undefined,
-      notes: o.notes ? notesOf(c, model) : undefined,
+      notes: o.notes ? notesOf(c, model) : undefined, stories: reportStories(c, o),
     });
   });
   if (o.notes) {
@@ -459,6 +477,14 @@ export function familyGroupReport(model: GedcomModel, famXref: string, o: Report
     if (famNotes.length) {
       blocks.push({ type: "heading", level: 2, text: T.notes });
       for (const n of famNotes) blocks.push({ type: "paragraph", text: n });
+    }
+  }
+  const famStories = reportStories(fam, o);
+  if (famStories) {
+    blocks.push({ type: "heading", level: 2, text: T.stories });
+    for (const s of famStories) {
+      blocks.push({ type: "heading", level: 3, text: s.title });
+      if (s.text) blocks.push({ type: "paragraph", text: s.text });
     }
   }
   const names = [husb, wife].filter(Boolean).map((p) => personName(p!));
@@ -505,7 +531,7 @@ export function personListReport(model: GedcomModel, xrefs: Iterable<string>, o:
     ]
       .filter(Boolean)
       .join("; ");
-    blocks.push({ type: "entry", title: n.full, text: text || undefined, notes: o.notes ? notesOf(p, model) : undefined });
+    blocks.push({ type: "entry", title: n.full, text: text || undefined, notes: o.notes ? notesOf(p, model) : undefined, stories: reportStories(p, o) });
   }
   return {
     title: o.title ?? T.personList,

@@ -308,7 +308,7 @@ Ablauf, Paketformat und Sicherheitsprüfungen: [`docs/austausch.md`](docs/austau
   Anhang an)
 - ✅ **Sicherheit:** Größen- und Anzahlgrenzen vor dem Entpacken, nur
   `media/<name>` ohne Unterordner, nur Bilder (Endung und Dateianfang),
-  Prüfsummen, vorsichtiges Lesen des Manifests, `validate()` nach dem
+  Prüfsummen, keine Fotos von Internetadressen, vorsichtiges Lesen des Manifests, `validate()` nach dem
   Übernehmen; Rust speichert Paketbilder nur bereinigt nach `medien/`
 - ✅ Bereich **„Familie“** in der Seitenleiste mit „Bisheriger Austausch“;
   Pakete öffnen per Doppelklick (Dateityp `.stemmly`), Ziehen ins Fenster
@@ -333,11 +333,42 @@ Offen für später:
 
 ## Phase 4 — Geschichten und Umzugshilfe
 
-- ☐ **Geschichten:** eigener Bereich je Person/Familie für Erinnerungen
-  (formatiert, mit Fotos), GEDCOM-kompatibel gespeichert, im Austausch und
-  in Berichten enthalten
-- ☐ **Umzugshilfe** MyHeritage/Ancestry: Import-Assistent mit Anleitung,
-  Fotos sichern (vorhandenes „Fotos sichern“), Importbericht
+- ✅ **Geschichten:** Erinnerungen und Erzählungen zu einer Person oder
+  Familie, mit einfacher Formatierung (fett, kursiv, Zwischenüberschriften,
+  Aufzählungen, Zitate) und Fotos
+  - gespeichert als gewöhnliche GEDCOM-Notiz mit der ersten Zeile
+    „Geschichte: Titel“ (englisch „Story: …“) — in anderen Programmen als
+    Notiz lesbar; kleine Markdown-Auswahl, nie HTML (`stories.ts`)
+  - Bereich „Geschichten“ in der Seitenleiste (Liste, Suche, Lesen),
+    Abschnitt im Personen-Panel, Schreiben mit Werkzeugleiste und Vorschau,
+    Fotos der Person einfügen oder neue hinzufügen
+  - in Ahnenliste, Nachkommenliste, Familienblatt (PDF) und im
+    Website-Export; im Austausch in der Familie samt Fotos
+- ✅ **Umzugshilfe** (Startbildschirm): MyHeritage, Ancestry, Gramps, anderes
+  Programm — Anleitung zum Herunterladen, Umzugsbericht (Personen, Herkunft,
+  Zeichenkodierung, unlesbare Datumsangaben, Fotos, lebende Personen), eigene
+  Datei am gewählten Ort, Fotos aus dem Internet sichern, nächste Schritte.
+  Die heruntergeladene Datei bleibt unverändert
+  - Anleitung MyHeritage gegen die offizielle Hilfeseite geprüft
+    (Dezember 2026); Ancestry aus Suchergebnissen, die offizielle Seite ließ
+    sich nicht automatisch abrufen — **vor 1.0 von Hand gegenlesen**
+  - nachgebildete Ancestry-Datei `testdata/ancestry-beispiel.ged` (erfunden)
+- ✅ Sicherheit nachgezogen: Fotos von Internetadressen werden aus fremden
+  Paketen nicht übernommen und in Geschichten nicht geladen
+- ✅ Tests: `stories.test.ts` (13), `migration.test.ts` (12),
+  `npm run smoke:stories` (56 Prüfungen), `npm run smoke:move` (94)
+
+Offen für später:
+
+- ☐ Ancestry-Anleitung an der echten Seite prüfen (deutsche und englische
+  Menünamen); Gramps-Menünamen gegenlesen
+- ☐ Ancestry-eigene Ereignisse (`_MILT` u. a.) bleiben erhalten, werden aber
+  noch nicht angezeigt
+- ☐ Fett und kursiv zugleich; Geschichten als eigenes Heft (PDF) ausgeben
+- ☐ Umzug mit echten Exporten ausprobieren (MyHeritage: Ablauf der
+  Foto-Links, große Bäume; Ancestry: Medienangaben seit 2022)
+- ☐ Reiter „Orte bereinigen“ als Zustand (`app.geoTab`) statt Klick über
+  das Markup
 
 ## Phase 5 — Releases für normale Anwender
 

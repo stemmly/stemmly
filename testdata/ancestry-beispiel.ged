@@ -1,0 +1,160 @@
+0 HEAD
+1 SUBM @SUBM1@
+1 SOUR Ancestry.com Family Trees
+2 NAME Ancestry.com Member Trees
+2 VERS 2025.08
+2 _TREE Beispielfamilie Hartmann
+3 RIN 198765432
+3 _ENV prd
+2 CORP Ancestry.com
+3 PHON 801-705-7000
+3 WWW www.ancestry.com
+3 ADDR 1300 West Traverse Parkway
+4 CONT Lehi, UT  84043
+4 CONT USA
+1 DATE 13 DEC 2026
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 NOTE Nachgebildete Ancestry-Ausgabe für Tests. Alle Personen und Angaben sind frei erfunden.
+0 @SUBM1@ SUBM
+1 NAME Ancestry.com Member Trees Submitter
+0 @I152000000001@ INDI
+1 NAME Emil /Hartmann/
+2 GIVN Emil
+2 SURN Hartmann
+2 SOUR @S1000000001@
+3 PAGE Standesamt Kassel, Geburtsregister 1890, Nr. 412
+3 _APID 1,61007::1204567
+1 SEX M
+1 BIRT
+2 DATE 12 Mar 1890
+2 PLAC Kassel, Hessen, Deutschland
+2 SOUR @S1000000001@
+3 PAGE Standesamt Kassel, Geburtsregister 1890, Nr. 412
+3 _APID 1,61007::1204567
+1 OCCU Schlosser
+2 DATE 1920
+2 PLAC Kassel, Hessen, Deutschland
+1 _MILT Infanterie-Regiment 83
+2 DATE bet 1914 and 1918
+1 DEAT
+2 DATE abt 1960
+2 PLAC Kassel, Hessen, Deutschland
+1 OBJE @O1@
+1 OBJE @O2@
+1 FAMS @F1@
+0 @I152000000002@ INDI
+1 NAME Frieda /Kuhn/
+2 GIVN Frieda
+2 SURN Kuhn
+1 SEX F
+1 BIRT
+2 DATE 3 Aug 1893
+2 PLAC Baunatal, Hessen, Deutschland
+1 DEAT
+2 DATE 31 Feb 1971
+2 PLAC Kassel, Hessen, Deutschland
+1 FAMS @F1@
+0 @I152000000003@ INDI
+1 NAME Walter Emil /Hartmann/
+2 GIVN Walter Emil
+2 SURN Hartmann
+1 SEX M
+1 BIRT
+2 DATE 9 Nov 1921
+2 PLAC Kassel, Hessen, Deutschland
+1 EMIG
+2 DATE 1953
+2 PLAC Bremerhaven, Bremen, Deutschland
+1 DEAT
+2 DATE 2 Jun 1994
+2 PLAC Milwaukee, Milwaukee, Wisconsin, USA
+2 SOUR @S1000000002@
+3 PAGE Number: 391-22-1111; Issue State: Wisconsin; Issue Date: 1955
+3 _APID 1,3693::45678901
+1 FAMC @F1@
+1 FAMS @F2@
+0 @I152000000004@ INDI
+1 NAME Ruth /Hartmann/
+2 GIVN Ruth
+2 SURN Hartmann
+1 SEX F
+1 BIRT
+2 DATE 1925
+2 PLAC Kassel, Hessen, Deutschland
+1 FAMC @F1@
+0 @I152000000005@ INDI
+1 NAME Dorothy /Miller/
+2 GIVN Dorothy
+2 SURN Miller
+1 SEX F
+1 BIRT
+2 DATE 14 Feb 1928
+2 PLAC Milwaukee, Milwaukee, Wisconsin, USA
+1 FAMS @F2@
+0 @I152000000006@ INDI
+1 NAME Carol Ann /Hartmann/
+2 GIVN Carol Ann
+2 SURN Hartmann
+1 SEX F
+1 BIRT
+2 DATE 5 May 1958
+2 PLAC Milwaukee, Milwaukee, Wisconsin, USA
+1 FAMC @F2@
+0 @F1@ FAM
+1 HUSB @I152000000001@
+1 WIFE @I152000000002@
+1 CHIL @I152000000003@
+1 CHIL @I152000000004@
+1 MARR
+2 DATE 4 Oct 1919
+2 PLAC Kassel, Hessen, Deutschland
+0 @F2@ FAM
+1 HUSB @I152000000003@
+1 WIFE @I152000000005@
+1 CHIL @I152000000006@
+1 MARR
+2 DATE 1956
+2 PLAC Milwaukee, Milwaukee, Wisconsin, USA
+0 @S1000000001@ SOUR
+1 TITL Hessen, Deutschland, ausgewählte Geburtsregister 1851-1901
+1 AUTH Ancestry.com
+1 PUBL Ancestry.com Operations, Inc.
+1 REPO @R1@
+1 _APID 1,61007::0
+0 @S1000000002@ SOUR
+1 TITL U.S., Social Security Death Index, 1935-2014
+1 AUTH Ancestry.com
+1 PUBL Ancestry.com Operations Inc
+1 REPO @R1@
+1 _APID 1,3693::0
+0 @R1@ REPO
+1 NAME Ancestry.com
+1 ADDR http://www.Ancestry.com
+0 @O1@ OBJE
+1 FILE
+2 FORM jpg
+2 TITL Emil Hartmann um 1910
+1 _OID 9f1c2d3e-0000-4a5b-8c6d-000000000001
+1 _MTYPE portrait
+1 _STYPE jpg
+1 _SIZE 148233
+1 _WDTH 800
+1 _HGHT 1100
+1 _CREA 2021-03-01 10:15:42.000
+1 _ORIG u
+1 _ATL N
+0 @O2@ OBJE
+1 FILE
+2 FORM jpg
+2 TITL Geburtsurkunde Emil Hartmann
+1 _OID 9f1c2d3e-0000-4a5b-8c6d-000000000002
+1 _MTYPE document
+1 _STYPE jpg
+1 _SIZE 302118
+1 _CREA 2021-03-01 10:18:03.000
+1 _ORIG u
+1 _ATL N
+0 TRLR

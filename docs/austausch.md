@@ -29,6 +29,11 @@ und entscheidet, was sie in den eigenen Stammbaum übernimmt.
 4. Übernommene Angaben erhalten auf Wunsch die Quelle
    „Mitteilung von <Absender>“ mit dem Datum des Pakets.
 
+Geschichten (siehe `funktionen.md`) gehen als Notizen mit; ihre Fotos liegen
+dem Paket bei, und die Bildverweise im Text werden beim Übernehmen auf die
+gespeicherten Dateien umgestellt. Aufgaben („Aufgabe: …“) bleiben beim
+Absender.
+
 Grundsätze: Es wird nur übernommen, was in der Vorschau steht und angenommen
 wurde. Nichts Eigenes geht verloren. Dass im Paket etwas fehlt, ist kein
 Vorschlag zum Löschen.
@@ -107,6 +112,10 @@ geschrieben wird (`packages/gedcom-core/src/exchange-package.ts`, Rust:
   vorhandene Dateien werden nicht überschrieben.
 - **Dateitypen:** nur Bilder (JPEG, PNG, GIF, WebP, BMP, TIFF); die Endung
   muss zum Dateianfang passen. Kein SVG, kein HTML, keine Programme.
+- **Keine fremden Server:** Fotos kommen nur als Dateien aus dem Paket.
+  Verweise auf Internetadressen (in Foto-Einträgen oder in Geschichten)
+  werden nicht übernommen bzw. nicht geladen — sonst erführe ein fremder
+  Server, wann jemand den Stammbaum ansieht.
 - **Prüfsummen:** jedes Foto wird gegen sein SHA-256 aus dem Manifest
   geprüft.
 - **Inhalt:** Das Manifest wird feldweise gelesen (Längen begrenzt,

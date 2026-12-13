@@ -10,7 +10,10 @@
     "dialog:default",
     {
       "identifier": "opener:allow-open-url",
-      "allow": [{ "url": "https://stemmly.app/*" }, { "url": "https://github.com/stemmly/*" }, { "url": "mailto:*" }]
+      "allow": [{ "url": "https://stemmly.app/*" }, { "url": "https://github.com/stemmly/*" },
+        { "url": "https://www.myheritage.com/*" },
+        { "url": "https://support.ancestry.com/*" },
+        { "url": "https://help-redir.ancestry.com/*" }, { "url": "mailto:*" }]
     },
     "opener:allow-reveal-item-in-dir"
   ]

@@ -47,6 +47,7 @@
   let descendantGens = $state(5);
   let withSources = $state(true);
   let withNotes = $state(false);
+  let withStories = $state(true);
   let anonymize = $state(true);
   let picking = $state(false);
   let busy = $state(false);
@@ -83,7 +84,7 @@
   const doc: ReportDoc | null = $derived.by(() => {
     const m = reportModel;
     if (!m) return null;
-    const o = { sources: withSources, notes: withNotes };
+    const o = { sources: withSources, notes: withNotes, stories: withStories };
     if (kind === "family") return familyXref ? familyGroupReport(m, familyXref, o) : null;
     if (kind === "list") {
       const f = filters.byId(listFilter);
@@ -161,6 +162,7 @@
     <div class="row checks">
       <label><input type="checkbox" bind:checked={withSources} /> {t.sourcesAsFootnotes}</label>
       <label><input type="checkbox" bind:checked={withNotes} /> {i18n.t.common.notes}</label>
+      <label><input type="checkbox" bind:checked={withStories} /> {i18n.t.common.stories}</label>
       <label title={t.anonymizeTitle}><input type="checkbox" bind:checked={anonymize} /> {t.anonymize}</label>
     </div>
   </div>
@@ -183,6 +185,9 @@
             <div><span class="label">{b.label ?? ""}</span> <strong>{b.title}</strong></div>
             {#if b.text}<div class="text">{b.text}</div>{/if}
             {#each b.notes ?? [] as n, j (j)}<div class="text note">{n}</div>{/each}
+            {#each b.stories ?? [] as s, j (j)}
+              <div class="text story"><strong>{s.title}</strong>{#if s.text}<br />{s.text}{/if}</div>
+            {/each}
           </div>
         {:else if b.type === "table"}
           <table>
@@ -345,6 +350,10 @@
     text-align: left;
     padding: 0.25rem 1rem 0.25rem 0;
     border-bottom: 1px solid var(--border);
+  }
+  .story {
+    white-space: pre-line;
+    margin-top: 0.35rem;
   }
   .footnotes {
     font-size: var(--fs-sm);

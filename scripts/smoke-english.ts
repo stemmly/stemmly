@@ -308,9 +308,57 @@ await scan(page, "Personendetail: Menü Weitere Aktionen");
 await page.getByRole("menuitem", { name: en.personDetail.relation }).click();
 await scan(page, "Verwandtschaft (A gewählt)");
 
-// Startbildschirm und Assistent „Neuer Stammbaum“
+// Geschichten: schreiben (mit Vorschau), lesen, Ansicht
+await open();
+await view("list");
+await page.locator("tr", { hasText: "Jonas Wegener" }).first().click();
+await page.locator("aside [data-action='story-new']").click();
+await scan(page, "Geschichte schreiben");
+await page.locator("[data-field='story-title']").fill("Crossing");
+await page.locator("[data-field='story-body']").fill("A **bold** start.\n\n- one\n- two");
+await action(page, "story-photo").click();
+await scan(page, "Geschichte: Foto einfügen");
+await page.keyboard.press("Escape");
+await page.locator("[data-mode='preview']").click().catch(() => {});
+await scan(page, "Geschichte: Vorschau");
+await action(page, "story-save").click();
+await scan(page, "Geschichte lesen");
+await action(page, "story-close").click();
+await scan(page, "Personendetail mit Geschichte");
+await view("stories");
+await scan(page, "Ansicht Geschichten mit Eintrag");
+
+// Startbildschirm, Umzugshilfe und Assistent „Neuer Stammbaum“
 await action(page, "home").click();
 await scan(page, "Startbildschirm");
+for (const origin of ["myheritage", "ancestry", "gramps", "other"]) {
+  await action(page, "move").click();
+  await scan(page, "Umzugshilfe: Woher");
+  await page.locator(`[data-origin='${origin}']`).click();
+  await action(page, "move-next").click();
+  await scan(page, `Umzugshilfe: Anleitung ${origin}`);
+  await action(page, "move-next").click();
+  await scan(page, `Umzugshilfe: Datei öffnen (${origin})`);
+  await page.getByRole("dialog").getByRole("button", { name: en.common.close }).click();
+}
+// mit Datei: Bericht, Speicherort, Abschluss
+await action(page, "move").click();
+await page.locator("[data-origin='other']").click();
+await action(page, "move-next").click();
+await action(page, "move-next").click();
+await page.evaluate((p) => void window.__fake.dialogQueue.push(p), GED_PATH);
+await action(page, "move-pick").click();
+await page.locator("[data-report]").waitFor({ timeout: 20000 });
+await scan(page, "Umzugshilfe: Umzugsbericht");
+await action(page, "move-next").click();
+await scan(page, "Umzugshilfe: Speicherort");
+await page.evaluate(() => void window.__fake.dialogQueue.push("/fake/ordner/umzug/familie.ged"));
+await action(page, "move-save").click();
+await page.locator("[data-next='tree']").waitFor({ timeout: 20000 });
+await scan(page, "Umzugshilfe: Geschafft");
+await page.locator("[data-next='tree']").click();
+await action(page, "home").click();
+await scan(page, "Startbildschirm nach dem Umzug");
 await action(page, "new-tree").click();
 await scan(page, "Assistent: du");
 await page.getByRole("dialog").locator("input[type='text']").first().fill("Jonas");

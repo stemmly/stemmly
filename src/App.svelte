@@ -37,6 +37,9 @@
   import ExportDialog from "./lib/components/ExportDialog.svelte";
   import GeoView from "./lib/components/GeoView.svelte";
   import ExchangeView from "./lib/components/ExchangeView.svelte";
+  import StoriesView from "./lib/components/StoriesView.svelte";
+  import StoryDialog from "./lib/components/StoryDialog.svelte";
+  import MoveWizard from "./lib/components/MoveWizard.svelte";
   import ExchangeSendDialog from "./lib/components/ExchangeSendDialog.svelte";
   import { exchange } from "./lib/exchange.svelte";
   import { ask, message, IS_DESKTOP } from "./lib/platform";
@@ -269,6 +272,8 @@
               <StatsView />
             {:else if app.view === "family"}
               <ExchangeView />
+            {:else if app.view === "stories"}
+              <StoriesView />
             {:else}
               <ResearchView />
             {/if}
@@ -299,6 +304,14 @@
     <NewTreeWizard onclose={() => ui.close()} />
   {:else if ui.dialog === "exchangeSend" && app.model}
     <ExchangeSendDialog onclose={() => ui.close()} />
+  {:else if ui.dialog === "move"}
+    <MoveWizard onclose={() => ui.close()} />
+  {/if}
+
+  {#if ui.story && app.model}
+    {#key `${ui.story.owner}#${ui.story.index}`}
+      <StoryDialog story={ui.story} onclose={() => (ui.story = null)} />
+    {/key}
   {/if}
 
   {#if ui.palette}

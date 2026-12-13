@@ -266,25 +266,38 @@ export function setEventFields(ev: GedcomNode, fields: EventFields): void {
 }
 
 /**
+ * Notizen mit besonderer Bedeutung, erkennbar am Anfang des Texts: Aufgaben
+ * („Aufgabe: …“, siehe tasks.ts) und Geschichten („Geschichte: …“, siehe
+ * stories.ts). Sie bleiben in anderen Programmen als Notiz lesbar, zählen
+ * hier aber nicht zu den gewöhnlichen Notizen.
+ */
+export const SPECIAL_NOTE_RE = /^\s*(aufgabe|task|todo|to-do|erledigt|done|geschichte|story)\s*:/i;
+
+/** Schreibt den (ggf. mehrzeiligen) Text eines Knotens neu; Zeilenumbrüche werden zu CONT. */
+export function setNodeText(node: GedcomNode, text: string): void {
+  const lines = encodeValue(text).split("\n");
+  node.value = lines[0];
+  node.trail = undefined;
+  node.children = node.children.filter((c) => c.tag !== "CONT" && c.tag !== "CONC");
+  const continuation = lines.slice(1).map((line) => ({ ...makeNode(node.level + 1, "CONT", line), eol: node.eol }));
+  // Fortsetzungszeilen stehen direkt hinter der Zeile selbst, vor anderen Unterangaben
+  node.children.unshift(...continuation);
+}
+
+/**
  * Setzt die erste Notiz einer Person (legt sie an / entfernt sie bei leerem
  * Text). Mehrzeiliger Text wird über CONT-Zeilen abgebildet.
  */
 export function setNote(parent: GedcomNode, text: string): void {
-  // Erste gewöhnliche Notiz (Aufgaben „Aufgabe: …“ haben eigene Funktionen)
-  const existing = childrenOf(parent, "NOTE").find((n) => !/^\s*(aufgabe|todo|to-do|erledigt|done)\s*:/i.test(n.value ?? ""));
+  // Erste gewöhnliche Notiz (Aufgaben und Geschichten haben eigene Funktionen)
+  const existing = childrenOf(parent, "NOTE").find((n) => !SPECIAL_NOTE_RE.test(n.value ?? ""));
   if (!text.trim()) {
     if (existing) removeChild(parent, existing);
     return;
   }
-  const lines = encodeValue(text).split("\n");
   const note = existing ?? makeNode(parent.level + 1, "NOTE");
   if (!existing) insertChild(parent, note);
-  note.value = lines[0];
-  note.trail = undefined;
-  note.children = note.children.filter((c) => c.tag !== "CONT" && c.tag !== "CONC");
-  for (const line of lines.slice(1)) {
-    note.children.push({ ...makeNode(note.level + 1, "CONT", line), eol: note.eol });
-  }
+  setNodeText(note, text);
 }
 
 // --- Medien ---

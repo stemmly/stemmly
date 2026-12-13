@@ -21,7 +21,11 @@
     notesOf,
     primaryPhotoOf,
     sexOf,
+    storiesAround,
+    storiesOf,
+    storyPlainText,
     type CitationInfo,
+    type StoryInfo,
   } from "@stemmly/gedcom-core";
   import type { GedcomNode } from "@stemmly/gedcom-core";
   import MediaImg from "./MediaImg.svelte";
@@ -40,6 +44,8 @@
   import Star from "@lucide/svelte/icons/star";
   import TriangleAlert from "@lucide/svelte/icons/triangle-exclamation-point";
   import CircleAlert from "@lucide/svelte/icons/circle-exclamation-point";
+  import PenLine from "@lucide/svelte/icons/pen-line";
+  import { ui } from "../ui.svelte";
   import { analysis, issueKey } from "../analysis.svelte";
   import { i18n } from "../i18n.svelte";
 
@@ -65,6 +71,9 @@
   /** In den Baumansichten gezeigte Elternfamilie (Umschalter). */
   const shownFam = $derived(model && person ? model.parentFamily(person, "preferred", app.parentChoice[person.xref!]) : undefined);
   const siblings = $derived(model && person ? model.siblingsOf(person) : []);
+  /** Geschichten der Person und ihrer Familien. */
+  const stories = $derived(model && person ? storiesAround(model, person) : []);
+  const openStory = (s: StoryInfo) => ui.openStory(s.owner.xref!, storiesOf(s.owner).findIndex((x) => x.node === s.node));
   const associations = $derived(model && person ? associationsOf(model, person) : []);
   const incoming = $derived(model && person ? associationsTo(model, person.xref!) : []);
   const issues = $derived(
@@ -252,6 +261,35 @@
           {@render chip(s)}
         {/each}
       </div>
+    {/if}
+
+    {#if stories.length > 0 || app.canEdit}
+      <h3>{i18n.t.common.stories}</h3>
+      {#if stories.length > 0}
+        <ul class="stories">
+          {#each stories as s (s.node)}
+            {@const excerpt = storyPlainText(s.body).replace(/\s+/g, " ").slice(0, 200)}
+            <li>
+              <button data-story={s.title} onclick={() => openStory(s)}>
+                <span class="story-head">
+                  <span class="story-title">{s.title}</span>
+                  {#if s.owner.tag === "FAM"}<span class="story-family">{i18n.t.storyDialog.familyBadge}</span>{/if}
+                </span>
+                {#if excerpt}<span class="story-excerpt">{excerpt}</span>{/if}
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="muted small story-invite">{i18n.t.storyDialog.panelInvite}</p>
+      {/if}
+      {#if app.canEdit}
+        <div>
+          <button data-action="story-new" onclick={() => ui.openStory(person!.xref!, null)}>
+            <PenLine size={16} />{i18n.t.storyDialog.write}
+          </button>
+        </div>
+      {/if}
     {/if}
 
     <PersonTasks xref={person.xref!} />
@@ -486,6 +524,63 @@
 
   .small {
     font-size: var(--fs-sm);
+  }
+
+  .stories {
+    list-style: none;
+    margin: 0 -0.5rem 0.5rem;
+    padding: 0;
+  }
+
+  .stories button {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    text-align: left;
+    border: none;
+    background: none;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .stories button:hover {
+    background: var(--hover);
+  }
+
+  .story-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    max-width: 100%;
+  }
+
+  .story-title {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .story-family {
+    flex-shrink: 0;
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    background: var(--neutral);
+    border-radius: 999px;
+    padding: 0 0.5rem;
+  }
+
+  .story-excerpt {
+    max-width: 100%;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .story-invite {
+    margin: 0 0 0.5rem;
   }
 
   details summary {

@@ -15,6 +15,7 @@
   import { ui } from "../ui.svelte";
   import { exchange } from "../exchange.svelte";
   import PackageOpen from "@lucide/svelte/icons/package-open";
+  import Truck from "@lucide/svelte/icons/truck";
   import Logo from "./ui/Logo.svelte";
 
   const t = $derived(i18n.t.start);
@@ -80,6 +81,14 @@
       <span class="text">{t.sampleText}</span>
     </button>
   </div>
+
+  <button class="move" onclick={() => ui.open("move")} disabled={busy} data-action="move">
+    <Truck size={20} strokeWidth={1.75} />
+    <span class="move-text">
+      <span class="move-title">{t.move}</span>
+      <span class="move-sub">{t.moveText}</span>
+    </span>
+  </button>
 
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 
@@ -249,6 +258,32 @@
     background: var(--danger-soft);
     border-radius: var(--r-md);
     padding: 0.5rem 0.75rem;
+  }
+  .move {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.75rem 1.1rem;
+    text-align: left;
+    border-radius: var(--r-lg);
+    color: var(--muted);
+  }
+  .move:hover:not(:disabled) {
+    background: var(--panel);
+    border-color: var(--accent-text);
+  }
+  .move-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .move-title {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .move-sub {
+    font-size: var(--fs-sm);
   }
   .pending {
     display: flex;

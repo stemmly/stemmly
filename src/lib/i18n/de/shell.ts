@@ -104,6 +104,8 @@ export const shell = {
     removeRecent: "Aus der Liste entfernen",
     dropHint: "Du kannst eine Datei auch einfach in dieses Fenster ziehen.",
     sampleName: "Beispiel-Familie",
+    move: "Umzug von MyHeritage, Ancestry oder einem anderen Programm",
+    moveText: "Schritt für Schritt: Stammbaum dort herunterladen, hier öffnen, Fotos sichern.",
     sampleFailed: (message: string) => `Die Beispiel-Familie konnte nicht geöffnet werden: ${message}`,
   },
   wizard: {

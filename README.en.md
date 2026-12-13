@@ -23,6 +23,10 @@ account, no cloud. Your data stays on your computer.
 - **View:** interactive family tree (ancestors and descendants), pedigree
   chart, fan chart, person list, family places on a map, statistics and
   anniversaries
+- **Tell:** write down stories and memories about people and families, with
+  photos — they appear in reports and travel with the family exchange
+- **Move:** a migration assistant brings you over from MyHeritage, Ancestry
+  or Gramps and saves your photos while the links still work
 - **Edit:** people, names, events, relationships, photos, notes and sources;
   undo and redo
 - **Research:** find inconsistent dates and research gaps, merge duplicates,

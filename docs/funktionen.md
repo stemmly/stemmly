@@ -16,6 +16,20 @@ Kurzfassung und Einstieg: [README](../README.md).
   mit Pfeiltasten und Eingabetaste bedienen
 - **Darstellung**: hell, dunkel oder wie das System; Schriftgröße in vier
   Stufen; Sprache Deutsch/Englisch (alles unter „Einstellungen“)
+- **Geschichten** (Bereich „Geschichten“ und im Personen-Panel): Erinnerungen
+  und Erzählungen zu einer Person oder Familie, mit einfacher Formatierung
+  (fett, kursiv, Zwischenüberschriften, Aufzählungen, Zitate) und Fotos.
+  Gespeichert als gewöhnliche GEDCOM-Notiz mit der ersten Zeile
+  „Geschichte: Titel“ — in anderen Programmen bleibt der Text lesbar.
+  Geschichten stehen auf Wunsch in Ahnenliste, Nachkommenliste und
+  Familienblatt, im Website-Export und gehen beim Austausch in der Familie
+  samt ihren Fotos mit
+- **Umzugshilfe** (Startbildschirm): führt Schritt für Schritt von
+  MyHeritage, Ancestry, Gramps oder einem anderen Programm zu Stemmly —
+  Anleitung zum Herunterladen des Stammbaums, Umzugsbericht (Personen,
+  Herkunft, Zeichenkodierung, unlesbare Datumsangaben, Fotos), eigene Datei
+  am gewünschten Ort, Fotos aus dem Internet sichern (MyHeritage). Die
+  heruntergeladene Datei bleibt unverändert
 - **Austausch in der Familie** (Bereich „Familie“): Funde als Paket
   (`.stemmly`) an Verwandte senden — Umfang wählbar, lebende Personen als
   Platzhalter, mit Fotos und Nachricht. Wer das Paket öffnet, sieht neue

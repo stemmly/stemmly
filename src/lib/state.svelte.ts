@@ -22,7 +22,7 @@ import { treeSettings } from "./settings.svelte";
 import { addRecent } from "./platform/recent";
 import { i18n } from "./i18n.svelte";
 
-export type ViewId = "tree" | "list" | "pedigree" | "fan" | "relation" | "map" | "sources" | "research" | "stats" | "family";
+export type ViewId = "tree" | "list" | "pedigree" | "fan" | "relation" | "map" | "sources" | "research" | "stats" | "family" | "stories";
 
 export const VIEW_LABELS: Record<ViewId, string> = {
   tree: "Stammbaum",
@@ -35,6 +35,7 @@ export const VIEW_LABELS: Record<ViewId, string> = {
   research: "Prüfen",
   stats: "Statistik",
   family: "Familie",
+  stories: "Geschichten",
 };
 
 const MAX_UNDO = 100;

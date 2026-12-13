@@ -584,6 +584,28 @@ describe("Übernehmen", () => {
     expect(validate(m)).toEqual([]);
   });
 
+  it("übernimmt keine Fotos, die nur als Internetadresse im Paket stehen", async () => {
+    const sender = sample();
+    const local = copy(sender);
+    deleteIndividual(local, person(local, "Mia Wegener"));
+    const cleaned = new GedcomModel(local.file);
+    const withRemote = (xref: string, url: string) => {
+      const obje = { level: 1, tag: "OBJE", eol: "\r\n", children: [{ level: 2, tag: "FILE", value: url, eol: "\r\n", children: [] }] };
+      sender.individual(xref)!.children.push(obje as GedcomNode);
+    };
+    withRemote(JONAS, "https://fremd.example/zaehlpixel.png");
+    withRemote(person(sender, "Mia Wegener").xref!, "https://fremd.example/mia.jpg");
+    const draft = draftExchange(new GedcomModel(sender.file), { ...ALL, persons: withCloseRelatives(sender, [JONAS]) });
+    expect(draft.gedcom).toContain("https://fremd.example/zaehlpixel.png");
+    const { incoming, matches, plan } = await receive(cleaned, draft.gedcom);
+    // bei Jonas kein Vorschlag für das Foto im Internet
+    expect(plan.groups.flatMap((g) => g.items).some((i) => i.theirs.includes("zaehlpixel"))).toBe(false);
+    const result = applyImport(copy(cleaned), incoming, matches, plan, { provenance: null });
+    const text = serializeGedcom(result.model.file);
+    expect(text).toContain("1 NAME Mia /Wegener/");
+    expect(text).not.toContain("fremd.example");
+  });
+
   it("wirft bei offenen Zuordnungen nicht, sondern behandelt sie als neue Person", async () => {
     const local = new GedcomModel(parseGedcom(createStarterTree({ self: { given: "Karl", surname: "Wegener" } }, NOW)));
     const sender = sample();

@@ -15,6 +15,8 @@ import { shell } from "./de/shell";
 import { exchangeCommon } from "./de/exchange-common";
 import { exchangeSend } from "./de/exchange-send";
 import { exchangeReceive } from "./de/exchange-receive";
+import { storiesTexts } from "./de/stories";
+import { migrationTexts } from "./de/migration";
 
 export const de = {
   language: {
@@ -51,6 +53,7 @@ export const de = {
     date: "Datum",
     place: "Ort",
     notes: "Notizen",
+    stories: "Geschichten",
     photos: "Fotos",
     events: "Ereignisse",
     parents: "Eltern",
@@ -72,6 +75,7 @@ export const de = {
     research: "Prüfen",
     stats: "Statistik",
     family: "Familie",
+    stories: "Geschichten",
   },
   app: {
     backDesktopTitle: "Datei schließen",
@@ -164,6 +168,8 @@ export const de = {
   ...exchangeCommon,
   ...exchangeSend,
   ...exchangeReceive,
+  ...storiesTexts,
+  ...migrationTexts,
 };
 
 export type Messages = typeof de;

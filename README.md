@@ -21,6 +21,11 @@ Forschen — ohne Konto und ohne Cloud. Deine Daten bleiben auf deinem Rechner.
 - **Ansehen:** interaktiver Stammbaum (Vorfahren und Nachkommen),
   Ahnentafel, Fächerdiagramm, Personenliste, Familienorte auf der Karte,
   Statistik und Jahrestage
+- **Erzählen:** Geschichten und Erinnerungen zu Personen und Familien
+  festhalten, mit Fotos — sie stehen in Berichten und gehen beim Austausch
+  mit
+- **Umziehen:** eine Umzugshilfe führt von MyHeritage, Ancestry oder Gramps
+  herüber und sichert die Fotos, solange die Links noch gelten
 - **Bearbeiten:** Personen, Namen, Ereignisse, Beziehungen, Fotos, Notizen
   und Quellen; Datumseingabe auf Deutsch („um 1880“, „12.3.1890“), Rückgängig
   und Wiederholen

@@ -9,6 +9,8 @@ import { shell } from "./en/shell";
 import { exchangeCommon } from "./en/exchange-common";
 import { exchangeSend } from "./en/exchange-send";
 import { exchangeReceive } from "./en/exchange-receive";
+import { storiesTexts } from "./en/stories";
+import { migrationTexts } from "./en/migration";
 
 export const en: Messages = {
   language: {
@@ -45,6 +47,7 @@ export const en: Messages = {
     date: "Date",
     place: "Place",
     notes: "Notes",
+    stories: "Stories",
     photos: "Photos",
     events: "Events",
     parents: "Parents",
@@ -66,6 +69,7 @@ export const en: Messages = {
     research: "Check",
     stats: "Statistics",
     family: "Family",
+    stories: "Stories",
   },
   app: {
     backDesktopTitle: "Close file",
@@ -157,4 +161,6 @@ export const en: Messages = {
   ...exchangeCommon,
   ...exchangeSend,
   ...exchangeReceive,
+  ...storiesTexts,
+  ...migrationTexts,
 };

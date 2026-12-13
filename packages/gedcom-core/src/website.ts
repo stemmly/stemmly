@@ -11,6 +11,7 @@ import { parseGedcom, type GedcomNode } from "./parser";
 import { GedcomModel, citationsOf, eventsOf, lifespanOf, nameOf, notesOf } from "./model";
 import { surnameSortKey } from "./names";
 import { privatize } from "./privacy";
+import { parseStoryBody, storiesOf, type StoryInline } from "./stories";
 
 export interface WebsiteOptions {
   title?: string;
@@ -62,6 +63,27 @@ function link(p: GedcomNode): string {
   return `<a href="#${anchor(p.xref!)}">${esc(nameOf(p).full)}</a>${ls ? ` <span class="ls">${esc(ls)}</span>` : ""}`;
 }
 
+/** Geschichte als HTML: nur eigene Tags, aller Text maskiert; Bilder erscheinen als Bildunterschrift. */
+function storyHtml(title: string, body: string): string {
+  const inline = (list: StoryInline[]) =>
+    list.map((i) => (i.type === "bold" ? `<b>${esc(i.text)}</b>` : i.type === "italic" ? `<i>${esc(i.text)}</i>` : esc(i.text))).join("");
+  const blocks = parseStoryBody(body).map((b) => {
+    switch (b.type) {
+      case "paragraph":
+        return `<p>${b.lines.map(inline).join("<br>")}</p>`;
+      case "heading":
+        return `<h5>${inline(b.inlines)}</h5>`;
+      case "list":
+        return `<ul>${b.items.map((i) => `<li>${inline(i)}</li>`).join("")}</ul>`;
+      case "quote":
+        return `<blockquote>${b.lines.map(inline).join("<br>")}</blockquote>`;
+      case "image":
+        return b.caption ? `<p class="cap">${esc(b.caption)}</p>` : "";
+    }
+  });
+  return `<article class="story"><h4>${esc(title)}</h4>${blocks.join("")}</article>`;
+}
+
 function personSection(model: GedcomModel, p: GedcomNode, o: WebsiteOptions): string {
   const n = nameOf(p);
   const parts: string[] = [];
@@ -87,6 +109,7 @@ function personSection(model: GedcomModel, p: GedcomNode, o: WebsiteOptions): st
     );
   }
   if (o.notes) for (const t of notesOf(p, model)) parts.push(`<p class="note">${esc(t).replace(/\n/g, "<br>")}</p>`);
+  if (o.notes) for (const s of storiesOf(p)) parts.push(storyHtml(s.title, s.body));
   if (o.sources) {
     const cites = [p, ...eventsOf(p).map((e) => e.node)].flatMap((node) => citationsOf(model, node));
     const titles = [...new Set(cites.map((c) => [c.sourceTitle ?? c.sourceXref, c.page].filter(Boolean).join(", ")).filter(Boolean))];
@@ -105,7 +128,9 @@ a{color:#2f6f4f;text-decoration:none}a:hover{text-decoration:underline}
 .index{columns:3 14rem;padding:0;list-style:none}.index li{break-inside:avoid;padding:.05rem 0}
 section{background:#fff;border:1px solid #e4e0d4;border-radius:8px;padding:.75rem 1rem;margin:.6rem 0}
 dl{display:grid;grid-template-columns:9rem 1fr;gap:.1rem .75rem;margin:.4rem 0}dt{color:#5d584d}dd{margin:0}
-.note{white-space:normal;color:#5d584d;font-size:.92em}.src{font-size:.85em;color:#5d584d}
+.note{white-space:normal;color:#5d584d;font-size:.92em}
+.story{border-left:3px solid #2f6f4f;padding:.1rem 0 .1rem .9rem;margin:.7rem 0}.story h4{margin:.2rem 0}.story h5{margin:.6rem 0 .2rem;font-size:1em}
+.story blockquote{margin:.5rem 0 .5rem .5rem;color:#5d584d;font-style:italic}.story .cap{color:#7c776b;font-size:.85em}.src{font-size:.85em;color:#5d584d}
 footer{margin-top:2rem;color:#7c776b;font-size:.85em}`;
 
 const SCRIPT = `

@@ -81,6 +81,8 @@ Aufbau, Design-Tokens, Bausteine und Regeln für neue Ansichten stehen in
 npm run smoke:shell                  # Gerüst: Start, Assistent, Befehlspalette, Einstellungen, Tastatur
 npm run smoke:a11y                   # alle Ansichten: Namen, Beschriftungen, Tastaturbedienung
 npm run smoke:exchange               # Austausch: Paket erstellen, öffnen, durchsehen, übernehmen
+npm run smoke:stories                # Geschichten schreiben, lesen, ändern, löschen
+npm run smoke:move                   # Umzugshilfe: MyHeritage, Ancestry, andere Kodierung
 npm run ui:screenshots -- nachher    # Bilder aller Ansichten nach ui-audit/nachher/ (THEME=dark, LOCALE=en)
 npm run icons:build                  # App-Icons aus public/favicon.svg neu erzeugen
 ```
@@ -170,6 +172,8 @@ Lizenzen: GeoNames CC BY 4.0 (Hinweis in der App), Ländergrenzen Natural Earth
   - `places.ts` / `geocode.ts`: Orte, Koordinaten, Schreibvarianten,
     Offline-Geokodierung
   - `starter.ts`: neuer Stammbaum aus wenigen Angaben (du, Eltern, Großeltern)
+  - `stories.ts`: Geschichten — Speicherung als Notiz „Geschichte: Titel“,
+    Formatierung (kleine Markdown-Auswahl, nie HTML), Bilder
   - `uid.ts`, `exchange-*.ts`: Austausch in der Familie — Kennungen,
     Paketformat `.stemmly`, Zuordnung, Vorschau, Übernehmen
     (siehe [austausch.md](austausch.md))
@@ -177,6 +181,7 @@ Lizenzen: GeoNames CC BY 4.0 (Hinweis in der App), Ländergrenzen Natural Earth
 - `src/lib/ui.svelte.ts` / `actions.svelte.ts` — offene Dialoge, Befehlspalette
   und die Aktionen, die Kopfzeile, Tastaturkürzel und Palette teilen
 - `src/lib/exchange.svelte.ts` — Dienstschicht des Austauschs in der Familie
+- `src/lib/migration.ts` — Auswertung einer mitgebrachten Datei für die Umzugshilfe
 - `src/lib/prefs.svelte.ts` — Einstellungen des Geräts (Darstellung,
   Schriftgröße, Namensanzeige)
 - `src/app.css` — Design-Tokens und Grundgestaltung

@@ -100,6 +100,8 @@ export const shell: typeof German = {
     removeRecent: "Remove from the list",
     dropHint: "You can also simply drag a file into this window.",
     sampleName: "Sample family",
+    move: "Moving from MyHeritage, Ancestry or another program",
+    moveText: "Step by step: download your tree there, open it here, save your photos.",
     sampleFailed: (message: string) => `Could not open the sample family: ${message}`,
   },
   wizard: {

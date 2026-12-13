@@ -10,6 +10,9 @@
  *   entscheidet der Nutzer (meine behalten, ihre übernehmen, beide behalten).
  * - Dass im Paket etwas fehlt, ist kein Vorschlag zum Löschen.
  * - Übernommene Angaben erhalten auf Wunsch eine Quelle „Mitteilung von …“.
+- Fotos kommen nur als Dateien aus dem Paket; Verweise auf Internetadressen
+  werden nicht übernommen (beim Ansehen würde sonst ein fremder Server
+  abgefragt).
  */
 import { child, childrenOf, childValue, decodeValue, type GedcomNode } from "./parser";
 import {
@@ -33,6 +36,8 @@ import { mergeFamilies, mergeIndividuals } from "./merge";
 import { gedcomDateTime } from "./changes";
 import { localized } from "./i18n";
 import { uidsOf } from "./uid";
+import { parseStoryText, replaceStoryImages, storyImages, storyPlainText } from "./stories";
+import { setNodeText } from "./edit";
 import type { ExchangeManifest } from "./exchange-package";
 import type { PersonMatch } from "./exchange-match";
 
@@ -123,6 +128,7 @@ const T = () =>
       furtherName: "Weiterer Name",
       sex: "Geschlecht",
       note: "Notiz",
+      story: "Geschichte",
       photo: "Foto",
       source: "Quelle",
       sourceFor: (what: string) => `Quelle zu ${what}`,
@@ -144,6 +150,7 @@ const T = () =>
       furtherName: "Further name",
       sex: "Sex",
       note: "Note",
+      story: "Story",
       photo: "Photo",
       source: "Source",
       sourceFor: (what: string) => `Source for ${what.toLowerCase()}`,
@@ -312,11 +319,20 @@ function mediaFilesUnder(ctx: PlanContext, node: GedcomNode): string[] {
         const file = m ? ctx.mediaByPath.get(m.path) : undefined;
         if (file) out.add(file);
       }
+      // Fotos in Geschichten
+      if (c.tag === "NOTE") for (const f of storyMediaFiles(ctx, noteText(ctx.incoming, c))) out.add(f);
       walk(c);
     }
   };
   walk(node);
   return [...out];
+}
+
+/** Fotos des Pakets, die eine Geschichte zeigt. */
+function storyMediaFiles(ctx: PlanContext, text: string): string[] {
+  return storyImages(text)
+    .map((path) => ctx.mediaByPath.get(path))
+    .filter((f): f is string => !!f);
 }
 
 /** Zitate von `theirs`, die es an `mine` noch nicht gibt. */
@@ -451,25 +467,35 @@ function planRecord(ctx: PlanContext, groupId: string, L: GedcomNode, I: GedcomN
   }
 
   // Notizen
-  const myNotes = new Set(childrenOf(L, "NOTE").map((n) => norm(noteText(ctx.local, n))));
+  // Geschichten gelten als gleich, wenn Titel und Text stimmen — Bildpfade dürfen abweichen
+  // (ein übernommenes Foto heißt im eigenen Ordner oft anders)
+  const noteKey = (text: string) => {
+    const story = parseStoryText(text);
+    return norm(story ? `${story.title}\n${storyPlainText(story.body)}` : text);
+  };
+  const myNotes = new Set(childrenOf(L, "NOTE").map((n) => noteKey(noteText(ctx.local, n))));
   for (const n of childrenOf(I, "NOTE")) {
     const text = noteText(ctx.incoming, n);
-    const key = norm(text);
+    const key = noteKey(text);
     if (!key || myNotes.has(key)) continue;
     myNotes.add(key);
+    // Geschichten erscheinen mit Titel und Textanfang, ihre Fotos kommen mit
+    const story = parseStoryText(text);
+    const shown = story ? [story.title, storyPlainText(story.body)].filter(Boolean).join(" — ") : text;
     out.push(
       item(ctx, groupId, {
         kind: "note",
         tag: "NOTE",
-        label: T().note,
-        theirs: text.length > 280 ? `${text.slice(0, 277)}…` : text,
+        label: story ? T().story : T().note,
+        theirs: shown.length > 280 ? `${shown.slice(0, 277)}…` : shown,
+        mediaFiles: story ? storyMediaFiles(ctx, text) : [],
         nodes: [n],
         action: { op: "move" },
       }),
     );
   }
 
-  // Fotos: nur, wenn die Datei im Paket liegt (oder eine Internetadresse ist)
+  // Fotos: nur, wenn die Datei im Paket liegt
   const myMedia = new Set(
     childrenOf(L, "OBJE")
       .map((o) => mediaFile(ctx.local, o))
@@ -480,7 +506,8 @@ function planRecord(ctx: PlanContext, groupId: string, L: GedcomNode, I: GedcomN
     const m = mediaFile(ctx.incoming, o);
     if (!m) continue;
     const file = ctx.mediaByPath.get(m.path);
-    if ((!file && !isRemote(m.path)) || myMedia.has(baseName(m.path))) continue;
+    // Verweise auf Internetadressen kommen nicht mit: Beim Ansehen würde sonst ein fremder Server abgefragt
+    if (!file || myMedia.has(baseName(m.path))) continue;
     myMedia.add(baseName(m.path));
     out.push(
       item(ctx, groupId, {
@@ -797,7 +824,7 @@ function rewriteMedia(incoming: GedcomModel, mediaByPath: Map<string, string>, m
     const fileNode = child(holder, "FILE");
     const path = fileNode?.value?.trim();
     if (!fileNode || !path) return true;
-    if (isRemote(path)) return true;
+    if (isRemote(path)) return false;
     const stored = mediaPaths[mediaByPath.get(path) ?? ""];
     if (!stored) return false;
     fileNode.value = stored;
@@ -819,6 +846,20 @@ function rewriteMedia(incoming: GedcomModel, mediaByPath: Map<string, string>, m
     for (const c of n.children) walk(c);
   };
   for (const r of incoming.file.records) walk(r);
+
+  // Geschichten: Bildpfade auf die gespeicherten Dateien umstellen
+  const stored = (path: string) => mediaPaths[mediaByPath.get(path) ?? ""];
+  const notes = (n: GedcomNode) => {
+    for (const c of n.children) {
+      if (c.tag === "NOTE" && !isPointer(c.value)) {
+        const text = fullText(c);
+        const next = replaceStoryImages(text, stored);
+        if (next !== text) setNodeText(c, next);
+      }
+      notes(c);
+    }
+  };
+  for (const r of incoming.file.records) notes(r);
 }
 
 const members = (fam: GedcomNode) => fam.children.filter((c) => ["HUSB", "WIFE", "CHIL"].includes(c.tag));

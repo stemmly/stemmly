@@ -75,6 +75,11 @@ export async function reportToPdf(doc: ReportDoc, footer?: string): Promise<Uint
       write([b.label, b.title].filter(Boolean).join("  "), x, 10, "bold", b.muted ? 70 : 0);
       if (b.text) write(b.text, x + INDENT, 9.5, "normal", b.muted ? 70 : 0);
       for (const n of b.notes ?? []) write(n, x + INDENT, 9, "italic", 80);
+      for (const s of b.stories ?? []) {
+        y += 1;
+        write(s.title, x + INDENT, 9.5, "bold", 30);
+        if (s.text) write(s.text, x + INDENT, 9.5, "normal", 30);
+      }
       y += 1.2;
     } else if (b.type === "table") {
       const colW = TEXT_W / b.head.length;

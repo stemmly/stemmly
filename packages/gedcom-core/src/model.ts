@@ -469,8 +469,8 @@ export function notesOf(node: GedcomNode, model?: GedcomModel): string[] {
       }
       return fullText(n);
     })
-    // Forschungsaufgaben („Aufgabe: …“, siehe tasks.ts) sind keine Notizen
-    .filter((t) => t && !/^\s*(aufgabe|todo|to-do|erledigt|done)\s*:/i.test(t));
+    // Aufgaben („Aufgabe: …“, tasks.ts) und Geschichten („Geschichte: …“, stories.ts) sind keine Notizen
+    .filter((t) => t && !/^\s*(aufgabe|task|todo|to-do|erledigt|done|geschichte|story)\s*:/i.test(t));
 }
 
 /** Quellenzitate eines Knotens (Person, Familie oder einzelnes Ereignis). */
