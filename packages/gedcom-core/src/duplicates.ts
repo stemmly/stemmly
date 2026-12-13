@@ -307,6 +307,33 @@ function compare(p: Profile, q: Profile): { score: number; reasons: string[] } |
   return { score: Math.max(0, Math.min(100, score)), reasons };
 }
 
+/**
+ * Vergleicht eine Person mit Kandidaten aus einem **anderen** Stammbaum
+ * (Austausch in der Familie): dieselbe Bewertung wie bei der Duplikatsuche,
+ * aber ohne die Ausschlüsse über gemeinsame Familien — die Kennungen zweier
+ * Dateien haben nichts miteinander zu tun.
+ */
+export function matchAcross(
+  model: GedcomModel,
+  node: GedcomNode,
+  other: GedcomModel,
+  candidates: Iterable<GedcomNode> = other.individuals.values(),
+): { xref: string; score: number; reasons: string[] }[] {
+  const strip = (p: Profile): Profile => ({ ...p, famc: new Set(), fams: new Set() });
+  const p = strip(profile(model, node));
+  if (!p.givenCodes.length && !p.surnameCodes.length) return [];
+  const out: { xref: string; score: number; reasons: string[] }[] = [];
+  for (const cand of candidates) {
+    const q = strip(profile(other, cand));
+    // wie die Vorauswahl der Duplikatsuche: ein Nachname muss ähnlich klingen
+    const sameBlock = p.surnameCodes.length ? p.surnameCodes.some((c) => q.surnameCodes.includes(c)) : q.surnameCodes.length === 0;
+    if (!sameBlock) continue;
+    const r = compare(p, q);
+    if (r && r.score > 0) out.push({ xref: q.xref, score: r.score, reasons: r.reasons });
+  }
+  return out.sort((a, b) => b.score - a.score || a.xref.localeCompare(b.xref));
+}
+
 /** Mögliche Duplikate, wahrscheinlichste zuerst. */
 export function findDuplicates(model: GedcomModel, opts: DuplicateOptions = {}): DuplicateCandidate[] {
   const threshold = opts.threshold ?? DEFAULT_DUPLICATE_THRESHOLD;

@@ -48,6 +48,7 @@ export const shell = {
     redo: "Wiederholen",
     export: "Kopie exportieren …",
     reports: "Bericht erstellen …",
+    exchangeSend: "Funde an Verwandte senden …",
     versions: "Gespeicherte Versionen …",
     settings: "Einstellungen öffnen",
     about: "Über Stemmly",

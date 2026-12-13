@@ -8,7 +8,7 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { ask, message, open, save } from "@tauri-apps/plugin-dialog";
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { openUrl, revealItemInDir } from "@tauri-apps/plugin-opener";
 import { decodeGedcomBytes, ENCODING_LABELS_DE, importGrampsBytes, importGrampsXml, isGrampsXml, isGzip } from "@stemmly/gedcom-core";
 import { isCmdError, type LocalFile } from "./types";
 import { i18n } from "../i18n.svelte";
@@ -143,6 +143,45 @@ export const desktop = {
 
   /** Lädt eine entfernte Bild-URL nach `<ged-ordner>/medien/`; liefert den relativen Pfad. */
   downloadMedia: (gedPath: string, url: string) => invoke<string>("download_media", { gedPath, url }),
+
+  // --- Austausch in der Familie (.stemmly) ---
+
+  /** Öffnen-Dialog für ein Änderungspaket; null bei Abbruch. */
+  pickPackage: async (): Promise<string | null> => {
+    const p = await open({
+      title: i18n.t.desktopDialogs.openPackage,
+      defaultPath: defaultDir,
+      multiple: false,
+      directory: false,
+      filters: [{ name: i18n.t.desktopDialogs.filterPackage, extensions: ["stemmly"] }],
+    });
+    return typeof p === "string" ? p : null;
+  },
+
+  /** Rohbytes eines Änderungspakets. */
+  readPackage: async (path: string): Promise<Uint8Array> => new Uint8Array(await invoke<ArrayBuffer>("read_package", { path })),
+
+  /** Speichern-Dialog + Schreiben eines Änderungspakets; liefert den Pfad oder null bei Abbruch. */
+  savePackage: async (suggestedName: string, bytes: Uint8Array): Promise<string | null> => {
+    const chosen = await save({
+      title: i18n.t.desktopDialogs.savePackage,
+      defaultPath: inDefaultDir(suggestedName),
+      filters: [{ name: i18n.t.desktopDialogs.filterPackage, extensions: ["stemmly"] }],
+    });
+    if (!chosen) return null;
+    const path = /\.stemmly$/i.test(chosen) ? chosen : `${chosen}.stemmly`;
+    await invoke("write_binary_file", bytes, { headers: { "x-path": encodeURIComponent(path) } });
+    return path;
+  },
+
+  /** Speichert ein Bild aus einem Paket nach `<ged-ordner>/medien/`; liefert den relativen Pfad. */
+  importMediaBytes: (gedPath: string, name: string, bytes: Uint8Array) =>
+    invoke<string>("import_media_bytes", bytes, {
+      headers: { "x-ged-path": encodeURIComponent(gedPath), "x-name": encodeURIComponent(name) },
+    }),
+
+  /** Zeigt eine Datei im Dateimanager des Systems. */
+  revealInFolder: (path: string) => revealItemInDir(path),
 
   /** Speichern-Dialog + Schreiben einer Textdatei (z. B. SVG-Export). */
   saveTextFile: async (suggestedName: string, text: string): Promise<boolean> => {

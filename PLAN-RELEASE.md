@@ -278,21 +278,58 @@ Offen für später:
 
 ## Phase 3 — Austausch in der Familie
 
-- ☐ **Stabile Kennungen:** `_UID` für alle Datensätze (vorhandene bleiben)
-- ☐ **Zuordnung** beim ersten Austausch („Ist das dieselbe Person?“,
-  Duplikat-Logik), gespeichert in der Begleitdatei
-- ☐ **Änderungspaket** `.stemmly` (ZIP, angelehnt an GEDZIP):
-  `manifest.json` (Absender, Datum, Nachricht, Ausgangsstand), Datensätze,
-  Medien mit Hash
-- ☐ Erstellen: „seit dem letzten Austausch mit …“ oder Auswahl
-  (Personen/Ast); Datenschutz-Optionen aus dem Export
-- ☐ **Übernehmen:** Vorschau auf Feldebene, einzeln annehmen/ablehnen,
-  Widersprüche nebeneinander, Sicherung + Undo
-- ☐ **Herkunft:** übernommene Angaben erhalten automatisch eine Quelle
-  „Mitteilung von …, Datum“
-- ☐ Versand: „Per E-Mail senden“ (Mailprogramm mit Anhang) und
-  „Speichern unter“
-- ☐ Sicherheit: Größenlimits, Medientypen, ZIP-Pfadprüfung, `validate()`
+Ablauf, Paketformat und Sicherheitsprüfungen: [`docs/austausch.md`](docs/austausch.md).
+
+- ✅ **Stabile Kennungen:** `_UID` für alle Datensätze (vorhandene bleiben);
+  vergeben beim ersten Senden als rückgängig machbare Änderung
+- ✅ **Zuordnung** beim Öffnen eines Pakets: über die Kennung, sonst über
+  Namen und Lebensdaten (Duplikat-Logik); unsichere Fälle als Frage „Ist das
+  dieselbe Person?“; bereits zugeordnete Eltern, Partner und Kinder
+  bestätigen eine Zuordnung. Eine bestätigte Zuordnung steht als weitere
+  `_UID` im eigenen Datensatz (wirkt in beide Richtungen), „nicht dieselbe
+  Person“ in der Begleitdatei
+- ✅ **Änderungspaket** `.stemmly` (ZIP, angelehnt an GEDZIP):
+  `manifest.json` (Absender, Datum, Nachricht, Medien mit SHA-256),
+  `tree.ged` (gültiges GEDCOM 5.5.1), `media/…`
+- ✅ **Erstellen** („Funde senden“): seit dem letzten Austausch mit …, eine
+  Person mit Vor-/Nachfahren, gespeicherter Filter oder alles; lebende
+  Personen als Platzhalter, weglassen oder vollständig; Fotos, Notizen,
+  Quellen abwählbar; Nachricht
+- ✅ **Übernehmen:** Vorschau je Angabe (neue Personen, Ergänzungen,
+  Abweichungen nebeneinander), einzeln annehmen/ablehnen, bei Abweichungen
+  „meine / ihre / beide“; ein rückgängig machbarer Schritt; es kommt nur an,
+  was in der Vorschau steht; ein zweites Öffnen desselben Pakets schlägt
+  nichts mehr vor
+- ✅ **Herkunft:** übernommene Angaben erhalten die Quelle
+  „Mitteilung von …“ mit dem Datum des Pakets (abschaltbar)
+- ✅ **Versand:** „Paket speichern“ und „Per E-Mail senden“ (speichert,
+  öffnet eine vorbereitete Nachricht und zeigt die Datei im Dateimanager —
+  anhängen muss man sie selbst, ein Mailprogramm nimmt von außen keinen
+  Anhang an)
+- ✅ **Sicherheit:** Größen- und Anzahlgrenzen vor dem Entpacken, nur
+  `media/<name>` ohne Unterordner, nur Bilder (Endung und Dateianfang),
+  Prüfsummen, vorsichtiges Lesen des Manifests, `validate()` nach dem
+  Übernehmen; Rust speichert Paketbilder nur bereinigt nach `medien/`
+- ✅ Bereich **„Familie“** in der Seitenleiste mit „Bisheriger Austausch“;
+  Pakete öffnen per Doppelklick (Dateityp `.stemmly`), Ziehen ins Fenster
+  oder Knopf; ohne offenen Stammbaum wartet das Paket
+- ✅ Tests: 27 Kern-Tests (`exchange.test.ts`), 3 Rust-Tests,
+  `npm run smoke:exchange` (Ablauf über die Oberfläche, 54 Prüfungen),
+  `npm run smoke:exchange-web` (Web-Variante)
+
+Offen für später:
+
+- ☐ Paket ohne eigenen Stammbaum als neuen Stammbaum speichern (für
+  Verwandte, die mit Stemmly erst anfangen)
+- ☐ In der echten Desktop-App prüfen: Dateizuordnung `.stemmly`, „Im
+  Dateimanager zeigen“, Mailprogramm (Windows, macOS, Linux)
+- ☐ Nicht übertragen werden bisher: Paten/Zeugen (`ASSO`), Notizen und
+  Fotos an Ereignissen, die es auf beiden Seiten schon gibt, Löschungen
+  (bewusst: Fehlendes ist kein Löschvorschlag)
+- ☐ Fotos werden über den Dateinamen als „schon vorhanden“ erkannt, nicht
+  über den Inhalt
+- ☐ Mit zwei echten Familien ausprobieren (Verständlichkeit der Vorschau,
+  Zuordnungsfragen bei häufigen Namen)
 
 ## Phase 4 — Geschichten und Umzugshilfe
 

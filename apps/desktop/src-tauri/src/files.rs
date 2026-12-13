@@ -15,7 +15,14 @@ pub fn stamp_of(bytes: &[u8]) -> String {
 }
 
 pub fn has_ged_extension(p: &Path) -> bool {
-    p.extension().is_some_and(|e| e.eq_ignore_ascii_case("ged"))
+    has_extension(p, "ged")
+}
+
+/// Endung der Änderungspakete des Familien-Austauschs.
+pub const PACKAGE_EXTENSION: &str = "stemmly";
+
+pub fn has_extension(p: &Path, ext: &str) -> bool {
+    p.extension().is_some_and(|e| e.eq_ignore_ascii_case(ext))
 }
 
 /// Pfad der Sicherungskopie: `stammbaum.ged` → `stammbaum.ged.bak`.

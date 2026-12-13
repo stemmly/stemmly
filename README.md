@@ -30,8 +30,10 @@ Forschen — ohne Konto und ohne Cloud. Deine Daten bleiben auf deinem Rechner.
   Filter, Aufgaben und Markierungen
 - **Ausgeben:** PDF und Poster, Ahnenliste nach Kekulé, Nachkommenliste,
   Familienblatt, Website-Export
-- **Weitergeben:** Export mit anonymisierten Lebenden; Austausch von
-  Änderungen in der Familie ist in Arbeit
+- **Weitergeben:** Funde als Datei an Verwandte schicken — sie sehen jede
+  Angabe einzeln und entscheiden, was sie übernehmen
+  ([so funktioniert der Austausch](docs/austausch.md)); Export mit
+  anonymisierten Lebenden
 - **Verlustfrei:** Stemmly ändert nur, was du änderst. Unbekannte Angaben
   anderer Programme bleiben erhalten; Sicherungen vor jedem Überschreiben
 

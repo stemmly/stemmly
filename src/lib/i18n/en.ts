@@ -6,6 +6,9 @@ import { viewing } from "./en/viewing";
 import { research } from "./en/research";
 import { dialogs } from "./en/dialogs";
 import { shell } from "./en/shell";
+import { exchangeCommon } from "./en/exchange-common";
+import { exchangeSend } from "./en/exchange-send";
+import { exchangeReceive } from "./en/exchange-receive";
 
 export const en: Messages = {
   language: {
@@ -62,6 +65,7 @@ export const en: Messages = {
     sources: "Sources",
     research: "Check",
     stats: "Statistics",
+    family: "Family",
   },
   app: {
     backDesktopTitle: "Close file",
@@ -141,6 +145,7 @@ export const en: Messages = {
     targetMissing: "Target path is missing",
     settingsOnlyGed: "Settings exist only for .ged files.",
     settingsTooLarge: "The settings are too large.",
+    packageTooLarge: "The package is too large.",
     sampleMissing: "The sample family was not found in the installation.",
     sampleCopyFailed: "Could not set up the sample family",
   },
@@ -149,4 +154,7 @@ export const en: Messages = {
   ...research,
   ...dialogs,
   ...shell,
+  ...exchangeCommon,
+  ...exchangeSend,
+  ...exchangeReceive,
 };

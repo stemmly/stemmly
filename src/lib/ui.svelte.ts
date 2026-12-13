@@ -3,7 +3,7 @@
  * Befehlspalette angezeigt wird. Seitenleiste, Kopfzeile und Palette lösen
  * darüber dieselben Aktionen aus.
  */
-export type ShellDialog = "reports" | "export" | "versions" | "settings" | "about" | "newTree";
+export type ShellDialog = "reports" | "export" | "versions" | "settings" | "about" | "newTree" | "exchangeSend";
 
 class UiState {
   dialog = $state<ShellDialog | null>(null);

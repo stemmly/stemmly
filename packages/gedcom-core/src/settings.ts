@@ -42,6 +42,35 @@ export interface TagSettings {
   assigned: Record<string, string[]>;
 }
 
+/** Jemand, mit dem schon Pakete ausgetauscht wurden. */
+export interface ExchangeContact {
+  name: string;
+  /** Kennung seines Stammbaums (aus einem empfangenen Paket). */
+  id?: string;
+  /** Zeitpunkt des letzten gesendeten bzw. empfangenen Pakets (ISO 8601). */
+  lastSent?: string;
+  lastReceived?: string;
+}
+
+/** Austausch in der Familie (Phase 3): eigener Absender, Kontakte, getroffene Entscheidungen. */
+export interface ExchangeSettings {
+  /** Kennung dieses Stammbaums; leer, solange noch kein Paket erstellt wurde. */
+  treeId: string;
+  /** Name, unter dem Pakete verschickt werden. */
+  senderName: string;
+  contacts: ExchangeContact[];
+  /** Entscheidungen „nicht dieselbe Person“ (`notSameKey`). */
+  notSame: string[];
+  /** Kennungen bereits übernommener Pakete. */
+  received: string[];
+  /** Übernommene Angaben mit der Quelle „Mitteilung von …“ versehen. */
+  provenance: boolean;
+}
+
+export function defaultExchangeSettings(): ExchangeSettings {
+  return { treeId: "", senderName: "", contacts: [], notSame: [], received: [], provenance: true };
+}
+
 export interface TreeSettings {
   schema: number;
   /** Als „geprüft“ markierte Plausibilitätsbefunde (Schlüssel aus `issueKey`). */
@@ -58,6 +87,8 @@ export interface TreeSettings {
   filters: PersonFilter[];
   /** Markierungen für Personen (Plan 4.5). */
   tags: TagSettings;
+  /** Austausch in der Familie. */
+  exchange: ExchangeSettings;
   /** Weitere, hier (noch) nicht bekannte Schlüssel. */
   [key: string]: unknown;
 }
@@ -72,6 +103,7 @@ export function defaultTreeSettings(): TreeSettings {
     changeDates: true,
     filters: [],
     tags: { defs: [], assigned: {} },
+    exchange: defaultExchangeSettings(),
   };
 }
 
@@ -129,6 +161,54 @@ function normalizeTags(v: unknown): TagSettings {
   return { defs, assigned };
 }
 
+function normalizeExchange(v: unknown): ExchangeSettings {
+  const e = isRecord(v) ? v : {};
+  const str = (x: unknown, max: number) => (typeof x === "string" ? x.slice(0, max) : "");
+  const iso = (x: unknown) => (typeof x === "string" && !Number.isNaN(Date.parse(x)) ? x : undefined);
+  const contacts: ExchangeContact[] = [];
+  for (const c of Array.isArray(e.contacts) ? e.contacts : []) {
+    if (!isRecord(c) || !str(c.name, 120).trim()) continue;
+    const contact: ExchangeContact = { name: str(c.name, 120).trim() };
+    if (str(c.id, 80)) contact.id = str(c.id, 80);
+    if (iso(c.lastSent)) contact.lastSent = iso(c.lastSent);
+    if (iso(c.lastReceived)) contact.lastReceived = iso(c.lastReceived);
+    contacts.push(contact);
+  }
+  return {
+    treeId: str(e.treeId, 80),
+    senderName: str(e.senderName, 120),
+    contacts: contacts.slice(0, 500),
+    notSame: stringArray(e.notSame),
+    received: stringArray(e.received).slice(-2000),
+    provenance: e.provenance !== false,
+  };
+}
+
+/**
+ * Vermerkt einen Austausch bei einem Kontakt (legt ihn bei Bedarf an). Kontakte
+ * werden über die Kennung ihres Stammbaums wiedererkannt, sonst über den Namen.
+ */
+export function noteExchange(
+  settings: ExchangeSettings,
+  who: { name: string; id?: string },
+  what: "sent" | "received",
+  when: Date,
+): ExchangeSettings {
+  const name = who.name.trim();
+  if (!name) return settings;
+  const contacts = settings.contacts.map((c) => ({ ...c }));
+  let contact = (who.id ? contacts.find((c) => c.id === who.id) : undefined) ?? contacts.find((c) => c.name.toLowerCase() === name.toLowerCase());
+  if (!contact) {
+    contact = { name };
+    contacts.push(contact);
+  }
+  contact.name = name;
+  if (who.id) contact.id = who.id;
+  if (what === "sent") contact.lastSent = when.toISOString();
+  else contact.lastReceived = when.toISOString();
+  return { ...settings, contacts };
+}
+
 /** Liest beliebige (auch fehlerhafte oder ältere) Daten als gültige Einstellungen. */
 export function normalizeTreeSettings(raw: unknown): TreeSettings {
   const obj = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
@@ -145,6 +225,7 @@ export function normalizeTreeSettings(raw: unknown): TreeSettings {
     changeDates: obj.changeDates !== false,
     filters: normalizeFilters(obj.filters),
     tags: normalizeTags(obj.tags),
+    exchange: normalizeExchange(obj.exchange),
   };
 }
 

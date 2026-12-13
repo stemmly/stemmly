@@ -44,6 +44,7 @@ export const shell: typeof German = {
     redo: "Redo",
     export: "Export a copy …",
     reports: "Create a report …",
+    exchangeSend: "Send findings to relatives …",
     versions: "Saved versions …",
     settings: "Open settings",
     about: "About Stemmly",

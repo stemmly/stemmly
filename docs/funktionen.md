@@ -16,6 +16,13 @@ Kurzfassung und Einstieg: [README](../README.md).
   mit Pfeiltasten und Eingabetaste bedienen
 - **Darstellung**: hell, dunkel oder wie das System; Schriftgröße in vier
   Stufen; Sprache Deutsch/Englisch (alles unter „Einstellungen“)
+- **Austausch in der Familie** (Bereich „Familie“): Funde als Paket
+  (`.stemmly`) an Verwandte senden — Umfang wählbar, lebende Personen als
+  Platzhalter, mit Fotos und Nachricht. Wer das Paket öffnet, sieht neue
+  Personen, Ergänzungen und Abweichungen einzeln und entscheidet je Angabe;
+  übernommen wird in einem rückgängig machbaren Schritt, auf Wunsch mit
+  Quelle „Mitteilung von …“. Einzelheiten, Paketformat und
+  Sicherheitsprüfungen: [austausch.md](austausch.md)
 - **Stammbaum**: interaktive „Sanduhr"-Ansicht (Vorfahren ↑, Nachkommen ↓) mit
   Pan/Zoom, einstellbarer Tiefe und Klick-Navigation
 - **Personenliste**: durchsuch- und sortierbare Tabelle aller Personen

@@ -48,6 +48,13 @@
         "description": "GEDCOM-Stammbaumdatei",
         "mimeType": "application/x-gedcom",
         "role": "Editor"
+      },
+      {
+        "ext": ["stemmly"],
+        "name": "Stemmly-Änderungspaket",
+        "description": "Änderungspaket für den Austausch in der Familie",
+        "mimeType": "application/x-stemmly",
+        "role": "Viewer"
       }
     ]
   }

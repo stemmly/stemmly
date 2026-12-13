@@ -12,6 +12,9 @@ import { viewing } from "./de/viewing";
 import { research } from "./de/research";
 import { dialogs } from "./de/dialogs";
 import { shell } from "./de/shell";
+import { exchangeCommon } from "./de/exchange-common";
+import { exchangeSend } from "./de/exchange-send";
+import { exchangeReceive } from "./de/exchange-receive";
 
 export const de = {
   language: {
@@ -68,6 +71,7 @@ export const de = {
     sources: "Quellen",
     research: "Prüfen",
     stats: "Statistik",
+    family: "Familie",
   },
   app: {
     backDesktopTitle: "Datei schließen",
@@ -148,6 +152,7 @@ export const de = {
     targetMissing: "Zielpfad fehlt",
     settingsOnlyGed: "Einstellungen gibt es nur zu .ged-Dateien.",
     settingsTooLarge: "Einstellungen sind zu groß.",
+    packageTooLarge: "Das Paket ist zu groß.",
     sampleMissing: "Die Beispiel-Familie wurde in der Installation nicht gefunden.",
     sampleCopyFailed: "Die Beispiel-Familie konnte nicht angelegt werden",
   },
@@ -156,6 +161,9 @@ export const de = {
   ...research,
   ...dialogs,
   ...shell,
+  ...exchangeCommon,
+  ...exchangeSend,
+  ...exchangeReceive,
 };
 
 export type Messages = typeof de;

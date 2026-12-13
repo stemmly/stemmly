@@ -271,6 +271,9 @@ export const dialogs = {
     saveAsUtf8: "Als UTF-8-Datei speichern unter",
     saveAs: "Speichern unter",
     saveNewTree: "Neuen Stammbaum speichern unter",
+    openPackage: "Paket öffnen",
+    savePackage: "Paket speichern unter",
+    filterPackage: "Stemmly-Paket",
   },
 
   /** Fehlertexte der Baum-Einstellungen (`settings.svelte.ts`). */

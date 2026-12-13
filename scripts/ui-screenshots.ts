@@ -158,6 +158,7 @@ for (const [name, action] of [
   ["dialog-export", "export"],
   ["dialog-einstellungen", "settings"],
   ["dialog-ueber", "about"],
+  ["dialog-funde-senden", "exchange-send"],
 ] as const) {
   await openFile();
   await step(name, async () => {

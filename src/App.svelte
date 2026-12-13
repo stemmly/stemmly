@@ -36,6 +36,9 @@
   import RelationView from "./lib/components/RelationView.svelte";
   import ExportDialog from "./lib/components/ExportDialog.svelte";
   import GeoView from "./lib/components/GeoView.svelte";
+  import ExchangeView from "./lib/components/ExchangeView.svelte";
+  import ExchangeSendDialog from "./lib/components/ExchangeSendDialog.svelte";
+  import { exchange } from "./lib/exchange.svelte";
   import { ask, message, IS_DESKTOP } from "./lib/platform";
   import { desktop } from "./lib/platform/desktop";
   import { openLocalPath } from "./lib/local-file";
@@ -55,7 +58,8 @@
   function initDesktop(): () => void {
     const unlisten: Promise<() => void>[] = [];
     const open = async (path: string) => {
-      const error = await openLocalPath(path);
+      // Änderungspaket des Familien-Austauschs: mit dem offenen Stammbaum vergleichen
+      const error = /\.stemmly$/i.test(path) ? await exchange.openPath(path) : ((await openLocalPath(path)) ?? (await exchange.openPending()));
       if (error) await message(error);
     };
     desktop.startupFile().then((p) => {
@@ -68,7 +72,7 @@
         else if (e.type === "enter") dragging = true;
         else if (e.type === "drop") {
           dragging = false;
-          const ged = e.paths.find((p) => /\.(ged|gramps)$/i.test(p));
+          const ged = e.paths.find((p) => /\.(ged|gramps|stemmly)$/i.test(p));
           if (ged) open(ged);
           else if (e.paths.length > 0) message(i18n.t.app.dropOnlyGedcom);
         }
@@ -263,6 +267,8 @@
               <SourcesView />
             {:else if app.view === "stats"}
               <StatsView />
+            {:else if app.view === "family"}
+              <ExchangeView />
             {:else}
               <ResearchView />
             {/if}
@@ -291,6 +297,8 @@
     <AboutDialog onclose={() => ui.close()} />
   {:else if ui.dialog === "newTree"}
     <NewTreeWizard onclose={() => ui.close()} />
+  {:else if ui.dialog === "exchangeSend" && app.model}
+    <ExchangeSendDialog onclose={() => ui.close()} />
   {/if}
 
   {#if ui.palette}

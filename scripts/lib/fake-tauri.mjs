@@ -24,6 +24,7 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
     calls,
     dialogQueue: [], // Antworten für plugin:dialog|open/save
     opened: [], // im Browser des Systems geöffnete Adressen
+    revealed: [], // im Dateimanager gezeigte Dateien
     externalChange(p) {
       write(p, fs.get(p) + "");
     },
@@ -113,6 +114,25 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
           return null;
         case "write_text_file":
           fs.set(args.path, args.text);
+          return null;
+        case "read_package": {
+          if (!/\.stemmly$/i.test(args.path)) return err("invalid", "Dateityp wird nicht unterstützt.", "unsupportedFileType", args.path.split(".").pop());
+          if (!fs.has(args.path)) return err("io", "Datei konnte nicht gelesen werden: Datei nicht gefunden", "readFailed", "notFound");
+          const bytes = fs.get(args.path);
+          return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+        }
+        case "import_media_bytes": {
+          // wie der Rust-Teil: nur der Dateiname zählt, bereinigt und eindeutig im Ordner medien/
+          const gedDir = decodeURIComponent(options.headers["x-ged-path"]).replace(/[^/]*$/, "");
+          const base = decodeURIComponent(options.headers["x-name"]).split(/[\\/]/).pop().replace(/[^A-Za-z0-9_.-]/g, "_").replace(/^\.+/, "");
+          if (!/\.(jpe?g|png|gif|webp|bmp|tiff?)$/i.test(base)) return err("invalid", "Dateityp wird nicht unterstützt.", "unsupportedFileType", base.split(".").pop());
+          let name = base;
+          for (let i = 1; fs.has(`${gedDir}medien/${name}`); i++) name = base.replace(/(\.[^.]*)$/, `-${i}$1`);
+          fs.set(`${gedDir}medien/${name}`, new Uint8Array(args));
+          return `medien/${name}`;
+        }
+        case "plugin:opener|reveal_item_in_dir":
+          window.__fake.revealed.push(args.paths ?? args.path);
           return null;
         case "install_sample":
           // die Beispiel-Familie ist die Datei des Fake-Dateisystems

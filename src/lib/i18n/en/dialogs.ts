@@ -257,6 +257,9 @@ export const dialogs: typeof De = {
     saveAsUtf8: "Save as UTF-8 file",
     saveAs: "Save as",
     saveNewTree: "Save new family tree as",
+    openPackage: "Open package",
+    savePackage: "Save package as",
+    filterPackage: "Stemmly package",
   },
 
   settingsState: {

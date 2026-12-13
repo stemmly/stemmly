@@ -319,6 +319,67 @@ for (const stepName of ["Eltern", "Großeltern", "Speichern"]) {
   await scan(page, `Assistent: ${stepName}`);
 }
 
+// Austausch in der Familie: Übersicht, „Funde senden“, Durchsicht eines Pakets
+{
+  const sender = new core.GedcomModel(core.parseGedcom(gedText));
+  core.ensureUids(sender);
+  const jonas = sender.individual("@I500001@")!;
+  // Abweichung (anderes Geburtsdatum), Ergänzung (Ereignis) und eine neue Person (Kind)
+  core.child(core.child(jonas, "BIRT")!, "DATE")!.value = "3 APR 1984";
+  core.setEventFields(core.addEvent(jonas, "EMIG"), { date: "2010", place: "Lancaster, Pennsylvania, USA" });
+  const baby = core.createIndividual(sender, { given: "Lina", surname: "Wegener", sex: "F" });
+  core.setEventFields(core.addEvent(baby, "BIRT"), { date: "1 MAY 2020" });
+  core.linkChild(sender.family(core.childValue(jonas, "FAMS"))!, baby);
+  const model = new core.GedcomModel(sender.file);
+  const draft = core.draftExchange(model, { persons: core.withCloseRelatives(model, ["@I500001@"]), living: "keep", includeNotes: true, includeSources: true, includeMedia: false });
+  const { pkg } = await core.buildExchange(draft, { sender: { name: "Anna Wegener", id: "T1" }, app: "Stemmly", living: "keep", message: "Hello" }, async () => null);
+  const bytes = [...core.packExchange(pkg)];
+
+  await open();
+  await view("family");
+  await scan(page, "Familie: Übersicht");
+  await action(page, "exchange-send").click();
+  await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+  await scan(page, "Familie: Funde senden");
+  for (const scope of ["all", "branch"]) {
+    await page.locator(`[data-scope='${scope}']`).check();
+    await scan(page, `Familie: Funde senden (${scope})`);
+  }
+  await page.locator("[data-field='sender']").fill("Anna Wegener");
+  await page.evaluate(() => void window.__fake.dialogQueue.push("/fake/ordner/english.stemmly"));
+  await action(page, "exchange-save").click();
+  await page.locator("[data-done]").waitFor({ timeout: 20000 });
+  await scan(page, "Familie: Paket gespeichert");
+  await page.keyboard.press("Escape");
+
+  await page.evaluate((data) => void window.__fake.fs.set("/fake/ordner/fund.stemmly", Uint8Array.from(data)), bytes);
+  await page.evaluate(() => void window.__fake.dialogQueue.push("/fake/ordner/fund.stemmly"));
+  await action(page, "exchange-open").click();
+  await page.locator("[data-review] [data-item]").first().waitFor({ timeout: 20000 });
+  await scan(page, "Familie: Durchsicht eines Pakets");
+  check("Durchsicht zeigt Abweichung, Ergänzung und neue Person", (await page.locator("[data-decision='accept']").count()) >= 1 && (await page.locator("[data-group]").count()) >= 2);
+  await action(page, "exchange-apply").click();
+  await page.locator("[data-review]").waitFor({ state: "detached", timeout: 15000 });
+  await scan(page, "Familie: nach dem Übernehmen");
+
+  // Zuordnungsfrage: ein Paket, dessen Person nur dem Namen nach passt
+  const other = new core.GedcomModel(core.parseGedcom(core.createStarterTree({ self: { given: "Karl", surname: "Wegener", birthDate: "1925" } })));
+  core.ensureUids(other);
+  const question = await core.buildExchange(
+    core.draftExchange(other, { persons: null, living: "keep", includeNotes: true, includeSources: true, includeMedia: false }),
+    { sender: { name: "", id: "T2" }, app: "Stemmly", living: "keep" },
+    async () => null,
+  );
+  await page.evaluate((data) => void window.__fake.fs.set("/fake/ordner/frage.stemmly", Uint8Array.from(data)), [...core.packExchange(question.pkg)]);
+  await view("family");
+  await page.evaluate(() => void window.__fake.dialogQueue.push("/fake/ordner/frage.stemmly"));
+  await action(page, "exchange-open").click();
+  await page.locator("[data-question]").first().waitFor({ timeout: 20000 });
+  await scan(page, "Familie: Zuordnungsfrage");
+  await page.locator("[data-answer='no']").first().click();
+  await scan(page, "Familie: Vorschau nach der Antwort");
+}
+
 check("Texte geprüft", scanned > 3000, `${scanned} Texte gegen ${german.size} deutsche Texte und ${deWords.size} deutsche Wörter`);
 // Gegenprobe: die Prüfung erkennt deutsche Texte, auch neben Daten der Datei
 for (const t of ["3 Personen", "Eltern", "Tochter von Karl Wegener", "Geburt 2 April 1984 · Gießen, Hessen, Deutschland", "Nur lesen"]) {

@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Seitenleiste: Hauptbereiche (Stammbaum, Personen, Karte) und darunter die
+   * Seitenleiste: Hauptbereiche (Stammbaum, Personen, Karte, Familie) und darunter die
    * Werkzeuge. Lässt sich auf Symbole verkleinern; in schmalen Fenstern
    * geschieht das von selbst.
    */
@@ -8,6 +8,7 @@
   import Network from "@lucide/svelte/icons/network";
   import Users from "@lucide/svelte/icons/users";
   import MapIcon from "@lucide/svelte/icons/map";
+  import HeartHandshake from "@lucide/svelte/icons/heart-handshake";
   import ClipboardCheck from "@lucide/svelte/icons/clipboard-check";
   import BookOpen from "@lucide/svelte/icons/book-open";
   import Waypoints from "@lucide/svelte/icons/waypoints";
@@ -30,6 +31,7 @@
     { id: "tree", icon: Network },
     { id: "list", icon: Users },
     { id: "map", icon: MapIcon },
+    { id: "family", icon: HeartHandshake },
   ];
   const TOOLS: { id: ViewId; icon: Icon }[] = [
     { id: "research", icon: ClipboardCheck },

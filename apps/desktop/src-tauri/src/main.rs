@@ -28,13 +28,14 @@ pub struct AppState {
     pub startup_file: Mutex<Option<PathBuf>>,
 }
 
-/// Erstes Kommandozeilenargument, das eine .ged-Datei ist (Linux/Windows:
+/// Erstes Kommandozeilenargument, das eine .ged-Datei oder ein Änderungspaket
+/// (.stemmly) ist (Linux/Windows:
 /// so übergeben Dateizuordnung und „Öffnen mit“ die Datei).
 fn startup_file_from_args() -> Option<PathBuf> {
     std::env::args_os()
         .skip(1)
         .map(PathBuf::from)
-        .find(|p| files::has_ged_extension(p) && p.is_file())
+        .find(|p| (files::has_ged_extension(p) || files::has_extension(p, files::PACKAGE_EXTENSION)) && p.is_file())
 }
 
 /// App-Kennung (muss `identifier` in `tauri.conf.json` entsprechen).
@@ -96,6 +97,8 @@ fn main() {
             commands::read_settings,
             commands::write_settings,
             commands::install_sample,
+            commands::read_package,
+            commands::import_media_bytes,
         ])
         .build(tauri::generate_context!())
         .expect("Fehler beim Starten von Stemmly");

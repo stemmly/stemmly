@@ -20,6 +20,7 @@
   import Languages from "@lucide/svelte/icons/languages";
   import House from "@lucide/svelte/icons/house";
   import LocateFixed from "@lucide/svelte/icons/locate-fixed";
+  import Send from "@lucide/svelte/icons/send";
   import { app, type ViewId } from "../state.svelte";
   import { i18n } from "../i18n.svelte";
   import { prefs } from "../prefs.svelte";
@@ -48,7 +49,7 @@
   let input: HTMLInputElement;
   let listEl = $state<HTMLDivElement>();
 
-  const VIEWS: ViewId[] = ["tree", "list", "pedigree", "fan", "map", "research", "sources", "relation", "stats"];
+  const VIEWS: ViewId[] = ["tree", "list", "pedigree", "fan", "map", "family", "research", "sources", "relation", "stats"];
 
   const commands = $derived.by(() => {
     const list: Command[] = [];
@@ -74,6 +75,7 @@
         if (app.canUndo) list.push({ id: "undo", label: t.undo, icon: Undo2, run: () => app.undo(), hint: `${mod}+Z` });
         if (app.canRedo) list.push({ id: "redo", label: t.redo, icon: Redo2, run: () => app.redo(), hint: `${mod}+Y` });
       }
+      list.push({ id: "exchange-send", label: t.exchangeSend, icon: Send, run: () => ui.open("exchangeSend") });
       list.push({ id: "reports", label: t.reports, icon: FileText, run: () => ui.open("reports") });
       list.push({ id: "export", label: t.export, icon: Download, run: () => ui.open("export") });
       if (app.treeId) list.push({ id: "versions", label: t.versions, icon: Clock, run: () => ui.open("versions") });

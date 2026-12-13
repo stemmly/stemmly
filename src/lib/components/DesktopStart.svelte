@@ -13,6 +13,8 @@
   import { recentFiles, removeRecent, type RecentFile } from "../platform/recent";
   import { i18n } from "../i18n.svelte";
   import { ui } from "../ui.svelte";
+  import { exchange } from "../exchange.svelte";
+  import PackageOpen from "@lucide/svelte/icons/package-open";
   import Logo from "./ui/Logo.svelte";
 
   const t = $derived(i18n.t.start);
@@ -25,7 +27,8 @@
     busy = true;
     error = null;
     try {
-      error = await action();
+      // wartet ein Paket des Familien-Austauschs, wird es mit dem geöffneten Stammbaum verglichen
+      error = (await action()) ?? (await exchange.openPending());
     } finally {
       busy = false;
       recent = recentFiles();
@@ -55,6 +58,10 @@
     <h1>{t.title}</h1>
     <p class="lead">{t.lead}</p>
   </div>
+
+  {#if exchange.pendingPath}
+    <p class="pending" role="status"><PackageOpen size={18} /> {i18n.t.exchangeCommon.pendingPackage}</p>
+  {/if}
 
   <div class="actions">
     <button class="card" onclick={() => ui.open("newTree")} disabled={busy} data-action="new-tree">
@@ -242,6 +249,16 @@
     background: var(--danger-soft);
     border-radius: var(--r-md);
     padding: 0.5rem 0.75rem;
+  }
+  .pending {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+    padding: 0.6rem 0.9rem;
+    background: var(--info-soft);
+    border: 1px solid var(--info-border);
+    border-radius: var(--r-md);
   }
   .drop-hint {
     margin: 1.5rem 0 0;

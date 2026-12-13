@@ -157,6 +157,59 @@ pub fn import_media(ged_path: String, source: String) -> CmdResult<String> {
     Ok(format!("medien/{name}"))
 }
 
+/// Höchstgröße eines Änderungspakets (.stemmly); das Frontend prüft den Inhalt.
+const MAX_PACKAGE: u64 = 500 * 1024 * 1024;
+
+/// Liest ein Änderungspaket des Familien-Austauschs (`.stemmly`) als Rohbytes.
+/// Der Ordner des Pakets wird **nicht** zur Medienwurzel.
+#[tauri::command]
+pub fn read_package(path: String) -> CmdResult<tauri::ipc::Response> {
+    let p = Path::new(&path);
+    if !files::has_extension(p, files::PACKAGE_EXTENSION) {
+        let ext = p.extension().map(|e| e.to_string_lossy().to_string()).unwrap_or_default();
+        return Err(CmdError::new("invalid", "unsupportedFileType", format!("Dateityp .{ext} wird nicht unterstützt.")).with_detail(ext));
+    }
+    let size = fs::metadata(p).map_err(|e| CmdError::io("readFailed", "Datei konnte nicht gelesen werden", e))?.len();
+    if size > MAX_PACKAGE {
+        return Err(CmdError::new("invalid", "packageTooLarge", "Das Paket ist zu groß."));
+    }
+    let bytes = fs::read(p).map_err(|e| CmdError::io("readFailed", "Datei konnte nicht gelesen werden", e))?;
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
+/// Speichert ein Bild aus einem Änderungspaket nach `<ged-ordner>/medien/`
+/// (eindeutiger, bereinigter Name) und liefert den relativen GEDCOM-Pfad.
+/// Die Bytes kommen als roher IPC-Body, Stammbaum-Pfad und Name als Header.
+#[tauri::command]
+pub fn import_media_bytes(request: tauri::ipc::Request<'_>) -> CmdResult<String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err(CmdError::new("invalid", "binaryExpected", "Binärdaten erwartet"));
+    };
+    let header = |name: &str| {
+        request
+            .headers()
+            .get(name)
+            .and_then(|v| v.to_str().ok())
+            .map(|p| percent_encoding::percent_decode_str(p).decode_utf8_lossy().to_string())
+            .filter(|p| !p.is_empty())
+            .ok_or_else(|| CmdError::new("invalid", "targetMissing", "Zielpfad fehlt"))
+    };
+    save_media_bytes(&header("x-ged-path")?, &header("x-name")?, bytes)
+}
+
+fn save_media_bytes(ged_path: &str, original: &str, bytes: &[u8]) -> CmdResult<String> {
+    // nur der Dateiname zählt: Pfadanteile aus dem Paket werden verworfen
+    let base = original.rsplit(['/', '\\']).next().unwrap_or_default();
+    let ext = Path::new(base).extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    if !files::IMAGE_EXTENSIONS.contains(&ext.as_str()) {
+        return Err(CmdError::new("invalid", "unsupportedFileType", format!("Dateityp .{ext} wird nicht unterstützt.")).with_detail(ext));
+    }
+    let dir = media_dir(ged_path)?;
+    let name = files::unique_name(&dir, &files::sanitize_file_name(base));
+    files::write_atomic(&dir.join(&name), bytes).map_err(|e| CmdError::io("imageSaveFailed", "Bild konnte nicht gespeichert werden", e))?;
+    Ok(format!("medien/{name}"))
+}
+
 /// Lädt eine entfernte Bild-URL nach `<ged-ordner>/medien/` (wie
 /// `scripts/rescue-media.ts`: vorhandene Datei gleichen Namens wird
 /// wiederverwendet) und liefert den relativen GEDCOM-Pfad.
@@ -352,5 +405,50 @@ mod sample_tests {
         let dir = tempfile::tempdir().unwrap();
         let err = install_sample_dir(&dir.path().join("fehlt"), &dir.path().join("sample")).unwrap_err();
         assert_eq!(err.code, "sampleMissing");
+    }
+}
+
+#[cfg(test)]
+mod exchange_tests {
+    use super::*;
+
+    #[test]
+    fn paketbild_landet_bereinigt_im_medienordner() {
+        let dir = tempfile::tempdir().unwrap();
+        let ged = dir.path().join("baum.ged");
+        fs::write(&ged, "0 HEAD\n0 TRLR\n").unwrap();
+        let ged = ged.to_string_lossy().to_string();
+        let first = save_media_bytes(&ged, "media/0001-Oma 1950.JPG", &[1, 2, 3]).unwrap();
+        assert_eq!(first, "medien/0001-Oma_1950.JPG");
+        // gleicher Name: nichts wird überschrieben
+        let second = save_media_bytes(&ged, "0001-Oma 1950.JPG", &[4]).unwrap();
+        assert_eq!(second, "medien/0001-Oma_1950-1.JPG");
+        assert_eq!(fs::read(dir.path().join(&first)).unwrap(), vec![1, 2, 3]);
+    }
+
+    #[test]
+    fn paketbild_bleibt_im_medienordner_und_ist_ein_bild() {
+        let dir = tempfile::tempdir().unwrap();
+        let ged = dir.path().join("baum.ged");
+        fs::write(&ged, "0 HEAD\n0 TRLR\n").unwrap();
+        let ged = ged.to_string_lossy().to_string();
+        let path = save_media_bytes(&ged, "../../ausbruch.png", &[1]).unwrap();
+        assert_eq!(path, "medien/ausbruch.png");
+        assert!(dir.path().join("medien").join("ausbruch.png").is_file());
+        assert_eq!(save_media_bytes(&ged, "programm.exe", &[1]).unwrap_err().code, "unsupportedFileType");
+        assert_eq!(save_media_bytes(&ged, "skript.svg", &[1]).unwrap_err().code, "unsupportedFileType");
+    }
+
+    #[test]
+    fn nur_pakete_werden_als_paket_gelesen() {
+        let dir = tempfile::tempdir().unwrap();
+        let other = dir.path().join("geheim.txt");
+        fs::write(&other, "x").unwrap();
+        assert_eq!(read_package(other.to_string_lossy().to_string()).err().unwrap().code, "unsupportedFileType");
+        let missing = dir.path().join("fehlt.stemmly");
+        assert_eq!(read_package(missing.to_string_lossy().to_string()).err().unwrap().code, "readFailed");
+        let pkg = dir.path().join("fund.STEMMLY");
+        fs::write(&pkg, "PK").unwrap();
+        assert!(read_package(pkg.to_string_lossy().to_string()).is_ok());
     }
 }

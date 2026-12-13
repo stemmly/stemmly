@@ -30,8 +30,10 @@ account, no cloud. Your data stays on your computer.
   relationships, filters, tasks and tags
 - **Output:** PDF and posters, ancestor list (Ahnentafel numbering),
   descendant list, family group sheet, website export
-- **Share:** export with living people anonymized; exchanging changes within
-  the family is in the works
+- **Share:** send your findings to relatives as a file — they see every
+  piece of information on its own and decide what to add
+  ([how the exchange works, in German](docs/austausch.md)); export with
+  living people anonymized
 - **Lossless:** Stemmly only changes what you change. Unknown data from other
   programs is preserved; backups before every overwrite
 
