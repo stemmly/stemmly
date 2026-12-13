@@ -11,6 +11,8 @@
   import Sidebar from "./lib/components/Sidebar.svelte";
   import Topbar from "./lib/components/Topbar.svelte";
   import CommandPalette from "./lib/components/CommandPalette.svelte";
+  import UpdateNotice from "./lib/components/UpdateNotice.svelte";
+  import { updater } from "./lib/updater.svelte";
   import SettingsDialog from "./lib/components/SettingsDialog.svelte";
   import AboutDialog from "./lib/components/AboutDialog.svelte";
   import NewTreeWizard from "./lib/components/NewTreeWizard.svelte";
@@ -86,6 +88,7 @@
         async () => !app.dirty || (await ask(i18n.t.app.quitUnsaved)),
       ),
     );
+    void updater.init();
     const onFocus = () => void app.checkExternalChange();
     window.addEventListener("focus", onFocus);
     return () => {
@@ -316,6 +319,10 @@
 
   {#if ui.palette}
     <CommandPalette />
+  {/if}
+
+  {#if IS_DESKTOP}
+    <UpdateNotice />
   {/if}
 
   {#if dragging && canDrop}

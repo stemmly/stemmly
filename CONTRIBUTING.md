@@ -40,7 +40,9 @@ Browser-Tests (Playwright), Server und weitere Details:
 
 Kleine, abgeschlossene Änderungen lassen sich am besten prüfen. Bei größeren
 Vorhaben bitte vorher ein Issue öffnen. Die Checkliste in der PR-Vorlage
-hilft.
+hilft. Ändert sich für Anwender etwas Sichtbares, gehört ein Satz dazu in
+`CHANGELOG.md` und `CHANGELOG.en.md` (Abschnitt „Unveröffentlicht“ bzw.
+„Unreleased“).
 
 ## English
 
@@ -77,4 +79,6 @@ Browser tests (Playwright), server and more (German):
 ### Pull requests
 
 Small, self-contained changes are easiest to review. For larger changes,
-please open an issue first. The checklist in the PR template helps.
+please open an issue first. The checklist in the PR template helps. If
+something visible changes for users, add a sentence to `CHANGELOG.md` and
+`CHANGELOG.en.md` (section “Unveröffentlicht” / “Unreleased”).

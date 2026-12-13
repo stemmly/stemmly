@@ -11,6 +11,24 @@ export interface LocalFile {
   convertedFrom?: string;
 }
 
+/**
+ * Wie diese Installation an neue Versionen kommt: gar nicht über die App
+ * (Paketmanager, Entwickler-Build), nur als Hinweis (Installation von Hand)
+ * oder vollständig (die App ersetzt sich selbst).
+ */
+export type UpdateMode = "none" | "manual" | "self";
+
+/** Gefundene neuere Version. */
+export interface PendingUpdate {
+  version: string;
+  /** Lädt das Paket und prüft seine Signatur; `fraction` 0–1, null = Größe unbekannt. */
+  download(onProgress: (fraction: number | null) => void): Promise<void>;
+  /** Spielt das geladene Paket ein. Unter Windows endet die App dabei sofort. */
+  install(): Promise<void>;
+  /** Gibt die Daten im Rust-Teil frei. */
+  close(): Promise<void>;
+}
+
 /** Fehlerobjekt der Rust-Befehle (`CmdError`). */
 export interface CmdError {
   kind: "io" | "conflict" | "encoding" | "invalid" | "http";

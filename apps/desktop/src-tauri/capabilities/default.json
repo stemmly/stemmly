@@ -15,6 +15,10 @@
         { "url": "https://support.ancestry.com/*" },
         { "url": "https://help-redir.ancestry.com/*" }, { "url": "mailto:*" }]
     },
-    "opener:allow-reveal-item-in-dir"
+    "opener:allow-reveal-item-in-dir",
+    "updater:allow-check",
+    "updater:allow-download",
+    "updater:allow-install",
+    "process:allow-restart"
   ]
 }

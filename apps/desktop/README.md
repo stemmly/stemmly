@@ -18,6 +18,7 @@ src/lib/components/DesktopStart.svelte
 
 apps/desktop/src-tauri/    (Rust)
 ├─ src/main.rs             App-Aufbau, Startdatei (argv / macOS „Opened")
+├─ src/update.rs           Wie diese Installation aktualisiert wird (selbst / von Hand / gar nicht)
 ├─ src/commands.rs         open_gedcom, save_gedcom, file_stamp, import_media,
 │                          download_media, write_text_file, write_binary_file
 │                          (PDF, roher IPC-Body), startup_file,
@@ -25,7 +26,9 @@ apps/desktop/src-tauri/    (Rust)
 ├─ src/media.rs            Protokoll gedmedia: (nur Ordner der offenen Datei)
 ├─ src/files.rs            atomares Schreiben, .bak, Pfadprüfung (+ Unit-Tests)
 ├─ capabilities/           Rechte des Fensters (Dialoge, Titel, Schließen)
-└─ tauri.conf.json         Fenster, CSP, Pakete, Dateizuordnung .ged
+├─ tauri.conf.json         Fenster, CSP, Pakete, Dateizuordnung, Updater (öffentlicher Schlüssel)
+├─ tauri.release.conf.json Zusatz für Releases: signierte Update-Pakete
+└─ tauri.macos-adhoc.conf.json  Zusatz für macOS-Builds ohne Apple-Zertifikat
 ```
 
 Parsen, Bearbeiten, Undo/Redo und Validierung laufen wie in der Web-App im
@@ -73,9 +76,11 @@ cd apps/desktop/src-tauri && cargo test   # Rust-Unit-Tests
 ```
 
 Ergebnis unter `apps/desktop/src-tauri/target/release/bundle/`:
-Linux `.deb`/`.rpm`/`.AppImage`, macOS `.app`/`.dmg`, Windows `.msi`/`.exe`.
+Linux `.deb`/`.rpm`/`.AppImage`, macOS `.app`/`.dmg`, Windows `-setup.exe`.
 Cross-Compiling ist nicht vorgesehen — alle drei Plattformen baut der Workflow
-`.github/workflows/desktop.yml` (manuell oder per Tag `desktop-v*`).
+`.github/workflows/release.yml` (von Hand als Probe-Build oder per Tag
+`v1.2.3` als Release-Entwurf). Versionen, Signaturen und Updates:
+[`docs/release.md`](../../docs/release.md).
 
 Frontend ohne Rust testen (Tauri-IPC nachgebildet):
 
@@ -85,6 +90,7 @@ npm run smoke:desktop-ui           # Öffnen, Speichern, Konflikt, Medien …
 npm run smoke:features             # Prüfen, Verwandtschaft, PDF, Export, Karte
 npm run smoke:dates                # Datumseingabe im Editor
 npm run smoke:integrity            # Importbericht, Integrität, Reparaturen, Begleitdatei
+npm run smoke:update               # Update-Hinweis, Laden, Neustart erst nach dem Speichern
 # optional CHROMIUM_PATH=… (eigener Chromium) und SHOTS=<ordner> (Screenshots)
 ```
 
@@ -92,13 +98,19 @@ npm run smoke:integrity            # Importbericht, Integrität, Reparaturen, Be
 
 - **Signierung:** Unsignierte Builds lösen unter macOS (Gatekeeper) und
   Windows (SmartScreen) Warnungen aus. Für macOS braucht es einen
-  Apple-Developer-Account (Secrets im Workflow vorbereitet).
+  Apple-Developer-Account (Secrets im Workflow vorbereitet), für Windows ist
+  die SignPath Foundation vorgesehen — siehe `docs/release.md`.
+- **Updates:** `tauri-plugin-updater` fragt die Update-Liste der
+  GitHub-Releases ab; eingespielt wird nur, was zum öffentlichen Schlüssel in
+  `tauri.conf.json` passt. Lokale Builds (`npm run desktop:build`) brauchen
+  den privaten Schlüssel nicht und erzeugen keine Update-Pakete.
 - **Linux/NVIDIA/Wayland:** Bei leerem oder flackerndem Fenster
   `WEBKIT_DISABLE_DMABUF_RENDERER=1` setzen.
 - **Kodierung:** ANSEL, ANSI (Windows-1252), IBM-PC und UTF-16 werden beim
   Öffnen nach UTF-8 umgewandelt und als neue Datei gespeichert; das Original
   bleibt erhalten.
-- **Bundle-ID** `app.stemmly.desktop` (passend zur Domain stemmly.app) nach
-  dem ersten Release nicht mehr ändern — Updates und App-Daten hängen daran.
-  Daten der früheren Kennung `local.stammbaum.desktop` übernimmt die App beim
-  ersten Start (Kopie, der alte Ordner bleibt).
+- **Bundle-ID** `app.stemmly.Stemmly` (passend zur Domain stemmly.app; nicht
+  `….desktop`, weil Flathub solche Kennungen ablehnt) nach dem ersten Release
+  nicht mehr ändern — Updates und App-Daten hängen daran. Daten der früheren
+  Kennungen `app.stemmly.desktop` und `local.stammbaum.desktop` übernimmt die
+  App beim ersten Start (Kopie, der alte Ordner bleibt).

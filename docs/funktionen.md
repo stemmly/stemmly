@@ -16,6 +16,13 @@ Kurzfassung und Einstieg: [README](../README.md).
   mit Pfeiltasten und Eingabetaste bedienen
 - **Darstellung**: hell, dunkel oder wie das System; Schriftgröße in vier
   Stufen; Sprache Deutsch/Englisch (alles unter „Einstellungen“)
+- **Updates** (Desktop-App): Stemmly meldet neue Versionen mit einer Karte
+  unten rechts. Windows-Installer, macOS-App und AppImage laden das Update
+  auf Knopfdruck und starten neu — erst nachdem ungespeicherte Änderungen
+  gespeichert sind; `.deb`/`.rpm` verweisen auf die Download-Seite. Jedes
+  Update ist signiert und wird vor dem Einspielen geprüft. Die Suche beim
+  Start lässt sich in den Einstellungen abschalten, „Über Stemmly“ sucht
+  von Hand. Ablauf eines Releases: [`release.md`](release.md).
 - **Geschichten** (Bereich „Geschichten“ und im Personen-Panel): Erinnerungen
   und Erzählungen zu einer Person oder Familie, mit einfacher Formatierung
   (fett, kursiv, Zwischenüberschriften, Aufzählungen, Zitate) und Fotos.

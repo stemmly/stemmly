@@ -1,8 +1,9 @@
 <script lang="ts">
-  /** Einstellungen des Geräts: Darstellung, Schriftgröße, Sprache, Namensanzeige. */
+  /** Einstellungen des Geräts: Darstellung, Schriftgröße, Sprache, Namensanzeige, Updates. */
   import { LOCALES, type Locale } from "@stemmly/gedcom-core";
   import { i18n } from "../i18n.svelte";
   import { FONT_SIZES, prefs, THEMES } from "../prefs.svelte";
+  import { updater } from "../updater.svelte";
   import Dialog from "./ui/Dialog.svelte";
 
   let { onclose }: { onclose: () => void } = $props();
@@ -71,6 +72,23 @@
       {t.sortIgnorePrefix}
     </label>
   </section>
+
+  {#if updater.supported}
+    <section>
+      <h3>{i18n.t.update.settingsTitle}</h3>
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={prefs.value.updateCheck}
+          data-setting="update-check"
+          aria-describedby="set-update-hint"
+          onchange={(e) => prefs.set("updateCheck", e.currentTarget.checked)}
+        />
+        {i18n.t.update.autoCheck}
+      </label>
+      <p class="hint" id="set-update-hint">{i18n.t.update.autoCheckHint}</p>
+    </section>
+  {/if}
 
   <p class="hint">{t.deviceHint}</p>
 </Dialog>

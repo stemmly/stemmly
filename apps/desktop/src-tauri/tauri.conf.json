@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Stemmly",
   "version": "0.1.0",
-  "identifier": "app.stemmly.desktop",
+  "identifier": "app.stemmly.Stemmly",
   "build": {
     "beforeDevCommand": "npm --prefix ../.. run dev:desktop-ui",
     "beforeBuildCommand": "npm --prefix ../.. run build:desktop-ui",
@@ -26,10 +26,22 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": [
+      "deb",
+      "rpm",
+      "appimage",
+      "nsis",
+      "app",
+      "dmg"
+    ],
+    "publisher": "Stemmly",
+    "copyright": "© 2026 Nico Hilgert",
+    "license": "Apache-2.0",
+    "licenseFile": "../../../LICENSE",
+    "homepage": "https://stemmly.app",
     "category": "Utility",
-    "shortDescription": "Familienstammbaum ansehen, bearbeiten und teilen",
-    "longDescription": "Stemmly – Stammbaum-Programm für GEDCOM-Dateien: Stammbaum, Ahnentafel, Fächerdiagramm, Karte, Quellen und Berichte, mit verlustfreiem Speichern. Die Daten bleiben auf dem eigenen Rechner.",
+    "shortDescription": "Family tree for GEDCOM files: view, edit and share",
+    "longDescription": "Stemmly is a family tree program for GEDCOM files: tree, pedigree and fan charts, map, sources, stories and reports, with lossless saving. Your data stays on your own computer. Available in English and German.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -43,19 +55,58 @@
     },
     "fileAssociations": [
       {
-        "ext": ["ged"],
-        "name": "GEDCOM-Datei",
-        "description": "GEDCOM-Stammbaumdatei",
+        "ext": [
+          "ged"
+        ],
+        "name": "GEDCOM file",
+        "description": "GEDCOM family tree file",
         "mimeType": "application/x-gedcom",
         "role": "Editor"
       },
       {
-        "ext": ["stemmly"],
-        "name": "Stemmly-Änderungspaket",
-        "description": "Änderungspaket für den Austausch in der Familie",
+        "ext": [
+          "stemmly"
+        ],
+        "name": "Stemmly change package",
+        "description": "Stemmly change package for sharing within the family",
         "mimeType": "application/x-stemmly",
         "role": "Viewer"
       }
-    ]
+    ],
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/share/mime/packages/app.stemmly.Stemmly.xml": "../../../packaging/linux/stemmly-mime.xml"
+        }
+      },
+      "rpm": {
+        "files": {
+          "/usr/share/mime/packages/app.stemmly.Stemmly.xml": "../../../packaging/linux/stemmly-mime.xml"
+        }
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "13.3"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "English",
+          "German"
+        ]
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgzQTRCMDY0MzU5N0UyRkMKUldUODRwYzFaTENrZzdZeHJXMWFyK0tPb0JjTFd0WjhlT3NDZG5DaXQ0THNCMW0zbW5GTUpNWmEK",
+      "endpoints": [
+        "https://github.com/stemmly/stemmly/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

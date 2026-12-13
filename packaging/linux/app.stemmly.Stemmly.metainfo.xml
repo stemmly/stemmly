@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Beschreibung für Linux-Softwarekataloge (AppStream), Voraussetzung für Flathub.
+     Prüfen: appstreamcli validate packaging/linux/app.stemmly.Stemmly.metainfo.xml
+     Vor der Einreichung ergänzen: <screenshots> mit öffentlichen Adressen und
+     <releases> (siehe docs/release.md). -->
+<component type="desktop-application">
+  <id>app.stemmly.Stemmly</id>
+  <name>Stemmly</name>
+  <summary>Your family tree, in a file that belongs to you</summary>
+  <summary xml:lang="de">Dein Familienstammbaum, in einer Datei, die dir gehört</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <developer id="app.stemmly">
+    <name>Nico Hilgert</name>
+  </developer>
+  <description>
+    <p>Stemmly is a family tree program for GEDCOM files. Your tree stays on your own computer: there is no account and no cloud.</p>
+    <p xml:lang="de">Stemmly ist ein Stammbaum-Programm für GEDCOM-Dateien. Dein Stammbaum bleibt auf deinem Rechner: ohne Benutzerkonto und ohne Cloud.</p>
+    <ul>
+      <li>Tree, pedigree and fan charts, a map of the places people lived, and statistics</li>
+      <li xml:lang="de">Stammbaum, Ahnentafel und Fächerdiagramm, Karte der Lebensorte und Statistik</li>
+      <li>Edit people, events, sources and photos; everything can be undone</li>
+      <li xml:lang="de">Personen, Ereignisse, Quellen und Fotos bearbeiten; alles lässt sich rückgängig machen</li>
+      <li>Share findings with relatives as a change package they can review item by item</li>
+      <li xml:lang="de">Funde als Änderungspaket mit Verwandten teilen, die Punkt für Punkt entscheiden</li>
+      <li>Stories about people and families, reports as PDF</li>
+      <li xml:lang="de">Geschichten zu Personen und Familien, Berichte als PDF</li>
+      <li>Moving assistant for trees from MyHeritage, Ancestry, Gramps and other programs</li>
+      <li xml:lang="de">Umzugshilfe für Stammbäume von MyHeritage, Ancestry, Gramps und anderen Programmen</li>
+      <li>Lossless saving: information the program does not know stays in the file</li>
+      <li xml:lang="de">Verlustfreies Speichern: Angaben, die das Programm nicht kennt, bleiben erhalten</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">app.stemmly.Stemmly.desktop</launchable>
+  <url type="homepage">https://stemmly.app</url>
+  <url type="bugtracker">https://github.com/stemmly/stemmly/issues</url>
+  <url type="vcs-browser">https://github.com/stemmly/stemmly</url>
+  <url type="donation">https://stemmly.app/support</url>
+  <categories>
+    <category>Education</category>
+    <category>Utility</category>
+  </categories>
+  <keywords>
+    <keyword>genealogy</keyword>
+    <keyword>family tree</keyword>
+    <keyword>GEDCOM</keyword>
+    <keyword xml:lang="de">Ahnenforschung</keyword>
+    <keyword xml:lang="de">Stammbaum</keyword>
+    <keyword xml:lang="de">Familienforschung</keyword>
+  </keywords>
+  <provides>
+    <mediatype>application/x-gedcom</mediatype>
+    <mediatype>application/x-stemmly</mediatype>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">900</display_length>
+  </requires>
+  <content_rating type="oars-1.1"/>
+</component>

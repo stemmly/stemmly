@@ -18,6 +18,8 @@ export interface Prefs {
   fontSize: FontSize;
   /** Seitenleiste auf Symbole verkleinert. */
   sidebarCollapsed: boolean;
+  /** Desktop-App: beim Start nach einer neuen Version fragen. */
+  updateCheck: boolean;
 }
 
 export type Theme = "system" | "light" | "dark";
@@ -32,6 +34,7 @@ const DEFAULTS: Prefs = {
   theme: "system",
   fontSize: "normal",
   sidebarCollapsed: false,
+  updateCheck: true,
 };
 
 function load(): Prefs {

@@ -78,7 +78,7 @@ export const shell = {
     tagline: "Dein Familienstammbaum – in einer Datei, die dir gehört.",
     version: (version: string) => `Version ${version}`,
     privacy:
-      "Deine Daten bleiben auf deinem Rechner. Es gibt kein Benutzerkonto, und Stemmly überträgt nichts an uns oder an Dritte.",
+      "Deine Daten bleiben auf deinem Rechner. Es gibt kein Benutzerkonto, und Stemmly überträgt deinen Stammbaum weder an uns noch an Dritte.",
     license: "Stemmly ist freie Software unter der Apache-Lizenz 2.0.",
     website: "Webseite",
     sourceCode: "Quellcode",

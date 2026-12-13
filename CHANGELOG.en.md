@@ -1,0 +1,42 @@
+# Changelog
+
+What changes in Stemmly from version to version – described so that you can
+follow it without technical knowledge. Deutsch: [CHANGELOG.md](CHANGELOG.md).
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+the version numbers follow [Semantic Versioning](https://semver.org/): the
+first number goes up for major reworks, the second for new features, the third
+for bug fixes. Your family tree file stays as it is with every update.
+
+## [Unreleased]
+
+### New
+
+- **View your family tree:** tree, pedigree and fan chart, a map of the places
+  people lived, list of people, relationship calculator and statistics.
+- **Edit:** people, events, sources and photos; dates such as “about 1880” can
+  simply be typed in. Everything can be undone.
+- **New family tree in four steps:** start with yourself, add your parents and
+  grandparents, save.
+- **Sample family** with 264 invented people to try things out.
+- **Moving assistant** for family trees from MyHeritage, Ancestry, Gramps and
+  other programs, including saving the photos.
+- **Sharing within the family:** send your findings to relatives as a change
+  package; the recipient decides item by item what to accept. Living people
+  can be protected.
+- **Stories** about people and families, with pictures.
+- **Check:** find and fix data errors, possible duplicates and inconsistent
+  place names.
+- **Reports and export:** ancestor list, descendant list and family sheet as
+  PDF, charts as PDF or SVG, a copy for sharing that protects living people.
+- **German and English**, light and dark appearance, four font sizes.
+- **Updates:** Stemmly tells you about new versions and installs them itself
+  if you want (Windows, macOS, AppImage). You can turn the check off in the
+  settings.
+
+### Good to know
+
+- Your family tree is a GEDCOM file on your own computer. There is no user
+  account, and Stemmly does not send it anywhere.
+- Stemmly saves without loss: information the program does not know stays in
+  the file.

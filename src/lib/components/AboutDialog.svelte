@@ -2,14 +2,32 @@
   /** „Über Stemmly“: Version, Lizenz, Datenschutz und der Weg zum Unterstützen. */
   import Heart from "@lucide/svelte/icons/heart";
   import ExternalLink from "@lucide/svelte/icons/external-link";
+  import RefreshCw from "@lucide/svelte/icons/refresh-cw";
   import { i18n } from "../i18n.svelte";
   import { IS_DESKTOP } from "../platform";
   import { APP_VERSION, LICENSES_URL, openExternal, REPO_URL, SUPPORT_URL, WEBSITE_URL } from "../links";
+  import { updater } from "../updater.svelte";
   import Dialog from "./ui/Dialog.svelte";
   import Logo from "./ui/Logo.svelte";
 
   let { onclose }: { onclose: () => void } = $props();
   const t = $derived(i18n.t.about);
+  const u = $derived(i18n.t.update);
+
+  /** Ergebnis der Suche nach Updates, wie es unter der Version steht. */
+  const updateState = $derived.by(() => {
+    if (updater.status === "checking") return u.checking;
+    if (updater.status === "current") return u.current;
+    if (updater.status === "checkFailed") return u.checkFailed;
+    if (updater.version && updater.status !== "idle") return u.availableShort(updater.version);
+    return "";
+  });
+
+  /** Hinweis-Karte (wieder) zeigen und diesen Dialog schließen. */
+  function showUpdate() {
+    updater.dismissed = false;
+    onclose();
+  }
 
   const links = $derived([
     { label: t.website, url: WEBSITE_URL },
@@ -28,7 +46,27 @@
   </div>
   <p class="tagline">{t.tagline}</p>
 
-  {#if IS_DESKTOP}<p>{t.privacy}</p>{/if}
+  {#if updater.supported}
+    <div class="update">
+      <button
+        class="link"
+        data-action="update-check"
+        disabled={["checking", "downloading", "installing"].includes(updater.status)}
+        onclick={() => void updater.check()}
+      >
+        <RefreshCw size={14} />
+        {u.check}
+      </button>
+      <span role="status" data-update-state={updater.status}>
+        {updateState}
+        {#if updater.version && updater.status !== "idle" && updater.dismissed}
+          <button class="link" data-action="update-show" onclick={showUpdate}>{u.show}</button>
+        {/if}
+      </span>
+    </div>
+  {/if}
+
+  {#if IS_DESKTOP}<p>{t.privacy}{#if updater.supported}{" "}{u.privacy}{/if}</p>{/if}
   <p>{t.license}</p>
 
   <ul class="links">
@@ -82,6 +120,21 @@
   }
   .tagline {
     font-size: var(--fs-lg);
+  }
+  .update {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.9rem;
+    font-size: var(--fs-sm);
+  }
+  .update button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .update [role="status"] {
+    color: var(--muted);
   }
   .links {
     list-style: none;

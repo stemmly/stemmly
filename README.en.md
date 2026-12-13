@@ -51,10 +51,29 @@ account, no cloud. Your data stays on your computer.
 
 ## Installation
 
-Downloads will be available under
-[Releases](https://github.com/stemmly/stemmly/releases) with the first
-version. Until then you can build the app yourself:
-[`apps/desktop/README.md`](apps/desktop/README.md).
+The installers are available under
+[Releases](https://github.com/stemmly/stemmly/releases) (the first version is
+still to come; until then you can build the app yourself:
+[`apps/desktop/README.md`](apps/desktop/README.md)).
+
+| System | File | Note |
+|---|---|---|
+| Windows 10/11 | `Stemmly_…_x64-setup.exe` | Installs without administrator rights. |
+| macOS 13.3 or later | `Stemmly_…_universal.dmg` | For Intel and Apple processors. |
+| Linux | `Stemmly_…_amd64.AppImage` | Make it executable and run it; updates itself. |
+| Linux (Debian, Ubuntu, Mint) | `Stemmly_…_amd64.deb` | |
+| Linux (Fedora, openSUSE) | `Stemmly-…x86_64.rpm` | |
+
+**Warning on first start:** the installers are not yet registered with
+Microsoft and Apple. Windows shows “Windows protected your PC” – continue
+with *More info → Run anyway*. macOS reports an unverified developer –
+continue via *System Settings → Privacy & Security → Open Anyway*. You can
+check that a file is unchanged with `SHA256SUMS` from the release.
+
+**Updates:** Stemmly tells you about new versions and installs them itself if
+you want (Windows, macOS, AppImage). To do this, the app asks GitHub for the
+latest version on startup – you can turn this off in the settings. What has
+changed is listed in [`CHANGELOG.en.md`](CHANGELOG.en.md).
 
 ## Contributing
 

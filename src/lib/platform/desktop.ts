@@ -9,11 +9,13 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { ask, message, open, save } from "@tauri-apps/plugin-dialog";
 import { openUrl, revealItemInDir } from "@tauri-apps/plugin-opener";
+import { relaunch } from "@tauri-apps/plugin-process";
+import { check } from "@tauri-apps/plugin-updater";
 import { decodeGedcomBytes, ENCODING_LABELS_DE, importGrampsBytes, importGrampsXml, isGrampsXml, isGzip } from "@stemmly/gedcom-core";
-import { isCmdError, type LocalFile } from "./types";
+import { isCmdError, type LocalFile, type PendingUpdate, type UpdateMode } from "./types";
 import { i18n } from "../i18n.svelte";
 
-export { errorText, isCmdError, isNotFound, type CmdError, type LocalFile } from "./types";
+export { errorText, isCmdError, isNotFound, type CmdError, type LocalFile, type PendingUpdate, type UpdateMode } from "./types";
 
 const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff"];
 
@@ -247,4 +249,34 @@ export const desktop = {
 
   /** macOS: Datei per Finder/Dock geöffnet, während die App schon läuft. */
   onOpenFile: (handler: (path: string) => void) => listen<string>("open-file", (e) => handler(e.payload)),
+
+  // --- Updates ---
+  /** Wie diese Installation an neue Versionen kommt (siehe `update.rs`). */
+  updateMode: () => invoke<UpdateMode>("update_mode"),
+
+  /**
+   * Fragt nach einer neueren Version (signierte Liste der GitHub-Releases);
+   * null = die App ist aktuell.
+   */
+  checkUpdate: async (): Promise<PendingUpdate | null> => {
+    const update = await check({ timeout: 20_000 });
+    if (!update) return null;
+    return {
+      version: update.version,
+      download: async (onProgress) => {
+        let total: number | null = null;
+        let loaded = 0;
+        await update.download((event) => {
+          if (event.event === "Started") total = event.data.contentLength ?? null;
+          else if (event.event === "Progress") loaded += event.data.chunkLength;
+          onProgress(total ? Math.min(1, loaded / total) : null);
+        });
+      },
+      install: () => update.install(),
+      close: () => update.close().catch(() => undefined),
+    };
+  },
+
+  /** Beendet die App und startet sie neu (nach einem Update). */
+  relaunch: () => relaunch(),
 };

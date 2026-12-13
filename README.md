@@ -55,9 +55,30 @@ Alle Funktionen im Detail: [`docs/funktionen.md`](docs/funktionen.md).
 
 ## Installation
 
-Downloads folgen mit der ersten Version unter
-[Releases](https://github.com/stemmly/stemmly/releases). Bis dahin lässt sich
-die App selbst bauen: [`apps/desktop/README.md`](apps/desktop/README.md).
+Die Installationspakete liegen unter
+[Releases](https://github.com/stemmly/stemmly/releases) (die erste Version
+folgt; bis dahin lässt sich die App selbst bauen:
+[`apps/desktop/README.md`](apps/desktop/README.md)).
+
+| System | Datei | Hinweis |
+|---|---|---|
+| Windows 10/11 | `Stemmly_…_x64-setup.exe` | Installiert ohne Administratorrechte. |
+| macOS ab 13.3 | `Stemmly_…_universal.dmg` | Für Intel- und Apple-Prozessoren. |
+| Linux | `Stemmly_…_amd64.AppImage` | Ausführbar machen und starten; aktualisiert sich selbst. |
+| Linux (Debian, Ubuntu, Mint) | `Stemmly_…_amd64.deb` | |
+| Linux (Fedora, openSUSE) | `Stemmly-…x86_64.rpm` | |
+
+**Warnung beim ersten Start:** Die Pakete sind noch nicht bei Microsoft und
+Apple registriert. Windows zeigt „Der Computer wurde durch Windows
+geschützt“ – weiter mit *Weitere Informationen → Trotzdem ausführen*. macOS
+meldet einen nicht verifizierten Entwickler – weiter über
+*Systemeinstellungen → Datenschutz & Sicherheit → Dennoch öffnen*. Ob eine
+Datei unverändert ist, lässt sich mit `SHA256SUMS` aus dem Release prüfen.
+
+**Updates:** Stemmly meldet neue Versionen und spielt sie auf Wunsch selbst
+ein (Windows, macOS, AppImage). Dafür fragt die App beim Start bei GitHub
+nach der neuesten Version – abschaltbar in den Einstellungen. Was sich
+geändert hat, steht in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Mitmachen
 

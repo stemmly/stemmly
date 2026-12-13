@@ -44,6 +44,9 @@ jobs:
         working-directory: apps/desktop/src-tauri
         run: cargo test
 
+      - name: Eine Versionsnummer im ganzen Projekt
+        run: node scripts/release.mjs check
+
       - name: Lizenzen der Abhängigkeiten
         run: node scripts/license-report.mjs --check
 

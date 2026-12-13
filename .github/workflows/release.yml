@@ -1,0 +1,198 @@
+# Baut die Desktop-App für Linux, macOS (Intel und Apple Silicon) und Windows.
+#
+# - Tag `v1.2.3`: prüft Version und Neuerungen, baut, signiert die
+#   Update-Pakete und legt einen Release-Entwurf an. Veröffentlicht wird der
+#   Entwurf von Hand (docs/release.md).
+# - Von Hand gestartet (workflow_dispatch): Probe-Build ohne Release; die
+#   Pakete liegen als Artefakt am Workflow-Lauf.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Version und Neuerungen
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Version passt zum Tag, Neuerungen in beiden Sprachen
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            node scripts/release.mjs check --tag "$GITHUB_REF_NAME"
+          else
+            node scripts/release.mjs check
+          fi
+      - id: version
+        run: echo "version=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Bauen (${{ matrix.name }})
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux
+            os: ubuntu-22.04
+            args: ""
+          - name: macos
+            os: macos-latest
+            args: "--target universal-apple-darwin"
+          - name: windows
+            os: windows-latest
+            args: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Linux-Abhängigkeiten
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+
+      - run: npm ci
+
+      - name: Rust-Tests
+        working-directory: apps/desktop/src-tauri
+        run: cargo test
+
+      # Signaturen:
+      # - Update-Pakete (alle Systeme): TAURI_SIGNING_PRIVATE_KEY. Ohne den
+      #   Schlüssel entsteht nur ein Probe-Build; ein Release bricht ab.
+      # - macOS: Developer-ID-Zertifikat und Notarisierung über die
+      #   APPLE_*-Secrets. Fehlen sie, wird nur lokal („ad hoc“) signiert,
+      #   und macOS warnt beim ersten Öffnen.
+      # - Windows: noch unsigniert (SmartScreen warnt), siehe docs/release.md.
+      - name: Bauen und signieren
+        working-directory: apps/desktop
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          configs=()
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            configs+=(--config src-tauri/tauri.release.conf.json)
+          elif [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            echo "::error::Secret TAURI_SIGNING_PRIVATE_KEY fehlt: Ohne signierte Update-Pakete gibt es kein Release (docs/release.md)."
+            exit 1
+          else
+            unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+            echo "::warning::Probe-Build ohne Update-Signatur (Secret TAURI_SIGNING_PRIVATE_KEY fehlt)."
+          fi
+          if [ "$RUNNER_OS" = "macOS" ] && [ -z "$APPLE_CERTIFICATE" ]; then
+            configs+=(--config src-tauri/tauri.macos-adhoc.conf.json)
+            echo "::warning::macOS-App nur ad hoc signiert und nicht notarisiert (APPLE_*-Secrets fehlen)."
+          fi
+          # leere Secrets nicht als gesetzte Variablen weitergeben
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            [ -n "${!name}" ] || unset "$name"
+          done
+          npx tauri build ${{ matrix.args }} "${configs[@]}"
+
+      - name: Pakete einsammeln
+        shell: bash
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            node scripts/release.mjs collect --out release-assets --signed
+          else
+            node scripts/release.mjs collect --out release-assets
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: stemmly-${{ matrix.name }}
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 14
+
+  assemble:
+    name: Update-Liste und Prüfsummen
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: stemmly-*
+          path: release-assets
+          merge-multiple: true
+      - name: latest.json und SHA256SUMS
+        run: |
+          if ls release-assets/*.sig > /dev/null 2>&1; then
+            node scripts/release.mjs manifest --dir release-assets
+          else
+            echo "::warning::Keine Update-Signaturen: latest.json wird nicht geschrieben (Probe-Build)."
+          fi
+          ls -l release-assets
+      - name: Text des Releases
+        if: github.ref_type == 'tag'
+        run: node scripts/release.mjs notes > release-notes.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            release-assets/
+            release-notes.md
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Release-Entwurf
+    if: github.ref_type == 'tag'
+    needs: [check, assemble]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - name: Entwurf anlegen (veröffentlicht wird von Hand)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          flags=(--draft --verify-tag --title "Stemmly $VERSION" --notes-file release/release-notes.md)
+          case "$VERSION" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" "${flags[@]}" release/release-assets/*

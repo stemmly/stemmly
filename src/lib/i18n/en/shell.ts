@@ -74,7 +74,7 @@ export const shell: typeof German = {
     tagline: "Your family tree – in a file that belongs to you.",
     version: (version: string) => `Version ${version}`,
     privacy:
-      "Your data stays on your computer. There is no user account, and Stemmly sends nothing to us or to third parties.",
+      "Your data stays on your computer. There is no user account, and Stemmly does not send your family tree to us or to anyone else.",
     license: "Stemmly is free software under the Apache License 2.0.",
     website: "Website",
     sourceCode: "Source code",

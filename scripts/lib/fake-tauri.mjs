@@ -2,7 +2,7 @@
 // (siehe smoke-desktop-ui.mjs, smoke-features.mjs).
 
 /** Läuft im Browser vor dem App-Code: Fake-Tauri + Fake-Dateisystem. */
-export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPath = null }) {
+export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPath = null, update = null }) {
   let startup = startupPath;
   // gedBytes (Zahlen-Array): Datei mit Rohbytes, z. B. ANSEL oder ANSI
   const fs = new Map([[gedPath, gedBytes ? Uint8Array.from(gedBytes) : gedText]]);
@@ -25,6 +25,11 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
     dialogQueue: [], // Antworten für plugin:dialog|open/save
     opened: [], // im Browser des Systems geöffnete Adressen
     revealed: [], // im Dateimanager gezeigte Dateien
+    // Updates: { mode: "self" | "manual", version (null = aktuell), checkFails,
+    // downloadFails, installFails, hold (Download hält bei 40 % an) }; null = Installation ohne Updates
+    update,
+    installed: 0, // eingespielte Updates
+    restarted: 0, // Neustarts der App
     externalChange(p) {
       write(p, fs.get(p) + "");
     },
@@ -139,6 +144,35 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
           return gedPath;
         case "plugin:opener|open_url":
           window.__fake.opened.push(args.url);
+          return null;
+        case "update_mode":
+          return window.__fake.update?.mode ?? "none";
+        case "plugin:updater|check": {
+          const u = window.__fake.update;
+          if (!u || u.checkFails) return Promise.reject("error sending request");
+          if (!u.version) return null;
+          return { rid: 7, currentVersion: "0.1.0", version: u.version, date: null, body: null, rawJson: {} };
+        }
+        case "plugin:updater|download": {
+          const u = window.__fake.update;
+          // wie der Rust-Teil: Ereignisse über den Kanal, in fester Reihenfolge
+          const send = (index, message) => callbacks.get(args.onEvent.id)?.({ index, message });
+          send(0, { event: "Started", data: { contentLength: 1000 } });
+          send(1, { event: "Progress", data: { chunkLength: 400 } });
+          while (u.hold) await new Promise((r) => setTimeout(r, 20));
+          if (u.downloadFails) return Promise.reject("signature verification failed");
+          send(2, { event: "Progress", data: { chunkLength: 600 } });
+          send(3, { event: "Finished" });
+          return 8;
+        }
+        case "plugin:updater|install":
+          if (window.__fake.update.installFails) return Promise.reject("permission denied");
+          window.__fake.installed++;
+          return null;
+        case "plugin:process|restart":
+          window.__fake.restarted++;
+          return null;
+        case "plugin:resources|close":
           return null;
         default:
           return err("invalid", `unbekannter Befehl ${cmd}`);

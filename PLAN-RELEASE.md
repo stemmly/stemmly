@@ -1,6 +1,6 @@
 # Umsetzungsplan: Stemmly 1.0 – Veröffentlichung als Open Source
 
-Stand: 12.12.2026. Ziel: Aus der Stammbaum-App wird **Stemmly**, eine
+Stand: 13.12.2026. Ziel: Aus der Stammbaum-App wird **Stemmly**, eine
 zweisprachige (Deutsch/Englisch) Desktop-App für normale und ambitionierte
 Familienforscher, veröffentlicht unter **Apache 2.0** auf GitHub, mit eigener
 Homepage (DE/EN) und Unterstützen-Link.
@@ -100,8 +100,10 @@ Einstieg, Online-Demo und Screenshots ist.
 ### 0.3 Umbenennung in Stemmly · S — ◐ fast erledigt
 
 - [x] Paketnamen `@stammbaum/*` → `@stemmly/*`, Wurzelpaket `stemmly`
-- [x] Tauri: `productName` „Stemmly“, `identifier` `app.stemmly.desktop`
-  (danach nicht mehr ändern), Crate `stemmly-desktop`; Test prüft, dass
+- [x] Tauri: `productName` „Stemmly“, `identifier` `app.stemmly.Stemmly`
+  (in Phase 5 von `app.stemmly.desktop` umgestellt, weil Flathub Kennungen
+  auf `.desktop` ablehnt; nach dem ersten Release nicht mehr ändern), Crate
+  `stemmly-desktop`; Test prüft, dass
   Code und Konfiguration dieselbe Kennung nutzen
 - [x] App-Daten der alten Kennung (`local.stammbaum.desktop`: „Zuletzt
   geöffnet“, Einstellungen) werden beim ersten Start kopiert, der alte Ordner
@@ -370,14 +372,56 @@ Offen für später:
 - ☐ Reiter „Orte bereinigen“ als Zustand (`app.geoTab`) statt Klick über
   das Markup
 
-## Phase 5 — Releases für normale Anwender
+## Phase 5 — Releases für normale Anwender — ◐ vorbereitet, erstes Release offen
 
-- ☐ macOS- und Windows-Build testen
-- ☐ Code-Signierung: Apple Developer (Notarisierung), Windows über
-  SignPath Foundation (kostenlos für Open Source)
-- ☐ Auto-Update (Tauri-Updater, GitHub Releases)
-- ☐ Linux: Flathub; optional winget, Homebrew
-- ☐ SemVer, CHANGELOG, Release-Workflow
+Stand 13.12.2026. Alles, was sich ohne öffentliches Repository und ohne
+Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
+[`docs/release.md`](docs/release.md).
+
+- ✅ **Eine Versionsnummer** (SemVer) für das ganze Projekt:
+  `npm run release -- set <version>` setzt sie in acht Dateien und schließt
+  den CHANGELOG ab; `npm run release -- check` läuft in der CI
+- ✅ **CHANGELOG** auf Deutsch und Englisch (`CHANGELOG.md`,
+  `CHANGELOG.en.md`), daraus entsteht der Text des GitHub-Releases
+- ✅ **Release-Workflow** (`release.yml`, ersetzt `desktop.yml`): Tag `v1.2.3`
+  → prüfen, auf Linux/macOS/Windows bauen, Update-Pakete signieren,
+  `latest.json` und `SHA256SUMS` schreiben, Release-**Entwurf** anlegen
+  (veröffentlicht wird von Hand). Von Hand gestartet: Probe-Build ohne Release
+- ✅ **Auto-Update** (`tauri-plugin-updater`, GitHub Releases): Hinweis-Karte,
+  Laden mit Fortschritt, Neustart erst nach dem Speichern; Suche beim Start
+  abschaltbar, „Nach Updates suchen“ in „Über Stemmly“. Windows-Installer,
+  macOS-App und AppImage aktualisieren sich selbst, `.deb`/`.rpm` zeigen den
+  Hinweis, Flatpak/Snap fragen nicht (`update.rs`)
+- ✅ **Update-Signatur:** eigener Schlüssel; die Release-Pipeline prüft jede
+  Signatur gegen den Schlüssel in der App, bevor sie die Update-Liste schreibt
+- ✅ **Pakete:** Windows nur noch NSIS-Installer (ohne Administratorrechte,
+  Deutsch/Englisch), macOS universal ab 13.3, Linux AppImage/deb/rpm mit
+  Dateityp `.stemmly`; Paket-Beschreibungen auf Englisch
+- ✅ **App-Kennung** `app.stemmly.Stemmly` (vorher `app.stemmly.desktop`, das
+  lehnt Flathub ab); Daten der alten Kennungen werden übernommen
+- ✅ Lokal geprüft: Linux-Pakete gebaut (mit und ohne Signierschlüssel),
+  Signatur des echten AppImage passt zum Schlüssel, AppImage startet
+
+**Offen — braucht dich bzw. das öffentliche Repository:**
+
+- ☐ Secret `TAURI_SIGNING_PRIVATE_KEY` bei GitHub hinterlegen und den
+  Schlüssel (`~/.tauri/stemmly-updater.key`) an einem zweiten Ort sichern
+- ☐ Probe-Build im Workflow starten: **macOS- und Windows-Build sind noch nie
+  gelaufen**; danach die Pakete auf echten Geräten ausprobieren
+- ☐ Ein echtes Update von Version zu Version durchspielen (bisher nur mit
+  nachgebildeter Schnittstelle getestet); geht erst, wenn `releases/latest`
+  öffentlich erreichbar ist
+- ☐ macOS: Apple Developer Program (99 USD/Jahr) → Zertifikat und Secrets;
+  bis dahin nur ad hoc signiert (Warnung beim ersten Öffnen)
+- ☐ Windows: SignPath Foundation beantragen (setzt öffentliches Repository,
+  ein veröffentlichtes Release und eine „Code signing policy“ auf der
+  Homepage voraus); bis dahin SmartScreen-Warnung
+- ☐ Flathub einreichen (Metainfo liegt in `packaging/linux/`; es fehlen
+  Screenshots, Manifest mit Build aus dem Quelltext, Domain-Nachweis);
+  optional winget, Homebrew
+- ☐ Vorabversionen (`1.0.0-beta.1`) mit allen Paketformaten erproben
+- ☐ Herkunftsnachweis der Pakete (GitHub Artifact Attestations), sobald das
+  Repository öffentlich ist
 
 ## Phase 6 — Homepage (stemmly.app)
 

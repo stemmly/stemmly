@@ -11,6 +11,7 @@ import { exchangeSend } from "./en/exchange-send";
 import { exchangeReceive } from "./en/exchange-receive";
 import { storiesTexts } from "./en/stories";
 import { migrationTexts } from "./en/migration";
+import { updateTexts } from "./en/update";
 
 export const en: Messages = {
   language: {
@@ -163,4 +164,5 @@ export const en: Messages = {
   ...exchangeReceive,
   ...storiesTexts,
   ...migrationTexts,
+  ...updateTexts,
 };

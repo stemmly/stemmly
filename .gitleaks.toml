@@ -1,0 +1,15 @@
+# Geheimnis-Scan (gitleaks, siehe .github/workflows/ci.yml): Standardregeln,
+# mit einer Ausnahme.
+[extend]
+useDefault = true
+
+# Der öffentliche Schlüssel der Update-Signatur steht absichtlich im
+# Repository (apps/desktop/src-tauri/tauri.conf.json): Jede installierte App
+# prüft damit ihre Updates. gitleaks dekodiert das Base64 und hält die
+# Schlüsselkennung in „minisign public key: <Kennung>“ für ein Geheimnis.
+# Die Ausnahme gilt nur für diese Zeile öffentlicher minisign-Schlüssel;
+# private Schlüssel („rsign encrypted secret key“) werden weiterhin gemeldet.
+[allowlist]
+description = "Kennung des öffentlichen minisign-Schlüssels der Update-Signatur"
+regexTarget = "line"
+regexes = ['''minisign public key: [0-9A-F]{16}''']

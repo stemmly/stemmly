@@ -11,6 +11,7 @@
 mod commands;
 mod files;
 mod media;
+mod update;
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -38,10 +39,12 @@ fn startup_file_from_args() -> Option<PathBuf> {
         .find(|p| (files::has_ged_extension(p) || files::has_extension(p, files::PACKAGE_EXTENSION)) && p.is_file())
 }
 
-/// App-Kennung (muss `identifier` in `tauri.conf.json` entsprechen).
-const IDENTIFIER: &str = "app.stemmly.desktop";
-/// Kennung vor der Umbenennung in Stemmly.
-const LEGACY_IDENTIFIER: &str = "local.stammbaum.desktop";
+/// App-Kennung (muss `identifier` in `tauri.conf.json` entsprechen). Endet
+/// nicht auf `.desktop`, weil Flathub solche Kennungen ablehnt.
+const IDENTIFIER: &str = "app.stemmly.Stemmly";
+/// Frühere Kennungen, neueste zuerst: vor dem ersten Release und vor der
+/// Umbenennung in Stemmly.
+const LEGACY_IDENTIFIERS: [&str; 2] = ["app.stemmly.desktop", "local.stammbaum.desktop"];
 
 /// Basisordner, unter denen Tauri bzw. die WebView App-Daten je Kennung ablegen.
 fn data_bases() -> Vec<PathBuf> {
@@ -62,14 +65,18 @@ fn data_bases() -> Vec<PathBuf> {
     out
 }
 
-/// Übernimmt „Zuletzt geöffnet“ und Einstellungen aus dem Datenordner der
+/// Übernimmt „Zuletzt geöffnet“ und Einstellungen aus dem Datenordner einer
 /// früheren App-Kennung — einmalig, vor dem Anlegen der WebView; der alte
-/// Ordner bleibt erhalten.
+/// Ordner bleibt erhalten. Gibt es mehrere alte Ordner, gewinnt der neueste
+/// (`migrate_dir` tut nichts mehr, sobald der neue Ordner besteht).
 fn migrate_legacy_data() {
     for base in data_bases() {
-        let (old, new) = (base.join(LEGACY_IDENTIFIER), base.join(IDENTIFIER));
-        if let Err(e) = files::migrate_dir(&old, &new) {
-            eprintln!("App-Daten aus {} nicht übernommen: {e}", old.display());
+        let new = base.join(IDENTIFIER);
+        for legacy in LEGACY_IDENTIFIERS {
+            let old = base.join(legacy);
+            if let Err(e) = files::migrate_dir(&old, &new) {
+                eprintln!("App-Daten aus {} nicht übernommen: {e}", old.display());
+            }
         }
     }
 }
@@ -82,6 +89,8 @@ fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(state)
         .register_uri_scheme_protocol("gedmedia", media::protocol)
         .invoke_handler(tauri::generate_handler![
@@ -99,6 +108,7 @@ fn main() {
             commands::install_sample,
             commands::read_package,
             commands::import_media_bytes,
+            update::update_mode,
         ])
         .build(tauri::generate_context!())
         .expect("Fehler beim Starten von Stemmly");
@@ -121,5 +131,15 @@ mod tests {
     fn identifier_matches_config() {
         let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
         assert_eq!(conf["identifier"], super::IDENTIFIER);
+        assert!(!super::LEGACY_IDENTIFIERS.contains(&super::IDENTIFIER));
+    }
+
+    /// Flathub lehnt Kennungen ab, die auf einen allgemeinen Begriff enden.
+    #[test]
+    fn identifier_fits_flathub() {
+        let last = super::IDENTIFIER.rsplit('.').next().unwrap();
+        assert!(!["desktop", "app", "linux"].contains(&last));
+        let parts = super::IDENTIFIER.split('.').count();
+        assert!((3..=5).contains(&parts));
     }
 }
