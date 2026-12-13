@@ -1,0 +1,106 @@
+---
+/**
+ * Unterstützen: freiwillig, ohne Gegenleistung. Die Wege erscheinen erst,
+ * wenn sie eingerichtet sind (src/config/site.ts) und es eine Version zum
+ * Herunterladen gibt.
+ */
+import { site, type SupportPlatform } from "../config/site";
+import { latestRelease } from "../lib/release";
+import { href, t, type Locale } from "../i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = t(locale);
+const s = m.support;
+const release = await latestRelease();
+const platforms = (Object.keys(site.support) as SupportPlatform[]).filter((id) => site.support[id]);
+const open = release !== null && platforms.length > 0;
+---
+
+<div class="wrap page-head">
+  <h1>{s.title}</h1>
+  <p class="lead">{s.lead}</p>
+</div>
+
+<section class="wrap ways" aria-labelledby="ways" data-support={open ? "open" : "pending"}>
+  <h2 id="ways">{s.waysTitle}</h2>
+  {
+    open ? (
+      <ul class="cards">
+        {platforms.map((id) => (
+          <li>
+            <div class="card">
+              <h3>{s.platforms[id].name}</h3>
+              <p>{s.platforms[id].text}</p>
+              <p>
+                <a class="button primary" href={site.support[id]} rel="noopener" data-platform={id}>
+                  {s.platforms[id].name} <span class="visually-hidden">{m.common.external}</span>
+                </a>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="notice pending">
+        <h3>{s.pendingTitle}</h3>
+        <p>{s.pendingText}</p>
+        <p>
+          <a href={href(locale, "download")}>{m.nav.download}</a>
+        </p>
+      </div>
+    )
+  }
+</section>
+
+<section class="section" aria-labelledby="what">
+  <div class="wrap two">
+    <div>
+      <h2 id="what">{s.whatTitle}</h2>
+      <ul class="checklist">
+        {s.what.map((text) => <li>{text}</li>)}
+      </ul>
+    </div>
+    <div>
+      <h2>{s.otherTitle}</h2>
+      <ul class="checklist">
+        {s.other.map((text) => <li>{text}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="notice note">
+    <h2>{s.noteTitle}</h2>
+    <p>{s.note}</p>
+  </div>
+  <p class="lead thanks">{s.thanks}</p>
+</section>
+
+<style>
+  .pending,
+  .note {
+    max-width: 44rem;
+  }
+  .note h2 {
+    font-size: 1.15rem;
+  }
+  .two {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 50rem) {
+    .two {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .two h2 {
+    font-size: 1.4rem;
+  }
+  .thanks {
+    margin-top: 2rem;
+  }
+</style>

@@ -379,7 +379,7 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
 [`docs/release.md`](docs/release.md).
 
 - ✅ **Eine Versionsnummer** (SemVer) für das ganze Projekt:
-  `npm run release -- set <version>` setzt sie in acht Dateien und schließt
+  `npm run release -- set <version>` setzt sie in neun Dateien und schließt
   den CHANGELOG ab; `npm run release -- check` läuft in der CI
 - ✅ **CHANGELOG** auf Deutsch und Englisch (`CHANGELOG.md`,
   `CHANGELOG.en.md`), daraus entsteht der Text des GitHub-Releases
@@ -404,10 +404,13 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
 
 **Offen — braucht dich bzw. das öffentliche Repository:**
 
-- ☐ Secret `TAURI_SIGNING_PRIVATE_KEY` bei GitHub hinterlegen und den
-  Schlüssel (`~/.tauri/stemmly-updater.key`) an einem zweiten Ort sichern
-- ☐ Probe-Build im Workflow starten: **macOS- und Windows-Build sind noch nie
-  gelaufen**; danach die Pakete auf echten Geräten ausprobieren
+- ✅ Secret `TAURI_SIGNING_PRIVATE_KEY` bei GitHub hinterlegt (13.12.2026)
+- ✅ Probe-Build im Workflow (13.12.2026): Linux, macOS (universal, ad hoc
+  signiert) und Windows bauen; Update-Liste mit allen acht Einträgen, drei
+  Signaturen passen zum Schlüssel der App, Prüfsummen stimmen
+- ☐ Den Schlüssel (`~/.tauri/stemmly-updater.key`) an einem zweiten Ort sichern
+- ☐ Die macOS- und Windows-Pakete auf echten Geräten ausprobieren (bisher
+  nur gebaut, nie gestartet)
 - ☐ Ein echtes Update von Version zu Version durchspielen (bisher nur mit
   nachgebildeter Schnittstelle getestet); geht erst, wenn `releases/latest`
   öffentlich erreichbar ist
@@ -423,16 +426,51 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
 - ☐ Herkunftsnachweis der Pakete (GitHub Artifact Attestations), sobald das
   Repository öffentlich ist
 
-## Phase 6 — Homepage (stemmly.app)
+## Phase 6 — Homepage (stemmly.app) — ◐ gebaut, Veröffentlichung offen
 
-- ☐ Statische Seite (Astro), DE/EN, Hosting GitHub Pages; kein Tracking
-- ☐ Start, Funktionen, Download (Betriebssystem-Erkennung), Online-Demo
-  (Web-Build mit Musterfamilie, ohne Server), Hilfe/Anleitungen, Projekt,
-  Unterstützen
-- ☐ Impressum (§ 5 DDG), Datenschutzerklärung
-- ☐ Unterstützen: GitHub Sponsors, Liberapay/Ko-fi — als „Unterstützen“
-  formuliert (keine steuerlich abziehbare Spende); Link erst aktiv, wenn
-  ein Download verfügbar ist
+Stand 13.12.2026. Die Seite ist fertig gebaut und geprüft; online geht sie
+erst mit vollständigem Impressum und öffentlichem Repository. Aufbau und
+Veröffentlichung: [`docs/homepage.md`](docs/homepage.md).
+
+- ✅ **Statische Seite** mit Astro in `apps/website`, Deutsch (`/`) und
+  Englisch (`/en/`), hell und dunkel nach System; kein Tracking, keine
+  Cookies, nichts von fremden Servern (per Test abgesichert)
+- ✅ **Seiten:** Start, Funktionen (mit „was noch nicht geht“), Download,
+  Hilfe mit acht Anleitungen je Sprache, Projekt, Unterstützen, Impressum,
+  Datenschutzerklärung, Fehlerseite
+- ✅ **Download** mit Erkennung des Betriebssystems (ohne JavaScript: alle
+  Pakete); die neueste Version wird beim Bauen von GitHub geholt, ohne
+  Release steht dort „in Vorbereitung“
+- ✅ **Online-Demo** unter `/demo/`: die Web-App ohne Server und Anmeldung
+  mit der Beispiel-Familie (`vite --mode demo`); alles bleibt im Browser
+- ✅ **Unterstützen:** freiwillig, ausdrücklich keine Spende im steuerlichen
+  Sinn; Wege erscheinen erst, wenn sie eingetragen sind und es ein Release
+  gibt. Die App sagt jetzt ebenfalls „unterstützen“ statt „Spende“
+- ✅ **Code signing policy** auf Projekt- und Download-Seite (Voraussetzung
+  der SignPath Foundation); der SignPath-Pflichtsatz erscheint erst, wenn
+  die Signatur eingerichtet ist
+- ✅ **Bildschirmfotos** beider Sprachen aus der echten Oberfläche
+  (`npm run website:screenshots`), Vorschaubild für geteilte Links
+- ✅ **Veröffentlichung vorbereitet:** Workflow `website.yml` (GitHub Pages),
+  bricht ohne vollständiges Impressum ab; baut neu, wenn ein Release
+  erscheint; die CI baut Seite und Demo bei jedem Push
+- ✅ App verlinkt je nach Sprache auf `/support/` bzw. `/en/support/`
+
+**Offen — braucht dich:**
+
+- ☐ **Impressum:** Anschrift und E-Mail-Adresse in
+  `apps/website/src/config/site.ts` eintragen (§ 5 DDG); Postfach für die
+  Kontaktadresse einrichten
+- ☐ Impressum und Datenschutzerklärung selbst lesen, im Zweifel prüfen
+  lassen (keine Rechtsberatung)
+- ☐ Konten zum Unterstützen anlegen (GitHub Sponsors, Liberapay, Ko-fi) und
+  die Adressen eintragen
+- ☐ Repository öffentlich machen, GitHub Pages einschalten, DNS für
+  `stemmly.app` setzen
+- ☐ Seite von Menschen aus der Zielgruppe lesen lassen (Verständlichkeit,
+  Schriftgröße, Weg zum Download)
+- ☐ Bildschirmfotos im dunklen Design, kurzer Film; eigene Datei in der
+  Online-Demo öffnen
 
 ## Phase 7 — Nach 1.0
 

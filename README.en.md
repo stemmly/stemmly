@@ -25,7 +25,7 @@ account, no cloud. Your data stays on your computer.
   anniversaries
 - **Tell:** write down stories and memories about people and families, with
   photos — they appear in reports and travel with the family exchange
-- **Move:** a migration assistant brings you over from MyHeritage, Ancestry
+- **Move:** a moving assistant brings you over from MyHeritage, Ancestry
   or Gramps and saves your photos while the links still work
 - **Edit:** people, names, events, relationships, photos, notes and sources;
   undo and redo

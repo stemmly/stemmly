@@ -157,7 +157,7 @@
   import { app } from "../state.svelte";
   import { i18n } from "../i18n.svelte";
   import { api, ApiError } from "../api";
-  import { IS_DESKTOP, message } from "../platform";
+  import { IS_DEMO, IS_DESKTOP, message } from "../platform";
   import { desktop, errorText } from "../platform/desktop";
   import { invalidateMediaCache } from "../media";
 
@@ -270,7 +270,7 @@
   function addPhoto() {
     if (app.treeId) fileInput?.click();
     else if (IS_DESKTOP && app.localPath) void addPhotosDesktop();
-    else void message(i18n.t.personEdit.photosNeedSavedTree);
+    else void message(IS_DEMO ? i18n.t.demo.noPhotos : i18n.t.personEdit.photosNeedSavedTree);
   }
 
   /** Verknüpft das Foto mit der Person bzw. Familie (erstes Foto = Hauptfoto) und fügt es in den Text ein. */

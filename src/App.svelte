@@ -3,6 +3,8 @@
   import LockKeyhole from "@lucide/svelte/icons/lock-keyhole";
   import Settings from "@lucide/svelte/icons/settings";
   import Info from "@lucide/svelte/icons/info";
+  import FlaskConical from "@lucide/svelte/icons/flask-conical";
+  import X from "@lucide/svelte/icons/x";
   import { app, applyHashToState, syncHashFromState } from "./lib/state.svelte";
   import { i18n } from "./lib/i18n.svelte";
   import { ui } from "./lib/ui.svelte";
@@ -44,17 +46,21 @@
   import MoveWizard from "./lib/components/MoveWizard.svelte";
   import ExchangeSendDialog from "./lib/components/ExchangeSendDialog.svelte";
   import { exchange } from "./lib/exchange.svelte";
-  import { ask, message, IS_DESKTOP } from "./lib/platform";
+  import { ask, message, IS_DEMO, IS_DESKTOP } from "./lib/platform";
+  import { demo } from "./lib/demo.svelte";
   import { desktop } from "./lib/platform/desktop";
   import { openLocalPath } from "./lib/local-file";
 
   let dragging = $state(false);
+  /** Online-Demo: Hinweis-Banner für diese Sitzung ausgeblendet. */
+  let demoNoticeHidden = $state(false);
 
   onMount(() => {
     const onHash = () => applyHashToState();
     window.addEventListener("hashchange", onHash);
     const cleanups: (() => void)[] = [() => window.removeEventListener("hashchange", onHash)];
     if (IS_DESKTOP) cleanups.push(initDesktop());
+    else if (IS_DEMO) void demo.load();
     else auth.init();
     return () => cleanups.forEach((c) => c());
   });
@@ -111,7 +117,7 @@
   function onKeydown(e: KeyboardEvent) {
     if (!(e.ctrlKey || e.metaKey)) return;
     // Befehlspalette: überall, sobald man angemeldet ist bzw. in der Desktop-App
-    if (e.key.toLowerCase() === "k" && (IS_DESKTOP || auth.user)) {
+    if (e.key.toLowerCase() === "k" && (IS_DESKTOP || IS_DEMO || auth.user)) {
       e.preventDefault();
       ui.palette = !ui.palette;
       return;
@@ -175,9 +181,19 @@
 
 <div class="app">
   {#key i18n.locale}
-  {#if !IS_DESKTOP && !auth.ready}
+  {#if IS_DEMO && !app.model}
+    <!-- Online-Demo: keine Anmeldung, keine Übersicht – nur die Beispiel-Familie -->
+    <div class="loading" role="status">
+      {#if demo.failed}
+        <p>{i18n.t.demo.loadFailed}</p>
+        <button class="primary" onclick={() => void demo.load()}>{i18n.t.demo.retry}</button>
+      {:else}
+        {i18n.t.demo.loading}
+      {/if}
+    </div>
+  {:else if !IS_DESKTOP && !IS_DEMO && !auth.ready}
     <div class="loading">{i18n.t.common.loading}</div>
-  {:else if !IS_DESKTOP && !auth.user}
+  {:else if !IS_DESKTOP && !IS_DEMO && !auth.user}
     <LoginView />
   {:else if !app.model}
     <header class="startbar">
@@ -207,6 +223,18 @@
       <Sidebar />
       <div class="workspace">
         <Topbar />
+
+        {#if IS_DEMO && !demoNoticeHidden}
+          <div class="banner demo" role="note" data-demo-banner>
+            <FlaskConical size={16} />
+            <span>{i18n.t.demo.banner}</span>
+            <span class="spacer"></span>
+            <a class="cta" href={demo.downloadUrl} data-action="demo-download">{i18n.t.demo.download}</a>
+            <button class="ghost icon" title={i18n.t.demo.hide} aria-label={i18n.t.demo.hide} onclick={() => (demoNoticeHidden = true)}>
+              <X size={16} />
+            </button>
+          </div>
+        {/if}
 
         {#if app.importReport && (reportProblems > 0 || app.importReport.convertedFrom)}
           {@const r = app.importReport}
@@ -385,9 +413,14 @@
     border-bottom: 1px solid var(--warn-border);
     font-size: var(--fs-sm);
   }
-  .banner.privacy {
+  .banner.privacy,
+  .banner.demo {
     background: var(--info-soft);
     border-bottom-color: var(--info-border);
+  }
+  .banner.demo .cta {
+    font-weight: 600;
+    white-space: nowrap;
   }
   .banner button {
     padding: 0.2rem 0.6rem;

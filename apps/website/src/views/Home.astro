@@ -1,0 +1,178 @@
+---
+/** Startseite: worum es geht, drei Zusagen, was man tun kann, für wen. */
+import Shot from "../components/Shot.astro";
+import type { ShotName } from "../lib/screenshots";
+import { demoHref, href, t, type Locale } from "../i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = t(locale);
+const h = m.home;
+const shots: Record<string, ShotName> = { tree: "fan", edit: "person", family: "exchange", stories: "story", move: "move" };
+---
+
+<section class="hero">
+  <div class="wrap grid">
+    <div class="intro">
+      <h1>{h.heroTitle}</h1>
+      <p class="lead">{h.heroLead}</p>
+      <div class="buttons">
+        <a class="button primary large" href={href(locale, "download")} data-cta="download">{m.common.download}</a>
+        <a class="button large" href={demoHref(locale)} data-cta="demo">{m.common.tryDemo}</a>
+      </div>
+      <p class="small muted note">{h.heroNote}</p>
+    </div>
+    <div class="picture">
+      <Shot locale={locale} name="tree" alt={h.heroShot} eager sizes="(min-width: 62rem) 44rem, 92vw" />
+    </div>
+  </div>
+</section>
+
+<section class="section alt" aria-labelledby="principles">
+  <div class="wrap">
+    <h2 id="principles">{h.principlesTitle}</h2>
+    <ul class="cards">
+      {
+        h.principles.map((p) => (
+          <li>
+            <div class="card">
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="highlights">
+  <div class="wrap">
+    <h2 id="highlights">{h.highlightsTitle}</h2>
+    <div class="highlights">
+      {
+        h.highlights.map((item) => (
+          <article class="highlight">
+            <div class="words">
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </div>
+            <Shot locale={locale} name={shots[item.id]} alt={item.shot} />
+          </article>
+        ))
+      }
+    </div>
+    <p class="more"><a class="button" href={href(locale, "features")}>{m.common.allFeatures}</a></p>
+  </div>
+</section>
+
+<section class="section alt" aria-labelledby="audience">
+  <div class="wrap">
+    <h2 id="audience">{h.audienceTitle}</h2>
+    <ul class="cards two">
+      {
+        h.audience.map((group) => (
+          <li>
+            <div class="card">
+              <h3>{group.title}</h3>
+              <ul class="checklist">
+                {group.items.map((text) => (
+                  <li>{text}</li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="section closing" aria-labelledby="closing">
+  <div class="wrap">
+    <h2 id="closing">{h.closingTitle}</h2>
+    <p class="lead">{h.closingText}</p>
+    <div class="buttons">
+      <a class="button primary large" href={demoHref(locale)}>{m.common.tryDemo}</a>
+      <a class="button large" href={href(locale, "download")}>{m.common.download}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(2.5rem, 1.5rem + 5vw, 5.5rem) clamp(2.5rem, 2rem + 3vw, 4.5rem);
+  }
+  .grid {
+    display: grid;
+    gap: clamp(2rem, 1rem + 3vw, 3.5rem);
+    align-items: center;
+  }
+  @media (min-width: 62rem) {
+    .grid {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 1.25rem + 2.4vw, 2.85rem);
+    /* lange Wörter wie „Familienstammbaum“ dürfen getrennt werden */
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .intro .lead {
+    margin-bottom: 1.6rem;
+  }
+  .note {
+    margin: 1.1rem 0 0;
+  }
+  .highlights {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+    margin-top: 2rem;
+  }
+  .highlight {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+  }
+  .highlight h3 {
+    font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.6rem);
+  }
+  .highlight p {
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin: 0;
+  }
+  @media (min-width: 52rem) {
+    .highlight {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 3rem;
+    }
+    .highlight:nth-child(even) .words {
+      order: 2;
+    }
+    .highlight:nth-child(even) {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    }
+  }
+  .more {
+    margin: 3rem 0 0;
+  }
+  @media (min-width: 46rem) {
+    .cards.two {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .closing {
+    text-align: center;
+  }
+  .closing .lead {
+    margin-inline: auto;
+  }
+  .closing .buttons {
+    justify-content: center;
+    margin-top: 1.5rem;
+  }
+</style>

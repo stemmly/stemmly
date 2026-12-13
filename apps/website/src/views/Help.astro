@@ -1,0 +1,68 @@
+---
+/** Hilfe: Übersicht der Anleitungen. */
+import { getCollection } from "astro:content";
+import { site } from "../config/site";
+import { href, t, type Locale } from "../i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = t(locale);
+const guides = (await getCollection("help"))
+  .filter((g) => g.id.startsWith(`${locale}/`))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<div class="wrap page-head">
+  <h1>{m.help.title}</h1>
+  <p class="lead">{m.help.lead}</p>
+</div>
+
+<section class="wrap" aria-labelledby="guides">
+  <h2 id="guides" class="visually-hidden">{m.help.guides}</h2>
+  <ul class="cards">
+    {
+      guides.map((g) => (
+        <li>
+          <a class="card guide" href={href(locale, `help/${g.id.split("/")[1]}`)}>
+            <h3>{g.data.title}</h3>
+            <p>{g.data.summary}</p>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<section class="wrap section">
+  <div class="notice more">
+    <h2>{m.help.moreTitle}</h2>
+    <p>{m.help.moreText}</p>
+    <p><a href={`${site.repo}/issues`}>{m.help.moreLink}</a></p>
+  </div>
+</section>
+
+<style>
+  .guide {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.12s;
+  }
+  .guide:hover {
+    border-color: var(--accent-text);
+  }
+  .guide h3 {
+    color: var(--accent-text);
+  }
+  .guide p {
+    color: var(--muted);
+  }
+  .more {
+    max-width: 44rem;
+  }
+  .more h2 {
+    font-size: 1.25rem;
+  }
+</style>

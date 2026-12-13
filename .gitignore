@@ -46,3 +46,4 @@ apps/desktop/src-tauri/gen/schemas
 
 # Bildschirmfotos des UI-Audits (lokal, npm run ui:screenshots)
 ui-audit/
+dist-demo

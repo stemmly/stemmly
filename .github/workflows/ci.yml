@@ -47,6 +47,11 @@ jobs:
       - name: Eine Versionsnummer im ganzen Projekt
         run: node scripts/release.mjs check
 
+      - name: Homepage und Online-Demo bauen (Entwurf, ohne Veröffentlichung)
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: npm run website:build
+
       - name: Lizenzen der Abhängigkeiten
         run: node scripts/license-report.mjs --check
 

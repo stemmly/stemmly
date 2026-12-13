@@ -165,7 +165,7 @@ await action(page, "support").click();
 await page.waitForFunction(() => window.__fake.opened.length > 0);
 check(
   "Unterstützen öffnet die Webseite im Browser des Systems",
-  (await fake(() => window.__fake.opened[0])) === "https://stemmly.app/support",
+  (await fake(() => window.__fake.opened[0])) === "https://stemmly.app/support/",
 );
 await about.getByRole("link", { name: /Quellcode/ }).click();
 check("Verweise öffnen außerhalb der App", (await fake(() => window.__fake.opened.length)) === 2 && page.url().startsWith(BASE));

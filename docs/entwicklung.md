@@ -16,7 +16,8 @@ npm run desktop:build
 ```
 
 Versionsnummer, CHANGELOG, Installationspakete, Signaturen und Updates:
-[`release.md`](release.md). Sichtbare Änderungen gehören mit dem Pull
+[`release.md`](release.md). Homepage und Online-Demo:
+[`homepage.md`](homepage.md). Sichtbare Änderungen gehören mit dem Pull
 Request in `CHANGELOG.md` **und** `CHANGELOG.en.md` (Abschnitt
 „Unveröffentlicht“ bzw. „Unreleased“).
 
@@ -89,6 +90,8 @@ npm run smoke:exchange               # Austausch: Paket erstellen, öffnen, durc
 npm run smoke:stories                # Geschichten schreiben, lesen, ändern, löschen
 npm run smoke:move                   # Umzugshilfe: MyHeritage, Ancestry, andere Kodierung
 npm run smoke:update                 # Updates: Hinweis, Laden, Neustart nach dem Speichern, Fehlerfälle
+npm run smoke:demo                   # Online-Demo der Homepage (vorher: npm run build:demo)
+npm run smoke:website                # Homepage: alle Seiten, Verweise, Datenschutz-Zusagen
 npm run ui:screenshots -- nachher    # Bilder aller Ansichten nach ui-audit/nachher/ (THEME=dark, LOCALE=en)
 npm run icons:build                  # App-Icons aus public/favicon.svg neu erzeugen
 ```

@@ -1,0 +1,364 @@
+/**
+ * Texte der Homepage auf Deutsch (Ausgangssprache). Der englische Katalog
+ * (`en.ts`) hat denselben Typ — fehlt dort ein Text, schlägt der Build fehl.
+ *
+ * Grundsätze: Du-Form, kurze Sätze, keine Versprechen, die die App nicht hält.
+ * Rechtstexte (Impressum, Datenschutz) stehen in `src/views/legal/`.
+ */
+export const de = {
+  meta: {
+    siteName: "Stemmly",
+    /** Zusatz im Seitentitel der Startseite. */
+    homeTitle: "Stemmly – dein Familienstammbaum, in einer Datei, die dir gehört",
+    description:
+      "Kostenloses Stammbaum-Programm für Windows, macOS und Linux. Ohne Konto und ohne Cloud: Deine Daten bleiben auf deinem Rechner. Open Source, auf Deutsch und Englisch.",
+  },
+  nav: {
+    label: "Hauptnavigation",
+    features: "Funktionen",
+    download: "Download",
+    demo: "Online-Demo",
+    help: "Hilfe",
+    project: "Projekt",
+    support: "Unterstützen",
+    menu: "Menü",
+    skip: "Zum Inhalt springen",
+    language: "Sprache",
+    otherLanguage: "English",
+    /** Hinweis für Besucher, deren Browser auf die andere Sprache eingestellt ist. */
+    languageHint: "This page is also available in English.",
+    languageHintAction: "Switch to English",
+    home: "Stemmly – zur Startseite",
+  },
+  footer: {
+    tagline: "Dein Familienstammbaum – in einer Datei, die dir gehört.",
+    product: "Programm",
+    projectHeading: "Projekt",
+    legal: "Rechtliches",
+    sourceCode: "Quellcode auf GitHub",
+    changelog: "Änderungen",
+    issues: "Fehler melden",
+    codeSigning: "Code signing policy",
+    imprint: "Impressum",
+    privacy: "Datenschutz",
+    noTracking: "Diese Seite kommt ohne Cookies, ohne Tracking und ohne Schriften oder Skripte von fremden Servern aus.",
+    license: "Stemmly ist freie Software unter der Apache-Lizenz 2.0.",
+  },
+  common: {
+    download: "Herunterladen",
+    tryDemo: "Online ausprobieren",
+    learnMore: "Mehr erfahren",
+    allFeatures: "Alle Funktionen",
+    external: "(öffnet eine andere Webseite)",
+    screenshotOf: (what: string) => `Bildschirmfoto: ${what}`,
+  },
+  home: {
+    heroTitle: "Dein Familienstammbaum – in einer Datei, die dir gehört.",
+    heroLead:
+      "Stemmly ist ein kostenloses Stammbaum-Programm für Windows, macOS und Linux. Ohne Konto, ohne Cloud, ohne Abo: Deine Daten bleiben auf deinem Rechner.",
+    heroNote: "Kostenlos und Open Source · Deutsch und Englisch",
+    heroShot: "der Stammbaum der erfundenen Beispiel-Familie Wegener",
+    principlesTitle: "Drei Dinge, auf die du dich verlassen kannst",
+    principles: [
+      {
+        title: "Deine Daten bleiben bei dir",
+        text: "Dein Stammbaum ist eine Datei auf deinem Rechner. Es gibt kein Benutzerkonto, und Stemmly überträgt ihn weder an uns noch an Dritte.",
+      },
+      {
+        title: "Ein offenes Format",
+        text: "Stemmly arbeitet direkt mit GEDCOM, dem Standard, den praktisch jedes Stammbaum-Programm lesen kann. Du kannst jederzeit wechseln.",
+      },
+      {
+        title: "Frei und offen",
+        text: "Stemmly ist kostenlos und bleibt es. Der Quellcode ist öffentlich, jede und jeder kann nachsehen, was das Programm tut.",
+      },
+    ],
+    highlightsTitle: "Was du mit Stemmly machen kannst",
+    highlights: [
+      {
+        id: "tree",
+        title: "Sehen, wer zu wem gehört",
+        text: "Stammbaum, Ahnentafel und Fächerdiagramm zeigen deine Familie auf einen Blick. Die Karte zeigt, wo deine Vorfahren gelebt haben.",
+        shot: "Fächerdiagramm der erfundenen Beispiel-Familie",
+      },
+      {
+        id: "edit",
+        title: "Einfach eintragen",
+        text: "Fang bei dir an, ergänze Eltern und Großeltern. Datumsangaben wie „um 1880“ tippst du einfach ein. Alles lässt sich rückgängig machen.",
+        shot: "eine Person mit Foto, Ereignissen und Familie",
+      },
+      {
+        id: "family",
+        title: "Gemeinsam mit der Familie",
+        text: "Schick deine Funde als Paket an Verwandte, zum Beispiel per E-Mail. Sie entscheiden Punkt für Punkt, was sie in ihren Stammbaum übernehmen. Lebende Personen lassen sich dabei schützen.",
+        shot: "der Dialog zum Senden von Funden an Verwandte",
+      },
+      {
+        id: "stories",
+        title: "Geschichten, nicht nur Daten",
+        text: "Halte fest, was sonst verloren geht: Erinnerungen, Anekdoten, Briefe. Mit Bildern, zu einer Person oder zur ganzen Familie.",
+        shot: "eine Geschichte mit Bild",
+      },
+      {
+        id: "move",
+        title: "Umziehen, Schritt für Schritt",
+        text: "Die Umzugshilfe führt dich von MyHeritage, Ancestry oder einem anderen Programm zu Stemmly. Fotos von MyHeritage sichert sie, bevor deren Links ablaufen.",
+        shot: "die Umzugshilfe mit der Auswahl des bisherigen Anbieters",
+      },
+    ],
+    audienceTitle: "Für den Einstieg – und für alle, die es genau nehmen",
+    audience: [
+      {
+        title: "Wenn du gerade anfängst",
+        items: [
+          "Assistent „Neuer Stammbaum“ in vier Schritten",
+          "Beispiel-Familie zum Ausprobieren",
+          "Große Schrift und dunkle Darstellung auf Wunsch",
+          "Verständliche Hinweise statt Fachbegriffe",
+        ],
+      },
+      {
+        title: "Wenn du schon lange forschst",
+        items: [
+          "Quellen mit Archiv, Signatur und Fundstelle",
+          "Prüfen: Datenfehler, mögliche Doppelte, uneinheitliche Ortsnamen",
+          "Ahnenliste nach Kekulé, Nachkommenliste und Familienblatt als PDF",
+          "Verlustfreies Speichern: Angaben anderer Programme bleiben erhalten",
+        ],
+      },
+    ],
+    closingTitle: "Probier es aus",
+    closingText: "In der Online-Demo kannst du dich in einer erfundenen Familie umsehen – ohne etwas zu installieren.",
+  },
+  features: {
+    title: "Funktionen",
+    lead: "Alles, was Stemmly heute kann – und was noch nicht.",
+    groups: [
+      {
+        title: "Ansehen",
+        items: [
+          { title: "Stammbaum", text: "Vorfahren nach oben, Nachkommen nach unten. Mit einem Klick stellst du eine andere Person in die Mitte." },
+          { title: "Ahnentafel und Fächerdiagramm", text: "Die Ahnentafel zeigt bis zu acht Generationen, der Fächer bis zu sieben – auch als PDF oder SVG zum Drucken." },
+          { title: "Karte", text: "Geburts-, Heirats- und Sterbeorte auf einer Karte, gefiltert nach Zeitraum und Art des Ereignisses." },
+          { title: "Verwandtschaft", text: "„Wie ist Karl mit Mia verwandt?“ – Stemmly nennt die Bezeichnung und zeigt den Weg." },
+          { title: "Statistik und Jahrestage", text: "Lebenserwartung, häufige Namen und Orte, „heute vor … Jahren“ und die Geburtstage der nächsten Tage." },
+        ],
+      },
+      {
+        title: "Eintragen und bearbeiten",
+        items: [
+          { title: "Personen, Ereignisse, Familien", text: "Geburt, Taufe, Heirat, Beruf, Wohnort und vieles mehr – mit Ort, Datum und Quelle." },
+          { title: "Datum, wie du es schreibst", text: "„3. April 1984“, „um 1880“, „zwischen 1850 und 1860“: Stemmly versteht es und speichert es normgerecht." },
+          { title: "Fotos", text: "Bilder liegen in einem Ordner neben deiner Datei. Stemmly kopiert sie dorthin und zeigt sie bei der Person." },
+          { title: "Geschichten", text: "Längere Texte mit Überschriften und Bildern, zu Personen und Familien." },
+          { title: "Rückgängig und Sicherungen", text: "Jeder Schritt lässt sich zurücknehmen. Vor dem ersten Speichern einer Sitzung legt Stemmly eine Sicherungskopie an und hebt die letzten fünf auf." },
+        ],
+      },
+      {
+        title: "Mit der Familie teilen",
+        items: [
+          { title: "Änderungspakete", text: "Eine Datei mit deinen Funden und Fotos. Die Empfängerin oder der Empfänger sieht jeden Vorschlag und nimmt an oder lehnt ab." },
+          { title: "Schutz lebender Personen", text: "Beim Weitergeben werden lebende Personen auf Wunsch anonymisiert oder ganz entfernt." },
+          { title: "Kopie zum Weitergeben", text: "Ein Export als GEDCOM-Datei, auf Wunsch nur ein Teil der Familie und ohne Notizen, Fotos oder Quellen." },
+          { title: "Familien-Webseite", text: "Eine einzige HTML-Datei mit Namensregister und Suche, nur mit Verstorbenen." },
+        ],
+      },
+      {
+        title: "Prüfen und aufräumen",
+        items: [
+          { title: "Unstimmigkeiten finden", text: "Ein Kind, das vor den Eltern geboren ist? Stemmly weist darauf hin und merkt sich, was du geprüft hast." },
+          { title: "Mögliche Doppelte", text: "Ähnlich klingende Namen mit passenden Daten werden vorgeschlagen und lassen sich zusammenführen." },
+          { title: "Orte bereinigen", text: "Verschiedene Schreibweisen desselben Ortes erkennen und in einem Schritt angleichen." },
+          { title: "Quellen", text: "Archive, Kirchenbücher und Urkunden mit Signatur, Fundstelle und Vertrauensstufe." },
+        ],
+      },
+      {
+        title: "Berichte und Ausdrucke",
+        items: [
+          { title: "Ahnenliste, Nachkommenliste, Familienblatt", text: "Als PDF, auf Wunsch mit Geschichten und Quellen." },
+          { title: "Diagramme", text: "Stammbaum, Ahnentafel und Fächer als Vektor-PDF von A4 bis A0." },
+        ],
+      },
+      {
+        title: "Technik und Datenschutz",
+        items: [
+          { title: "Verlustfreies Speichern", text: "Unveränderte Einträge bleiben Zeichen für Zeichen gleich. Angaben, die Stemmly nicht kennt, bleiben erhalten." },
+          { title: "Alte Dateien", text: "Auch Dateien in älteren Zeichenkodierungen (ANSEL, ANSI, UTF-16) und Gramps-Dateien lassen sich öffnen." },
+          { title: "Ohne Internet", text: "Stemmly braucht keine Verbindung. Von sich aus fragt das Programm nur bei GitHub nach Updates – und das lässt sich abschalten." },
+          { title: "Updates", text: "Stemmly meldet neue Versionen und spielt sie auf Wunsch selbst ein. Jedes Update ist signiert." },
+        ],
+      },
+    ],
+    notYetTitle: "Was Stemmly (noch) nicht kann",
+    notYetLead: "Damit du weißt, woran du bist:",
+    notYet: [
+      "Keine App für Telefon oder Tablet.",
+      "Kein automatischer Abgleich mit Online-Archiven oder fremden Stammbäumen.",
+      "Kein gleichzeitiges Bearbeiten über das Internet in der Desktop-App. Dafür gibt es den Austausch per Änderungspaket – und für Geübte einen Server zum Selbstbetreiben.",
+      "Das neuere Format GEDCOM 7 wird noch nicht gelesen oder geschrieben. Stemmly arbeitet mit GEDCOM 5.5.1, dem verbreiteten Stand.",
+    ],
+  },
+  download: {
+    title: "Stemmly herunterladen",
+    lead: "Kostenlos, ohne Anmeldung. Für Windows, macOS und Linux.",
+    version: (version: string, date: string) => `Version ${version} vom ${date}`,
+    forYou: "Für deinen Rechner",
+    primary: {
+      windows: "Für Windows herunterladen",
+      macos: "Für macOS herunterladen",
+      linux: "Für Linux herunterladen (AppImage)",
+    },
+    mobile: "Stemmly gibt es für Windows, macOS und Linux. Auf Telefon und Tablet kannst du dich in der Online-Demo umsehen.",
+    allTitle: "Alle Downloads",
+    columns: { system: "System", file: "Datei", size: "Größe", note: "Hinweis" },
+    systems: {
+      windows: "Windows 10 und 11",
+      macos: "macOS ab 13.3",
+      linux: "Linux",
+      linuxDeb: "Linux (Debian, Ubuntu, Mint)",
+      linuxRpm: "Linux (Fedora, openSUSE)",
+    },
+    notes: {
+      windows: "Installiert ohne Administratorrechte.",
+      macos: "Für Intel- und Apple-Prozessoren.",
+      appimage: "Ausführbar machen und starten. Aktualisiert sich selbst.",
+      deb: "Mit der Paketverwaltung deines Systems installieren.",
+      rpm: "Mit der Paketverwaltung deines Systems installieren.",
+    },
+    megabytes: (mb: string) => `${mb} MB`,
+    checksums: "Prüfsummen (SHA256SUMS)",
+    releaseNotes: "Was ist neu in dieser Version?",
+    olderVersions: "Alle Versionen auf GitHub",
+    pendingTitle: "Die erste Version ist in Vorbereitung",
+    pendingText:
+      "Stemmly steht kurz vor der ersten öffentlichen Version. Bis dahin kannst du dich in der Online-Demo umsehen – mit einer erfundenen Familie und ohne etwas zu installieren.",
+    warningTitle: "Warnung beim ersten Start",
+    warningLead:
+      "Die Installationspakete sind noch nicht bei Microsoft und Apple registriert. Deshalb warnen beide Systeme beim ersten Öffnen. So geht es weiter:",
+    warningWindows: "Windows zeigt „Der Computer wurde durch Windows geschützt“. Klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
+    warningMac:
+      "macOS meldet einen nicht verifizierten Entwickler. Öffne die Systemeinstellungen, geh zu „Datenschutz & Sicherheit“ und klick auf „Dennoch öffnen“.",
+    warningVerify:
+      "Ob eine Datei unverändert bei dir angekommen ist, kannst du mit der Prüfsummen-Datei SHA256SUMS aus dem Release kontrollieren.",
+    installGuide: "Ausführliche Anleitung zur Installation",
+    updatesTitle: "Updates",
+    updatesText:
+      "Stemmly meldet neue Versionen. Der Windows-Installer, die macOS-App und das AppImage laden das Update auf Knopfdruck selbst; bei .deb und .rpm installierst du das neue Paket von Hand. Die Suche beim Start lässt sich in den Einstellungen abschalten.",
+    signingTitle: "Code signing policy",
+    signingText:
+      "Alle Pakete entstehen automatisch aus dem öffentlichen Quellcode. Wie sie gebaut, geprüft und signiert werden, steht in der Code signing policy.",
+    signingLink: "Zur Code signing policy",
+    sourceTitle: "Selbst bauen",
+    sourceText: "Der Quellcode liegt auf GitHub. Eine Anleitung zum Bauen findest du dort im Ordner apps/desktop.",
+  },
+  help: {
+    title: "Hilfe und Anleitungen",
+    lead: "Schritt für Schritt erklärt – vom ersten Start bis zum Austausch mit der Familie.",
+    guides: "Anleitungen",
+    back: "Alle Anleitungen",
+    moreTitle: "Nichts Passendes gefunden?",
+    moreText: "Fragen, Fehler und Wünsche kannst du auf GitHub melden. Bitte schick dabei keine echten Personendaten mit.",
+    moreLink: "Frage stellen oder Fehler melden",
+    onThisPage: "Weitere Anleitungen",
+  },
+  project: {
+    title: "Das Projekt",
+    lead: "Wer hinter Stemmly steht, wie es entsteht und wie du mitmachen kannst.",
+    whyTitle: "Warum Stemmly?",
+    why: [
+      "Viele Stammbäume liegen heute bei Online-Diensten: bequem, aber mit Abo, mit Werbung und mit der Frage, was mit den Daten der eigenen Familie geschieht – auch mit denen der Lebenden.",
+      "Stemmly geht den anderen Weg. Dein Stammbaum ist eine Datei, die dir gehört. Das Programm ist ein Werkzeug, kein Dienst: Es läuft auf deinem Rechner und braucht kein Konto.",
+      "Und weil Familienforschung selten allein geschieht, lassen sich Funde trotzdem teilen – als Paket, das du verschickst, wie du willst, und über das die Empfängerin oder der Empfänger selbst entscheidet.",
+    ],
+    openTitle: "Offen und überprüfbar",
+    open: [
+      "Stemmly ist freie Software unter der Apache-Lizenz 2.0. Der gesamte Quellcode liegt auf GitHub.",
+      "Die Installationspakete baut ein öffentlicher, automatischer Ablauf direkt aus diesem Quellcode.",
+      "Tests und Beispiele nutzen ausschließlich eine erfundene Familie. Echte Personendaten gehören nie ins Projekt.",
+    ],
+    contributeTitle: "Mitmachen",
+    contributeLead: "Stemmly lebt davon, dass Menschen es ausprobieren und sagen, was fehlt.",
+    contribute: [
+      { title: "Fehler melden und Ideen einbringen", text: "Über die Issues auf GitHub – auf Deutsch oder Englisch." },
+      { title: "Übersetzen", text: "Stemmly gibt es auf Deutsch und Englisch. Weitere Sprachen sind willkommen." },
+      { title: "Mitentwickeln", text: "Die Anleitung für Beiträge steht in CONTRIBUTING.md im Repository." },
+      { title: "Weitersagen", text: "Im Verein, im Forum, in der Familie: Das hilft mehr als alles andere." },
+    ],
+    contributeLink: "Stemmly auf GitHub",
+    serverTitle: "Für Geübte: der eigene Server",
+    serverText:
+      "Wer einen Stammbaum gemeinsam online bearbeiten möchte, kann den Stemmly-Server selbst betreiben (Docker). Er gehört zum selben Projekt, ist aber kein Dienst, den wir anbieten.",
+    securityTitle: "Sicherheit",
+    securityText:
+      "Sicherheitslücken bitte nicht öffentlich melden, sondern vertraulich über „Report a vulnerability“ auf GitHub. Wir bestätigen den Eingang innerhalb von sieben Tagen.",
+    securityLink: "Sicherheitslücke vertraulich melden",
+    signingTitle: "Code signing policy",
+    signingLead: "Wie die Installationspakete entstehen und woran du erkennst, dass sie echt sind.",
+    signing: [
+      "Alle Pakete werden automatisch aus dem öffentlichen Quellcode gebaut (GitHub Actions, Ablauf „Release“). Niemand lädt von Hand gebaute Dateien hoch.",
+      "Jedes Release wird vor der Veröffentlichung von einem Menschen geprüft und freigegeben.",
+      "Update-Pakete tragen eine eigene Signatur. Die App spielt nur ein, was zu dem Schlüssel passt, der in ihr steckt.",
+      "Zu jedem Release gehört die Datei SHA256SUMS mit den Prüfsummen aller Dateien.",
+    ],
+    signingStatusUnsigned:
+      "Die Pakete für Windows und macOS tragen derzeit noch keine Signatur, die diese Systeme anerkennen. Deshalb erscheint beim ersten Start eine Warnung.",
+    /** Pflichtangabe der SignPath Foundation; wird erst gezeigt, wenn die Signatur eingerichtet ist. */
+    signingStatusSignpath: "Free code signing provided by SignPath.io, certificate by SignPath Foundation.",
+    rolesTitle: "Rollen",
+    roles: [
+      { role: "Autor und Committer", who: "Nico Hilgert" },
+      { role: "Prüfer (Reviewer)", who: "Nico Hilgert" },
+      { role: "Freigabe (Approver)", who: "Nico Hilgert" },
+    ],
+    signingPrivacy:
+      "Datenschutz: Stemmly überträgt deinen Stammbaum weder an uns noch an Dritte. Von sich aus nimmt die App nur für die Suche nach Updates Verbindung auf: Sie fragt bei GitHub nach der neuesten Version, und das lässt sich abschalten.",
+    signingPrivacyLink: "Datenschutzerklärung",
+    creditsTitle: "Dank",
+    creditsText:
+      "Stemmly baut auf der Arbeit anderer auf: Tauri und Svelte für das Programm, GeoNames (CC BY 4.0) für die Ortsdaten, Natural Earth für die Kartengrundlage, Lucide für die Symbole – und auf dem GEDCOM-Standard, der Stammbäume seit Jahrzehnten austauschbar macht.",
+    licensesLink: "Lizenzen der verwendeten Software",
+    madeBy: "Stemmly wird von Nico Hilgert entwickelt.",
+  },
+  support: {
+    title: "Stemmly unterstützen",
+    lead: "Stemmly ist kostenlos und bleibt es. Wenn dir das Programm hilft, kannst du die Weiterentwicklung unterstützen.",
+    whatTitle: "Wofür das Geld verwendet wird",
+    what: [
+      "Entwicklerkonten bei Apple und Microsoft, damit die Installationspakete ohne Warnung starten",
+      "Domain und Betrieb dieser Seite",
+      "Zeit für neue Funktionen, Fehlerkorrekturen und Antworten auf Fragen",
+    ],
+    waysTitle: "So kannst du unterstützen",
+    platforms: {
+      githubSponsors: { name: "GitHub Sponsors", text: "Einmalig oder monatlich, direkt über GitHub." },
+      liberapay: { name: "Liberapay", text: "Regelmäßige kleine Beträge, über einen gemeinnützigen Anbieter." },
+      kofi: { name: "Ko-fi", text: "Ein einmaliger Betrag, ohne Anmeldung." },
+    },
+    pendingTitle: "Noch nicht freigeschaltet",
+    pendingText:
+      "Die Möglichkeiten zum Unterstützen schalten wir frei, sobald die erste Version zum Herunterladen bereitsteht. Erst ausprobieren, dann unterstützen – so herum soll es sein.",
+    noteTitle: "Gut zu wissen",
+    note: "Deine Unterstützung ist freiwillig und keine Spende im steuerlichen Sinn: Eine Spendenbescheinigung können wir nicht ausstellen. Du erhältst dafür keine Gegenleistung – Stemmly bleibt für alle gleich.",
+    otherTitle: "Unterstützen ohne Geld",
+    other: [
+      "Erzähl anderen von Stemmly – im Verein, im Forum, in der Familie.",
+      "Melde Fehler und sag, was dir fehlt.",
+      "Hilf beim Übersetzen in weitere Sprachen.",
+    ],
+    thanks: "Danke, dass du Stemmly nutzt.",
+  },
+  notFound: {
+    title: "Seite nicht gefunden",
+    text: "Diese Seite gibt es nicht (mehr).",
+    home: "Zur Startseite",
+  },
+  legal: {
+    imprintTitle: "Impressum",
+    privacyTitle: "Datenschutzerklärung",
+    /** Nur in Entwürfen sichtbar; der Build für die Veröffentlichung bricht stattdessen ab. */
+    incomplete: "Entwurf: Hier fehlen noch Angaben (Datei src/config/site.ts). So darf die Seite nicht veröffentlicht werden.",
+    updated: (date: string) => `Stand: ${date}`,
+  },
+};
+
+export type Messages = typeof de;

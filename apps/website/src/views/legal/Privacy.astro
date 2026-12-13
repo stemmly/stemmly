@@ -1,0 +1,217 @@
+---
+/**
+ * Datenschutzerklärung der Homepage, der Online-Demo und – zur Einordnung –
+ * der App. Beschreibt nur, was tatsächlich geschieht: Die Seite setzt keine
+ * Cookies, bindet nichts von fremden Servern ein und zählt keine Besuche.
+ * Wird sich daran etwas ändern, muss dieser Text zuerst angepasst werden
+ * (scripts/smoke-website.mjs prüft die Seite auf fremde Anfragen und Cookies).
+ * Maßgeblich ist die deutsche Fassung.
+ */
+import { legalProblems, site } from "../../config/site";
+import { formatDate, href, t, type Locale } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = t(locale);
+const l = site.legal;
+const de = locale === "de";
+const incomplete = legalProblems().length > 0;
+/** Stand des Textes; bei inhaltlichen Änderungen anpassen. */
+const UPDATED = "2026-12-13";
+const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement";
+---
+
+<div class="wrap page-head">
+  <h1>{m.legal.privacyTitle}</h1>
+  <p class="muted">{m.legal.updated(formatDate(locale, UPDATED))}</p>
+</div>
+
+<div class="wrap prose text">
+  {incomplete && <p class="notice danger" data-legal="incomplete">{m.legal.incomplete}</p>}
+
+  {
+    de ? (
+      <>
+        <h2>Das Wichtigste in Kürze</h2>
+        <ul>
+          <li>Diese Seite setzt keine Cookies, zählt keine Besuche und bindet keine Schriften, Skripte oder Bilder von fremden Servern ein.</li>
+          <li>Das Programm Stemmly speichert deinen Stammbaum auf deinem eigenen Rechner. Es gibt kein Benutzerkonto, und wir erhalten keine Daten aus dem Programm.</li>
+          <li>Die Seite wird bei GitHub gespeichert und von dort ausgeliefert. Dabei verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse.</li>
+        </ul>
+
+        <h2>Verantwortlicher</h2>
+        <address>
+          {l.name}<br />
+          {l.street || "—"}<br />
+          {l.postalCode || "—"} {l.city}<br />
+          {l.country.de}<br />
+          E-Mail: {l.email ? <a href={`mailto:${l.email}`}>{l.email}</a> : "—"}
+        </address>
+
+        <h2>Aufruf dieser Seite (Hosting bei GitHub Pages)</h2>
+        <p>
+          Diese Seite liegt bei GitHub Pages, einem Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Wenn du
+          die Seite aufrufst, verarbeitet GitHub die dafür nötigen Verbindungsdaten: IP-Adresse, Datum und Uhrzeit, die aufgerufene Adresse, die
+          verweisende Seite sowie Angaben zu Browser und Betriebssystem. GitHub nutzt diese Daten nach eigenen Angaben, um die Seite auszuliefern
+          und um den Dienst abzusichern. Wir selbst haben keinen Zugriff auf diese Protokolle und werten sie nicht aus.
+        </p>
+        <p>
+          Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO: unser berechtigtes Interesse, diese Seite zuverlässig und sicher bereitzustellen.
+          Dabei können Daten in die USA übermittelt werden. Näheres steht in der <a href={githubPrivacy}>Datenschutzerklärung von GitHub</a>.
+        </p>
+
+        <h2>Keine Cookies, kein Tracking</h2>
+        <p>
+          Diese Seite setzt keine Cookies und verwendet keine Werkzeuge zur Analyse oder Werbung. Schriften, Stilvorlagen, Skripte und Bilder
+          kommen ausschließlich von dieser Seite selbst. Ein kleines Skript erkennt die Sprache deines Browsers und, auf der Download-Seite, dein
+          Betriebssystem, um dir die passende Fassung anzubieten. Das geschieht nur in deinem Browser; es wird nichts gespeichert und nichts
+          übertragen.
+        </p>
+
+        <h2>Online-Demo</h2>
+        <p>
+          Die <a href="/demo/?lang=de">Online-Demo</a> ist das Programm im Browser, mit einer erfundenen Familie. Alles, was du dort eingibst,
+          bleibt im Arbeitsspeicher deines Browsers und geht beim Schließen des Fensters verloren; es wird nicht an uns oder an Dritte
+          übertragen. Damit Sprache, Darstellung und Schriftgröße bei deinem nächsten Besuch erhalten bleiben, speichert die Demo diese
+          Einstellungen und ihre Arbeitseinstellungen im lokalen Speicher deines Browsers (localStorage). Diese Angaben verlassen deinen Rechner
+          nicht; du kannst sie jederzeit über die Einstellungen deines Browsers löschen. Die Speicherung ist für die von dir gewünschte Funktion
+          erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).
+        </p>
+
+        <h2>Herunterladen des Programms</h2>
+        <p>
+          Die Installationspakete liegen bei GitHub (github.com). Wenn du einen Download startest, rufst du die Datei direkt dort ab; es gilt
+          dafür das zum Hosting Gesagte.
+        </p>
+
+        <h2>Das Programm Stemmly</h2>
+        <p>
+          Stemmly arbeitet mit einer Datei auf deinem Rechner. Wir erhalten weder deinen Stammbaum noch Angaben darüber, wie du das Programm
+          nutzt. Von sich aus nimmt das Programm nur zu einem Zweck Verbindung ins Internet auf: Beim Start fragt es bei GitHub nach, ob es
+          eine neue Version gibt, und lädt sie auf deinen Wunsch von dort. Dabei erfährt GitHub deine IP-Adresse; Angaben über dich oder deinen
+          Stammbaum werden nicht gesendet. Die Suche lässt sich in den Einstellungen abschalten.
+        </p>
+        <p>
+          Enthält dein Stammbaum Verweise auf Bilder im Internet, etwa aus einem Export von MyHeritage, ruft das Programm diese Bilder bei dem
+          jeweiligen Anbieter ab, um sie anzuzeigen oder – auf deinen Wunsch – zu sichern.
+        </p>
+        <p>
+          Wenn du selbst Daten anderer Menschen in deinem Stammbaum führst und weitergibst, bist du dafür verantwortlich. Stemmly hilft dabei,
+          lebende Personen beim Weitergeben zu schützen.
+        </p>
+
+        <h2>Kontakt per E-Mail</h2>
+        <p>
+          Wenn du uns schreibst, verarbeiten wir deine Angaben, um dein Anliegen zu beantworten (Art. 6 Abs. 1 Buchst. f DSGVO). Wir löschen die
+          Nachricht, sobald sie erledigt ist und keine gesetzliche Pflicht zur Aufbewahrung besteht.
+        </p>
+
+        <h2>Fehlermeldungen und Unterstützen</h2>
+        <p>
+          Fehler und Wünsche werden auf GitHub gemeldet; die Seite <a href={href(locale, "support")}>Unterstützen</a> verweist gegebenenfalls
+          auf Anbieter wie GitHub Sponsors, Liberapay oder Ko-fi. Sobald du einem solchen Link folgst, gelten die Datenschutzbestimmungen des
+          jeweiligen Anbieters. Bitte schick in Fehlermeldungen keine echten Personendaten mit.
+        </p>
+
+        <h2>Deine Rechte</h2>
+        <p>
+          Du hast das Recht auf Auskunft über die dich betreffenden Daten, auf Berichtigung, Löschung und Einschränkung der Verarbeitung, auf
+          Datenübertragbarkeit sowie das Recht, der Verarbeitung zu widersprechen (Art. 15 bis 21 DSGVO). Außerdem kannst du dich bei einer
+          Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der für deinen Wohnort zuständigen.
+        </p>
+      </>
+    ) : (
+      <>
+        <h2>The essentials</h2>
+        <ul>
+          <li>This site sets no cookies, does not count visits and loads no fonts, scripts or images from other servers.</li>
+          <li>The Stemmly program stores your family tree on your own computer. There is no user account, and we receive no data from the program.</li>
+          <li>The site is stored at GitHub and delivered from there. In doing so, GitHub processes technically necessary data such as your IP address.</li>
+        </ul>
+
+        <h2>Controller</h2>
+        <address>
+          {l.name}<br />
+          {l.street || "—"}<br />
+          {l.postalCode || "—"} {l.city}<br />
+          {l.country.en}<br />
+          Email: {l.email ? <a href={`mailto:${l.email}`}>{l.email}</a> : "—"}
+        </address>
+
+        <h2>Visiting this site (hosting at GitHub Pages)</h2>
+        <p>
+          This site is hosted on GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. When you
+          visit the site, GitHub processes the connection data needed to do so: IP address, date and time, the address requested, the referring
+          page and details of your browser and operating system. According to GitHub, it uses this data to deliver the site and to keep the
+          service secure. We ourselves have no access to these logs and do not evaluate them.
+        </p>
+        <p>
+          The legal basis is Art. 6(1)(f) GDPR: our legitimate interest in providing this site reliably and securely. Data may be transferred to
+          the USA in the process. For details, see the <a href={githubPrivacy}>GitHub privacy statement</a>.
+        </p>
+
+        <h2>No cookies, no tracking</h2>
+        <p>
+          This site sets no cookies and uses no analytics or advertising tools. Fonts, style sheets, scripts and images come exclusively from
+          this site itself. A small script detects the language of your browser and, on the download page, your operating system, in order to
+          offer you the right version. This happens only in your browser; nothing is stored and nothing is transmitted.
+        </p>
+
+        <h2>Online demo</h2>
+        <p>
+          The <a href="/demo/?lang=en">online demo</a> is the program running in your browser, with an invented family. Everything you enter
+          there stays in your browser’s memory and is lost when you close the window; it is not transmitted to us or to anyone else. So that
+          language, appearance and font size are kept for your next visit, the demo stores these settings and its working settings in your
+          browser’s local storage (localStorage). This information does not leave your computer; you can delete it at any time in your browser
+          settings. Storing it is necessary for the function you asked for (§ 25(2) no. 2 TDDDG, the German law on data protection in digital
+          services).
+        </p>
+
+        <h2>Downloading the program</h2>
+        <p>
+          The installers are hosted at GitHub (github.com). When you start a download, you retrieve the file directly from there; what is said
+          above about hosting applies.
+        </p>
+
+        <h2>The Stemmly program</h2>
+        <p>
+          Stemmly works with a file on your computer. We receive neither your family tree nor any information about how you use the program. On
+          its own, the program connects to the internet for one purpose only: on startup it asks GitHub whether there is a new version, and
+          downloads it from there if you want. GitHub learns your IP address in the process; no information about you or your family tree is
+          sent. You can turn the check off in the settings.
+        </p>
+        <p>
+          If your family tree contains references to images on the internet, for example from a MyHeritage export, the program retrieves these
+          images from the respective provider in order to display them or – if you ask it to – to save them.
+        </p>
+        <p>
+          If you keep data about other people in your family tree and pass it on, you are responsible for doing so. Stemmly helps you protect
+          living people when sharing.
+        </p>
+
+        <h2>Contact by email</h2>
+        <p>
+          If you write to us, we process your details in order to answer your request (Art. 6(1)(f) GDPR). We delete the message once the matter
+          is settled and there is no legal obligation to keep it.
+        </p>
+
+        <h2>Bug reports and support</h2>
+        <p>
+          Bugs and wishes are reported on GitHub; the <a href={href(locale, "support")}>Support</a> page may link to providers such as GitHub
+          Sponsors, Liberapay or Ko-fi. As soon as you follow such a link, the privacy terms of the respective provider apply. Please do not
+          include real personal data in bug reports.
+        </p>
+
+        <h2>Your rights</h2>
+        <p>
+          You have the right to information about the data concerning you, to rectification, erasure and restriction of processing, to data
+          portability, and the right to object to processing (Art. 15 to 21 GDPR). You can also lodge a complaint with a data protection
+          supervisory authority, for example the one responsible for your place of residence.
+        </p>
+        <p class="muted small">This is a translation for your convenience. The German version of this privacy policy is the authoritative one.</p>
+      </>
+    )
+  }
+</div>

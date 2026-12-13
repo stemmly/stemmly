@@ -43,7 +43,8 @@ import { treeSettings } from "./settings.svelte";
 import { api } from "./api";
 import { i18n } from "./i18n.svelte";
 import { APP_VERSION, openExternal } from "./links";
-import { IS_DESKTOP, saveBinaryFile } from "./platform";
+import { IS_DEMO, IS_DESKTOP, saveBinaryFile } from "./platform";
+import { demo } from "./demo.svelte";
 import { desktop, errorText } from "./platform/desktop";
 import { invalidateMediaCache } from "./media";
 
@@ -388,7 +389,13 @@ function imageType(name: string): string {
 
 /** Liest ein Foto des offenen Stammbaums als Bytes (null, wenn es fehlt). */
 async function readMedia(path: string): Promise<Uint8Array | null> {
-  const url = app.treeId ? api.mediaUrl(app.treeId, path) : IS_DESKTOP && app.localPath ? desktop.mediaUrl(path, app.mediaVersion) : null;
+  const url = app.treeId
+    ? api.mediaUrl(app.treeId, path)
+    : IS_DESKTOP && app.localPath
+      ? desktop.mediaUrl(path, app.mediaVersion)
+      : IS_DEMO
+        ? demo.mediaUrl(path)
+        : null;
   if (!url) return null;
   const res = await fetch(url, { credentials: "include" });
   return res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
@@ -401,6 +408,7 @@ async function storeMedia(file: string, bytes: Uint8Array): Promise<string> {
   // der Server nimmt nur Bilder an und erkennt sie am Inhaltstyp
   if (app.treeId) return (await api.uploadMedia(app.treeId, new File([bytes as BlobPart], name, { type: imageType(name) }))).relPath;
   if (IS_DESKTOP && app.localPath) return desktop.importMediaBytes(app.localPath, name, bytes);
+  if (IS_DEMO) return demo.storeMedia(name, bytes, imageType(name));
   throw new Error("kein Speicherort für Fotos");
 }
 

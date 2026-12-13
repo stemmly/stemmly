@@ -6,7 +6,7 @@
 import { IS_DESKTOP } from "./env";
 import { desktop } from "./desktop";
 
-export { IS_DESKTOP } from "./env";
+export { IS_DEMO, IS_DESKTOP } from "./env";
 
 /** Ja/Nein-Rückfrage (Web: `confirm`, Desktop: nativer Dialog). */
 export async function ask(text: string): Promise<boolean> {

@@ -29,7 +29,7 @@ Stemmly folgt [Semantic Versioning](https://semver.org/lang/de/): `1.2.3`.
 | 2. | neuen Funktionen | 1.4.2 → 1.5.0 |
 | 3. | Fehlerkorrekturen | 1.4.2 → 1.4.3 |
 
-Es gibt **eine** Versionsnummer für das ganze Projekt. Sie steht in acht
+Es gibt **eine** Versionsnummer für das ganze Projekt. Sie steht in neun
 Dateien (`package.json` der Arbeitsbereiche, `package-lock.json`,
 `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`); `npm run release -- set`
 ändert alle, `npm run release -- check` (auch in der CI) prüft, dass sie

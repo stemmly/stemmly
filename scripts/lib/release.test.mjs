@@ -66,7 +66,7 @@ describe("Versionsnummern", () => {
     const lock = withVersion("apps/desktop/src-tauri/Cargo.lock", root("apps/desktop/src-tauri/Cargo.lock"), "98.76.54");
     expect(lock.match(/version = "98\.76\.54"/g)).toHaveLength(1);
     const npm = withVersion("package-lock.json", root("package-lock.json"), "98.76.54");
-    expect(npm.match(/"version": "98\.76\.54"/g)).toHaveLength(5);
+    expect(npm.match(/"version": "98\.76\.54"/g)).toHaveLength(6);
   });
 
   it("meldet Abweichungen mit Datei", () => {

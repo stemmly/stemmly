@@ -1,0 +1,251 @@
+---
+/**
+ * Download: das passende Paket für den eigenen Rechner zuerst, darunter alle.
+ * Die Erkennung des Systems läuft im Browser und überträgt nichts; ohne
+ * JavaScript stehen einfach alle Pakete da.
+ */
+import { site } from "../config/site";
+import { latestRelease, type InstallerKind, type Os } from "../lib/release";
+import { demoHref, formatDate, href, t, type Locale } from "../i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = t(locale);
+const d = m.download;
+const release = await latestRelease();
+
+const systems: Record<InstallerKind, string> = {
+  nsis: d.systems.windows,
+  dmg: d.systems.macos,
+  appimage: d.systems.linux,
+  deb: d.systems.linuxDeb,
+  rpm: d.systems.linuxRpm,
+};
+const notes: Record<InstallerKind, string> = {
+  nsis: d.notes.windows,
+  dmg: d.notes.macos,
+  appimage: d.notes.appimage,
+  deb: d.notes.deb,
+  rpm: d.notes.rpm,
+};
+/** Das Paket, das für ein System zuerst angeboten wird. */
+const primaryKind: Record<Os, InstallerKind> = { windows: "nsis", macos: "dmg", linux: "appimage" };
+const primary = (["windows", "macos", "linux"] as Os[]).flatMap((os) => {
+  const asset = release?.assets.find((a) => a.kind === primaryKind[os]);
+  return asset ? [{ os, asset, label: d.primary[os] }] : [];
+});
+const megabytes = (bytes: number) => d.megabytes(new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-GB", { maximumFractionDigits: 0 }).format(Math.max(1, bytes / 1_000_000)));
+---
+
+<div class="wrap page-head">
+  <h1>{d.title}</h1>
+  <p class="lead">{d.lead}</p>
+</div>
+
+{
+  release ? (
+    <>
+      <section class="wrap primary" aria-labelledby="for-you" data-download="primary">
+        <h2 id="for-you" class="visually-hidden">{d.forYou}</h2>
+        {primary.map(({ os, asset, label }) => (
+          <p class="for-os" data-for={os}>
+            <a class="button primary large" href={asset.url} data-kind={asset.kind}>
+              {label}
+            </a>
+            <span class="small muted">{megabytes(asset.size)}</span>
+          </p>
+        ))}
+        <p class="for-os notice" data-for="mobile">{d.mobile} <a href={demoHref(locale)}>{m.common.tryDemo}</a></p>
+        <p class="small muted version" data-version={release.version}>
+          {d.version(release.version, formatDate(locale, release.date))} · <a href={release.url}>{d.releaseNotes}</a>
+        </p>
+      </section>
+
+      <section class="wrap section" aria-labelledby="all">
+        <h2 id="all">{d.allTitle}</h2>
+        <div class="table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{d.columns.system}</th>
+                <th scope="col">{d.columns.file}</th>
+                <th scope="col">{d.columns.size}</th>
+                <th scope="col">{d.columns.note}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {release.assets.map((asset) => (
+                <tr data-kind={asset.kind}>
+                  <th scope="row">{systems[asset.kind]}</th>
+                  <td>
+                    <a href={asset.url}>{asset.name}</a>
+                  </td>
+                  <td class="size">{megabytes(asset.size)}</td>
+                  <td>{notes[asset.kind]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="small links">
+          {release.checksumsUrl && <a href={release.checksumsUrl}>{d.checksums}</a>}
+          <a href={`${site.repo}/releases`}>{d.olderVersions}</a>
+        </p>
+      </section>
+    </>
+  ) : (
+    <section class="wrap" data-download="pending">
+      <div class="notice pending">
+        <h2>{d.pendingTitle}</h2>
+        <p>{d.pendingText}</p>
+        <p>
+          <a class="button primary" href={demoHref(locale)}>{m.common.tryDemo}</a>
+        </p>
+      </div>
+    </section>
+  )
+}
+
+<section class="section alt" aria-labelledby="first-start">
+  <div class="wrap prose-wide">
+    <h2 id="first-start">{d.warningTitle}</h2>
+    <p>{d.warningLead}</p>
+    <ul>
+      <li>{d.warningWindows}</li>
+      <li>{d.warningMac}</li>
+    </ul>
+    <p>{d.warningVerify}</p>
+    <p><a href={href(locale, "help/install")}>{d.installGuide}</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <ul class="cards">
+      <li>
+        <div class="card">
+          <h2 class="h3">{d.updatesTitle}</h2>
+          <p>{d.updatesText}</p>
+        </div>
+      </li>
+      <li>
+        <div class="card" id="code-signing">
+          <h2 class="h3">{d.signingTitle}</h2>
+          <p>{d.signingText}</p>
+          <p><a href={href(locale, "project#code-signing")}>{d.signingLink}</a></p>
+        </div>
+      </li>
+      <li>
+        <div class="card">
+          <h2 class="h3">{d.sourceTitle}</h2>
+          <p>{d.sourceText}</p>
+          <p><a href={site.repo}>{m.footer.sourceCode}</a></p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<script is:inline>
+  // Betriebssystem erkennen, um das passende Paket zuerst zu zeigen.
+  // Läuft nur im Browser; es wird nichts gespeichert oder gesendet.
+  (function () {
+    var ua = navigator.userAgent || "";
+    var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+    var os = "";
+    if (/Android|iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(platform) && navigator.maxTouchPoints > 1)) os = "mobile";
+    else if (/Win/i.test(platform) || /Windows/i.test(ua)) os = "windows";
+    else if (/Mac/i.test(platform) || /Mac OS X/i.test(ua)) os = "macos";
+    else if (/Linux|X11|CrOS/i.test(platform + " " + ua)) os = "linux";
+    if (os) document.documentElement.setAttribute("data-os", os);
+  })();
+</script>
+
+<style>
+  .primary {
+    margin-bottom: 1rem;
+  }
+  .for-os {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin: 0 0 0.75rem;
+  }
+  /* Ohne erkanntes System: alle drei Knöpfe; sonst nur der passende */
+  :global(html[data-os]) .for-os {
+    display: none;
+  }
+  .for-os[data-for="mobile"] {
+    display: none;
+  }
+  :global(html[data-os="windows"]) .for-os[data-for="windows"],
+  :global(html[data-os="macos"]) .for-os[data-for="macos"],
+  :global(html[data-os="linux"]) .for-os[data-for="linux"] {
+    display: flex;
+  }
+  :global(html[data-os="mobile"]) .for-os[data-for="mobile"] {
+    display: block;
+  }
+  .version {
+    margin-top: 1rem;
+  }
+  .table {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--panel);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 0.8rem 1rem;
+    vertical-align: top;
+  }
+  thead th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr + tr > * {
+    border-top: 1px solid var(--border);
+  }
+  tbody th {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  td a {
+    overflow-wrap: anywhere;
+  }
+  .size {
+    white-space: nowrap;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin-top: 1rem;
+  }
+  .pending {
+    max-width: 44rem;
+  }
+  .prose-wide > * {
+    max-width: 50rem;
+  }
+  [data-download="pending"] {
+    padding-bottom: clamp(2.75rem, 2rem + 4vw, 5rem);
+  }
+  .h3 {
+    font-size: 1.15rem;
+    letter-spacing: -0.005em;
+  }
+</style>

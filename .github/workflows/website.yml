@@ -1,0 +1,73 @@
+# Baut die Homepage (apps/website) samt Online-Demo und veröffentlicht sie auf
+# GitHub Pages (stemmly.app).
+#
+# - Läuft von selbst erst, wenn das Repository öffentlich ist: bei Änderungen
+#   auf main und wenn ein Release veröffentlicht oder zurückgezogen wird (die
+#   Download-Seite nennt die neueste Version).
+# - Der Build bricht ab, solange im Impressum Angaben fehlen
+#   (apps/website/src/config/site.ts) — siehe docs/homepage.md.
+name: Homepage
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/website/**"
+      - "src/**"
+      - "packages/gedcom-core/**"
+      - "public/**"
+      - "testdata/musterfamilie.ged"
+      - "testdata/medien/**"
+      - "scripts/lib/release.mjs"
+      - "vite.config.ts"
+      - "package-lock.json"
+      - ".github/workflows/website.yml"
+  release:
+    types: [published, unpublished, deleted, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Bauen
+    if: github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Online-Demo (Web-App mit der Beispiel-Familie)
+        run: npm run build:demo
+      - name: Homepage
+        env:
+          # Veröffentlichung: vollständiges Impressum verlangt, neueste Version von GitHub
+          STEMMLY_SITE_STRICT: "1"
+          GITHUB_TOKEN: ${{ github.token }}
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: npm run build -w @stemmly/website
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/website/dist
+
+  deploy:
+    name: Veröffentlichen
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

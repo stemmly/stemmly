@@ -1,9 +1,14 @@
 /** Internetadressen von Stemmly und das Öffnen im Browser des Systems. */
 import { IS_DESKTOP } from "./platform";
 import { desktop } from "./platform/desktop";
+import { i18n } from "./i18n.svelte";
 
-export const WEBSITE_URL = "https://stemmly.app/";
-export const SUPPORT_URL = "https://stemmly.app/support";
+/** Homepage: Deutsch unter `/`, Englisch unter `/en/` (apps/website). */
+const WEBSITE = "https://stemmly.app/";
+/** Adresse einer Seite der Homepage in der Sprache der Oberfläche ("" = Startseite). */
+export const websiteUrl = (page = ""): string => `${WEBSITE}${i18n.locale === "de" ? "" : "en/"}${page ? `${page}/` : ""}`;
+/** Seite „Unterstützen“ der Homepage. */
+export const supportUrl = (): string => websiteUrl("support");
 export const REPO_URL = "https://github.com/stemmly/stemmly";
 /** Offizielle Anleitungen zum Herunterladen des Stammbaums (Umzugshilfe). */
 export const MYHERITAGE_EXPORT_HELP_URL =

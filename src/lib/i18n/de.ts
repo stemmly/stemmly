@@ -18,6 +18,7 @@ import { exchangeReceive } from "./de/exchange-receive";
 import { storiesTexts } from "./de/stories";
 import { migrationTexts } from "./de/migration";
 import { updateTexts } from "./de/update";
+import { demoTexts } from "./de/demo";
 
 export const de = {
   language: {
@@ -172,6 +173,7 @@ export const de = {
   ...storiesTexts,
   ...migrationTexts,
   ...updateTexts,
+  ...demoTexts,
 };
 
 export type Messages = typeof de;

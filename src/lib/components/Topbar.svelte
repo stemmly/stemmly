@@ -20,7 +20,8 @@
   import { auth } from "../auth.svelte";
   import { i18n } from "../i18n.svelte";
   import { ui } from "../ui.svelte";
-  import { IS_DESKTOP } from "../platform";
+  import { IS_DEMO, IS_DESKTOP } from "../platform";
+  import { demo } from "../demo.svelte";
   import { remoteFileNodes } from "../local-file";
   import { closeTree, logout, rescue, rescuePhotos, save } from "../actions.svelte";
   import Menu, { type MenuItem } from "./ui/Menu.svelte";
@@ -44,16 +45,24 @@
 </script>
 
 <header class="topbar">
-  <button
-    class="ghost home"
-    onclick={closeTree}
-    title={IS_DESKTOP ? t.homeTitleDesktop : t.homeTitleWeb}
-    aria-label={IS_DESKTOP ? i18n.t.app.backDesktopTitle : i18n.t.app.backWebTitle}
-    data-action="home"
-  >
-    <House size={17} />
-    <span>{IS_DESKTOP ? t.home : i18n.t.app.backWeb}</span>
-  </button>
+  {#if IS_DEMO}
+    <!-- Online-Demo: zurück zur Homepage statt zur Übersicht der Bäume -->
+    <a class="home" href={demo.homeUrl} title={i18n.t.demo.backTitle} data-action="home">
+      <House size={17} />
+      <span>{i18n.t.demo.back}</span>
+    </a>
+  {:else}
+    <button
+      class="ghost home"
+      onclick={closeTree}
+      title={IS_DESKTOP ? t.homeTitleDesktop : t.homeTitleWeb}
+      aria-label={IS_DESKTOP ? i18n.t.app.backDesktopTitle : i18n.t.app.backWebTitle}
+      data-action="home"
+    >
+      <House size={17} />
+      <span>{IS_DESKTOP ? t.home : i18n.t.app.backWeb}</span>
+    </button>
+  {/if}
 
   <span class="filename" title={app.localPath ?? undefined}>
     <strong>{app.fileName}</strong>
@@ -117,6 +126,19 @@
     color: var(--muted);
     padding-inline: 0.5rem;
     white-space: nowrap;
+  }
+  /* Online-Demo: Link zur Homepage, der wie der Knopf aussieht */
+  a.home {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-block: 0.38rem;
+    border-radius: var(--r-md);
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  a.home:hover {
+    background: var(--hover);
   }
   .filename {
     white-space: nowrap;

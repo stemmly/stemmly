@@ -267,6 +267,10 @@ for (const [name, where] of [
   await action(page, name).click();
   await scan(page, `Dialog ${where}`);
 }
+// Verweise auf die Homepage führen zur englischen Fassung
+await page.getByRole("dialog").locator("[data-action='support']").click();
+const opened = await page.evaluate(() => (window as unknown as { __fake: { opened: string[] } }).__fake.opened.at(-1));
+check("„Support“ öffnet die englische Seite der Homepage", opened === "https://stemmly.app/en/support/", opened);
 // Befehlspalette und Menü der Kopfzeile
 await open();
 await page.keyboard.press("Control+k");

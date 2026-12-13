@@ -1,0 +1,74 @@
+---
+/**
+ * Alle Seiten in beiden Sprachen aus einer Quelle: Deutsch unter `/`,
+ * Englisch unter `/en/`, gleiche Namen. Die Inhalte stehen in `src/views/`.
+ */
+import { getCollection, type CollectionEntry } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Home from "../views/Home.astro";
+import Features from "../views/Features.astro";
+import Download from "../views/Download.astro";
+import Help from "../views/Help.astro";
+import Guide from "../views/Guide.astro";
+import Project from "../views/Project.astro";
+import Support from "../views/Support.astro";
+import Imprint from "../views/legal/Imprint.astro";
+import Privacy from "../views/legal/Privacy.astro";
+import { DEFAULT_LOCALE, LOCALES, PAGES, t, type Locale, type PageId } from "../i18n";
+
+interface Props {
+  locale: Locale;
+  page: PageId;
+  /** Pfad ohne Sprache. */
+  path: string;
+  entry?: CollectionEntry<"help">;
+}
+
+export async function getStaticPaths() {
+  const guides = await getCollection("help");
+  const route = (locale: Locale, path: string) => [locale === DEFAULT_LOCALE ? "" : locale, path].filter(Boolean).join("/") || undefined;
+  return LOCALES.flatMap((locale) => [
+    ...PAGES.map((page) => ({ params: { path: route(locale, page) }, props: { locale, page, path: page } })),
+    ...guides
+      .filter((entry) => entry.id.startsWith(`${locale}/`))
+      .map((entry) => {
+        const path = `help/${entry.id.split("/")[1]}`;
+        return { params: { path: route(locale, path) }, props: { locale, page: "guide" as const, path, entry } };
+      }),
+  ]);
+}
+
+const { locale, page, path, entry } = Astro.props;
+const m = t(locale);
+const titles: Record<PageId, string> = {
+  "": m.meta.homeTitle,
+  features: m.features.title,
+  download: m.download.title,
+  help: m.help.title,
+  project: m.project.title,
+  support: m.support.title,
+  imprint: m.legal.imprintTitle,
+  privacy: m.legal.privacyTitle,
+  guide: entry?.data.title ?? m.help.title,
+};
+const descriptions: Partial<Record<PageId, string>> = {
+  features: m.features.lead,
+  download: m.download.lead,
+  help: m.help.lead,
+  project: m.project.lead,
+  support: m.support.lead,
+  guide: entry?.data.summary,
+};
+---
+
+<Base locale={locale} path={path} title={titles[page]} description={descriptions[page]}>
+  {page === "" && <Home locale={locale} />}
+  {page === "features" && <Features locale={locale} />}
+  {page === "download" && <Download locale={locale} />}
+  {page === "help" && <Help locale={locale} />}
+  {page === "guide" && entry && <Guide locale={locale} entry={entry} />}
+  {page === "project" && <Project locale={locale} />}
+  {page === "support" && <Support locale={locale} />}
+  {page === "imprint" && <Imprint locale={locale} />}
+  {page === "privacy" && <Privacy locale={locale} />}
+</Base>

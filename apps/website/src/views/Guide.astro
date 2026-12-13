@@ -1,0 +1,88 @@
+---
+/** Eine Anleitung der Hilfe (Markdown aus src/content/help). */
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import { href, t, type Locale } from "../i18n";
+
+interface Props {
+  locale: Locale;
+  entry: CollectionEntry<"help">;
+}
+const { locale, entry } = Astro.props;
+const m = t(locale);
+const { Content } = await render(entry);
+const others = (await getCollection("help"))
+  .filter((g) => g.id.startsWith(`${locale}/`) && g.id !== entry.id)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<div class="wrap layout">
+  <article class="text">
+    <p class="back"><a href={href(locale, "help")}>← {m.help.back}</a></p>
+    <h1>{entry.data.title}</h1>
+    <p class="lead">{entry.data.summary}</p>
+    <Content />
+  </article>
+  <aside aria-labelledby="more-guides">
+    <h2 id="more-guides">{m.help.onThisPage}</h2>
+    <ul>
+      {
+        others.map((g) => (
+          <li>
+            <a href={href(locale, `help/${g.id.split("/")[1]}`)}>{g.data.title}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </aside>
+</div>
+
+<style>
+  .layout {
+    display: grid;
+    gap: 3rem;
+    padding-block: clamp(2rem, 1.5rem + 2vw, 3.5rem) 1rem;
+  }
+  @media (min-width: 60rem) {
+    .layout {
+      grid-template-columns: minmax(0, 44rem) minmax(0, 1fr);
+      gap: 4rem;
+    }
+    aside {
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+    }
+  }
+  .back {
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+  }
+  h1 {
+    font-size: clamp(1.8rem, 1.4rem + 1.8vw, 2.4rem);
+  }
+  aside {
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+  }
+  @media (min-width: 60rem) {
+    aside {
+      border-top: none;
+      border-left: 1px solid var(--border);
+      padding: 0 0 0 1.75rem;
+    }
+  }
+  aside h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  aside ul {
+    list-style: none;
+    padding: 0;
+    font-size: 0.95rem;
+  }
+  aside li + li {
+    margin-top: 0.55rem;
+  }
+</style>

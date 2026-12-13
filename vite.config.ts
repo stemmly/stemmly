@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { cpSync, createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
+import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
@@ -24,16 +25,57 @@ function stubDesktopPlatform(): Plugin {
   }
 }
 
+/** Dateien der Beispiel-Familie, die die Online-Demo neben der Seite erwartet. */
+const sampleDir = fileURLToPath(new URL('./testdata/', import.meta.url))
+const SAMPLE_FILES = ['musterfamilie.ged', 'medien/musterfamilie']
+const SAMPLE_TYPES: Record<string, string> = { '.ged': 'text/plain; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg' }
+
+/**
+ * Online-Demo (`--mode demo`): legt die erfundene Beispiel-Familie samt Fotos
+ * neben die Seite (Build) bzw. liefert sie im Dev-Server aus, und nimmt die
+ * Seite aus den Suchmaschinen (sie hat keinen eigenen Inhalt).
+ */
+function demoSample(): Plugin {
+  let outDir = ''
+  return {
+    name: 'demo-sample',
+    configResolved(config) {
+      outDir = config.build.outDir
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = normalize(decodeURIComponent((req.url ?? '').split('?')[0])).replace(/^[/\\]+/, '')
+        const wanted = SAMPLE_FILES.some((f) => path === f || path.startsWith(f + sep))
+        const file = join(sampleDir, path)
+        if (!wanted || !existsSync(file) || !statSync(file).isFile()) return next()
+        res.setHeader('Content-Type', SAMPLE_TYPES[extname(file)] ?? 'application/octet-stream')
+        createReadStream(file).pipe(res)
+      })
+    },
+    transformIndexHtml(html) {
+      return html
+        .replace('<title>Stemmly</title>', '<title>Stemmly – Online-Demo</title>\n    <meta name="robots" content="noindex" />')
+    },
+    closeBundle() {
+      for (const f of SAMPLE_FILES) cpSync(join(sampleDir, f), join(outDir, f), { recursive: true })
+    },
+  }
+}
+
 // https://vite.dev/config/
 // `--mode desktop` baut das Frontend für die Tauri-Desktop-App
 // (apps/desktop): eigenes Ausgabeverzeichnis, fester Dev-Port für Tauri.
+// `--mode demo` baut die Online-Demo der Homepage: ohne Server, mit der
+// Beispiel-Familie, unter beliebigem Pfad lauffähig (relative Adressen).
 export default defineConfig(({ mode }) => {
   const desktop = mode === 'desktop'
+  const demo = mode === 'demo'
   return {
-    plugins: desktop ? [svelte()] : [svelte(), stubDesktopPlatform()],
+    base: demo ? './' : undefined,
+    plugins: desktop ? [svelte()] : demo ? [svelte(), stubDesktopPlatform(), demoSample()] : [svelte(), stubDesktopPlatform()],
     define: { __APP_VERSION__: JSON.stringify(appVersion) },
     clearScreen: !desktop,
-    build: desktop ? { outDir: 'dist-desktop', emptyOutDir: true } : undefined,
+    build: desktop ? { outDir: 'dist-desktop', emptyOutDir: true } : demo ? { outDir: 'dist-demo', emptyOutDir: true } : undefined,
     server: desktop
       ? { port: 1420, strictPort: true }
       : {

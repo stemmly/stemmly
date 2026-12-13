@@ -1,0 +1,131 @@
+---
+/** Projekt: warum, wie offen, mitmachen, Sicherheit, Code signing policy, Dank. */
+import { site } from "../config/site";
+import { href, t, type Locale } from "../i18n";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const m = t(locale);
+const p = m.project;
+---
+
+<div class="wrap page-head">
+  <h1>{p.title}</h1>
+  <p class="lead">{p.lead}</p>
+</div>
+
+<section class="wrap prose text" aria-labelledby="why">
+  <h2 id="why">{p.whyTitle}</h2>
+  {p.why.map((text) => <p>{text}</p>)}
+  <p class="muted">{p.madeBy}</p>
+</section>
+
+<section class="section alt" aria-labelledby="open">
+  <div class="wrap prose">
+    <h2 id="open">{p.openTitle}</h2>
+    <ul class="checklist">
+      {p.open.map((text) => <li>{text}</li>)}
+    </ul>
+    <p><a class="button" href={site.repo}>{p.contributeLink}</a></p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="contribute">
+  <div class="wrap">
+    <h2 id="contribute">{p.contributeTitle}</h2>
+    <p class="lead">{p.contributeLead}</p>
+    <ul class="cards">
+      {
+        p.contribute.map((item) => (
+          <li>
+            <div class="card">
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="section alt" id="code-signing" aria-labelledby="code-signing-title">
+  <div class="wrap prose">
+    <h2 id="code-signing-title">{p.signingTitle}</h2>
+    <p class="lead">{p.signingLead}</p>
+    <ul class="checklist">
+      {p.signing.map((text) => <li>{text}</li>)}
+    </ul>
+    <p data-signing-status={site.signpath ? "signpath" : "unsigned"}>
+      {site.signpath ? p.signingStatusSignpath : p.signingStatusUnsigned}
+    </p>
+    <h3>{p.rolesTitle}</h3>
+    <dl class="roles">
+      {
+        p.roles.map((r) => (
+          <div>
+            <dt>{r.role}</dt>
+            <dd>{r.who}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p>{p.signingPrivacy} <a href={href(locale, "privacy")}>{p.signingPrivacyLink}</a></p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="more">
+  <div class="wrap">
+    <h2 id="more" class="visually-hidden">{m.common.learnMore}</h2>
+    <ul class="cards">
+      <li>
+        <div class="card">
+          <h3>{p.serverTitle}</h3>
+          <p>{p.serverText}</p>
+        </div>
+      </li>
+      <li>
+        <div class="card">
+          <h3>{p.securityTitle}</h3>
+          <p>{p.securityText}</p>
+          <p><a href={`${site.repo}/security/advisories/new`}>{p.securityLink}</a></p>
+        </div>
+      </li>
+      <li>
+        <div class="card">
+          <h3>{p.creditsTitle}</h3>
+          <p>{p.creditsText}</p>
+          <p><a href={`${site.repo}/blob/main/THIRD-PARTY-LICENSES.md`}>{p.licensesLink}</a></p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .roles {
+    margin: 0 0 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--panel-2);
+  }
+  .roles div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding: 0.6rem 1rem;
+  }
+  .roles div + div {
+    border-top: 1px solid var(--border);
+  }
+  .roles dt {
+    color: var(--muted);
+  }
+  .roles dd {
+    margin: 0;
+    font-weight: 600;
+  }
+</style>

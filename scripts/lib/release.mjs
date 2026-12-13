@@ -23,6 +23,7 @@ export const VERSION_FILES = [
   "package-lock.json",
   "apps/desktop/package.json",
   "apps/server/package.json",
+  "apps/website/package.json",
   "packages/gedcom-core/package.json",
   "apps/desktop/src-tauri/tauri.conf.json",
   "apps/desktop/src-tauri/Cargo.toml",
@@ -30,7 +31,7 @@ export const VERSION_FILES = [
 ];
 
 /** Arbeitsbereiche, deren Version auch in `package-lock.json` steht. */
-const LOCK_WORKSPACES = ["", "apps/desktop", "apps/server", "packages/gedcom-core"];
+const LOCK_WORKSPACES = ["", "apps/desktop", "apps/server", "apps/website", "packages/gedcom-core"];
 const CARGO_PACKAGE = "stemmly-desktop";
 
 /** `"version": "…"` der obersten Ebene einer JSON-Datei (erste Fundstelle mit zwei Leerzeichen Einzug). */

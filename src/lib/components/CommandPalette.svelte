@@ -26,7 +26,7 @@
   import { i18n } from "../i18n.svelte";
   import { prefs } from "../prefs.svelte";
   import { ui } from "../ui.svelte";
-  import { IS_DESKTOP } from "../platform";
+  import { IS_DEMO, IS_DESKTOP } from "../platform";
   import { normalize } from "../util";
   import { buildPersonIndex, searchPersons, type PersonHit } from "../person-search";
   import { closeTree, save, toggleLanguage, toggleTheme } from "../actions.svelte";
@@ -90,7 +90,7 @@
     list.push({ id: "theme", label: prefs.dark ? t.themeLight : t.themeDark, icon: prefs.dark ? Sun : Moon, run: toggleTheme });
     list.push({ id: "language", label: t.switchLanguage, icon: Languages, run: toggleLanguage });
     list.push({ id: "about", label: t.about, icon: Info, run: () => ui.open("about") });
-    if (tree) list.push({ id: "close", label: IS_DESKTOP ? t.closeFile : t.closeTree, icon: House, run: () => void closeTree() });
+    if (tree && !IS_DEMO) list.push({ id: "close", label: IS_DESKTOP ? t.closeFile : t.closeTree, icon: House, run: () => void closeTree() });
     return list;
   });
 

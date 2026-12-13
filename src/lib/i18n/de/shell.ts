@@ -86,7 +86,7 @@ export const shell = {
     credits: "Ortsdaten: GeoNames (CC BY 4.0) · Kartengrundlage: Natural Earth · Symbole: Lucide (ISC)",
     supportTitle: "Stemmly unterstützen",
     supportText:
-      "Stemmly ist kostenlos und bleibt es. Wenn dir das Programm hilft, freuen wir uns über eine Spende für die Weiterentwicklung.",
+      "Stemmly ist kostenlos und bleibt es. Wenn dir das Programm hilft, kannst du die Weiterentwicklung unterstützen.",
     support: "Unterstützen",
     copyLink: "Adresse kopieren",
     copied: "Kopiert",

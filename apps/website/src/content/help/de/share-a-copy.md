@@ -1,0 +1,52 @@
+---
+title: "Eine Kopie weitergeben und drucken"
+summary: "Exportiere eine Kopie, in der lebende Personen geschützt sind, oder erstelle Berichte und Schaubilder als PDF."
+order: 8
+---
+
+Du möchtest deinen Stammbaum weitergeben – an Verwandte, an ein anderes Programm oder auf Papier? Hier erfährst du, wie du eine Kopie mit Schutz lebender Personen exportierst und wie du Berichte und Schaubilder druckst.
+
+## Eine Kopie exportieren
+
+1. Klick oben in der Kopfzeile auf **Exportieren…**. Es öffnet sich das Fenster **GEDCOM exportieren**.
+2. Wähle unter **Lebende Personen**, wie sie in der Kopie erscheinen:
+   - **Anonymisieren (empfohlen)** – Name „Lebende Person“ und Nachname, keine Daten. Die Beziehungen bleiben erhalten.
+   - **Ganz entfernen**
+   - **Unverändert lassen**
+3. Wähle unter **Personen**, ob **Alle Personen** in die Kopie kommen oder nur die eines gespeicherten Filters.
+4. Unter **Weitere Optionen** kannst du zusätzlich **Notizen**, **Foto-Verweise** und **Quellen** entfernen.
+5. Klick auf **Exportieren…** und wähle, wo die Kopie liegen soll.
+
+Deine geöffnete Datei bleibt dabei unverändert. Die Kopie ist eine GEDCOM-Datei, die auch andere Stammbaum-Programme lesen.
+
+> Stemmly erkennt lebende Personen auch ohne eigenes Geburtsdatum – über Eltern, Kinder, Partner und Heirat. Neben **Lebende Personen** steht, wie viele erkannt wurden. Ein Klick auf die Zahl zeigt dir die Liste. Sieh sie kurz durch, bevor du die Kopie weitergibst.
+
+## Als Website weitergeben
+
+Unter **Weitere Optionen** findest du auch **Als Website (HTML)…**. Stemmly erzeugt eine einzige HTML-Datei mit Namensindex und Suche. Sie lässt sich in jedem Browser öffnen und enthält immer nur Verstorbene.
+
+## Berichte als PDF
+
+1. Klick in der Seitenleiste auf **Berichte**.
+2. Wähle den Bericht: **Ahnenliste (Kekulé)**, **Nachkommenliste (d'Aboville)**, **Familienblatt** oder **Personenliste (Filter)**.
+3. Wähle die Person, zum Beispiel Jonas Wegener.
+4. Setz die Häkchen nach Wunsch: **Quellen als Fußnoten**, **Notizen**, **Geschichten** und **Lebende anonymisieren**.
+5. Sieh dir die Vorschau an und klick auf **PDF speichern**.
+
+Die PDF-Datei kannst du drucken oder verschicken.
+
+## Schaubilder drucken
+
+Stammbaum, Ahnentafel und Fächer lassen sich als PDF ausgeben – auch groß.
+
+1. Öffne den Bereich **Stammbaum** und wähle die Darstellung: **Stammbaum**, **Ahnentafel** oder **Fächer**.
+2. Klick auf **Drucken & Export** und dann auf **Drucken / PDF…**.
+3. Gib einen Titel ein und wähle **Papierformat** (A4 bis A0) und **Ausrichtung**.
+4. Für ein großes Schaubild ohne Großformatdrucker setzt du das Häkchen bei **Als Poster auf A4-Seiten aufteilen**. Die Seiten haben Schnittmarken zum Zusammenkleben.
+5. Klick auf **PDF speichern**.
+
+Stemmly sagt dir im Fenster, wie groß die Namen gedruckt werden. Sind sie zu klein, wähle ein größeres Format.
+
+Mit **SVG exportieren** speicherst du das Schaubild als Grafikdatei, etwa für eine Druckerei.
+
+Wie geht es weiter? Wenn deine Verwandten selbst Stemmly nutzen, schick ihnen lieber ein [Änderungspaket](/help/share-with-family) – dann übernehmen sie genau das, was sie möchten. Und denk an deine [Sicherung](/help/backup).

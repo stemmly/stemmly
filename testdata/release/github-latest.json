@@ -1,0 +1,65 @@
+{
+  "tag_name": "v1.2.3",
+  "name": "Stemmly 1.2.3",
+  "html_url": "https://github.com/stemmly/stemmly/releases/tag/v1.2.3",
+  "published_at": "2027-01-31T10:00:00Z",
+  "draft": false,
+  "prerelease": false,
+  "assets": [
+    {
+      "name": "Stemmly_1.2.3_amd64.AppImage",
+      "size": 84449784,
+      "browser_download_url": "https://github.com/stemmly/stemmly/releases/download/v1.2.3/Stemmly_1.2.3_amd64.AppImage"
+    },
+    {
+      "name": "Stemmly_1.2.3_amd64.AppImage.sig",
+      "size": 436,
+      "browser_download_url": "https://github.com/stemmly/stemmly/releases/download/v1.2.3/Stemmly_1.2.3_amd64.AppImage.sig"
+    },
+    {
+      "name": "Stemmly_1.2.3_amd64.deb",
+      "size": 6055336,
+      "browser_download_url": "https://github.com/stemmly/stemmly/releases/download/v1.2.3/Stemmly_1.2.3_amd64.deb"
+    },
+    {
+      "name": "Stemmly-1.2.3-1.x86_64.rpm",
+      "size": 6056561,
+      "browser_download_url": "https://github.com/stemmly/stemmly/releases/download/v1.2.3/Stemmly-1.2.3-1.x86_64.rpm"
+    },
+    {
+      "name": "Stemmly_1.2.3_x64-setup.exe",
+      "size": 5004720,
+      "browser_download_url": "https://github.com/stemmly/stemmly/releases/download/v1.2.3/Stemmly_1.2.3_x64-setup.exe"
+    },
+    {
+      "name": "Stemmly_1.2.3_x64-setup.exe.sig",
+      "size": 436,
+      "browser_download_url": "https://github.com/stemmly/stemmly/releases/download/v1.2.3/Stemmly_1.2.3_x64-setup.exe.sig"
+    },
+    {
+      "name": "Stemmly_1.2.3_universal.app.tar.gz",
+      "size": 10993645,
+      "browser_download_url": "https://github.com/stemmly/stemmly/releases/download/v1.2.3/Stemmly_1.2.3_universal.app.tar.gz"
+    },
+    {
+      "name": "Stemmly_1.2.3_universal.app.tar.gz.sig",
+      "size": 424,
+      "browser_download_url": "https://github.com/stemmly/stemmly/releases/download/v1.2.3/Stemmly_1.2.3_universal.app.tar.gz.sig"
+    },
+    {
+      "name": "Stemmly_1.2.3_universal.dmg",
+      "size": 10984732,
+      "browser_download_url": "https://github.com/stemmly/stemmly/releases/download/v1.2.3/Stemmly_1.2.3_universal.dmg"
+    },
+    {
+      "name": "latest.json",
+      "size": 4841,
+      "browser_download_url": "https://github.com/stemmly/stemmly/releases/download/v1.2.3/latest.json"
+    },
+    {
+      "name": "SHA256SUMS",
+      "size": 947,
+      "browser_download_url": "https://github.com/stemmly/stemmly/releases/download/v1.2.3/SHA256SUMS"
+    }
+  ]
+}

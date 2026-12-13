@@ -5,7 +5,7 @@
   import RefreshCw from "@lucide/svelte/icons/refresh-cw";
   import { i18n } from "../i18n.svelte";
   import { IS_DESKTOP } from "../platform";
-  import { APP_VERSION, LICENSES_URL, openExternal, REPO_URL, SUPPORT_URL, WEBSITE_URL } from "../links";
+  import { APP_VERSION, LICENSES_URL, openExternal, REPO_URL, supportUrl, websiteUrl } from "../links";
   import { updater } from "../updater.svelte";
   import Dialog from "./ui/Dialog.svelte";
   import Logo from "./ui/Logo.svelte";
@@ -30,7 +30,7 @@
   }
 
   const links = $derived([
-    { label: t.website, url: WEBSITE_URL },
+    { label: t.website, url: websiteUrl() },
     { label: t.sourceCode, url: REPO_URL },
     { label: t.thirdParty, url: LICENSES_URL },
   ]);
@@ -94,7 +94,7 @@
       <p class="support-title">{t.supportTitle}</p>
       <p class="support-text">{t.supportText}</p>
     </div>
-    <button onclick={() => void openExternal(SUPPORT_URL)} data-action="support">
+    <button onclick={() => void openExternal(supportUrl())} data-action="support">
       <Heart size={16} />
       {t.support}
     </button>

@@ -57,7 +57,7 @@
   import CitationEditor from "./CitationEditor.svelte";
   import { invalidateMediaCache } from "../media";
   import { api, ApiError } from "../api";
-  import { ask, message, IS_DESKTOP } from "../platform";
+  import { ask, message, IS_DEMO, IS_DESKTOP } from "../platform";
   import { desktop, errorText } from "../platform/desktop";
   import { i18n } from "../i18n.svelte";
   import Check from "@lucide/svelte/icons/check";
@@ -349,7 +349,7 @@
     } else if (IS_DESKTOP && app.localPath) {
       void addPhotosDesktop();
     } else {
-      void message(i18n.t.personEdit.photosNeedSavedTree);
+      void message(IS_DEMO ? i18n.t.demo.noPhotos : i18n.t.personEdit.photosNeedSavedTree);
     }
   }
 

@@ -82,8 +82,8 @@ export const shell: typeof German = {
     credits: "Place data: GeoNames (CC BY 4.0) · Base map: Natural Earth · Icons: Lucide (ISC)",
     supportTitle: "Support Stemmly",
     supportText:
-      "Stemmly is free and will stay free. If the program helps you, we appreciate a donation toward its further development.",
-    support: "Donate",
+      "Stemmly is free and will stay free. If the program helps you, you can support its further development.",
+    support: "Support",
     copyLink: "Copy address",
     copied: "Copied",
   },
