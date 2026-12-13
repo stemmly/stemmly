@@ -30,6 +30,16 @@
   import PersonTasks from "./PersonTasks.svelte";
   import PersonPicker from "./PersonPicker.svelte";
   import MergeDialog from "./MergeDialog.svelte";
+  import Menu, { type MenuItem } from "./ui/Menu.svelte";
+  import Pencil from "@lucide/svelte/icons/pencil";
+  import Network from "@lucide/svelte/icons/network";
+  import Ellipsis from "@lucide/svelte/icons/ellipsis";
+  import Waypoints from "@lucide/svelte/icons/waypoints";
+  import Merge from "@lucide/svelte/icons/merge";
+  import X from "@lucide/svelte/icons/x";
+  import Star from "@lucide/svelte/icons/star";
+  import TriangleAlert from "@lucide/svelte/icons/triangle-exclamation-point";
+  import CircleAlert from "@lucide/svelte/icons/circle-exclamation-point";
   import { analysis, issueKey } from "../analysis.svelte";
   import { i18n } from "../i18n.svelte";
 
@@ -83,6 +93,12 @@
 
   let pickMerge = $state(false);
   let mergeWith = $state<string | null>(null);
+
+  /** Seltene Aktionen hinter „Weitere Aktionen“. */
+  const moreActions: MenuItem[] = $derived([
+    { label: i18n.t.personDetail.relation, icon: Waypoints, onselect: () => person && app.showRelation(person.xref!) },
+    ...(app.canEdit ? [{ label: i18n.t.personDetail.merge, icon: Merge, onselect: () => (pickMerge = true) }] : []),
+  ]);
 </script>
 
 {#snippet chip(p: GedcomNode, role?: string)}
@@ -94,12 +110,12 @@
 {/snippet}
 
 {#if person && model}
-  <aside>
+  <aside aria-label={i18n.t.personDetail.panelLabel(name?.full ?? "")}>
     <div class="head">
       {#if primaryPhoto}
         <MediaImg class="photo" src={primaryPhoto.url} alt="" />
       {/if}
-      <div>
+      <div class="titles">
         <h2>
           {#if name}<NameText {name} />{/if}
           {#if sexOf(person) === "M"}<span class="sex m">♂</span>
@@ -107,46 +123,49 @@
           {:else if sexOf(person) === "U"}<span class="sex u" title={i18n.t.personDetail.sexUnknown}>?</span>{/if}
         </h2>
         {#if name?.type && name.type.toLowerCase() !== "birth"}
-          <div class="muted">{nameTypeLabel(name.type)}</div>
+          <div class="sub">{nameTypeLabel(name.type)}</div>
         {/if}
         {#if name?.nickname}
-          <div class="muted">{i18n.t.personDetail.called(name.nickname)}</div>
+          <div class="sub">{i18n.t.personDetail.called(name.nickname)}</div>
         {/if}
         {#if name?.marriedName}
-          <div class="muted">{i18n.t.personDetail.marriedName(name.marriedName)}</div>
+          <div class="sub">{i18n.t.personDetail.marriedName(name.marriedName)}</div>
         {/if}
         {#each otherNames as n (n.node)}
-          <div class="muted other-name">{n.type ? nameTypeLabel(n.type) : i18n.t.personDetail.otherName}: <NameText name={n} />{#if n.nickname}{" "}{i18n.t.personDetail.nicknameInParens(n.nickname)}{/if}</div>
+          <div class="sub other-name">{n.type ? nameTypeLabel(n.type) : i18n.t.personDetail.otherName}: <NameText name={n} />{#if n.nickname}{" "}{i18n.t.personDetail.nicknameInParens(n.nickname)}{/if}</div>
         {/each}
-        <div class="muted">{lifespan}</div>
+        {#if lifespan}<div class="sub lifespan">{lifespan}</div>{/if}
       </div>
-      <button class="close" onclick={() => (app.detailXref = null)} title={i18n.t.common.close}>×</button>
+      <div class="head-actions">
+        <Menu label={i18n.t.personDetail.moreActions} items={moreActions}>
+          {#snippet trigger()}<Ellipsis size={18} />{/snippet}
+        </Menu>
+        <button class="ghost icon close" onclick={() => (app.detailXref = null)} title={i18n.t.common.close} aria-label={i18n.t.common.close}>
+          <X size={18} />
+        </button>
+      </div>
     </div>
 
     <PersonTags xref={person.xref!} />
 
     <div class="actions">
-      <button onclick={showInTree}>{i18n.t.personDetail.showInTree}</button>
       {#if app.canEdit}
-        <button onclick={() => (app.editing = true)}>{i18n.t.personDetail.edit}</button>
+        <button class="primary" onclick={() => (app.editing = true)}><Pencil size={16} />{i18n.t.personDetail.edit}</button>
       {/if}
-      <button onclick={() => app.showRelation(person!.xref!)} title={i18n.t.personDetail.relationTitle}>
-        {i18n.t.personDetail.relation}
-      </button>
-      {#if app.canEdit}
-        <button onclick={() => (pickMerge = true)} title={i18n.t.personDetail.mergeTitle}>
-          {i18n.t.personDetail.merge}
-        </button>
-      {/if}
+      <button class:primary={!app.canEdit} onclick={showInTree}><Network size={16} />{i18n.t.personDetail.showInTree}</button>
     </div>
 
     {#if issues.length > 0}
       <div class="issues">
-        <strong>{i18n.t.personDetail.issues}</strong>
+        <strong class="issues-title"><TriangleAlert size={16} />{i18n.t.personDetail.issues}</strong>
         <ul>
           {#each issues as i (issueKey(i))}
             <li class={i.severity}>
-              {#if i.xref !== person.xref}{nameOf(model.individual(i.xref)!).full}: {/if}{i.message}
+              <span class="severity" title={i.severity === "error" ? i18n.t.personDetail.severityError : i18n.t.personDetail.severityWarning}>
+                {#if i.severity === "error"}<CircleAlert size={14} />{:else}<TriangleAlert size={14} />{/if}
+                <span class="sr-only">{i.severity === "error" ? i18n.t.personDetail.severityError : i18n.t.personDetail.severityWarning}:</span>
+              </span>
+              <span>{#if i.xref !== person.xref}{nameOf(model.individual(i.xref)!).full}: {/if}{i.message}</span>
             </li>
           {/each}
         </ul>
@@ -159,7 +178,7 @@
       <ul class="events">
         {#each events as ev (ev.node)}
           <li>
-            <span class="ev-label">{ev.label}{ev.detail ? `: ${ev.detail}` : ""}</span>
+            <span class="ev-label">{ev.label}{#if ev.detail}<span class="ev-detail">: {ev.detail}</span>{/if}</span>
             <span class="ev-data" title={ev.date ? gregorianEquivalent(ev.date) && i18n.t.personDetail.gregorian(gregorianEquivalent(ev.date)!) : undefined}>
               {[ev.dateText, ev.place].filter(Boolean).join(" · ")}
             </span>
@@ -173,7 +192,7 @@
       <ul class="events">
         {#each associations as a (a.node)}
           <li>
-            <span class="ev-label">{associationLabel(a)}{a.context ? ` (${a.context})` : ""}</span>
+            <span class="ev-label">{associationLabel(a)}{#if a.context}<span class="ev-detail">{" "}({a.context})</span>{/if}</span>
             <span class="ev-data">
               {#if a.target}{@render chip(a.target)}{:else}{i18n.t.personDetail.missingPerson(a.targetXref)}{/if}
             </span>
@@ -192,7 +211,7 @@
       {@const ps = model.parentsIn(pf.fam)}
       <h3>
         {parentFams.length > 1 || pf.pedi !== "birth" ? parentsHeadings()[pf.pedi] : i18n.t.common.parents}
-        {#if parentFams.length > 1 && pf.fam === preferredFam}<span class="pref" title={i18n.t.personDetail.preferredParents}>★</span>{/if}
+        {#if parentFams.length > 1 && pf.fam === preferredFam}<span class="pref" role="img" title={i18n.t.personDetail.preferredParents} aria-label={i18n.t.personDetail.preferredParents}><Star size={12} fill="currentColor" /></span>{/if}
       </h3>
       <div class="chips">
         {#each ps as p (p.xref)}
@@ -200,7 +219,7 @@
         {/each}
         {#if ps.length === 0}<span class="muted small">{i18n.t.personDetail.noParents}</span>{/if}
         {#if parentFams.length > 1 && pf.fam !== shownFam}
-          <button class="link" title={i18n.t.personDetail.showParentsTitle} onclick={() => app.showParentFamily(person!.xref!, pf.fam.xref!)}>
+          <button class="link small" title={i18n.t.personDetail.showParentsTitle} onclick={() => app.showParentFamily(person!.xref!, pf.fam.xref!)}>
             {i18n.t.personDetail.showParents}
           </button>
         {/if}
@@ -212,8 +231,9 @@
       {@const famEvents = familyEvents.get(fam.xref!) ?? []}
       <h3>{i18n.t.personDetail.family(spouse ? nameOf(spouse).full : undefined)}</h3>
       {#each famEvents as ev (ev.node)}
-        <div class="muted small" title={ev.date && gregorianEquivalent(ev.date) ? i18n.t.personDetail.gregorian(gregorianEquivalent(ev.date)!) : undefined}>
-          {ev.label}{ev.detail ? ` (${ev.detail})` : ""} {[ev.dateText, ev.place].filter(Boolean).join(" · ")}
+        <div class="fam-event" title={ev.date && gregorianEquivalent(ev.date) ? i18n.t.personDetail.gregorian(gregorianEquivalent(ev.date)!) : undefined}>
+          <span class="fam-event-label">{ev.label}{ev.detail ? ` (${ev.detail})` : ""}</span>
+          {[ev.dateText, ev.place].filter(Boolean).join(" · ")}
         </div>
       {/each}
       <div class="chips">
@@ -303,7 +323,7 @@
     overflow-x: hidden;
     background: var(--panel);
     border-left: 1px solid var(--border);
-    padding: 1rem;
+    padding: 1rem 1rem 1.5rem;
   }
 
   .head {
@@ -312,74 +332,91 @@
     align-items: flex-start;
   }
 
+  .titles {
+    flex: 1;
+    min-width: 0;
+  }
+
   .head h2 {
-    margin: 0;
-    font-size: 1.15rem;
+    margin: 0.15rem 0 0.25rem;
+    font-size: var(--fs-xl);
+    overflow-wrap: anywhere;
+  }
+
+  .sub {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+
+  .sub.lifespan {
+    font-size: var(--fs-md);
   }
 
   aside :global(img.photo) {
-    width: 64px;
-    height: 64px;
+    width: 4rem;
+    height: 4rem;
+    flex-shrink: 0;
     object-fit: cover;
     border-radius: 50%;
     border: 2px solid var(--border);
+  }
+
+  .sex {
+    font-size: var(--fs-lg);
+    font-weight: 400;
   }
 
   .sex.m {
     color: var(--male-border);
   }
 
-  .chips .link {
-    border: none;
-    background: none;
-    padding: 0 0.3rem;
-    color: var(--accent);
-    font-weight: 400;
-    font-size: 0.82rem;
-  }
-
-  .pref {
-    color: #b08900;
-    font-size: 0.85em;
+  .sex.f {
+    color: var(--female-border);
   }
 
   .sex.u {
     color: var(--unknown-border);
   }
 
-  .sex.f {
-    color: var(--female-border);
+  .head-actions {
+    flex-shrink: 0;
+    display: flex;
+    margin: -0.25rem -0.25rem 0 0;
+    color: var(--muted);
   }
 
-  .close {
-    margin-left: auto;
-    border: none;
-    background: none;
-    font-size: 1.4rem;
-    line-height: 1;
-    padding: 0 0.3rem;
-    color: var(--muted);
+  .head-actions :global(button) {
+    color: inherit;
   }
 
   .actions {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.5rem;
     margin-top: 0.75rem;
   }
 
-  .actions button {
-    flex: 1 1 auto;
+  .actions > button {
+    flex: 1 1 0;
+    justify-content: center;
     white-space: nowrap;
   }
 
+  /* Abschnittsüberschriften wie in der Seitenleiste */
   h3 {
-    font-size: 0.85rem;
+    font-size: var(--fs-xs);
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: var(--muted);
-    margin: 1.2rem 0 0.4rem;
+    margin: 1.25rem 0 0.5rem;
     display: inline-block;
+  }
+
+  .pref {
+    display: inline-flex;
+    vertical-align: -1px;
+    margin-left: 0.25rem;
+    color: var(--warn-text);
   }
 
   .events {
@@ -392,43 +429,63 @@
     display: flex;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.25rem 0;
-    border-bottom: 1px solid var(--neutral);
-    font-size: 0.9rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .events li:last-child {
+    border-bottom: none;
   }
 
   .ev-label {
     font-weight: 600;
-    white-space: nowrap;
+    flex-shrink: 0;
+    max-width: 60%;
+  }
+
+  .ev-detail {
+    font-weight: 400;
   }
 
   .ev-data {
     text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .fam-event {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    margin-bottom: 0.5rem;
+  }
+
+  .fam-event-label {
+    font-weight: 600;
   }
 
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .role {
     color: var(--muted);
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
   }
 
   .note {
     white-space: pre-wrap;
-    background: var(--neutral);
-    border-radius: 6px;
-    padding: 0.5rem 0.7rem;
-    font-size: 0.88rem;
-    margin: 0.3rem 0;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 0.5rem 0.75rem;
+    margin: 0 0 0.5rem;
     overflow-wrap: anywhere;
   }
 
   .small {
-    font-size: 0.82rem;
+    font-size: var(--fs-sm);
   }
 
   details summary {
@@ -437,21 +494,25 @@
 
   .quay {
     display: inline-block;
-    font-size: 0.72rem;
-    padding: 0 0.35rem;
-    border-radius: 4px;
-    margin-right: 0.3rem;
+    font-size: var(--fs-xs);
+    padding: 0 0.4rem;
+    border-radius: var(--r-sm);
+    margin-right: 0.25rem;
     background: var(--neutral);
+    color: var(--text);
   }
+
   .quay.q3 {
-    background: #dcefe3;
-    color: #1f5c3c;
+    background: var(--accent-soft);
+    color: var(--accent-text);
   }
+
   .quay.q0,
   .quay.q1 {
-    background: #fff1cc;
-    color: #7a5600;
+    background: var(--warn-soft);
+    color: var(--warn-text);
   }
+
   .citations {
     list-style: none;
     margin: 0;
@@ -459,44 +520,65 @@
   }
 
   .citations li {
-    padding: 0.4rem 0;
-    border-bottom: 1px solid var(--neutral);
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .citations li:last-child {
+    border-bottom: none;
   }
 
   .gallery {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 0.4rem;
+    gap: 0.5rem;
   }
 
   .gallery :global(img) {
     width: 100%;
     aspect-ratio: 1;
     object-fit: cover;
-    border-radius: 6px;
+    border-radius: var(--r-md);
     border: 1px solid var(--border);
   }
+
   .issues {
-    background: #fff8e1;
-    border: 1px solid #f0d58a;
-    border-radius: 8px;
+    background: var(--warn-soft);
+    border: 1px solid var(--warn-border);
+    border-radius: var(--r-md);
     padding: 0.5rem 0.75rem;
-    margin: 0.75rem 0;
-    font-size: 0.88rem;
+    margin: 1rem 0 0;
+    font-size: var(--fs-sm);
   }
+
+  .issues-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--warn-text);
+  }
+
   .issues ul {
-    margin: 0.35rem 0;
-    padding-left: 1.1rem;
-  }
-  .issues li.error {
-    color: #9b1c15;
-  }
-  .issues .link {
-    border: none;
-    background: none;
+    list-style: none;
+    margin: 0.5rem 0;
     padding: 0;
-    color: var(--accent);
-    text-decoration: underline;
-    font-size: 0.85rem;
+  }
+
+  .issues li {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.1rem 0;
+  }
+
+  .severity {
+    flex-shrink: 0;
+    display: inline-flex;
+    padding-top: 0.15rem;
+    color: var(--warn-text);
+  }
+
+  .issues li.error,
+  .issues li.error .severity {
+    color: var(--danger-text);
   }
 </style>

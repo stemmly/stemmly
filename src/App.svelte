@@ -1,8 +1,20 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { app, VIEW_LABELS, applyHashToState, syncHashFromState, type ViewId } from "./lib/state.svelte";
+  import LockKeyhole from "@lucide/svelte/icons/lock-keyhole";
+  import Settings from "@lucide/svelte/icons/settings";
+  import Info from "@lucide/svelte/icons/info";
+  import { app, applyHashToState, syncHashFromState } from "./lib/state.svelte";
   import { i18n } from "./lib/i18n.svelte";
+  import { ui } from "./lib/ui.svelte";
+  import { logout, reloadFile, save } from "./lib/actions.svelte";
   import LanguageSwitch from "./lib/components/LanguageSwitch.svelte";
+  import Sidebar from "./lib/components/Sidebar.svelte";
+  import Topbar from "./lib/components/Topbar.svelte";
+  import CommandPalette from "./lib/components/CommandPalette.svelte";
+  import SettingsDialog from "./lib/components/SettingsDialog.svelte";
+  import AboutDialog from "./lib/components/AboutDialog.svelte";
+  import NewTreeWizard from "./lib/components/NewTreeWizard.svelte";
+  import Logo from "./lib/components/ui/Logo.svelte";
   import { auth } from "./lib/auth.svelte";
   import { api } from "./lib/api";
   import { readDroppedFile } from "./lib/fileio";
@@ -15,7 +27,6 @@
   import FanView from "./lib/components/FanView.svelte";
   import PersonDetail from "./lib/components/PersonDetail.svelte";
   import PersonEdit from "./lib/components/PersonEdit.svelte";
-  import SearchBox from "./lib/components/SearchBox.svelte";
   import DesktopStart from "./lib/components/DesktopStart.svelte";
   import ResearchView from "./lib/components/ResearchView.svelte";
   import VersionsDialog from "./lib/components/VersionsDialog.svelte";
@@ -27,14 +38,9 @@
   import GeoView from "./lib/components/GeoView.svelte";
   import { ask, message, IS_DESKTOP } from "./lib/platform";
   import { desktop } from "./lib/platform/desktop";
-  import { openLocalPath, remoteFileNodes, rescueRemoteMedia } from "./lib/local-file";
-
-  const views = Object.keys(VIEW_LABELS) as ViewId[];
+  import { openLocalPath } from "./lib/local-file";
 
   let dragging = $state(false);
-  let exporting = $state(false);
-  let showVersions = $state(false);
-  let showReports = $state(false);
 
   onMount(() => {
     const onHash = () => applyHashToState();
@@ -92,56 +98,18 @@
     void desktop.setTitle(title);
   });
 
-  // Desktop: Anzahl entfernter Foto-URLs (z. B. MyHeritage-CDN) im offenen Baum.
-  const remoteMediaCount = $derived(
-    IS_DESKTOP && app.model && app.localPath ? remoteFileNodes(app.model.file.records).length : 0,
-  );
-  let rescuing = $state<string | null>(null);
-
-  async function rescue() {
-    if (!(await ask(i18n.t.app.rescueAsk(remoteMediaCount)))) return;
-    rescuing = "0 %";
-    try {
-      const { ok, failed } = await rescueRemoteMedia((done, total) => {
-        rescuing = `${Math.round((done / total) * 100)} %`;
-      });
-      let text = i18n.t.app.rescueDone(ok);
-      if (ok > 0) text += i18n.t.app.rescueSaveHint;
-      if (failed.length > 0) text += i18n.t.app.rescueFailed(failed.length, failed.slice(0, 8).join("\n"));
-      await message(text);
-    } finally {
-      rescuing = null;
-    }
-  }
-
-  async function save() {
-    const error = await app.save();
-    if (error) await message(error);
-  }
-
-  async function reload() {
-    if (app.dirty && !(await ask(i18n.t.app.reloadUnsaved))) return;
-    const error = await app.reloadLocal();
-    if (error) await message(error);
-  }
-
-  async function logout() {
-    if (app.dirty && !(await ask(i18n.t.app.logoutUnsaved))) return;
-    app.closeTree();
-    await auth.logout();
-  }
-
-  async function back() {
-    const question = IS_DESKTOP ? i18n.t.app.closeUnsavedDesktop : i18n.t.app.closeUnsavedWeb;
-    if (app.dirty && !(await ask(question))) return;
-    app.closeTree();
-  }
-
   function onKeydown(e: KeyboardEvent) {
-    if (!app.model || !app.canEdit || !(e.ctrlKey || e.metaKey)) return;
+    if (!(e.ctrlKey || e.metaKey)) return;
+    // Befehlspalette: überall, sobald man angemeldet ist bzw. in der Desktop-App
+    if (e.key.toLowerCase() === "k" && (IS_DESKTOP || auth.user)) {
+      e.preventDefault();
+      ui.palette = !ui.palette;
+      return;
+    }
+    if (!app.model || !app.canEdit) return;
     if (e.key.toLowerCase() === "s") {
       e.preventDefault();
-      save();
+      void save();
       return;
     }
     // Undo/Redo nicht aus Textfeldern abfangen (dort gilt das Eingabe-Undo)
@@ -201,150 +169,132 @@
     <div class="loading">{i18n.t.common.loading}</div>
   {:else if !IS_DESKTOP && !auth.user}
     <LoginView />
-  {:else}
-    <header>
-      <h1>🌳 Stemmly</h1>
-      {#if app.model}
-        {#if IS_DESKTOP}
-          <button class="back" onclick={back} title={i18n.t.app.backDesktopTitle}>{i18n.t.app.backDesktop}</button>
-        {:else}
-          <button class="back" onclick={back} title={i18n.t.app.backWebTitle}>{i18n.t.app.backWeb}</button>
-        {/if}
-        <nav>
-          {#each views as id (id)}
-            <button class:active={app.view === id} onclick={() => (app.view = id)}>{i18n.t.views[id]}</button>
-          {/each}
-        </nav>
-        <SearchBox />
-        {#if app.canEdit}
-          <span class="edit-controls">
-            <button onclick={() => app.undo()} disabled={!app.canUndo} title={i18n.t.app.undo}>↶</button>
-            <button onclick={() => app.redo()} disabled={!app.canRedo} title={i18n.t.app.redo}>↷</button>
-            <button onclick={save} title={i18n.t.app.saveTitle}>
-              {i18n.t.common.save}{#if app.dirty}<span class="dirty">●</span>{/if}
-            </button>
-          </span>
-        {:else}
-          <span class="readonly" title={i18n.t.app.readOnlyTitle}>{i18n.t.app.readOnly}</span>
-        {/if}
-        {#if remoteMediaCount > 0 && app.canEdit}
-          <button onclick={rescue} disabled={!!rescuing} title={i18n.t.app.rescuePhotosTitle}>
-            {rescuing ? i18n.t.app.rescuingPhotos(rescuing) : i18n.t.app.rescuePhotos(remoteMediaCount)}
-          </button>
-        {/if}
-        {#if app.treeId}
-          <button onclick={() => (showVersions = true)} title={i18n.t.app.versionsTitle}>
-            {i18n.t.app.versions}
-          </button>
-        {/if}
-        <button onclick={() => (showReports = true)} title={i18n.t.app.reportsTitle}>
-          {i18n.t.app.reports}
-        </button>
-        <button onclick={() => (exporting = true)} title={i18n.t.app.exportTitle}>
-          {i18n.t.app.export}
-        </button>
-        <span class="filename" title={app.localPath ?? undefined}>
-          {i18n.t.app.fileInfo(app.fileName, app.model.individuals.size)}
-        </span>
+  {:else if !app.model}
+    <header class="startbar">
+      {#if !IS_DESKTOP}
+        <span class="brand"><Logo size={26} /> Stemmly</span>
       {/if}
+      <span class="spacer"></span>
       {#if auth.user}
-        <span class="userbar">
-          <span class="user">{auth.user.email}</span>
-          <button onclick={logout}>{i18n.t.app.logout}</button>
-        </span>
+        <span class="user">{auth.user.email}</span>
+        <button onclick={logout}>{i18n.t.app.logout}</button>
       {/if}
-      <span class="lang-slot"><LanguageSwitch /></span>
+      <LanguageSwitch />
+      <button class="ghost icon" onclick={() => ui.open("settings")} title={i18n.t.nav.settings} aria-label={i18n.t.nav.settings} data-action="settings">
+        <Settings size={18} />
+      </button>
+      <button class="ghost icon" onclick={() => ui.open("about")} title={i18n.t.nav.about} aria-label={i18n.t.nav.about} data-action="about">
+        <Info size={18} />
+      </button>
     </header>
-
-    {#if app.model && app.importReport && (reportProblems > 0 || app.importReport.convertedFrom)}
-      {@const r = app.importReport}
-      <div class="banner report" role="status">
-        <span title={r.vendorTags.length ? i18n.t.app.vendorTagsKept(r.vendorTags.slice(0, 12).map(([t, n]) => `${t} (${n})`).join(", ")) : undefined}>
-          <strong>{i18n.t.app.importReport}</strong>
-          {i18n.t.common.persons(r.individuals)}, {i18n.t.common.families(r.families)}, {i18n.t.common.sources(r.sources)}{r.sourceSystem ? i18n.t.app.importFrom(r.sourceSystem) : ""}
-          {#if r.invalidDates}{i18n.t.app.invalidDates(r.invalidDates)}{/if}
-          {#if r.integrityErrors}{i18n.t.app.linkErrors(r.integrityErrors)}{/if}
-          {#if r.integrityWarnings}{i18n.t.app.hints(r.integrityWarnings)}{/if}
-          {#if r.convertedFrom}{r.convertedFrom.startsWith("Gramps") ? i18n.t.app.convertedGramps(r.convertedFrom) : i18n.t.app.convertedEncoding(r.convertedFrom)}{app.localPath ? i18n.t.app.convertedSavedAsNew : ""}{/if}
-        </span>
-        {#if reportProblems > 0}<button
-          onclick={() => {
-            app.view = "research";
-            app.researchTab = "integrity";
-            app.importReport = null;
-          }}>{i18n.t.common.show}</button
-        >{/if}
-        <button onclick={() => (app.importReport = null)}>{i18n.t.common.hide}</button>
-      </div>
-    {/if}
-
-    {#if app.model && app.privacyFiltered !== null}
-      <div class="banner privacy" role="status">
-        {i18n.t.app.privacyBanner(app.privacyFiltered)}
-      </div>
-    {/if}
-
-    {#if app.notice}
-      <div class="banner notice" role="status">
-        {app.notice}
-        <button onclick={() => (app.notice = null)}>{i18n.t.common.ok}</button>
-      </div>
-    {/if}
-
-    {#if app.externalChange}
-      <div class="banner">
-        {i18n.t.app.externalChange}
-        <button onclick={reload}>{i18n.t.app.reload}</button>
-        <button onclick={() => (app.externalChange = false)}>{i18n.t.common.ignore}</button>
-      </div>
-    {/if}
-
     <div class="content">
-      {#if !app.model}
-        <main>
-          {#if IS_DESKTOP}<DesktopStart />{:else}<TreesView />{/if}
-        </main>
-      {:else}
-        <main>
-          {#if app.view === "tree"}
-            <TreeView />
-          {:else if app.view === "list"}
-            <PersonList />
-          {:else if app.view === "pedigree"}
-            <PedigreeView />
-          {:else if app.view === "fan"}
-            <FanView />
-          {:else if app.view === "relation"}
-            <RelationView />
-          {:else if app.view === "map"}
-            <GeoView />
-          {:else if app.view === "sources"}
-            <SourcesView />
-          {:else if app.view === "stats"}
-            <StatsView />
-          {:else}
-            <ResearchView />
-          {/if}
-        </main>
-        {#if app.detailXref}
-          {#if app.editing}
-            <PersonEdit />
-          {:else}
-            <PersonDetail />
-          {/if}
+      <main>
+        {#if IS_DESKTOP}<DesktopStart />{:else}<TreesView />{/if}
+      </main>
+    </div>
+  {:else}
+    <div class="shell">
+      <Sidebar />
+      <div class="workspace">
+        <Topbar />
+
+        {#if app.importReport && (reportProblems > 0 || app.importReport.convertedFrom)}
+          {@const r = app.importReport}
+          <div class="banner report" role="status">
+            <span title={r.vendorTags.length ? i18n.t.app.vendorTagsKept(r.vendorTags.slice(0, 12).map(([t, n]) => `${t} (${n})`).join(", ")) : undefined}>
+              <strong>{i18n.t.app.importReport}</strong>
+              {i18n.t.common.persons(r.individuals)}, {i18n.t.common.families(r.families)}, {i18n.t.common.sources(r.sources)}{r.sourceSystem ? i18n.t.app.importFrom(r.sourceSystem) : ""}
+              {#if r.invalidDates}{i18n.t.app.invalidDates(r.invalidDates)}{/if}
+              {#if r.integrityErrors}{i18n.t.app.linkErrors(r.integrityErrors)}{/if}
+              {#if r.integrityWarnings}{i18n.t.app.hints(r.integrityWarnings)}{/if}
+              {#if r.convertedFrom}{r.convertedFrom.startsWith("Gramps") ? i18n.t.app.convertedGramps(r.convertedFrom) : i18n.t.app.convertedEncoding(r.convertedFrom)}{app.localPath ? i18n.t.app.convertedSavedAsNew : ""}{/if}
+            </span>
+            <span class="spacer"></span>
+            {#if reportProblems > 0}<button
+              onclick={() => {
+                app.view = "research";
+                app.researchTab = "integrity";
+                app.importReport = null;
+              }}>{i18n.t.common.show}</button
+            >{/if}
+            <button class="ghost" onclick={() => (app.importReport = null)}>{i18n.t.common.hide}</button>
+          </div>
         {/if}
-      {/if}
+
+        {#if app.privacyFiltered !== null}
+          <div class="banner privacy" role="status">
+            <LockKeyhole size={16} />
+            {i18n.t.app.privacyBanner(app.privacyFiltered)}
+          </div>
+        {/if}
+
+        {#if app.notice}
+          <div class="banner notice" role="status">
+            {app.notice}
+            <span class="spacer"></span>
+            <button onclick={() => (app.notice = null)}>{i18n.t.common.ok}</button>
+          </div>
+        {/if}
+
+        {#if app.externalChange}
+          <div class="banner" role="alert">
+            {i18n.t.app.externalChange}
+            <span class="spacer"></span>
+            <button onclick={reloadFile}>{i18n.t.app.reload}</button>
+            <button class="ghost" onclick={() => (app.externalChange = false)}>{i18n.t.common.ignore}</button>
+          </div>
+        {/if}
+
+        <div class="content">
+          <main>
+            {#if app.view === "tree"}
+              <TreeView />
+            {:else if app.view === "list"}
+              <PersonList />
+            {:else if app.view === "pedigree"}
+              <PedigreeView />
+            {:else if app.view === "fan"}
+              <FanView />
+            {:else if app.view === "relation"}
+              <RelationView />
+            {:else if app.view === "map"}
+              <GeoView />
+            {:else if app.view === "sources"}
+              <SourcesView />
+            {:else if app.view === "stats"}
+              <StatsView />
+            {:else}
+              <ResearchView />
+            {/if}
+          </main>
+          {#if app.detailXref}
+            {#if app.editing}
+              <PersonEdit />
+            {:else}
+              <PersonDetail />
+            {/if}
+          {/if}
+        </div>
+      </div>
     </div>
   {/if}
 
-  {#if showVersions && app.treeId}
-    <VersionsDialog onClose={() => (showVersions = false)} />
+  {#if ui.dialog === "versions" && app.treeId}
+    <VersionsDialog onClose={() => ui.close()} />
+  {:else if ui.dialog === "reports" && app.model}
+    <ReportDialog onClose={() => ui.close()} />
+  {:else if ui.dialog === "export" && app.model}
+    <ExportDialog onclose={() => ui.close()} />
+  {:else if ui.dialog === "settings"}
+    <SettingsDialog onclose={() => ui.close()} />
+  {:else if ui.dialog === "about"}
+    <AboutDialog onclose={() => ui.close()} />
+  {:else if ui.dialog === "newTree"}
+    <NewTreeWizard onclose={() => ui.close()} />
   {/if}
-  {#if showReports && app.model}
-    <ReportDialog onClose={() => (showReports = false)} />
-  {/if}
-  {#if exporting && app.model}
-    <ExportDialog onclose={() => (exporting = false)} />
+
+  {#if ui.palette}
+    <CommandPalette />
   {/if}
 
   {#if dragging && canDrop}
@@ -365,50 +315,54 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--muted, #666);
+    color: var(--muted);
   }
-  .back {
-    white-space: nowrap;
+  .shell {
+    flex: 1;
+    display: flex;
+    min-height: 0;
   }
-  .banner.privacy {
-    background: #eef4fb;
-    border-bottom-color: #b9cde6;
+  .workspace {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .startbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  .spacer {
+    flex: 1;
+  }
+  .user {
+    font-size: var(--fs-sm);
+    color: var(--muted);
   }
   .banner {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.4rem 1rem;
-    background: #fff4d6;
-    border-bottom: 1px solid #e6c96b;
-    font-size: 0.9rem;
+    gap: 0.6rem;
+    padding: 0.4rem 0.75rem 0.4rem 1rem;
+    background: var(--warn-soft);
+    border-bottom: 1px solid var(--warn-border);
+    font-size: var(--fs-sm);
   }
-  .userbar {
-    margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    white-space: nowrap;
+  .banner.privacy {
+    background: var(--info-soft);
+    border-bottom-color: var(--info-border);
   }
-  .user {
-    font-size: 0.85rem;
-    color: var(--muted, #666);
-  }
-  .readonly {
-    font-size: 0.8rem;
-    color: var(--muted, #666);
-    white-space: nowrap;
-  }
-  /* Sprachumschalter ganz rechts; sitzt schon etwas rechts (Dateiname, Nutzer), dahinter. */
-  .lang-slot {
-    margin-left: auto;
-  }
-  :global(.filename) ~ .lang-slot,
-  .userbar ~ .lang-slot {
-    margin-left: 0.5rem;
-  }
-  /* Wenn ein Baum offen ist, sitzt .filename bereits rechts; userbar dahinter. */
-  .filename + .userbar {
-    margin-left: 0.75rem;
+  .banner button {
+    padding: 0.2rem 0.6rem;
+    font-size: var(--fs-sm);
   }
 </style>

@@ -23,6 +23,7 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
     fs,
     calls,
     dialogQueue: [], // Antworten für plugin:dialog|open/save
+    opened: [], // im Browser des Systems geöffnete Adressen
     externalChange(p) {
       write(p, fs.get(p) + "");
     },
@@ -112,6 +113,12 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
           return null;
         case "write_text_file":
           fs.set(args.path, args.text);
+          return null;
+        case "install_sample":
+          // die Beispiel-Familie ist die Datei des Fake-Dateisystems
+          return gedPath;
+        case "plugin:opener|open_url":
+          window.__fake.opened.push(args.url);
           return null;
         default:
           return err("invalid", `unbekannter Befehl ${cmd}`);

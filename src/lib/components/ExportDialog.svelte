@@ -6,6 +6,11 @@
   import FilterSelect from "./FilterSelect.svelte";
   import { message, saveTextFile } from "../platform";
   import { i18n } from "../i18n.svelte";
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
+  import ChevronRight from "@lucide/svelte/icons/chevron-right";
+  import Download from "@lucide/svelte/icons/download";
+  import Globe from "@lucide/svelte/icons/globe";
+  import Dialog from "./ui/Dialog.svelte";
 
   const t = i18n.t.exportDialog;
   const tc = i18n.t.dialogsCommon;
@@ -17,6 +22,8 @@
   let removeMedia = $state(false);
   let removeSources = $state(false);
   let showList = $state(false);
+  /** „Weitere Optionen“: von selbst offen, sobald dort etwas angehakt ist. */
+  let more = $state(false);
   let busy = $state(false);
   /** Nur Personen eines Filters exportieren (Teilbaum); null = alle. */
   // svelte-ignore state_referenced_locally -- Vorbelegung mit dem aktiven Filter
@@ -24,6 +31,7 @@
   const subset = $derived(filterId ? filters.apply(filters.byId(filterId) ?? { match: "all", rules: [] }) : null);
 
   const nowYear = new Date().getFullYear();
+  const moreOpen = $derived(more || removeNotes || removeMedia || removeSources);
   const livingSet = $derived(app.model ? livingPersons(app.model, { nowYear }) : new Set<string>());
   const livingList = $derived(
     [...livingSet]
@@ -68,34 +76,19 @@
   }
 </script>
 
-<div
-  class="backdrop"
-  onclick={(e) => e.target === e.currentTarget && onclose()}
-  onkeydown={(e) => e.key === "Escape" && onclose()}
-  role="presentation"
->
-  <div class="dialog" role="dialog" aria-label={t.title}>
-    <h3>{t.title}</h3>
-    <p class="muted">
-      {t.intro}
-    </p>
+<Dialog title={t.title} {onclose} size="md">
+  <p class="muted">{t.intro}</p>
 
-    <fieldset>
-      <legend>{t.people}</legend>
-      <FilterSelect bind:value={filterId} allLabel={t.allPeople} />
-      {#if subset}
-        <p class="muted small">
-          {t.subsetInfo(subset.size, app.model?.individuals.size ?? 0)}
-        </p>
-      {/if}
-    </fieldset>
-
+  <section>
     <fieldset>
       <legend>
-        {tc.livingPeople}
-        <button class="link" onclick={() => (showList = !showList)}>
-          {t.detected(livingSet.size)} {showList ? "▲" : "▼"}
-        </button>
+        <span class="legend-row">
+          {tc.livingPeople}
+          <button class="link detected" aria-expanded={showList} onclick={() => (showList = !showList)}>
+            {t.detected(livingSet.size)}
+            {#if showList}<ChevronDown size={14} />{:else}<ChevronRight size={14} />{/if}
+          </button>
+        </span>
       </legend>
       {#if showList}
         <ul class="living">
@@ -104,114 +97,146 @@
           {/each}
         </ul>
       {/if}
-      <p class="muted small">
-        {t.livingRule(nowYear - 100)}
-      </p>
-      <label><input type="radio" bind:group={living} value="anonymize" /> {t.livingAnonymize}</label>
-      <label><input type="radio" bind:group={living} value="remove" /> {t.livingRemove}</label>
-      <label><input type="radio" bind:group={living} value="keep" /> {t.livingKeep}</label>
+      <label class="choice">
+        <input type="radio" bind:group={living} value="anonymize" />
+        <span>
+          {t.livingAnonymize}
+          <span class="hint">{t.livingAnonymizeHint}</span>
+        </span>
+      </label>
+      <label class="choice"><input type="radio" bind:group={living} value="remove" /> <span>{t.livingRemove}</span></label>
+      <label class="choice"><input type="radio" bind:group={living} value="keep" /> <span>{t.livingKeep}</span></label>
+      <p class="hint">{t.livingRule(nowYear - 100)}</p>
     </fieldset>
+  </section>
 
+  <section>
     <fieldset>
-      <legend>{t.alsoRemove}</legend>
-      <label><input type="checkbox" bind:checked={removeNotes} /> {i18n.t.common.notes}</label>
-      <label><input type="checkbox" bind:checked={removeMedia} /> {t.photoLinks}</label>
-      <label><input type="checkbox" bind:checked={removeSources} /> {tc.sources}</label>
+      <legend>{t.people}</legend>
+      <FilterSelect bind:value={filterId} allLabel={t.allPeople} />
+      {#if subset}
+        <p class="hint">{t.subsetInfo(subset.size, app.model?.individuals.size ?? 0)}</p>
+      {/if}
     </fieldset>
+  </section>
 
-    <div class="buttons">
-      <button
-        onclick={exportWebsiteFile}
-        disabled={busy}
-        title={t.websiteHint}
-      >
-        {t.website}
-      </button>
-      <span class="spacer"></span>
-      <button onclick={onclose} disabled={busy}>{i18n.t.common.cancel}</button>
-      <button class="primary" onclick={exportFile} disabled={busy}>{t.export}</button>
+  <details open={moreOpen} ontoggle={(e) => (more = e.currentTarget.open)}>
+    <summary><ChevronRight size={16} /> {t.more}</summary>
+    <div class="more">
+      <fieldset>
+        <legend>{t.alsoRemove}</legend>
+        <div class="checks">
+          <label class="choice"><input type="checkbox" bind:checked={removeNotes} /> {i18n.t.common.notes}</label>
+          <label class="choice"><input type="checkbox" bind:checked={removeMedia} /> {t.photoLinks}</label>
+          <label class="choice"><input type="checkbox" bind:checked={removeSources} /> {tc.sources}</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>{t.websiteHeading}</legend>
+        <p class="hint">{t.websiteHint}</p>
+        <div><button onclick={exportWebsiteFile} disabled={busy}><Globe size={16} /> {t.website}</button></div>
+      </fieldset>
     </div>
-  </div>
-</div>
+  </details>
+
+  {#snippet footer()}
+    <button onclick={onclose} disabled={busy}>{i18n.t.common.cancel}</button>
+    <button class="primary" onclick={exportFile} disabled={busy}><Download size={16} /> {t.export}</button>
+  {/snippet}
+</Dialog>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 200;
-  }
-  .dialog {
-    background: var(--panel);
-    border-radius: 10px;
-    padding: 1.2rem 1.4rem;
-    width: 34rem;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  h3 {
-    margin: 0;
-  }
   p {
     margin: 0;
   }
   fieldset {
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    border: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
-    padding: 0.6rem 0.8rem;
+    gap: 0.5rem;
+  }
+  /* Trennlinie am umgebenden Abschnitt: am fieldset würde die Legende sie verdecken */
+  section,
+  details {
+    border-top: 1px solid var(--border);
+    padding-top: 0.75rem;
   }
   legend {
+    width: 100%;
+    padding: 0 0 0.5rem;
+    font-size: var(--fs-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
     font-weight: 600;
-    padding: 0 0.3rem;
   }
-  label {
+  .legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .detected {
+    font-size: var(--fs-sm);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+    text-decoration: none;
+    gap: 0.15rem;
+  }
+  .choice {
     display: flex;
     gap: 0.5rem;
     align-items: flex-start;
-    font-size: 0.92rem;
+  }
+  .choice input {
+    margin-top: 0.2rem;
+  }
+  .hint {
+    display: block;
+    color: var(--muted);
+    font-size: var(--fs-sm);
   }
   .living {
     max-height: 10rem;
     overflow-y: auto;
     margin: 0;
-    padding-left: 1.1rem;
-    font-size: 0.85rem;
+    padding: 0.5rem 0.75rem 0.5rem 1.75rem;
+    font-size: var(--fs-sm);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
   }
-  .muted {
-    color: var(--muted);
-  }
-  .small {
-    font-size: 0.82rem;
-  }
-  .link {
-    border: none;
-    background: none;
-    padding: 0 0.3rem;
-    color: var(--accent);
-    font-weight: 400;
-    font-size: 0.85rem;
-  }
-  .buttons {
+  .checks {
     display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
   }
-  .primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    border-radius: var(--r-sm);
   }
-  .spacer {
-    flex: 1;
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary :global(svg) {
+    transition: transform 0.12s;
+  }
+  details[open] summary :global(svg) {
+    transform: rotate(90deg);
+  }
+  .more {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
   }
 </style>

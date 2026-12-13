@@ -4,6 +4,7 @@
 // Browser-Kontexte (eigene Sessions).
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { gotoView } from "./lib/ui.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:5180";
 const GED = new URL("../testdata/sonderfaelle.ged", import.meta.url).pathname;
@@ -44,7 +45,7 @@ await owner.ctx.request.post(`${BASE}/api/trees/${treeId}/members`, { data: { em
 // Eigentümer: Freigabe-Dialog zeigt Schalter und Datenschutz-Voreinstellung
 await owner.page.goto(BASE);
 await owner.page.getByRole("button", { name: "Teilen" }).first().click();
-const share = owner.page.locator('[role="dialog"][aria-label="Baum teilen"]');
+const share = owner.page.getByRole("dialog", { name: "„Sonderfälle“ teilen" });
 await share.getByText("sieht Lebende", { exact: true }).waitFor({ timeout: 10000 });
 check("Schalter „sieht Lebende“ beim Leser", !(await share.getByLabel("sieht Lebende").isChecked()));
 const modeSelect = share.locator(".privacy select");
@@ -65,7 +66,7 @@ await openTree();
 const banner = viewer.page.locator(".banner.privacy");
 check("Leser: Datenschutz-Hinweis", /2 lebende Personen sind/.test(await banner.innerText()), await banner.innerText().catch(() => ""));
 check("Leser: kein Importbericht der bereinigten Fassung", (await viewer.page.locator(".banner.report").count()) === 0);
-await viewer.page.locator("header nav").getByRole("button", { name: "Personen", exact: true }).click();
+await gotoView(viewer.page, "Personen");
 const list = await viewer.page.locator("table").innerText();
 check("Leser: „Lebende Person“ statt Namen", /Lebende Person/.test(list) && !/Sophie/.test(list) && !/14\. Mai 1985/.test(list));
 if (SHOTS) await viewer.page.screenshot({ path: `${SHOTS}/leser-datenschutz.png` });
@@ -76,7 +77,7 @@ await share.getByLabel("sieht Lebende").check();
 await patched;
 await openTree();
 check("Leser mit Freigabe: kein Hinweis", (await viewer.page.locator(".banner.privacy").count()) === 0);
-await viewer.page.locator("header nav").getByRole("button", { name: "Personen", exact: true }).click();
+await gotoView(viewer.page, "Personen");
 check("Leser mit Freigabe: Namen sichtbar", /Sophie Brenner/.test(await viewer.page.locator("table").innerText()));
 
 await owner.ctx.request.delete(`${BASE}/api/trees/${treeId}`);

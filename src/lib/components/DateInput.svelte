@@ -14,19 +14,27 @@
     value,
     oncommit,
     placeholder = i18n.t.dateInput.placeholder,
+    label,
   }: {
     /** Gespeicherter GEDCOM-Wert. */
     value: string | undefined;
     /** Neuer GEDCOM-Wert; "" entfernt das Datum. */
     oncommit: (gedcom: string) => void;
     placeholder?: string;
+    /** Beschriftung für Screenreader, wenn kein sichtbares <label> das Feld umschließt. */
+    label?: string;
   } = $props();
+
+  const uid = $props.id();
 
   /** Text während der Bearbeitung; null = gespeicherten Wert anzeigen. */
   let draft = $state<string | null>(null);
 
   const shown = $derived(draft ?? dateToInput(value));
   const result = $derived(draft === null ? null : parseDateInput(draft));
+  const hintShown = $derived(
+    !!result && draft !== null && draft.trim() !== "" && !!(result.error || result.phrase || result.display),
+  );
   /** Gregorianische Entsprechung für julianische u. a. Daten. */
   const equivalent = $derived(result?.gedcom ? gregorianEquivalent(parseGedcomDate(result.gedcom)) : undefined);
 
@@ -56,18 +64,20 @@
     value={shown}
     class:invalid={!!result?.error}
     aria-invalid={!!result?.error}
+    aria-label={label}
+    aria-describedby={hintShown ? `${uid}-hint` : undefined}
     oninput={(e) => (draft = e.currentTarget.value)}
     onchange={commit}
     onblur={commit}
     {onkeydown}
   />
-  {#if result && draft !== null && draft.trim() !== ""}
+  {#if result && hintShown}
     {#if result.error}
-      <div class="hint error" role="alert">{result.error}</div>
+      <div class="hint error" id="{uid}-hint" role="alert">{result.error}</div>
     {:else if result.phrase}
-      <div class="hint warning">{i18n.t.dateInput.savedAsText}</div>
+      <div class="hint warning" id="{uid}-hint">{i18n.t.dateInput.savedAsText}</div>
     {:else if result.display}
-      <div class="hint">{i18n.t.dateInput.savedAs(result.display, equivalent)}</div>
+      <div class="hint" id="{uid}-hint">{i18n.t.dateInput.savedAs(result.display, equivalent)}</div>
     {/if}
   {/if}
 </div>
@@ -76,29 +86,27 @@
   .date-input {
     flex: 1;
     min-width: 0;
-    margin-bottom: 0.3rem;
   }
 
   input {
     width: 100%;
-    box-sizing: border-box;
   }
 
   input.invalid {
-    border-color: #b3261e;
+    border-color: var(--danger);
   }
 
   .hint {
-    font-size: 0.78rem;
+    font-size: var(--fs-xs);
     color: var(--muted);
-    margin-top: 0.15rem;
+    margin-top: 0.25rem;
   }
 
   .hint.error {
-    color: #9b1c15;
+    color: var(--danger-text);
   }
 
   .hint.warning {
-    color: #7a5600;
+    color: var(--warn-text);
   }
 </style>

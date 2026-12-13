@@ -27,6 +27,36 @@ describe("Ortshierarchie", () => {
     expect(lette.places.map((p) => p.name)).toHaveLength(2); // beide Schreibweisen enden hier
   });
 
+  it("ordnet verkürzte Angaben ein, statt eigene Zweige anzulegen", () => {
+    const root = placeHierarchy([
+      place("Lich, Gießen, Hessen, Deutschland", 5),
+      place("Lich, Hessen", 2),
+      place("Lich", 1),
+      place("Hungen, Hessen", 3),
+      place("Lahr", 1),
+    ]);
+    const labels = (n: PlaceTreeNode): unknown => n.children.map((c) => [c.label, c.count, ...(c.children.length ? [labels(c)] : [])]);
+    // „Hessen“ ist kein eigenes Land; „Lich“ und „Lich, Hessen“ stehen beim vollständigen Ort
+    expect(labels(root)).toEqual([
+      ["Deutschland", 11, [["Hessen", 11, [["Gießen", 8, [["Lich", 8]]], ["Hungen", 3]]]]],
+      ["Nur Ortsname", 1, [["Lahr", 1]]],
+    ]);
+    const lich = root.children[0].children[0].children[0].children[0];
+    expect(lich.places.map((p) => p.name).sort()).toEqual(["Lich", "Lich, Gießen, Hessen, Deutschland", "Lich, Hessen"]);
+    expect(root.count).toBe(12);
+  });
+
+  it("lässt mehrdeutige obere Einheiten stehen", () => {
+    const root = placeHierarchy([
+      place("Springfield, Illinois, USA"),
+      place("Georgia, Asien"),
+      place("Atlanta, Georgia, USA"),
+      place("Savannah, Georgia"),
+    ]);
+    // „Georgia“ kommt unter „USA“ und unter „Asien“ vor: „Savannah, Georgia“ bleibt oben
+    expect(root.children.map((c) => c.label)).toEqual(["Asien", "Georgia", "USA"]);
+  });
+
   it("Ebenen aus HEAD/PLAC/FORM", () => {
     const model = new GedcomModel(parseGedcom("0 HEAD\n1 PLAC\n2 FORM Ort, Kreis, Land, Staat\n0 TRLR\n"));
     const form = placeForm(model);

@@ -200,11 +200,53 @@ export interface PlaceSuggestion {
 }
 
 /**
+ * Ob `short` eine unvollständige Form von `full` ist (Bestandteile als
+ * Vergleichsschlüssel, Ort zuerst): gleicher Ortsname, und die übrigen
+ * Bestandteile kommen in derselben Reihenfolge auch in `full` vor —
+ * „Lich“ und „Lich, Hessen“ gegenüber „Lich, Gießen, Hessen, Deutschland“.
+ */
+export function isIncompleteForm(short: string[], full: string[]): boolean {
+  if (short.length >= full.length || short[0] !== full[0]) return false;
+  let j = 1;
+  for (let i = 1; i < short.length; i++) {
+    while (j < full.length && full[j] !== short[i]) j++;
+    if (j === full.length) return false;
+    j++;
+  }
+  return true;
+}
+
+/**
+ * Ordnet unvollständigen Ortsangaben ihre vollständige Form zu (jeweils als
+ * `placeKey`) — nur wenn sie eindeutig ist: Gibt es mehrere vollständige
+ * Angaben, die sich nicht ineinander fortsetzen („Lich, Hessen, Deutschland“
+ * und „Lich, Bayern, Deutschland“), bleibt „Lich“ ohne Zuordnung.
+ */
+export function completeForms(keys: Iterable<string>): Map<string, string> {
+  const byFirst = new Map<string, string[][]>();
+  for (const k of keys) {
+    const parts = k.split("|");
+    if (!byFirst.has(parts[0])) byFirst.set(parts[0], []);
+    byFirst.get(parts[0])!.push(parts);
+  }
+  const out = new Map<string, string>();
+  for (const group of byFirst.values()) {
+    if (group.length < 2) continue;
+    for (const parts of group) {
+      const longer = group.filter((g) => isIncompleteForm(parts, g));
+      const complete = longer.filter((g) => !longer.some((h) => isIncompleteForm(g, h)));
+      if (complete.length === 1) out.set(parts.join("|"), complete[0].join("|"));
+    }
+  }
+  return out;
+}
+
+/**
  * Vorschläge zum Vereinheitlichen:
  * - „spelling": gleiche Bestandteile, nur andere Sprache/Schreibung
  *   (z. B. „…, North Rhine-Westphalia, Germany" ↔ „…, Nordrhein-Westfalen, Deutschland")
- * - „incomplete": nur der Ortsname („Münster"), während genau eine vollständige
- *   Angabe mit diesem Ortsnamen existiert.
+ * - „incomplete": verkürzte Angabe („Münster“, „Lich, Hessen“), während genau
+ *   eine vollständige Angabe dazu existiert (siehe `completeForms`).
  * Ziel ist jeweils die häufigste (bei Gleichstand die deutsche/längere) Variante.
  */
 export function placeSuggestions(places: Map<string, PlaceInfo>): PlaceSuggestion[] {
@@ -234,21 +276,15 @@ export function placeSuggestions(places: Map<string, PlaceInfo>): PlaceSuggestio
     }
   }
 
-  // Unvollständige Angaben: Schlüssel mit genau einem Bestandteil
-  const fullByFirst = new Map<string, string[]>();
-  for (const k of byKey.keys()) {
-    const parts = k.split("|");
-    if (parts.length < 2) continue;
-    if (!fullByFirst.has(parts[0])) fullByFirst.set(parts[0], []);
-    fullByFirst.get(parts[0])!.push(k);
+  // Unvollständige Angaben: je Ziel ein Vorschlag mit allen kürzeren Formen
+  const incomplete = new Map<string, string[]>();
+  for (const [k, full] of completeForms(byKey.keys())) {
+    const target = representative.get(full)!;
+    if (!incomplete.has(target)) incomplete.set(target, []);
+    incomplete.get(target)!.push(...byKey.get(k)!.map((p) => p.name));
   }
-  for (const [k] of byKey) {
-    if (k.includes("|")) continue;
-    const full = fullByFirst.get(k);
-    if (full?.length === 1) {
-      const variants = byKey.get(k)!.map((p) => p.name);
-      out.push({ kind: "incomplete", target: representative.get(full[0])!, variants });
-    }
+  for (const [target, variants] of incomplete) {
+    out.push({ kind: "incomplete", target, variants: variants.sort((x, y) => x.localeCompare(y, "de")) });
   }
   return out.sort((a, b) => a.target.localeCompare(b.target, "de"));
 }

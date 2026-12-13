@@ -2,6 +2,8 @@
   /** Markierungen einer Person anzeigen, setzen und neu anlegen. */
   import { tags } from "../tags.svelte";
   import { i18n } from "../i18n.svelte";
+  import Check from "@lucide/svelte/icons/check";
+  import X from "@lucide/svelte/icons/x";
 
   let { xref }: { xref: string } = $props();
 
@@ -28,27 +30,48 @@
   {#each own as t (t.id)}
     <span class="tag" style="--c:{t.color}">
       {t.name}
-      <button title={i18n.t.personTags.removeTag} onclick={() => tags.toggle(xref, t.id)}>×</button>
+      <button
+        class="ghost icon"
+        title={i18n.t.personTags.removeTag}
+        aria-label={i18n.t.personTags.removeTagNamed(t.name)}
+        onclick={() => tags.toggle(xref, t.id)}
+      >
+        <X size={12} />
+      </button>
     </span>
   {/each}
   {#if adding}
-    <!-- svelte-ignore a11y_autofocus -->
-    <input
-      type="text"
-      placeholder={i18n.t.personTags.newTagPlaceholder}
-      bind:value={newName}
-      autofocus
-      onkeydown={(e) => {
-        if (e.key === "Enter") create();
-        if (e.key === "Escape") adding = false;
-      }}
-    />
-    <button class="small" onclick={create}>{i18n.t.common.ok}</button>
+    <span class="new-tag">
+      <!-- svelte-ignore a11y_autofocus -->
+      <input
+        type="text"
+        placeholder={i18n.t.personTags.newTagPlaceholder}
+        aria-label={i18n.t.personTags.newTagPlaceholder}
+        bind:value={newName}
+        autofocus
+        onkeydown={(e) => {
+          if (e.key === "Enter") create();
+          if (e.key === "Escape") adding = false;
+        }}
+      />
+      <button class="ghost icon small" title={i18n.t.common.ok} aria-label={i18n.t.common.ok} onclick={create}>
+        <Check size={14} />
+      </button>
+      <button
+        class="ghost icon small"
+        title={i18n.t.common.cancel}
+        aria-label={i18n.t.common.cancel}
+        onclick={() => ((adding = false), (newName = ""))}
+      >
+        <X size={14} />
+      </button>
+    </span>
   {:else}
     <select
       class="add"
       value=""
       title={i18n.t.personTags.setTagTitle}
+      aria-label={i18n.t.personTags.setTagTitle}
       onchange={(e) => {
         void pick(e.currentTarget.value);
         e.currentTarget.value = "";
@@ -65,39 +88,55 @@
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem;
+    gap: 0.25rem 0.5rem;
     align-items: center;
-    margin: 0.35rem 0;
+    margin: 0.5rem 0;
   }
+
   .tag {
-    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: var(--fs-xs);
     border-radius: 999px;
-    padding: 0.05rem 0.25rem 0.05rem 0.55rem;
-    background: color-mix(in srgb, var(--c) 18%, white);
+    padding: 0 0.15rem 0 0.6rem;
+    /* --c ist die frei gewählte Farbe der Markierung (Daten der Datei) */
+    background: color-mix(in srgb, var(--c) 18%, var(--panel));
     border: 1px solid var(--c);
-    color: #2b2a26;
+    color: var(--text);
   }
+
   .tag button {
-    border: none;
-    background: none;
-    cursor: pointer;
+    min-width: 1.25rem;
+    min-height: 1.25rem;
+    padding: 0.1rem;
+    border-radius: 999px;
     color: var(--muted);
-    padding: 0 0.2rem;
   }
+
   .add {
-    font-size: 0.78rem;
-    border: 1px dashed var(--border);
+    font-size: var(--fs-xs);
+    border-style: dashed;
     border-radius: 999px;
     background: transparent;
-    padding: 0.05rem 0.4rem;
+    padding: 0.15rem 0.5rem;
     color: var(--muted);
   }
-  input {
-    font-size: 0.8rem;
-    width: 10rem;
+
+  .new-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
   }
+
+  input {
+    font-size: var(--fs-sm);
+    width: 9rem;
+    padding: 0.2rem 0.5rem;
+  }
+
   .small {
-    font-size: 0.78rem;
-    padding: 0.1rem 0.4rem;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
   }
 </style>

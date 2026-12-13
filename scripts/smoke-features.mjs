@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { installFakeTauri, serveMedia } from "./lib/fake-tauri.mjs";
+import { gotoView, action } from "./lib/ui.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:1420";
 const GED = process.env.GED ?? new URL("../testdata/musterfamilie.ged", import.meta.url).pathname;
@@ -32,7 +33,7 @@ await page.addInitScript(installFakeTauri, {
 });
 const shot = async (name) => SHOTS && (await page.screenshot({ path: `${SHOTS}/${name}.png` }));
 const fake = (fn, arg) => page.evaluate(fn, arg);
-const nav = (label) => page.locator("header nav").getByRole("button", { name: label, exact: true }).click();
+const nav = (label) => gotoView(page, label);
 
 await page.goto(BASE);
 await page.locator(".filename").waitFor({ timeout: 15000 });
@@ -56,7 +57,7 @@ check("Markierung in Begleitdatei gespeichert", sidecar.schema === 1 && sidecar.
 
 // Prüfregeln: Regel abschalten und Grenzwert ändern → Zähler, Begleitdatei
 await page.getByRole("button", { name: "Prüfregeln…" }).click();
-const rules = page.locator('[role="dialog"][aria-label="Prüfregeln"]');
+const rules = page.getByRole("dialog", { name: "Prüfregeln" });
 await rules.getByLabel("Großer Altersunterschied der Partner").uncheck();
 check("Regel abgeschaltet → 1 offen", /Unstimmigkeiten\s*1\b/.test(await issuesTab.innerText()), await issuesTab.innerText());
 await rules.getByRole("spinbutton", { name: "Mutter höchstens" }).fill("45");
@@ -71,7 +72,7 @@ await page.waitForFunction(
 check("Prüfregeln in Begleitdatei", true);
 await rules.getByRole("button", { name: "Standard wiederherstellen" }).click();
 check("Standard wiederhergestellt → 2 offen", /Unstimmigkeiten\s*2/.test(await issuesTab.innerText()), await issuesTab.innerText());
-await rules.getByRole("button", { name: "×" }).click();
+await rules.getByRole("button", { name: "Fertig" }).click();
 
 // Klick öffnet Person mit Prüfhinweis im Detailpanel
 await page.locator(".research tbody tr").first().click();
@@ -93,7 +94,8 @@ await shot("prüfen-lücken");
 // --- 2. Verwandtschaft -----------------------------------------------------
 await page.getByRole("button", { name: "Personen", exact: true }).click();
 await page.locator("tr", { hasText: "Tim Seibert" }).first().click();
-await page.getByRole("button", { name: "Verwandtschaft…" }).click();
+await page.locator("aside .menu > button").click();
+await page.getByRole("menuitem", { name: "Verwandtschaft…" }).click();
 await page.locator(".relation .result").waitFor({ timeout: 5000 });
 const result = await page.locator(".relation .result").innerText();
 check("Ergebnis: Cousin 1. Grades", /Tim Seibert ist Cousin 1\. Grades von Jonas Wegener/.test(result), result);
@@ -111,7 +113,7 @@ check("Angeheiratet: Schwager", /Daniel Krämer ist Schwager von Jonas Wegener/.
 check("Diagramm zeigt Partner mit ∞", (await page.locator(".diagram .couple").count()) === 1);
 await shot("verwandtschaft-angeheiratet");
 
-await page.getByRole("button", { name: "⇄" }).click();
+await page.getByRole("button", { name: "A und B tauschen" }).click();
 const result3 = await page.locator(".relation .result").innerText();
 check("Tauschen A ⇄ B", /Jonas Wegener ist .*von Daniel Krämer/.test(result3), result3.replace(/\s+/g, " "));
 
@@ -125,7 +127,8 @@ async function readPdf(path) {
 }
 async function makePdf(view, file, setup) {
   await nav(view);
-  await page.getByRole("button", { name: "Drucken / PDF…" }).click();
+  await page.locator(".view-toolbar .menu > button").click();
+  await page.getByRole("menuitem", { name: "Drucken / PDF…" }).click();
   await page.getByRole("dialog", { name: "Drucken / PDF" }).waitFor();
   await setup?.();
   await fake((p) => window.__fake.dialogQueue.push(p), file);
@@ -156,7 +159,7 @@ check("Stammbaum (CSS-gestylt) als PDF mit Farben", baum.isPdf && baum.text.incl
 await shot("stammbaum-druckdialog");
 
 // Datenschutz-Export
-await page.getByRole("button", { name: "Exportieren…" }).first().click();
+await action(page, "export").click();
 const dlg = page.getByRole("dialog", { name: "GEDCOM exportieren" });
 await dlg.waitFor();
 const legend = await dlg.locator("legend", { hasText: "Lebende Personen" }).innerText();
@@ -254,8 +257,10 @@ await page.locator(".dirty").waitFor({ state: "detached", timeout: 10000 });
 const saved = await fake((p) => window.__fake.fs.get(p), GED_PATH);
 check(
   "Gespeichert als PLAC/MAP/LATI/LONG",
-  /2 PLAC Lich, Hessen\r?\n3 MAP\r?\n4 LATI N50\.5\d*\r?\n4 LONG E8\.8\d*/.test(saved),
+  /2 PLAC Lich, Gießen, Hessen, Deutschland\r?\n3 MAP\r?\n4 LATI N50\.5\d*\r?\n4 LONG E8\.8\d*/.test(saved),
 );
+// verkürzte Angaben („Lich“, „Lich, Hessen“) sind in der vollständigen aufgegangen
+check("Verkürzte Ortsangaben zusammengeführt", !/2 PLAC Lich(, Hessen)?\r?\n/.test(saved));
 
 // --- Abschluss -------------------------------------------------------------
 check("Keine Konsolen-/Seitenfehler", errors.length === 0, errors.slice(0, 3).join(" | "));

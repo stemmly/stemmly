@@ -5,6 +5,7 @@
 // Voraussetzung: `npm run dev:server` (Port 3001) und Web-Vite auf Port 5180.
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { gotoView } from "./lib/ui.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:5180";
 const GED = new URL("../testdata/sonderfaelle.ged", import.meta.url).pathname;
@@ -48,13 +49,13 @@ async function open(page) {
 
 /** Vornamen einer Person im Editor ändern (ohne zu speichern). */
 async function rename(page, person, given) {
-  await page.locator("header nav").getByRole("button", { name: "Personen", exact: true }).click();
+  await gotoView(page, "Personen");
   await page.locator("tbody tr", { hasText: person }).first().click();
-  await page.getByRole("button", { name: "✎ Bearbeiten" }).click();
-  const field = page.locator('.name-block input[placeholder="Vorname(n)"]').first();
+  await page.locator("aside").getByRole("button", { name: "Bearbeiten", exact: true }).click();
+  const field = page.locator(".name-block").first().getByLabel("Vorname(n)");
   await field.fill(given);
   await field.press("Tab");
-  await page.getByRole("button", { name: "✓ Fertig" }).click();
+  await page.locator("aside").getByRole("button", { name: /Fertig$/ }).click();
 }
 
 const save = (page) => page.getByRole("button", { name: /^Speichern/ }).click();
@@ -89,7 +90,7 @@ await ben.page.waitForFunction(() => !document.querySelector(".dirty"), null, { 
 await rename(anna.page, "Rosa Seiler", "Rosalie");
 await rename(anna.page, "Eva Roth", "Eva Maria"); // ohne Konflikt
 await save(anna.page);
-const dlg = anna.page.locator('[role="dialog"][aria-label="Speicherkonflikt"]');
+const dlg = anna.page.getByRole("dialog", { name: "Gleichzeitig geändert" });
 await dlg.waitFor({ timeout: 10000 });
 const items = dlg.locator("li");
 check("Konfliktdialog: genau ein Datensatz (Rosa)", (await items.count()) === 1 && /Rosalie Seiler|Rosina Seiler/.test(await items.innerText()), await items.innerText());
@@ -106,7 +107,7 @@ check("Bens frühere Änderung erhalten", /NAME Carl \/Seiler\//.test(text));
 // Abbrechen lässt die eigenen Änderungen ungespeichert
 await rename(ben.page, "Eva Roth", "Evi"); // Ben kennt „Eva Maria“ noch nicht
 await save(ben.page);
-await ben.page.locator('[role="dialog"][aria-label="Speicherkonflikt"]').waitFor({ timeout: 10000 });
+await ben.page.getByRole("dialog", { name: "Gleichzeitig geändert" }).waitFor({ timeout: 10000 });
 await ben.page.locator('[role="dialog"]').getByRole("button", { name: "Abbrechen" }).click();
 check("Abbrechen: weiterhin ungespeichert", (await ben.page.locator(".dirty").count()) === 1);
 check("Abbrechen: Server unverändert", /NAME Eva Maria \/Roth\//.test(await serverText()));

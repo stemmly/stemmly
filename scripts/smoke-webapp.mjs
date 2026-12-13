@@ -1,6 +1,7 @@
 // E2E-Smoke (Phase 4): Login/Registrierung, Upload, Öffnen, Speichern,
 // Übersicht, Reload (Session), Logout — über den echten Server + Vite-Proxy.
 import { chromium } from "playwright";
+import { gotoView, action, menuItem } from "./lib/ui.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:5180";
 const GED = process.env.GED ?? new URL("../testdata/musterfamilie.ged", import.meta.url).pathname;
@@ -52,7 +53,7 @@ await page.waitForTimeout(1500);
 check("Speichern ohne Fehler", errors.length === 0, errors.join(" | "));
 
 // 6. Zurück zur Übersicht — Baum jetzt mit Version 2 gelistet
-await page.getByRole("button", { name: "← Bäume" }).click();
+await action(page, "home").click();
 await page.getByRole("heading", { name: "Meine Stammbäume" }).waitFor();
 await page.locator("ul li").first().waitFor({ timeout: 10000 });
 check("Ein Baum in der Übersicht", (await page.locator("ul li").count()) === 1);
@@ -70,7 +71,7 @@ await page.locator(".filename", { hasText: "264 Personen" }).waitFor({ timeout: 
 check("Baum aus Liste erneut geöffnet", true);
 
 // 8a. „Geprüft“-Markierung wird am Baum gespeichert (Plan 0.2)
-const nav = (label) => page.locator("header nav").getByRole("button", { name: label, exact: true }).click();
+const nav = (label) => gotoView(page, label);
 await nav("Prüfen");
 const issuesTab = page.getByRole("tab", { name: /Unstimmigkeiten/ });
 const openBefore = Number((await issuesTab.innerText()).match(/\d+/)[0]);
@@ -80,7 +81,7 @@ await patched;
 check("Als geprüft markiert", new RegExp(`Unstimmigkeiten\\s*${openBefore - 1}`).test(await issuesTab.innerText()));
 
 // 8b. Versionsverlauf (Plan 1.4): v2 aktuell, v1 hochgeladen; v1 wiederherstellen → v3
-await page.getByRole("button", { name: "Versionen…" }).click();
+await menuItem(page, "Versionen…");
 const rows = page.locator('[role="dialog"] tbody tr');
 await rows.first().waitFor({ timeout: 5000 });
 check("Versionen: zwei Stände", (await rows.count()) === 2);
@@ -105,7 +106,7 @@ check(
 );
 
 // 8d. ANSEL-Datei hochladen: wird im Browser nach UTF-8 umgewandelt
-await page.getByRole("button", { name: "← Bäume" }).click();
+await action(page, "home").click();
 await page.getByRole("heading", { name: "Meine Stammbäume" }).waitFor();
 await page.locator('input[type="file"]').setInputFiles(new URL("../testdata/ansel.ged", import.meta.url).pathname);
 await page.locator(".filename", { hasText: "1 Person" }).waitFor({ timeout: 20000 });
@@ -115,7 +116,7 @@ await nav("Personen");
 check("ANSEL-Upload: Umlaute korrekt", (await page.locator("tbody tr", { hasText: "Jürgen Müller" }).count()) === 1);
 
 // 9. Abmelden
-await page.getByRole("button", { name: "← Bäume" }).click();
+await action(page, "home").click();
 await page.getByRole("button", { name: "Abmelden" }).click();
 await page.getByRole("button", { name: "Anmelden" }).waitFor({ timeout: 10000 });
 check("Abmelden führt zur Login-Ansicht", true);

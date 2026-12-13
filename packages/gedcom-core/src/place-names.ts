@@ -11,7 +11,7 @@
 import { localized } from "./i18n";
 import { childValue, type GedcomNode } from "./parser";
 import type { GedcomModel } from "./model";
-import { normalizePlaceText, placeKey, type PlaceInfo } from "./places";
+import { completeForms, normalizePlaceText, placeKey, type PlaceInfo } from "./places";
 
 // --- Historische Namen -------------------------------------------------------
 
@@ -258,41 +258,93 @@ export function placeForm(model: GedcomModel): string[] | undefined {
 
 const ONLY_NAME = "\u0000nur-ortsname";
 
-/** Baut die Ortshierarchie (größte Einheit oben). */
+/**
+ * Baut die Ortshierarchie (größte Einheit oben). Verkürzte Angaben werden
+ * eingeordnet statt eigene Zweige zu bilden: „Lich“ und „Lich, Hessen“
+ * stehen beim Ort der einzigen vollständigen Angabe („Lich, Gießen, Hessen,
+ * Deutschland“); „Hungen, Hessen“ kommt unter „Deutschland › Hessen“, wenn
+ * Hessen sonst nur dort vorkommt.
+ */
 export function placeHierarchy(places: Iterable<PlaceInfo>, form?: string[]): PlaceTreeNode {
   const root: PlaceTreeNode = { label: "", path: [], count: 0, places: [], children: [] };
   const labelVotes = new Map<PlaceTreeNode, Map<string, number>>();
-  for (const p of places) {
-    const parts = p.name.split(/[,;]/).map((s) => s.trim()).filter(Boolean).reverse();
-    if (!parts.length) continue;
+  const keyOf = (part: string) => placeKey(part) || normalizePlaceText(part);
+
+  interface Entry {
+    place: PlaceInfo;
+    /** Bestandteile von oben nach unten (Land zuerst). */
+    parts: string[];
+    keys: string[];
+  }
+  const entries: Entry[] = [];
+  for (const place of places) {
+    const parts = place.name.split(/[,;]/).map((s) => s.trim()).filter(Boolean).reverse();
+    if (parts.length) entries.push({ place, parts, keys: parts.map(keyOf) });
+  }
+  // Schlüssel wie `placeKey` (Ort zuerst) → vollständige Form, falls eindeutig
+  const nameKey = (e: Entry) => [...e.keys].reverse().join("|");
+  const complete = completeForms(new Set(entries.map(nameKey)));
+  // Unter welchen übergeordneten Einheiten kommt ein Bestandteil vor? (aus vollständigeren Angaben)
+  const parents = new Map<string, Set<string>>();
+  for (const e of entries) {
+    if (complete.has(nameKey(e))) continue;
+    e.keys.forEach((k, i) => {
+      if (i === 0) return;
+      if (!parents.has(k)) parents.set(k, new Set());
+      parents.get(k)!.add(e.keys.slice(0, i).join("|"));
+    });
+  }
+
+  const walk = (node: PlaceTreeNode, key: string, label: string, e: Entry, level?: string): PlaceTreeNode => {
+    let next = node.children.find((c) => c.path[c.path.length - 1] === key);
+    if (!next) {
+      next = { label, path: [...node.path, key], count: 0, places: [], children: [] };
+      if (level) next.level = level;
+      node.children.push(next);
+    }
+    next.count += e.place.refs.length;
+    return next;
+  };
+  const vote = (node: PlaceTreeNode, label: string, e: Entry) => {
+    const votes = labelVotes.get(node) ?? new Map<string, number>();
+    votes.set(label, (votes.get(label) ?? 0) + e.place.refs.length);
+    labelVotes.set(node, votes);
+  };
+
+  // Erst die eigenständigen Angaben (sie legen Zweige und Beschriftungen an), dann die verkürzten
+  const own = entries.filter((e) => !complete.has(nameKey(e)));
+  const shortened = entries.filter((e) => complete.has(nameKey(e)));
+  for (const e of own) {
     let node = root;
-    node.count += p.refs.length;
+    node.count += e.place.refs.length;
     // Angaben ohne übergeordnete Einheit („Lahr“) gesammelt unter „Nur Ortsname“
-    if (parts.length === 1) {
+    if (e.parts.length === 1) {
       let only = root.children.find((c) => c.path[0] === ONLY_NAME);
       if (!only) {
-        only = { label: "Nur Ortsname", path: [ONLY_NAME], count: 0, places: [], children: [] };
+        only = { label: localized({ de: "Nur Ortsname", en: "Place name only" }), path: [ONLY_NAME], count: 0, places: [], children: [] };
         root.children.push(only);
       }
-      only.count += p.refs.length;
+      only.count += e.place.refs.length;
       node = only;
+    } else {
+      // „Hungen, Hessen“: fehlende obere Einheiten ergänzen, wenn sie eindeutig sind
+      const above = parents.get(e.keys[0]);
+      const prefix = above?.size === 1 ? [...above][0].split("|").filter(Boolean) : [];
+      for (const k of prefix) node = walk(node, k, k, e);
     }
-    parts.forEach((part, i) => {
-      const k = placeKey(part) || normalizePlaceText(part);
-      let next = node.children.find((c) => c.path[c.path.length - 1] === k);
-      if (!next) {
-        next = { label: part, path: [...node.path, k], count: 0, places: [], children: [] };
-        // Ebene nur, wenn die Angabe so viele Teile hat wie FORM
-        if (form && form.length === parts.length) next.level = form[form.length - 1 - i];
-        node.children.push(next);
-      }
-      const votes = labelVotes.get(next) ?? new Map<string, number>();
-      votes.set(part, (votes.get(part) ?? 0) + p.refs.length);
-      labelVotes.set(next, votes);
-      next.count += p.refs.length;
-      node = next;
+    e.parts.forEach((part, i) => {
+      // Ebene nur, wenn die Angabe so viele Teile hat wie FORM
+      const level = form && form.length === e.parts.length ? form[form.length - 1 - i] : undefined;
+      node = walk(node, e.keys[i], part, e, level);
+      vote(node, part, e);
     });
-    node.places.push(p);
+    node.places.push(e.place);
+  }
+  for (const e of shortened) {
+    let node = root;
+    node.count += e.place.refs.length;
+    for (const k of complete.get(nameKey(e))!.split("|").reverse()) node = walk(node, k, k, e);
+    node.places.push(e.place);
   }
   const finish = (n: PlaceTreeNode) => {
     const votes = labelVotes.get(n);

@@ -14,6 +14,10 @@ Forschen — ohne Konto und ohne Cloud. Deine Daten bleiben auf deinem Rechner.
 
 ## Was Stemmly kann
 
+- **Einsteigen:** neuen Stammbaum beginnen („Fang bei dir an“), eine
+  GEDCOM- oder Gramps-Datei öffnen oder die Beispiel-Familie ausprobieren;
+  helle und dunkle Darstellung, Schriftgröße einstellbar, Bedienung auch
+  per Tastatur (Befehlspalette mit Strg+K)
 - **Ansehen:** interaktiver Stammbaum (Vorfahren und Nachkommen),
   Ahnentafel, Fächerdiagramm, Personenliste, Familienorte auf der Karte,
   Statistik und Jahrestage

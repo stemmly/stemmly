@@ -1,7 +1,10 @@
 <script lang="ts">
+  /** Anmelden bzw. Registrieren in der Web-Variante. */
   import { auth } from "../auth.svelte";
   import { ApiError } from "../api";
   import { i18n } from "../i18n.svelte";
+  import LanguageSwitch from "./LanguageSwitch.svelte";
+  import Logo from "./ui/Logo.svelte";
 
   const t = i18n.t.loginView;
 
@@ -34,11 +37,13 @@
 </script>
 
 <div class="auth">
+  <div class="top"><LanguageSwitch /></div>
   <form class="box" onsubmit={submit}>
-    <h2>{t.title}</h2>
-    <p class="muted">
-      {mode === "login" ? t.loginIntro : t.registerIntro}
-    </p>
+    <div class="brand">
+      <Logo size={56} />
+      <h1>{t.title}</h1>
+      <p class="lead">{mode === "login" ? t.loginIntro : t.registerIntro}</p>
+    </div>
 
     <label>
       {t.email}
@@ -51,14 +56,16 @@
         bind:value={password}
         autocomplete={mode === "login" ? "current-password" : "new-password"}
         minlength={8}
+        aria-describedby={mode === "register" ? "login-password-hint" : undefined}
         required
       />
+      {#if mode === "register"}<span class="hint" id="login-password-hint">{t.passwordHint}</span>{/if}
     </label>
 
-    {#if error}<p class="error">{error}</p>{/if}
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
 
     <button class="primary" type="submit" disabled={busy}>
-      {busy ? "…" : mode === "login" ? t.login : t.register}
+      {mode === "login" ? t.login : t.register}
     </button>
 
     <p class="switch">
@@ -75,66 +82,78 @@
 
 <style>
   .auth {
+    position: relative;
     height: 100%;
+    overflow-y: auto;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 3.5rem 1rem 1.5rem;
+  }
+  .top {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
   }
   .box {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    width: 22rem;
+    gap: 1rem;
+    width: 100%;
+    max-width: 23rem;
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-1);
     padding: 2rem;
   }
-  h2 {
+  .brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.25rem;
+    margin-bottom: 0.5rem;
+  }
+  h1 {
+    margin: 0.5rem 0 0;
+    font-size: var(--fs-2xl);
+    letter-spacing: -0.01em;
+  }
+  .lead {
     margin: 0;
+    color: var(--muted);
   }
   label {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
+    font-weight: 600;
   }
-  input {
-    padding: 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font-size: 1rem;
+  label input {
+    font-weight: 400;
+    padding: 0.5rem 0.6rem;
   }
-  .primary {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-    padding: 0.6rem 1.2rem;
-    font-size: 1rem;
-    margin-top: 0.25rem;
+  .hint {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+  }
+  button.primary {
+    padding: 0.5rem 1rem;
+    justify-content: center;
   }
   .error {
-    color: #c0392b;
     margin: 0;
-    font-size: 0.85rem;
+    color: var(--danger-text);
+    background: var(--danger-soft);
+    border-radius: var(--r-md);
+    padding: 0.5rem 0.75rem;
   }
   .switch {
     margin: 0;
-    font-size: 0.85rem;
     text-align: center;
-  }
-  .link {
-    background: none;
-    border: none;
-    color: var(--accent);
-    cursor: pointer;
-    padding: 0;
-    font: inherit;
-    text-decoration: underline;
-  }
-  .muted {
-    color: var(--muted, #666);
-    font-size: 0.85rem;
-    margin: 0;
+    color: var(--muted);
   }
 </style>

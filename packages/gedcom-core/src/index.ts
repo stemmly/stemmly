@@ -37,3 +37,4 @@ export * from "./tasks";
 export * from "./website";
 export * from "./xml";
 export * from "./gramps";
+export * from "./starter";

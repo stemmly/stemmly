@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { installFakeTauri } from "./lib/fake-tauri.mjs";
+import { action, gotoView } from "./lib/ui.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:1420";
 const GED = process.env.GED ?? new URL("../testdata/musterfamilie.ged", import.meta.url).pathname;
@@ -50,12 +51,12 @@ const calls = (cmd) => fake((c) => window.__fake.calls.filter((x) => x.cmd === c
 
 // 1. Startbildschirm statt Login
 await page.goto(BASE);
-await page.getByRole("heading", { name: "Stammbaum öffnen" }).waitFor({ timeout: 15000 });
+await page.getByRole("heading", { name: "Willkommen bei Stemmly" }).waitFor({ timeout: 15000 });
 check("Startbildschirm (kein Login)", (await page.getByRole("button", { name: "Anmelden" }).count()) === 0);
 
 // 2. Datei über Öffnen-Dialog laden
 await fake((p) => window.__fake.dialogQueue.push(p), GED_PATH);
-await page.getByRole("button", { name: "GEDCOM-Datei öffnen…" }).click();
+await action(page, "open-file").click();
 await page.locator(".filename").waitFor({ timeout: 10000 });
 const fn = await page.locator(".filename").innerText();
 check("Datei geöffnet", /musterfamilie\.ged · 264 Personen/.test(fn), fn);
@@ -103,7 +104,7 @@ const photoPerson = await fake((p) => {
   return { given: given.trim(), surname: surname.trim() };
 }, GED_PATH);
 // Datei schließen und über „Zuletzt geöffnet" erneut öffnen
-await page.getByRole("button", { name: "← Start" }).click();
+await action(page, "home").click();
 await page.getByRole("heading", { name: "Zuletzt geöffnet" }).waitFor({ timeout: 10000 });
 check("„Zuletzt geöffnet“ enthält die Datei", (await page.getByRole("button", { name: /musterfamilie\.ged/ }).count()) === 1);
 await page.getByRole("button", { name: /musterfamilie\.ged/ }).click();
@@ -136,16 +137,17 @@ await page.getByText("Die Datei wurde außerhalb der App geändert.").waitFor({ 
 check("Banner nach Speichern weg", true);
 
 // 7. SVG-Export über Speichern-Dialog
-await page.getByRole("button", { name: "Ahnentafel" }).click();
+await gotoView(page, "Ahnentafel");
 await fake(() => window.__fake.dialogQueue.push("/fake/ahnentafel.svg"));
-await page.getByRole("button", { name: "SVG exportieren" }).click();
+await page.locator(".view-toolbar .menu > button").click();
+await page.getByRole("menuitem", { name: "SVG exportieren" }).click();
 await page.waitForFunction(() => window.__fake.calls.some((c) => c.cmd === "write_text_file"));
 const svg = await fake(() => window.__fake.fs.get("/fake/ahnentafel.svg"));
 check("SVG-Export geschrieben", typeof svg === "string" && svg.startsWith("<svg"));
 
 // 8. Schließen ohne Änderungen → Startbildschirm
-await page.getByRole("button", { name: "← Start" }).click();
-await page.getByRole("heading", { name: "Stammbaum öffnen" }).waitFor({ timeout: 5000 });
+await action(page, "home").click();
+await page.getByRole("heading", { name: "Willkommen bei Stemmly" }).waitFor({ timeout: 5000 });
 check("Zurück zum Startbildschirm", true);
 
 check("Keine Konsolen-/Seitenfehler", errors.length === 0, errors.slice(0, 3).join(" | "));

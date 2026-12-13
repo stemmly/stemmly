@@ -8,6 +8,7 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { ask, message, open, save } from "@tauri-apps/plugin-dialog";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { decodeGedcomBytes, ENCODING_LABELS_DE, importGrampsBytes, importGrampsXml, isGrampsXml, isGzip } from "@stemmly/gedcom-core";
 import { isCmdError, type LocalFile } from "./types";
 import { i18n } from "../i18n.svelte";
@@ -97,6 +98,23 @@ export const desktop = {
       stamp,
       convertedFrom: decoded.converted ? ENCODING_LABELS_DE[decoded.encoding] : undefined,
     };
+  },
+
+  /** Legt die mitgelieferte Beispiel-Familie im App-Datenordner ab (einmalig); liefert den Pfad. */
+  installSample: () => invoke<string>("install_sample"),
+
+  /** Öffnet eine Internetadresse im Browser des Systems. */
+  openUrl: (url: string) => openUrl(url),
+
+  /** Speichern-Dialog für einen neuen Stammbaum; null bei Abbruch. */
+  pickNewGedcom: async (suggestedName: string): Promise<string | null> => {
+    const p = await save({
+      title: i18n.t.desktopDialogs.saveNewTree,
+      defaultPath: inDefaultDir(suggestedName),
+      filters: [{ name: i18n.t.desktopDialogs.filterGedcom, extensions: ["ged"] }],
+    });
+    if (!p) return null;
+    return /\.ged$/i.test(p) ? p : `${p}.ged`;
   },
 
   /** Speichern-Dialog für eine GEDCOM-Datei; null bei Abbruch. */

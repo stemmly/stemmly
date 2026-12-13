@@ -1,4 +1,13 @@
 <script lang="ts">
+  /**
+   * Startansicht der Web-Variante: die eigenen und geteilten Stammbäume auf
+   * dem Server — öffnen, neu beginnen, GEDCOM hochladen, teilen, löschen.
+   */
+  import Share2 from "@lucide/svelte/icons/share-2";
+  import Sprout from "@lucide/svelte/icons/sprout";
+  import Trash from "@lucide/svelte/icons/trash";
+  import TreeDeciduous from "@lucide/svelte/icons/tree-deciduous";
+  import Upload from "@lucide/svelte/icons/upload";
   import { ask } from "../platform";
   import { api, ApiError, type TreeMeta, type TreeRole } from "../api";
   import { auth } from "../auth.svelte";
@@ -6,6 +15,8 @@
   import { readGedcomFile } from "../fileio";
   import ShareDialog from "./ShareDialog.svelte";
   import { i18n } from "../i18n.svelte";
+  import { ui } from "../ui.svelte";
+  import EmptyState from "./ui/EmptyState.svelte";
 
   const t = i18n.t.treesView;
   const tc = i18n.t.dialogsCommon;
@@ -18,7 +29,6 @@
   let sharing = $state<TreeMeta | null>(null);
 
   const ROLE_LABEL: Record<TreeRole, string> = tc.roles;
-  const [emptyHintBefore, emptyHintAfter] = t.emptyHint.split("{ext}");
 
   async function refresh() {
     loading = true;
@@ -103,44 +113,71 @@
 
 <div class="trees">
   <div class="head">
-    <h2>{t.title}</h2>
-    <button class="primary" onclick={() => fileInput.click()} disabled={busy}>{t.upload}</button>
-    <input bind:this={fileInput} type="file" accept=".ged,.gramps" onchange={onUpload} hidden />
+    <div class="titles">
+      <h1>{t.title}</h1>
+      <p class="lead">{t.lead}</p>
+    </div>
+    {#if !loading && trees.length > 0}
+      <button onclick={() => fileInput.click()} disabled={busy} data-action="upload"><Upload size={16} /> {t.upload}</button>
+      <button class="primary" onclick={() => ui.open("newTree")} disabled={busy} data-action="new-tree">
+        <Sprout size={16} />
+        {t.newTree}
+      </button>
+    {/if}
+    <input bind:this={fileInput} type="file" accept=".ged,.gramps" onchange={onUpload} aria-label={t.upload} hidden />
   </div>
 
-  {#if error}<p class="error">{error}</p>{/if}
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
 
   {#if loading}
     <p class="muted">{i18n.t.common.loading}</p>
   {:else if trees.length === 0}
-    <div class="empty">
-      <p>{t.none}</p>
-      <p class="muted">{emptyHintBefore}<code>.ged</code>{emptyHintAfter}</p>
+    <div class="panel">
+      <EmptyState icon={TreeDeciduous} title={t.none} text={t.noneText}>
+        <button class="primary" onclick={() => ui.open("newTree")} disabled={busy} data-action="new-tree">
+          <Sprout size={16} />
+          {t.newTree}
+        </button>
+        <button onclick={() => fileInput.click()} disabled={busy} data-action="upload"><Upload size={16} /> {t.upload}</button>
+      </EmptyState>
     </div>
   {:else}
-    <ul>
+    <ul class="panel">
       {#each trees as tree (tree.id)}
         <li>
           <button class="open" onclick={() => openTree(tree.id)} disabled={busy}>
-            <span class="name">
-              {tree.name}
-              {#if tree.role !== "owner"}<span class="badge">{ROLE_LABEL[tree.role]}</span>{/if}
-            </span>
-            <span class="meta">
-              {t.meta(tree.version, fmt(tree.updatedAt))}
-              {#if tree.role !== "owner"} {t.sharedBy(tree.ownerEmail)}{/if}
+            <span class="tree-icon"><TreeDeciduous size={20} strokeWidth={1.75} /></span>
+            <span class="tree">
+              <span class="name">
+                {tree.name}
+                <span class="badge" class:shared={tree.role !== "owner"}>{ROLE_LABEL[tree.role]}</span>
+              </span>
+              <span class="meta">
+                {t.meta(tree.version, fmt(tree.updatedAt))}
+                {#if tree.role !== "owner"} {t.sharedBy(tree.ownerEmail)}{/if}
+              </span>
             </span>
           </button>
           {#if tree.role === "owner"}
-            <button class="action" title={t.share} onclick={() => (sharing = tree)} disabled={busy}>{t.share}</button>
-            <button class="del" title={i18n.t.common.delete} onclick={() => remove(tree)} disabled={busy}>🗑</button>
+            <button class="ghost" onclick={() => (sharing = tree)} disabled={busy}><Share2 size={16} /> {t.share}</button>
+            <button
+              class="ghost icon danger"
+              title={i18n.t.common.delete}
+              aria-label={t.deleteLabel(tree.name)}
+              onclick={() => remove(tree)}
+              disabled={busy}
+            >
+              <Trash size={16} />
+            </button>
           {:else}
-            <button class="action" title={t.leaveTitle} onclick={() => leave(tree)} disabled={busy}>{t.leave}</button>
+            <button class="ghost danger" title={t.leaveTitle} onclick={() => leave(tree)} disabled={busy}>{t.leave}</button>
           {/if}
         </li>
       {/each}
     </ul>
   {/if}
+
+  <p class="drop-hint">{t.dropHint}</p>
 </div>
 
 {#if sharing}
@@ -149,88 +186,130 @@
 
 <style>
   .trees {
-    max-width: 44rem;
-    margin: 2rem auto;
-    padding: 0 1rem;
+    max-width: 54rem;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    height: 100%;
+    overflow-y: auto;
   }
   .head {
     display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 1rem;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
   }
-  .head h2 {
-    margin: 0;
+  .titles {
     flex: 1;
+    min-width: 0;
   }
-  .primary {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-    padding: 0.5rem 1rem;
+  h1 {
+    margin: 0;
+    font-size: var(--fs-2xl);
+    letter-spacing: -0.01em;
+  }
+  .lead {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+    font-size: var(--fs-lg);
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-1);
+    overflow: hidden;
   }
   ul {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
   }
   li {
     display: flex;
-    gap: 0.5rem;
+    align-items: center;
+    gap: 0.25rem;
+    padding-right: 0.5rem;
+  }
+  li + li {
+    border-top: 1px solid var(--border);
+  }
+  li:hover {
+    background: var(--hover);
+  }
+  .open:hover:not(:disabled) {
+    background: none;
   }
   .open {
     flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
     text-align: left;
+    border: none;
+    border-radius: 0;
+    background: none;
+    padding: 0.75rem 1rem;
+  }
+  .tree-icon {
+    display: inline-flex;
+    padding: 0.5rem;
+    border-radius: var(--r-md);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .tree {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--panel);
-    cursor: pointer;
-  }
-  .open:hover {
-    border-color: var(--accent);
+    gap: 0.125rem;
   }
   .name {
     font-weight: 600;
+    font-size: var(--fs-lg);
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    flex-wrap: wrap;
   }
   .badge {
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     font-weight: 500;
-    color: var(--muted, #666);
+    color: var(--muted);
     border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    padding: 0.05rem 0.5rem;
+  }
+  .badge.shared {
+    color: var(--info-text);
+    background: var(--info-soft);
+    border-color: var(--info-border);
   }
   .meta {
-    font-size: 0.8rem;
-    color: var(--muted, #666);
-  }
-  .action,
-  .del {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--panel);
-    cursor: pointer;
-    padding: 0 0.75rem;
-    white-space: nowrap;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    overflow-wrap: anywhere;
   }
   .error {
-    color: #c0392b;
+    margin: 0 0 1rem;
+    color: var(--danger-text);
+    background: var(--danger-soft);
+    border-radius: var(--r-md);
+    padding: 0.5rem 0.75rem;
   }
-  .empty {
+  .drop-hint {
+    margin: 1.5rem 0 0;
     text-align: center;
-    margin-top: 3rem;
+    color: var(--muted);
+    font-size: var(--fs-sm);
   }
-  .muted {
-    color: var(--muted, #666);
+  @media (max-width: 760px) {
+    .head {
+      flex-wrap: wrap;
+    }
+    .titles {
+      flex-basis: 100%;
+    }
   }
 </style>

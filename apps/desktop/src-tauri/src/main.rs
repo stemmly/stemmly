@@ -80,6 +80,7 @@ fn main() {
 
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .manage(state)
         .register_uri_scheme_protocol("gedmedia", media::protocol)
         .invoke_handler(tauri::generate_handler![
@@ -94,6 +95,7 @@ fn main() {
             commands::startup_file,
             commands::read_settings,
             commands::write_settings,
+            commands::install_sample,
         ])
         .build(tauri::generate_context!())
         .expect("Fehler beim Starten von Stemmly");

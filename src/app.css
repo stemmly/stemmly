@@ -1,22 +1,153 @@
+/*
+ * Design-System von Stemmly: Tokens (Farben, Abstände, Typografie) und die
+ * Grundgestaltung von Buttons, Formularfeldern und Flächen. Komponenten
+ * nutzen nur diese Variablen — keine festen Farbwerte —, damit Hell- und
+ * Dunkelmodus und der Kontrast (WCAG AA) an einer Stelle gepflegt werden.
+ * Beschreibung: docs/design-system.md
+ */
+
 :root {
+  color-scheme: light;
+
+  /* Flächen */
   --bg: #f6f4ef;
   --panel: #ffffff;
+  --panel-2: #faf9f6;
+  --hover: #f1efe9;
   --border: #ddd8cd;
+  --border-strong: #8f8a7c;
+  --overlay: rgba(30, 28, 24, 0.4);
+
+  /* Text */
   --text: #2b2a26;
-  --muted: #7c776b;
+  --muted: #6b665b;
+  --faint: #8a8578;
+
+  /* Akzent: --accent ist Füllfarbe (mit --on-accent), --accent-text für Text und Linien */
   --accent: #2f6f4f;
+  --accent-hover: #275d42;
+  --accent-text: #2a6447;
   --accent-soft: #e3efe8;
+  --on-accent: #ffffff;
+
+  /* Zustände */
+  --danger: #b3261e;
+  --danger-text: #9b1c15;
+  --danger-soft: #fde2e1;
+  --warn-text: #7a5600;
+  --warn-soft: #fff4d6;
+  --warn-border: #e6c96b;
+  --info-text: #1f5a8c;
+  --info-soft: #eef4fb;
+  --info-border: #b9cde6;
+
+  /* Personenkarten */
   --male: #dbeafe;
-  --male-border: #60a5fa;
+  --male-border: #3d7fe6;
   --female: #fce7f3;
-  --female-border: #f472b6;
+  --female-border: #e0457f;
   /* Geschlecht ausdrücklich unbekannt (SEX U): neutral, gestrichelter Rand */
   --unknown: #f1f0ec;
   --unknown-border: #8f8a7c;
   --neutral: #f1f0ec;
   --neutral-border: #b9b4a7;
-  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --line: #b9b4a7;
+
+  /* Kartenfarben der Ereignisarten */
+  --ev-birth: #2f6f4f;
+  --ev-marriage: #a67800;
+  --ev-death: #6b5b95;
+  --ev-other: #7c776b;
+  --map-land: #e9e5db;
+  --map-border: #a8a192;
+  --map-water: #dfe9ef;
+
+  /* Typografie */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.875rem;
+  --fs-lg: 1rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.6rem;
+
+  /* Abstände */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+
+  /* Form */
+  --r-sm: 4px;
+  --r-md: 7px;
+  --r-lg: 12px;
+  --shadow-1: 0 1px 2px rgba(30, 28, 24, 0.06), 0 1px 3px rgba(30, 28, 24, 0.08);
+  --shadow-2: 0 4px 12px rgba(30, 28, 24, 0.12), 0 16px 40px rgba(30, 28, 24, 0.18);
+  --focus: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent-text);
+
+  /* Schriftgröße der Oberfläche (Einstellungen): skaliert alle rem-Werte */
+  --font-scale: 1;
+
+  font-family: var(--font);
+  font-size: calc(16px * var(--font-scale));
   color: var(--text);
+}
+
+/* Dunkelmodus: ausdrücklich gewählt … */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #1b1a18;
+  --panel: #242320;
+  --panel-2: #2b2a26;
+  --hover: #32302c;
+  --border: #3f3d37;
+  --border-strong: #7d796f;
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  --text: #ece9e2;
+  --muted: #aaa497;
+  --faint: #8a8578;
+
+  --accent: #2f7a55;
+  --accent-hover: #35835f;
+  --accent-text: #7fcfa5;
+  --accent-soft: #223a2e;
+  --on-accent: #ffffff;
+
+  --danger: #c2392f;
+  --danger-text: #ff9e96;
+  --danger-soft: #4a1f1c;
+  --warn-text: #f0cf7a;
+  --warn-soft: #3d3215;
+  --warn-border: #7a6420;
+  --info-text: #9cc7ee;
+  --info-soft: #1c2f42;
+  --info-border: #355a80;
+
+  --male: #1d3350;
+  --male-border: #4a86c9;
+  --female: #4a2238;
+  --female-border: #c2578f;
+  --unknown: #33312d;
+  --unknown-border: #8f8a7c;
+  --neutral: #33312d;
+  --neutral-border: #6b665b;
+  --line: #6b665b;
+
+  --ev-birth: #5fb58a;
+  --ev-marriage: #d9a93a;
+  --ev-death: #a595d6;
+  --ev-other: #aaa497;
+  --map-land: #2e2d29;
+  --map-border: #5d5a51;
+  --map-water: #1b2630;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
 * {
@@ -29,92 +160,219 @@ body {
   height: 100%;
 }
 
+body {
+  background: var(--bg);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
 #app {
   height: 100%;
 }
 
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.25;
+}
+
+a {
+  color: var(--accent-text);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+/* --- Buttons --- */
+
 button {
   font: inherit;
+  font-size: var(--fs-md);
   cursor: pointer;
   border: 1px solid var(--border);
   background: var(--panel);
   color: var(--text);
-  border-radius: 6px;
-  padding: 0.35rem 0.8rem;
+  border-radius: var(--r-md);
+  padding: 0.38rem 0.8rem;
+  line-height: 1.3;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
 }
 
-button:hover {
-  border-color: var(--accent);
+button:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--hover);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 button.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
+button.active:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* Hauptaktion einer Ansicht oder eines Dialogs */
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* Nebenaktion ohne Rahmen (Werkzeugleisten, Listen) */
+button.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+button.ghost:hover:not(:disabled) {
+  background: var(--hover);
+  border-color: transparent;
+}
+
+/* Löschen und andere unumkehrbare Aktionen */
+button.danger {
+  color: var(--danger-text);
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+/* Nur ein Icon: quadratisch, braucht title oder aria-label */
+button.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+  min-width: 2rem;
+  min-height: 2rem;
+}
+
+/* Textverweis im Fließtext */
+button.link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+button.link:hover:not(:disabled) {
+  background: none;
+}
+
+/* Icon und Text in einem Button auf einer Linie */
+button:has(> svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+button > svg {
+  flex-shrink: 0;
+}
+
+/* --- Formularfelder --- */
+
 input[type="text"],
-input[type="search"] {
+input[type="search"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="url"],
+input[type="date"],
+select,
+textarea {
   font: inherit;
-  padding: 0.35rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  font-size: var(--fs-md);
+  color: var(--text);
+  padding: 0.38rem 0.6rem;
+  line-height: 1.3;
+  min-height: 2.05rem;
+  /* Rahmen von Eingabefeldern: mindestens 3 : 1 zur Fläche (WCAG 1.4.11) */
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
   background: var(--panel);
 }
 
-input:focus,
-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+input::placeholder,
+textarea::placeholder {
+  color: var(--faint);
 }
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+/* dunkel: hellere Füllung, damit „gewählt“ deutlich zu erkennen ist */
+:root[data-theme="dark"] input[type="checkbox"],
+:root[data-theme="dark"] input[type="radio"] {
+  accent-color: var(--accent-text);
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--muted);
+}
+
+/* Sichtbarer Fokus nur bei Tastaturbedienung */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: var(--r-sm);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-radius: var(--r-md);
+}
+
+input[type="text"]:focus,
+input[type="search"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="url"]:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* --- Gerüst --- */
 
 .app {
   height: 100%;
   display: flex;
   flex-direction: column;
   background: var(--bg);
-}
-
-.app > header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 1rem;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
-  flex-wrap: wrap;
-}
-
-.app > header h1 {
-  font-size: 1.05rem;
-  margin: 0;
-  white-space: nowrap;
-}
-
-.app > header nav {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.edit-controls {
-  display: inline-flex;
-  gap: 0.25rem;
-}
-
-.edit-controls button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.dirty {
-  color: #b3261e;
-  margin-left: 0.3rem;
-}
-
-.filename {
-  color: var(--muted);
-  font-size: 0.85rem;
-  margin-left: auto;
 }
 
 .content {
@@ -133,16 +391,18 @@ button:focus-visible {
 .dropzone {
   position: fixed;
   inset: 0;
-  background: rgba(47, 111, 79, 0.15);
-  border: 4px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border: 4px dashed var(--accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.5rem;
-  color: var(--accent);
+  color: var(--accent-text);
   pointer-events: none;
   z-index: 100;
 }
+
+/* --- Wiederkehrende Bausteine --- */
 
 .person-chip {
   display: inline-flex;
@@ -152,18 +412,20 @@ button:focus-visible {
   background: var(--neutral);
   border-radius: 999px;
   padding: 0.2rem 0.7rem;
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
 }
 
-.person-chip:hover {
+.person-chip:hover:not(:disabled) {
   background: var(--accent-soft);
+  border-color: var(--accent-text);
 }
 
 .person-chip .years {
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
+/* Schwebende Werkzeugleiste über Baum, Tafel, Fächer und Karte */
 .view-toolbar {
   position: absolute;
   top: 0.75rem;
@@ -173,11 +435,12 @@ button:focus-visible {
   gap: 0.5rem;
   align-items: center;
   flex-wrap: wrap;
-  background: rgba(255, 255, 255, 0.92);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.4rem 0.6rem;
-  font-size: 0.85rem;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  padding: 0.35rem 0.5rem;
+  font-size: var(--fs-sm);
 }
 
 .view-toolbar .group {
@@ -187,9 +450,48 @@ button:focus-visible {
 }
 
 .view-toolbar button {
-  padding: 0.1rem 0.5rem;
+  padding: 0.2rem 0.55rem;
+  font-size: var(--fs-sm);
+}
+
+/* Reiter innerhalb einer Ansicht (Prüfen, Karte, Statistik) */
+.tabs {
+  display: flex;
+  gap: 0.15rem;
+  flex-wrap: wrap;
 }
 
 .muted {
   color: var(--muted);
+}
+
+/* Nur für Screenreader */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Tastaturkürzel, z. B. Strg+K */
+kbd {
+  font-family: var(--font);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: var(--r-sm);
+  padding: 0 0.3rem;
+  background: var(--panel-2);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }

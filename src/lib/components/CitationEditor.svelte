@@ -2,7 +2,7 @@
   /**
    * Zitate eines Knotens (Person, Familie oder Ereignis) bearbeiten:
    * Fundstelle, Vertrauensstufe, Datum des Eintrags, Transkription.
-   * „+ Quelle“ wählt eine vorhandene Quelle oder legt eine neue an.
+   * „Quelle“ (Plus) wählt eine vorhandene Quelle oder legt eine neue an.
    */
   import {
     qualityLabels,
@@ -18,6 +18,10 @@
   import { app } from "../state.svelte";
   import { normalize } from "../util";
   import DateInput from "./DateInput.svelte";
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
+  import ChevronRight from "@lucide/svelte/icons/chevron-right";
+  import Plus from "@lucide/svelte/icons/plus";
+  import X from "@lucide/svelte/icons/x";
   import { i18n } from "../i18n.svelte";
 
   let {
@@ -75,50 +79,88 @@
 
 <div class="citations">
   <div class="row-head">
-    <button class="toggle" onclick={() => (open = !open)} aria-expanded={open}>
-      {open ? "▾" : "▸"} {label} ({citations.length})
+    {#if citations.length > 0}
+      <button class="toggle ghost" onclick={() => (open = !open)} aria-expanded={open}>
+        {#if open}<ChevronDown size={14} />{:else}<ChevronRight size={14} />{/if}
+        {label} ({citations.length})
+      </button>
+    {:else}
+      <span class="toggle none">{label} (0)</span>
+    {/if}
+    <button class="add ghost" onclick={() => ((picking = !picking), (open = true))} aria-expanded={picking}>
+      <Plus size={14} />
+      {i18n.t.citationEditor.addSource}
     </button>
-    <button class="add" onclick={() => ((picking = !picking), (open = true))}>{i18n.t.citationEditor.addSource}</button>
   </div>
 
   {#if picking}
     <div class="picker">
       <!-- svelte-ignore a11y_autofocus -->
-      <input type="search" placeholder={i18n.t.citationEditor.searchPlaceholder} bind:value={query} autofocus />
-      <ul>
-        {#each matches as s (s.xref)}
-          <li>
-            <button onclick={() => pick(s.xref)}>
-              {s.title}
-              {#if s.author}<span class="muted">· {s.author}</span>{/if}
-              <span class="muted">({s.citationCount})</span>
-            </button>
-          </li>
-        {/each}
-        {#if query.trim()}
-          <li><button class="new" onclick={createAndPick}>{i18n.t.citationEditor.newSource(query.trim())}</button></li>
-        {/if}
-      </ul>
+      <input
+        type="search"
+        placeholder={i18n.t.citationEditor.searchPlaceholder}
+        aria-label={i18n.t.citationEditor.searchPlaceholder}
+        bind:value={query}
+        autofocus
+      />
+      {#if matches.length > 0 || query.trim()}
+        <ul>
+          {#each matches as s (s.xref)}
+            <li>
+              <button class="ghost" onclick={() => pick(s.xref)}>
+                {s.title}
+                <span class="muted">{#if s.author}· {s.author}{/if} ({s.citationCount})</span>
+              </button>
+            </li>
+          {/each}
+          {#if query.trim()}
+            <li>
+              <button class="ghost new" onclick={createAndPick}>
+                <Plus size={14} />
+                {i18n.t.citationEditor.newSource(query.trim())}
+              </button>
+            </li>
+          {/if}
+        </ul>
+      {:else}
+        <p class="empty">{i18n.t.citationEditor.noSources}</p>
+      {/if}
     </div>
   {/if}
 
   {#if open}
     {#each citations as c (c.node)}
+      {@const title = c.sourceTitle ?? c.sourceXref ?? i18n.t.citationEditor.source}
       <div class="cit">
         <div class="cit-head">
-          <strong>{c.sourceTitle ?? c.sourceXref ?? i18n.t.citationEditor.source}</strong>
-          <button class="x" title={i18n.t.citationEditor.removeCitation} onclick={() => remove(c.node)}>×</button>
+          <strong>{title}</strong>
+          <button
+            class="ghost icon danger quiet"
+            title={i18n.t.citationEditor.removeCitation}
+            aria-label={i18n.t.citationEditor.removeCitationNamed(title)}
+            onclick={() => remove(c.node)}
+          >
+            <X size={15} />
+          </button>
         </div>
+        <input
+          type="text"
+          placeholder={i18n.t.citationEditor.pagePlaceholder}
+          aria-label={i18n.t.citationEditor.pagePlaceholder}
+          value={c.page ?? ""}
+          onchange={(e) => update(c.node, { page: e.currentTarget.value })}
+        />
         <div class="row">
-          <input
-            type="text"
-            placeholder={i18n.t.citationEditor.pagePlaceholder}
-            value={c.page ?? ""}
-            onchange={(e) => update(c.node, { page: e.currentTarget.value })}
+          <DateInput
+            value={c.date}
+            placeholder={i18n.t.citationEditor.datePlaceholder}
+            label={i18n.t.citationEditor.datePlaceholder}
+            oncommit={(date) => update(c.node, { date })}
           />
           <select
             value={c.quality ?? ""}
             title={c.quality ? qualityLabels()[c.quality]?.hint : i18n.t.citationEditor.qualityTitle}
+            aria-label={i18n.t.citationEditor.qualityTitle}
             onchange={(e) => update(c.node, { quality: e.currentTarget.value })}
           >
             <option value="">{i18n.t.citationEditor.qualityNone}</option>
@@ -127,14 +169,10 @@
             {/each}
           </select>
         </div>
-        <DateInput
-          value={c.date}
-          placeholder={i18n.t.citationEditor.datePlaceholder}
-          oncommit={(date) => update(c.node, { date })}
-        />
         <textarea
           rows="2"
           placeholder={i18n.t.citationEditor.textPlaceholder}
+          aria-label={i18n.t.citationEditor.textPlaceholder}
           value={c.text ?? ""}
           onchange={(e) => update(c.node, { text: e.currentTarget.value })}
         ></textarea>
@@ -145,109 +183,128 @@
 
 <style>
   .citations {
-    margin-top: 0.2rem;
-    font-size: 0.88rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: var(--fs-sm);
   }
+
   .row-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
+    /* die randlosen Knöpfe schließen bündig mit den Feldern darüber ab */
+    margin: 0 -0.5rem;
   }
+
   .toggle,
   .add {
-    border: none;
-    background: none;
-    padding: 0.1rem 0;
+    font-size: var(--fs-sm);
     color: var(--muted);
-    font-size: 0.82rem;
-    cursor: pointer;
+    padding: 0.25rem 0.5rem;
   }
-  .add {
-    color: var(--accent);
+
+  .toggle.none {
+    display: inline-block;
+    line-height: 1.3;
+    border: 1px solid transparent;
   }
+
+  .add:hover:not(:disabled) {
+    color: var(--accent-text);
+  }
+
   .picker {
     border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.4rem;
-    margin: 0.2rem 0 0.4rem;
+    border-radius: var(--r-md);
+    padding: 0.5rem;
     background: var(--panel);
   }
+
+  /* Abstand zum Kartenrand, wenn unter der Knopfzeile noch etwas folgt */
+  .picker:last-child,
+  .cit:last-child {
+    margin-bottom: 0.5rem;
+  }
+
   .picker input {
     width: 100%;
-    box-sizing: border-box;
   }
+
   .picker ul {
     list-style: none;
-    margin: 0.3rem 0 0;
+    margin: 0.5rem 0 0;
     padding: 0;
     max-height: 12rem;
     overflow-y: auto;
   }
+
   .picker li button {
     width: 100%;
     text-align: left;
-    border: none;
-    background: none;
-    padding: 0.25rem 0.3rem;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.85rem;
+    padding: 0.25rem 0.5rem;
+    font-size: var(--fs-sm);
+    overflow-wrap: anywhere;
   }
-  .picker li button:hover {
-    background: var(--accent-soft);
-  }
-  .picker .new {
-    color: var(--accent);
+
+  .picker li button.new {
+    color: var(--accent-text);
     font-weight: 600;
   }
-  .cit {
-    border-left: 3px solid var(--accent-soft);
-    padding: 0.2rem 0 0.3rem 0.5rem;
-    margin: 0.3rem 0;
+
+  .empty {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
   }
+
+  .cit {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-left: 3px solid var(--accent-soft);
+    padding: 0 0 0.25rem 0.75rem;
+  }
+
   .cit-head {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 0.5rem;
+    margin: -0.25rem -0.5rem -0.25rem 0;
   }
+
+  .cit-head strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cit > input {
+    width: 100%;
+  }
+
+  /* Datumsfeld zeigt darunter Vorschau/Fehler — Auswahl oben ausrichten */
   .row {
     display: flex;
-    gap: 0.3rem;
-    margin: 0.25rem 0;
+    align-items: flex-start;
+    gap: 0.5rem;
   }
-  .row input {
-    flex: 1;
-    min-width: 0;
+
+  .row select {
+    flex-shrink: 0;
+    max-width: 50%;
   }
-  select {
-    font: inherit;
-    font-size: 0.82rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--panel);
-  }
+
   textarea {
     width: 100%;
-    box-sizing: border-box;
-    font: inherit;
-    font-size: 0.85rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.3rem;
+    resize: vertical;
   }
-  .x {
-    border: none;
-    background: none;
+
+  .quiet {
     color: var(--muted);
-    cursor: pointer;
-    font-size: 1rem;
-    line-height: 1;
   }
-  .x:hover {
-    color: #b3261e;
-  }
-  .muted {
-    color: var(--muted);
+
+  .quiet:hover:not(:disabled) {
+    color: var(--danger-text);
   }
 </style>

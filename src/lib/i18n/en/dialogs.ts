@@ -44,10 +44,11 @@ export const dialogs: typeof De = {
     entries: (count: number) => n(count, "entry", "entries"),
     print: "Print",
     pickerTitle: "Person for the report",
+    emptyTitle: "No report yet",
+    pickPerson: "Choose person…",
   },
 
   shareDialog: {
-    ariaLabel: "Share tree",
     heading: (name: string) => `Share “${name}”`,
     userNotFound: "No user is registered with this email.",
     alreadyOwner: "This person is already the owner.",
@@ -57,6 +58,11 @@ export const dialogs: typeof De = {
     revokeAsk: (email: string) => `Remove access for ${email}?`,
     removeFailed: "Removing failed.",
     emailPlaceholder: "User’s email",
+    roleLabel: "Role",
+    roleOf: (email: string) => `Role of ${email}`,
+    membersHeading: "People with access",
+    noMembers: "Not shared with anyone yet",
+    noMembersText: "Invite someone by email above — to view only or to edit with you.",
     invite: "Invite",
     inviteHint: "The person must already have an account. Viewers can see the tree, editors can also save changes.",
     seesLivingTitle: "If unchecked, this person sees living relatives only in anonymized form",
@@ -89,11 +95,14 @@ export const dialogs: typeof De = {
     detected: (count: number) => `${count} detected`,
     livingRule: (year: number) =>
       `A person counts as living if they have no death or burial and were, or could have been, born after ${year} (estimated from parents, children, partners, and marriage).`,
-    livingAnonymize: "anonymize — name “Living person” + surname, no data, relationships are kept (recommended)",
-    livingRemove: "remove completely",
-    livingKeep: "leave unchanged",
+    livingAnonymize: "Anonymize (recommended)",
+    livingAnonymizeHint: "Name “Living person” + surname, no dates or places; relationships are kept.",
+    livingRemove: "Remove completely",
+    livingKeep: "Leave unchanged",
+    more: "More options",
     alsoRemove: "Also remove",
     photoLinks: "Photo references",
+    websiteHeading: "Share as a website",
     websiteHint: "A single HTML file with a name index and search, for sharing or uploading — always without living people",
     website: "As website (HTML)…",
     export: "Export…",
@@ -118,7 +127,6 @@ export const dialogs: typeof De = {
   },
 
   versionsDialog: {
-    ariaLabel: "Versions",
     heading: (name: string) => `Versions of “${name}”`,
     downloadFailed: "Download failed.",
     restoreAsk: (version: number, date: string, unsaved: boolean) =>
@@ -129,10 +137,12 @@ export const dialogs: typeof De = {
     restoreFailed: "Restoring failed.",
     hint:
       "Every saved version is kept (the last 50, plus one per day for 90 days). Restoring creates a new version — nothing is lost.",
-    none: "No versions saved yet.",
+    none: "No versions saved yet",
+    noneText: "As soon as you save the tree, every version will appear here.",
     colVersion: "Version",
     colSaved: "Saved",
     colChanges: "Changes",
+    colActions: "Actions",
     current: "current",
     initial: "Initial version",
     downloadTitle: "Download this version as .ged",
@@ -140,7 +150,6 @@ export const dialogs: typeof De = {
   },
 
   conflictDialog: {
-    ariaLabel: "Save conflict",
     title: "Changed at the same time",
     kinds: {
       INDI: "Person",
@@ -159,7 +168,7 @@ export const dialogs: typeof De = {
     },
     intro: "Someone else has saved the tree since you opened it.",
     autoMerged: (theirs: number, mine: number) =>
-      `${theirs} of their change(s) and ${mine} of yours, made to different records, will be merged automatically.`,
+      `${n(theirs, "change of theirs", "changes of theirs")} and ${mine} of yours, made to other records, will be merged automatically.`,
     choose: (count: number) =>
       `You have both changed ${count === 1 ? "one record" : `${count} records`} — please choose a version for each.`,
     allMine: "My version everywhere",
@@ -167,21 +176,25 @@ export const dialogs: typeof De = {
     mine: "My version",
     theirs: "Their version",
     hint:
-      "If changes belong together (e.g. a new child and their family), choose the same side for both. Any broken links will then show up under “Check → Integrity”.",
+      "If changes belong together (e.g. a new child and their family), choose the same side for both. Any broken links will then show up under “Check → Data errors”.",
     mergeAndSave: "Merge and save",
   },
 
   treesView: {
     title: "My family trees",
-    upload: "+ Upload GEDCOM",
+    lead: "Your own trees and those shared with you.",
+    newTree: "Start a new family tree",
+    upload: "Upload GEDCOM",
     openFailed: "Opening failed.",
     invalidGedcom: "The file is not a valid GEDCOM file.",
     deleteAsk: (name: string) => `Really delete the tree “${name}”? This cannot be undone.`,
+    deleteLabel: (name: string) => `Delete “${name}”`,
     deleteFailed: "Deleting failed.",
     leaveAsk: (name: string) => `Give up your access to “${name}”?`,
     leaveFailed: "Leaving failed.",
-    none: "No family trees yet.",
-    emptyHint: "Upload a GEDCOM file ({ext}) to get started.",
+    none: "No family tree yet",
+    noneText: "Start with yourself, or upload a GEDCOM file (.ged), for example an export from another program.",
+    dropHint: "You can also simply drag a GEDCOM file into this window.",
     meta: (version: number, date: string) => `Version ${version} · last changed ${date}`,
     sharedBy: (email: string) => `· shared by ${email}`,
     share: "Share",
@@ -190,7 +203,7 @@ export const dialogs: typeof De = {
   },
 
   loginView: {
-    title: "🌳 Stemmly",
+    title: "Stemmly",
     wrongCredentials: "Incorrect email or password.",
     emailTaken: "This email is already registered.",
     invalidInput: "Please enter a valid email and a password (at least 8 characters).",
@@ -199,6 +212,7 @@ export const dialogs: typeof De = {
     registerIntro: "Create a new account.",
     email: "Email",
     password: "Password",
+    passwordHint: "At least 8 characters.",
     login: "Sign in",
     register: "Sign up",
     noAccount: "No account yet?",
@@ -242,6 +256,7 @@ export const dialogs: typeof De = {
     filterImages: "Images",
     saveAsUtf8: "Save as UTF-8 file",
     saveAs: "Save as",
+    saveNewTree: "Save new family tree as",
   },
 
   settingsState: {

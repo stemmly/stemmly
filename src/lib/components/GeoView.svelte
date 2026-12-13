@@ -30,20 +30,7 @@
     flex-direction: column;
   }
   .tabs {
-    display: flex;
-    gap: 0.25rem;
-    padding: 0.5rem 1rem 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .tabs button {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    border-bottom: none;
-  }
-  .tabs button.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+    padding: 1rem 1rem 0.75rem;
   }
   .body {
     flex: 1;

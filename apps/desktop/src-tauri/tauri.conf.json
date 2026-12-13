@@ -37,6 +37,10 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "resources": {
+      "../../../testdata/musterfamilie.ged": "sample/musterfamilie.ged",
+      "../../../testdata/medien/musterfamilie/": "sample/medien/musterfamilie/"
+    },
     "fileAssociations": [
       {
         "ext": ["ged"],

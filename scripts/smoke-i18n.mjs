@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { installFakeTauri, serveMedia } from "./lib/fake-tauri.mjs";
+import { action, gotoView } from "./lib/ui.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:1420";
 const GED = process.env.GED ?? new URL("../testdata/musterfamilie.ged", import.meta.url).pathname;
@@ -24,7 +25,7 @@ page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 page.on("pageerror", (e) => errors.push(String(e)));
 await serveMedia(page, GED);
 await page.addInitScript(installFakeTauri, { gedPath: GED_PATH, gedText: readFileSync(GED, "utf8"), startupPath: GED_PATH });
-const nav = () => page.locator("header nav button");
+const nav = () => page.locator("nav.main-nav button");
 const langSelect = page.getByRole("combobox", { name: /Language|Sprache/ });
 
 await page.goto(BASE);
@@ -34,7 +35,7 @@ check("Personenzahl englisch", /musterfamilie\.ged · 264 people/.test(await pag
 check("<html lang> folgt der Sprache", (await page.evaluate(() => document.documentElement.lang)) === "en");
 
 // Person öffnen: Datum und Ereignis aus dem Kernmodul auf Englisch
-await page.locator("header nav").getByRole("button", { name: "People", exact: true }).click();
+await gotoView(page, "list");
 await page.locator("tr", { hasText: "Jonas Wegener" }).first().click();
 const aside = await page.locator("aside").innerText();
 check("Ereignis und Datum englisch", /Birth/.test(aside) && /2 April 1984/.test(aside), aside.slice(0, 120).replace(/\s+/g, " "));
@@ -44,8 +45,13 @@ await page.locator("aside").getByRole("button", { name: /Edit|Bearbeiten/ }).cli
 await page.locator('.name-block input').nth(1).fill("Wegener-Test");
 await page.locator('.name-block input').nth(1).press("Tab");
 await page.locator(".dirty").waitFor({ timeout: 5000 });
+// Sprache steht in den Einstellungen (Seitenleiste)
+await action(page, "settings").click();
 await langSelect.selectOption("de");
-await page.locator("header nav button", { hasText: "Stammbaum" }).first().waitFor({ timeout: 5000 });
+await page.getByRole("dialog", { name: "Einstellungen" }).waitFor({ timeout: 5000 });
+check("Einstellungen bleiben beim Umschalten offen, jetzt deutsch", true);
+await page.keyboard.press("Escape");
+await page.locator("nav.main-nav button", { hasText: "Stammbaum" }).first().waitFor({ timeout: 5000 });
 check("Umschalten auf Deutsch", (await nav().first().innerText()) === "Stammbaum");
 check("Personenzahl deutsch", /264 Personen/.test(await page.locator(".filename").innerText()));
 check("Datei bleibt geöffnet", (await page.locator(".filename").count()) === 1);

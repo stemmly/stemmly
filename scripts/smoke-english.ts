@@ -7,6 +7,8 @@ import { readFileSync } from "node:fs";
 import { chromium, type Page } from "playwright";
 // @ts-expect-error – JavaScript-Hilfsmodul ohne Typen
 import { installFakeTauri, serveMedia } from "./lib/fake-tauri.mjs";
+// @ts-expect-error – JavaScript-Hilfsmodul ohne Typen
+import { action, gotoView } from "./lib/ui.mjs";
 import { de } from "../src/lib/i18n/de";
 import { en } from "../src/lib/i18n/en";
 import * as core from "../packages/gedcom-core/src/index";
@@ -188,13 +190,13 @@ const open = async () => {
   await page.locator(".filename").waitFor({ timeout: 15000 });
 };
 const view = async (id: keyof typeof en.views) => {
-  await page.locator("header nav").getByRole("button", { name: en.views[id], exact: true }).click();
+  await gotoView(page, id);
   await page.waitForTimeout(400);
 };
 const button = (name: string) => page.locator("button", { hasText: name }).first();
 
 await open();
-check("Systemsprache Englisch", (await page.locator("header nav button").first().innerText()) === en.views.tree);
+check("Systemsprache Englisch", (await page.locator("nav.main-nav button").first().innerText()) === en.views.tree);
 
 // Alle Ansichten
 for (const id of Object.keys(en.views) as (keyof typeof en.views)[]) {
@@ -255,24 +257,37 @@ await button(en.statsView.tabDays).click();
 await scan(page, "Statistik: Jahrestage");
 
 // Dialoge
-for (const [label, where] of [
-  [en.app.reports, "Berichte"],
-  [en.app.export, "Exportieren"],
+for (const [name, where] of [
+  ["reports", "Berichte"],
+  ["export", "Exportieren"],
+  ["settings", "Einstellungen"],
+  ["about", "Über Stemmly"],
 ] as const) {
   await open();
-  await page.locator("header").getByRole("button", { name: label, exact: true }).click();
+  await action(page, name).click();
   await scan(page, `Dialog ${where}`);
 }
+// Befehlspalette und Menü der Kopfzeile
 await open();
-await page.locator("header").getByRole("button", { name: en.app.reports, exact: true }).click();
-const kind = page.getByRole("dialog").locator("select").first();
-for (const value of await kind.locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))) {
-  await kind.selectOption(value);
+await page.keyboard.press("Control+k");
+await scan(page, "Befehlspalette");
+await page.keyboard.type("weg");
+await scan(page, "Befehlspalette: Personensuche");
+await page.keyboard.press("Escape");
+await page.locator("header.topbar .menu > button").click();
+await scan(page, "Menü Weitere Aktionen");
+await open();
+await action(page, "reports").click();
+const kinds = page.getByRole("dialog").locator("input[name='report-kind']");
+for (const value of await kinds.evaluateAll((os) => os.map((o) => (o as HTMLInputElement).value))) {
+  await page.getByRole("dialog").locator(`input[name='report-kind'][value='${value}']`).check();
   await scan(page, `Bericht ${value}`);
 }
 await open();
 await view("tree");
-await button(en.common.printPdf).click();
+await page.locator(".view-toolbar .menu > button").click();
+await scan(page, "Menü Drucken & Export");
+await page.getByRole("menuitem", { name: en.common.printPdf }).click();
 await scan(page, "Dialog Drucken");
 await open();
 await view("list");
@@ -288,12 +303,21 @@ for (const value of await ruleType.locator("option").evaluateAll((os) => os.map(
 await open();
 await view("list");
 await page.locator("tr", { hasText: "Jonas Wegener" }).first().click();
-await page.locator("aside").getByRole("button", { name: en.personDetail.relation }).click();
+await page.locator("aside .menu > button").click();
+await scan(page, "Personendetail: Menü Weitere Aktionen");
+await page.getByRole("menuitem", { name: en.personDetail.relation }).click();
 await scan(page, "Verwandtschaft (A gewählt)");
 
-// Startbildschirm
-await button(en.app.backDesktop).click();
+// Startbildschirm und Assistent „Neuer Stammbaum“
+await action(page, "home").click();
 await scan(page, "Startbildschirm");
+await action(page, "new-tree").click();
+await scan(page, "Assistent: du");
+await page.getByRole("dialog").locator("input[type='text']").first().fill("Jonas");
+for (const stepName of ["Eltern", "Großeltern", "Speichern"]) {
+  await action(page, "wizard-next").click();
+  await scan(page, `Assistent: ${stepName}`);
+}
 
 check("Texte geprüft", scanned > 3000, `${scanned} Texte gegen ${german.size} deutsche Texte und ${deWords.size} deutsche Wörter`);
 // Gegenprobe: die Prüfung erkennt deutsche Texte, auch neben Daten der Datei

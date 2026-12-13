@@ -24,6 +24,11 @@
   import FilterSelect from "./FilterSelect.svelte";
   import { filters } from "../filters.svelte";
   import { i18n } from "../i18n.svelte";
+  import Download from "@lucide/svelte/icons/download";
+  import Printer from "@lucide/svelte/icons/printer";
+  import ScrollText from "@lucide/svelte/icons/scroll-text";
+  import Dialog from "./ui/Dialog.svelte";
+  import EmptyState from "./ui/EmptyState.svelte";
 
   let { onClose }: { onClose: () => void } = $props();
 
@@ -111,94 +116,102 @@
   }
 </script>
 
-<div
-  class="backdrop"
-  onclick={(e) => e.target === e.currentTarget && onClose()}
-  onkeydown={(e) => e.key === "Escape" && !picking && onClose()}
-  role="presentation"
->
-  <div class="dialog" role="dialog" aria-modal="true" aria-label={t.title}>
-    <div class="head">
-      <h2>{t.title}</h2>
-      <button class="close" onclick={onClose} title={i18n.t.common.close}>×</button>
-    </div>
+<Dialog title={t.title} onclose={onClose} size="xl">
+  <div class="kinds" role="radiogroup" aria-label={t.kindLabel}>
+    {#each Object.entries(KIND_LABELS) as [k, label] (k)}
+      <label class="kind" class:active={kind === k}>
+        <input type="radio" name="report-kind" value={k} bind:group={kind} />
+        {label}
+      </label>
+    {/each}
+  </div>
 
-    <div class="options">
-      <div class="kinds" role="radiogroup" aria-label={t.kindLabel}>
-        {#each Object.entries(KIND_LABELS) as [k, label] (k)}
-          <label><input type="radio" name="kind" value={k} bind:group={kind} /> {label}</label>
-        {/each}
-      </div>
+  <div class="options">
+    <div class="row">
       {#if kind === "list"}
-        <div class="row"><span class="muted">{t.people}</span> <FilterSelect bind:value={listFilter} /></div>
+        <span class="field"><span class="muted">{t.people}</span> <FilterSelect bind:value={listFilter} /></span>
       {:else}
-      <div class="row">
-        <span class="muted">{t.person}</span>
-        <strong>{person ? nameOf(person).full : "—"}</strong>
-        {#if person}<span class="muted">{lifespanOf(person)}</span>{/if}
-        <button onclick={() => (picking = true)}>{i18n.t.common.change}</button>
-      </div>
+        <span class="field">
+          <span class="muted">{t.person}</span>
+          <strong>{person ? nameOf(person).full : "—"}</strong>
+          {#if person}<span class="muted">{lifespanOf(person)}</span>{/if}
+          <button onclick={() => (picking = true)}>{i18n.t.common.change}</button>
+        </span>
       {/if}
       {#if kind === "family"}
-        <label class="row">
-          {t.family}
+        <label class="field">
+          <span class="muted">{t.family}</span>
           <select bind:value={familyXref} disabled={familyOptions.length === 0}>
             {#each familyOptions as f (f.xref)}<option value={f.xref}>{f.label}</option>{/each}
           </select>
           {#if familyOptions.length === 0}<span class="muted">{t.noFamily}</span>{/if}
         </label>
       {:else if kind === "ancestors"}
-        <label class="row">{i18n.t.common.generations} <input type="number" min="1" max="30" bind:value={ancestorGens} /></label>
+        <label class="field">
+          <span class="muted">{i18n.t.common.generations}</span>
+          <input type="number" min="1" max="30" bind:value={ancestorGens} />
+        </label>
       {:else if kind === "descendants"}
-        <label class="row">{i18n.t.common.generations} <input type="number" min="1" max="30" bind:value={descendantGens} /></label>
-      {/if}
-      <div class="row checks">
-        <label><input type="checkbox" bind:checked={withSources} /> {t.sourcesAsFootnotes}</label>
-        <label><input type="checkbox" bind:checked={withNotes} /> {i18n.t.common.notes}</label>
-        <label title={t.anonymizeTitle}><input type="checkbox" bind:checked={anonymize} /> {t.anonymize}</label>
-      </div>
-    </div>
-
-    <div class="preview report-print">
-      {#if !doc}
-        <p class="muted">{t.choosePerson(kind === "family")}</p>
-      {:else}
-        <h1>{doc.title}</h1>
-        {#if doc.subtitle}<p class="subtitle">{doc.subtitle}</p>{/if}
-        {#each doc.blocks as b, i (i)}
-          {#if b.type === "heading"}
-            <h2>{b.text}</h2>
-          {:else if b.type === "paragraph"}
-            <p class:muted={b.muted}>{b.text}</p>
-          {:else if b.type === "entry"}
-            <div class="entry" class:muted={b.muted} style:margin-left="{(b.indent ?? 0) * 1.4}rem">
-              <div><span class="label">{b.label ?? ""}</span> <strong>{b.title}</strong></div>
-              {#if b.text}<div class="text">{b.text}</div>{/if}
-              {#each b.notes ?? [] as n, j (j)}<div class="text note">{n}</div>{/each}
-            </div>
-          {:else if b.type === "table"}
-            <table>
-              <thead><tr>{#each b.head as h, j (j)}<th>{h}</th>{/each}</tr></thead>
-              <tbody>
-                {#each b.rows as r, j (j)}<tr>{#each r as c, k (k)}<td>{c}</td>{/each}</tr>{/each}
-              </tbody>
-            </table>
-          {/if}
-        {/each}
-        {#if doc.footnotes.length}
-          <h2>{tc.sources}</h2>
-          <ol class="footnotes">{#each doc.footnotes as f, i (i)}<li>{f}</li>{/each}</ol>
-        {/if}
+        <label class="field">
+          <span class="muted">{i18n.t.common.generations}</span>
+          <input type="number" min="1" max="30" bind:value={descendantGens} />
+        </label>
       {/if}
     </div>
-
-    <div class="buttons">
-      <span class="muted small">{doc ? t.entries(doc.blocks.filter((b) => b.type === "entry").length) : ""}</span>
-      {#if !IS_DESKTOP}<button onclick={() => window.print()} disabled={!doc}>{t.print}</button>{/if}
-      <button class="primary" onclick={savePdf} disabled={!doc || busy}>{busy ? tc.creatingPdf : tc.savePdf}</button>
+    <div class="row checks">
+      <label><input type="checkbox" bind:checked={withSources} /> {t.sourcesAsFootnotes}</label>
+      <label><input type="checkbox" bind:checked={withNotes} /> {i18n.t.common.notes}</label>
+      <label title={t.anonymizeTitle}><input type="checkbox" bind:checked={anonymize} /> {t.anonymize}</label>
     </div>
   </div>
-</div>
+
+  <div class="preview report-print">
+    {#if !doc}
+      <EmptyState icon={ScrollText} title={t.emptyTitle} text={t.choosePerson(kind === "family")}>
+        <button onclick={() => (picking = true)}>{t.pickPerson}</button>
+      </EmptyState>
+    {:else}
+      <h1>{doc.title}</h1>
+      {#if doc.subtitle}<p class="subtitle">{doc.subtitle}</p>{/if}
+      {#each doc.blocks as b, i (i)}
+        {#if b.type === "heading"}
+          <h2>{b.text}</h2>
+        {:else if b.type === "paragraph"}
+          <p class:muted={b.muted}>{b.text}</p>
+        {:else if b.type === "entry"}
+          <div class="entry" class:muted={b.muted} style:margin-left="{(b.indent ?? 0) * 1.4}rem">
+            <div><span class="label">{b.label ?? ""}</span> <strong>{b.title}</strong></div>
+            {#if b.text}<div class="text">{b.text}</div>{/if}
+            {#each b.notes ?? [] as n, j (j)}<div class="text note">{n}</div>{/each}
+          </div>
+        {:else if b.type === "table"}
+          <table>
+            <thead><tr>{#each b.head as h, j (j)}<th>{h}</th>{/each}</tr></thead>
+            <tbody>
+              {#each b.rows as r, j (j)}<tr>{#each r as c, k (k)}<td>{c}</td>{/each}</tr>{/each}
+            </tbody>
+          </table>
+        {/if}
+      {/each}
+      {#if doc.footnotes.length}
+        <h2>{tc.sources}</h2>
+        <ol class="footnotes">{#each doc.footnotes as f, i (i)}<li>{f}</li>{/each}</ol>
+      {/if}
+    {/if}
+  </div>
+
+  {#snippet footer()}
+    <span class="muted count">{doc ? t.entries(doc.blocks.filter((b) => b.type === "entry").length) : ""}</span>
+    <span class="spacer"></span>
+    {#if !IS_DESKTOP}
+      <button onclick={() => window.print()} disabled={!doc}><Printer size={16} /> {t.print}</button>
+    {/if}
+    <button class="primary" onclick={savePdf} disabled={!doc || busy}>
+      <Download size={16} />
+      {busy ? tc.creatingPdf : tc.savePdf}
+    </button>
+  {/snippet}
+</Dialog>
 
 {#if picking}
   <PersonPicker
@@ -213,97 +226,102 @@
 {/if}
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-  }
-  .dialog {
-    width: 60rem;
-    max-width: calc(100vw - 2rem);
-    height: calc(100vh - 4rem);
-    display: flex;
-    flex-direction: column;
-    background: var(--panel);
+  /* Berichtsart: Segmente mit echten Radiofeldern (Pfeiltasten wechseln) */
+  .kinds {
+    align-self: flex-start;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.125rem;
+    padding: 0.125rem;
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.25rem 1.5rem;
-    box-sizing: border-box;
+    border-radius: var(--r-md);
+    background: var(--panel-2);
   }
-  .head {
-    display: flex;
-    align-items: center;
-  }
-  .head h2 {
-    margin: 0;
-    flex: 1;
-    font-size: 1.1rem;
-  }
-  .close {
-    border: none;
-    background: none;
-    font-size: 1.4rem;
-    line-height: 1;
-    cursor: pointer;
+  .kind {
+    position: relative;
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--r-sm);
     color: var(--muted);
+    white-space: nowrap;
+  }
+  .kind:hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+  .kind.active {
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+  .kind input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .kind:has(input:focus-visible) {
+    box-shadow: var(--focus);
   }
   .options {
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
-    padding: 0.6rem 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.9rem;
-  }
-  .kinds,
-  .checks {
-    display: flex;
-    gap: 1.2rem;
-    flex-wrap: wrap;
+    gap: 0.5rem;
   }
   .row {
     display: flex;
     align-items: center;
+    gap: 0.5rem 1.5rem;
+    flex-wrap: wrap;
+    min-height: 2rem;
+  }
+  .field {
+    display: inline-flex;
+    align-items: center;
     gap: 0.5rem;
   }
-  .row input[type="number"] {
-    width: 4rem;
-    padding: 0.2rem 0.3rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
+  .field input[type="number"] {
+    width: 4.5rem;
   }
-  select {
-    font: inherit;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--panel);
+  .field select {
+    max-width: 24rem;
   }
+  .checks label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  /* Vorschau: füllt die restliche Höhe und rollt für sich */
   .preview {
-    flex: 1;
+    flex: 1 1 100vh;
+    min-height: 10rem;
     overflow-y: auto;
-    padding: 1rem 0.5rem;
-    font-size: 0.92rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--panel-2);
   }
   .preview h1 {
-    font-size: 1.3rem;
-    margin: 0 0 0.2rem;
+    font-size: var(--fs-xl);
+    margin: 0 0 0.25rem;
   }
   .preview h2 {
-    font-size: 1rem;
-    margin: 1.1rem 0 0.4rem;
+    font-size: var(--fs-lg);
+    margin: 1.25rem 0 0.5rem;
+    padding-bottom: 0.25rem;
     border-bottom: 1px solid var(--border);
+  }
+  .preview p {
+    margin: 0 0 0.5rem;
   }
   .subtitle {
     color: var(--muted);
-    margin: 0 0 0.5rem;
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
   }
   .entry {
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.5rem;
     break-inside: avoid;
   }
   .label {
@@ -318,43 +336,24 @@
     font-style: italic;
     color: var(--muted);
   }
-  .muted {
-    color: var(--muted);
-  }
-  .small {
-    font-size: 0.82rem;
-  }
   table {
     border-collapse: collapse;
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
   }
   th,
   td {
     text-align: left;
-    padding: 0.2rem 1rem 0.2rem 0;
-    border-bottom: 1px solid var(--neutral);
+    padding: 0.25rem 1rem 0.25rem 0;
+    border-bottom: 1px solid var(--border);
   }
   .footnotes {
-    font-size: 0.82rem;
+    font-size: var(--fs-sm);
     color: var(--muted);
   }
-  .buttons {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 0.5rem;
-    padding-top: 0.6rem;
-    border-top: 1px solid var(--border);
+  .count {
+    font-size: var(--fs-sm);
   }
-  .buttons .small {
-    margin-right: auto;
-  }
-  .primary {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-  }
-  /* Drucken: nur die Vorschau */
+  /* Drucken: nur die Vorschau, auch im Dunkelmodus dunkel auf hell */
   @media print {
     :global(body *) {
       visibility: hidden;
@@ -367,6 +366,14 @@
       position: absolute;
       inset: 0;
       overflow: visible;
+      border: none;
+      border-radius: 0;
+      color-scheme: light;
+      --text: CanvasText;
+      --muted: GrayText;
+      --border: GrayText;
+      color: CanvasText;
+      background: Canvas;
     }
   }
 </style>

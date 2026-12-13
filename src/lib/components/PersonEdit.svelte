@@ -60,6 +60,15 @@
   import { ask, message, IS_DESKTOP } from "../platform";
   import { desktop, errorText } from "../platform/desktop";
   import { i18n } from "../i18n.svelte";
+  import Check from "@lucide/svelte/icons/check";
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
+  import ChevronRight from "@lucide/svelte/icons/chevron-right";
+  import ImagePlus from "@lucide/svelte/icons/image-plus";
+  import LinkOff from "@lucide/svelte/icons/link-off";
+  import Plus from "@lucide/svelte/icons/plus";
+  import Star from "@lucide/svelte/icons/star";
+  import Trash from "@lucide/svelte/icons/trash";
+  import X from "@lucide/svelte/icons/x";
 
   const model = $derived(app.model);
   const person = $derived(model?.individual(app.detailXref ?? undefined));
@@ -98,7 +107,20 @@
     action: (xref: string) => void;
   } | null>(null);
 
+  /**
+   * Schrittweise Offenlegung: Seltenes ist eingeklappt, solange dort nichts
+   * steht. Hat der Benutzer einen Abschnitt selbst auf- oder zugeklappt,
+   * bleibt es dabei (je Person gemerkt).
+   */
+  let toggled = $state<Record<string, boolean>>({});
+  const isOpen = (key: string, hasData: boolean) => toggled[`${person?.xref}:${key}`] ?? hasData;
+  const onToggle = (key: string) => (e: Event & { currentTarget: HTMLDetailsElement }) => {
+    toggled[`${person?.xref}:${key}`] = e.currentTarget.open;
+  };
+
   let newEventTag = $state("BIRT");
+  /** Geburt und Tod sind mit einem Klick anzulegen, solange sie fehlen. */
+  const quickEvents = $derived(["BIRT", "DEAT"].filter((tag) => !events.some((e) => e.tag === tag)));
   /** Ausgewähltes neues Familienereignis je Familie. */
   let newFamilyEventTag = $state<Record<string, string>>({});
   const associations = $derived(model && person ? associationsOf(model, person) : []);
@@ -136,6 +158,15 @@
     app.commit((m) => makePrimaryName(m.individual(person!.xref!)!, n.node));
   }
 
+  /**
+   * Die Art des Namens steht bei einem einzigen Namen unter den seltenen
+   * Angaben; gibt es mehrere Namen, steht sie bei jedem Namen in der Kopfzeile.
+   */
+  const typeInExtras = $derived(names.length === 1);
+  /** Stehen bei diesem Namen schon seltene Angaben (dann ist der Abschnitt offen)? */
+  const hasNameExtras = (n: NameInfo) =>
+    !!(n.prefix || n.surnamePrefix || n.suffix || n.nickname || n.callName || (typeInExtras && n.type));
+
   /** Vornamen als Auswahl für den Rufnamen. */
   const givenWords = (n: NameInfo) => [...new Set(n.given.split(/[\s-]+/).filter(Boolean))];
 
@@ -150,8 +181,8 @@
     app.commit(() => setEventFields(ev, fields));
   }
 
-  function commitAddEvent() {
-    app.commit((m) => addEvent(m.individual(person!.xref!)!, newEventTag));
+  function commitAddEvent(tag = newEventTag) {
+    app.commit((m) => addEvent(m.individual(person!.xref!)!, tag));
   }
 
   function commitDeleteEvent(ev: GedcomNode) {
@@ -311,7 +342,7 @@
 
   let fileInput = $state<HTMLInputElement | null>(null);
 
-  /** Einstieg „+ Foto…": Server-Baum lädt hoch, Desktop kopiert nach medien/. */
+  /** Einstieg „Foto…“: Server-Baum lädt hoch, Desktop kopiert nach medien/. */
   function addPhoto() {
     if (app.treeId) {
       fileInput?.click();
@@ -378,253 +409,469 @@
   }
 </script>
 
+{#snippet removeButton(title: string, who: string, onclick: () => void)}
+  <button class="ghost icon danger quiet" {title} aria-label={i18n.t.personEdit.removeNamed(title, who)} {onclick}>
+    <X size={14} />
+  </button>
+{/snippet}
+
+{#snippet nameTypeSelect(n: NameInfo)}
+  <select
+    class="name-type"
+    value={n.type ?? ""}
+    title={i18n.t.personEdit.nameType}
+    aria-label={i18n.t.personEdit.nameType}
+    onchange={(e) => commitNameFields(n, { type: e.currentTarget.value })}
+  >
+    <option value="">{n.index === 0 ? i18n.t.personEdit.primaryName : i18n.t.personEdit.additionalName}</option>
+    {#each NAME_TYPES as t (t)}<option value={t}>{nameTypeLabels()[t]}</option>{/each}
+    {#if n.type && !(NAME_TYPES as readonly string[]).includes(n.type)}<option value={n.type}>{n.type}</option>{/if}
+  </select>
+{/snippet}
+
 {#if person && model}
   <aside>
-    <div class="head">
-      <h2>{i18n.t.common.edit}</h2>
-      <button class="close" onclick={() => (app.editing = false)} title={i18n.t.personEdit.done}>{i18n.t.personEdit.doneButton}</button>
-    </div>
+    <header class="head">
+      <div class="titles">
+        <h2>{i18n.t.common.edit}</h2>
+        <p class="who">{name?.full}{#if lifespan}{" · "}<span class="muted">{lifespan}</span>{/if}</p>
+      </div>
+      <button class="primary" onclick={() => (app.editing = false)}>
+        <Check size={16} />
+        {i18n.t.personEdit.done}
+      </button>
+    </header>
 
-    <h3>{i18n.t.personEdit.namesAndSex}</h3>
-    {#each names as n (n.node)}
-      <div class="name-block">
-        <div class="ev-head">
-          <select
-            class="name-type"
-            value={n.type ?? ""}
-            title={i18n.t.personEdit.nameType}
-            onchange={(e) => commitNameFields(n, { type: e.currentTarget.value })}
-          >
-            <option value="">{n.index === 0 ? i18n.t.personEdit.primaryName : i18n.t.personEdit.additionalName}</option>
-            {#each NAME_TYPES as t (t)}<option value={t}>{nameTypeLabels()[t]}</option>{/each}
-            {#if n.type && !(NAME_TYPES as readonly string[]).includes(n.type)}<option value={n.type}>{n.type}</option>{/if}
-          </select>
-          {#if n.index === 0}
-            {#if names.length > 1}<span class="muted small">{i18n.t.personEdit.primaryName}</span>{/if}
-          {:else}
-            <button class="link" title={i18n.t.personEdit.makePrimaryNameTitle} onclick={() => commitPrimaryName(n)}>{i18n.t.personEdit.makePrimaryName}</button>
-            <button class="x" title={i18n.t.personEdit.removeName} onclick={() => commitRemoveName(n)}>×</button>
-          {/if}
-        </div>
-        <div class="row">
-          <input
-            type="text"
-            placeholder={i18n.t.common.givenNames}
-            value={n.given}
-            onchange={(e) =>
-              n.index === 0 ? commitName(e.currentTarget.value, n.surname) : commitNameFields(n, { given: e.currentTarget.value })}
-          />
-          <input
-            type="text"
-            placeholder={i18n.t.common.surname}
-            value={n.surname}
-            onchange={(e) =>
-              n.index === 0 ? commitName(n.given, e.currentTarget.value) : commitNameFields(n, { surname: e.currentTarget.value })}
-          />
-          {#if n.index === 0}
-            <select value={sex ?? ""} title={i18n.t.personEdit.sex} onchange={(e) => commitSex(e.currentTarget.value)}>
-              <option value="">–</option>
-              <option value="M">{i18n.t.personEdit.sexMale}</option>
-              <option value="F">{i18n.t.personEdit.sexFemale}</option>
-              <option value="U">{i18n.t.personEdit.sexUnknown}</option>
-            </select>
-          {/if}
-        </div>
-        <details class="name-extra" open={!!(n.prefix || n.surnamePrefix || n.suffix || n.nickname || n.callName)}>
-          <summary>{i18n.t.personEdit.nameExtras}</summary>
-          <div class="row">
-            <input type="text" placeholder={i18n.t.personEdit.titlePlaceholder} value={n.prefix ?? ""} onchange={(e) => commitNameFields(n, { prefix: e.currentTarget.value })} />
-            <input type="text" placeholder={i18n.t.personEdit.surnamePrefixPlaceholder} value={n.surnamePrefix ?? ""} onchange={(e) => commitNameFields(n, { surnamePrefix: e.currentTarget.value })} />
-            <input type="text" placeholder={i18n.t.personEdit.suffixPlaceholder} value={n.suffix ?? ""} onchange={(e) => commitNameFields(n, { suffix: e.currentTarget.value })} />
+    <div class="body">
+      <section>
+        <h3>{i18n.t.personEdit.namesAndSex}</h3>
+        {#each names as n (n.node)}
+          {@const primary = n.index === 0}
+          <div class="name-block" class:card={!primary}>
+            {#if !primary}
+              <div class="card-head">
+                {@render nameTypeSelect(n)}
+                <button class="link" title={i18n.t.personEdit.makePrimaryNameTitle} onclick={() => commitPrimaryName(n)}>
+                  {i18n.t.personEdit.makePrimaryName}
+                </button>
+                <button
+                  class="ghost icon danger quiet"
+                  title={i18n.t.personEdit.removeName}
+                  aria-label={i18n.t.personEdit.removeName}
+                  onclick={() => commitRemoveName(n)}
+                >
+                  <Trash size={15} />
+                </button>
+              </div>
+            {:else if !typeInExtras}
+              <div class="card-head plain">
+                {@render nameTypeSelect(n)}
+                {#if n.type}<span class="muted">{i18n.t.personEdit.primaryName}</span>{/if}
+              </div>
+            {/if}
+            <div class="row">
+              <label class="field">
+                <span>{i18n.t.common.givenNames}</span>
+                <input
+                  type="text"
+                  value={n.given}
+                  onchange={(e) =>
+                    primary ? commitName(e.currentTarget.value, n.surname) : commitNameFields(n, { given: e.currentTarget.value })}
+                />
+              </label>
+              <label class="field">
+                <span>{i18n.t.common.surname}</span>
+                <input
+                  type="text"
+                  value={n.surname}
+                  onchange={(e) =>
+                    primary ? commitName(n.given, e.currentTarget.value) : commitNameFields(n, { surname: e.currentTarget.value })}
+                />
+              </label>
+            </div>
+            {#if primary}
+              <label class="field narrow">
+                <span>{i18n.t.personEdit.sex}</span>
+                <select value={sex ?? ""} onchange={(e) => commitSex(e.currentTarget.value)}>
+                  <option value="">–</option>
+                  <option value="M">{i18n.t.personEdit.sexMale}</option>
+                  <option value="F">{i18n.t.personEdit.sexFemale}</option>
+                  <option value="U">{i18n.t.personEdit.sexUnknown}</option>
+                </select>
+              </label>
+            {/if}
+            <details class="more" open={isOpen(`name${n.index}`, hasNameExtras(n))} ontoggle={onToggle(`name${n.index}`)}>
+              <summary>
+                <span class="chev"><ChevronRight size={14} /></span>
+                {i18n.t.personEdit.nameExtras}
+              </summary>
+              <div class="stack">
+                <div class="row">
+                  <label class="field">
+                    <span>{i18n.t.personEdit.titleLabel}</span>
+                    <input
+                      type="text"
+                      placeholder={i18n.t.personEdit.titlePlaceholder}
+                      value={n.prefix ?? ""}
+                      onchange={(e) => commitNameFields(n, { prefix: e.currentTarget.value })}
+                    />
+                  </label>
+                  <label class="field">
+                    <span>{i18n.t.personEdit.surnamePrefixLabel}</span>
+                    <input
+                      type="text"
+                      placeholder={i18n.t.personEdit.surnamePrefixPlaceholder}
+                      value={n.surnamePrefix ?? ""}
+                      onchange={(e) => commitNameFields(n, { surnamePrefix: e.currentTarget.value })}
+                    />
+                  </label>
+                  <label class="field">
+                    <span>{i18n.t.personEdit.suffixLabel}</span>
+                    <input
+                      type="text"
+                      placeholder={i18n.t.personEdit.suffixPlaceholder}
+                      value={n.suffix ?? ""}
+                      onchange={(e) => commitNameFields(n, { suffix: e.currentTarget.value })}
+                    />
+                  </label>
+                </div>
+                <div class="row">
+                  <label class="field" title={i18n.t.personEdit.callNameTitle}>
+                    <span>{i18n.t.personEdit.callNameLabel}</span>
+                    <select value={n.callName ?? ""} onchange={(e) => commitNameFields(n, { callName: e.currentTarget.value })}>
+                      <option value="">–</option>
+                      {#each givenWords(n) as w (w)}<option value={w}>{w}</option>{/each}
+                      {#if n.callName && !givenWords(n).some((w) => w.toLowerCase() === n.callName!.toLowerCase())}<option value={n.callName}>{n.callName}</option>{/if}
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>{i18n.t.personEdit.nickname}</span>
+                    <input type="text" value={n.nickname ?? ""} onchange={(e) => commitNameFields(n, { nickname: e.currentTarget.value })} />
+                  </label>
+                </div>
+                {#if typeInExtras}
+                  <div class="field narrow">
+                    <span>{i18n.t.personEdit.nameType}</span>
+                    {@render nameTypeSelect(n)}
+                  </div>
+                {/if}
+              </div>
+            </details>
           </div>
-          <div class="row">
-            <select value={n.callName ?? ""} title={i18n.t.personEdit.callNameTitle} onchange={(e) => commitNameFields(n, { callName: e.currentTarget.value })}>
-              <option value="">{i18n.t.personEdit.callName()}</option>
-              {#each givenWords(n) as w (w)}<option value={w}>{i18n.t.personEdit.callName(w)}</option>{/each}
-              {#if n.callName && !givenWords(n).some((w) => w.toLowerCase() === n.callName!.toLowerCase())}<option value={n.callName}>{i18n.t.personEdit.callName(n.callName)}</option>{/if}
+        {/each}
+        <div>
+          <button class="chip-add" onclick={commitAddName}>
+            <Plus size={14} />
+            {i18n.t.personEdit.addName}
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h3>{i18n.t.common.events}</h3>
+        {#each events as ev (ev.node)}
+          <EventEditor
+            {ev}
+            onchange={(f) => commitEvent(ev.node, f)}
+            ondelete={() => commitDeleteEvent(ev.node)}
+            adoption={ev.tag === "ADOP" ? { families: adoptionChoices, onchange: (fam, by) => commitAdoption(ev.node, fam, by) } : undefined}
+          />
+        {/each}
+        {#if quickEvents.length > 0}
+          <div class="chips">
+            {#each quickEvents as tag (tag)}
+              <button class="chip-add" title={i18n.t.personEdit.addNamedEvent(eventLabels()[tag])} onclick={() => commitAddEvent(tag)}>
+                <Plus size={14} />
+                {eventLabels()[tag]}
+              </button>
+            {/each}
+          </div>
+        {/if}
+        <div class="row add-row">
+          <select bind:value={newEventTag} aria-label={i18n.t.personEdit.newEventType} title={i18n.t.personEdit.newEventType}>
+            {#each INDIVIDUAL_EVENT_TAGS as tag (tag)}
+              <option value={tag}>{eventLabels()[tag]}</option>
+            {/each}
+          </select>
+          <button title={i18n.t.personEdit.addEvent} aria-label={i18n.t.personEdit.addEvent} onclick={() => commitAddEvent()}>
+            <Plus size={14} />
+            {i18n.t.common.add}
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h3>{i18n.t.common.parents}</h3>
+        {#each parentFams as pf (pf.fam.xref)}
+          {@const ps = model.parentsIn(pf.fam)}
+          <div class="parent-fam" class:card={parentFams.length > 1}>
+            <div class="fam-row">
+              <div class="chips">
+                {#each ps as p (p.xref)}
+                  <span class="person-chip">
+                    <span class="chip-name">{nameOf(p).full}</span>
+                    {@render removeButton(i18n.t.common.remove, nameOf(p).full, () => removeParent(pf.fam, p))}
+                  </span>
+                {/each}
+                {#if ps.length < 2}
+                  <button class="chip-add" onclick={() => addParent(pf.fam)}>
+                    <Plus size={14} />
+                    {i18n.t.personEdit.addParentButton}
+                  </button>
+                {/if}
+              </div>
+              <button
+                class="ghost icon danger quiet"
+                title={i18n.t.personEdit.unlinkParentFamilyTitle}
+                aria-label={i18n.t.personEdit.unlinkParentFamilyTitle}
+                onclick={() => removeParentFamily(pf)}
+              >
+                <LinkOff size={15} />
+              </button>
+            </div>
+            <details
+              class="more"
+              open={isOpen(`pedi${pf.fam.xref}`, pf.pedi !== "birth" || parentFams.length > 1)}
+              ontoggle={onToggle(`pedi${pf.fam.xref}`)}
+            >
+              <summary>
+                <span class="chev"><ChevronRight size={14} /></span>
+                {i18n.t.personEdit.pedigreeTitle}
+              </summary>
+              <div class="row center">
+                <select
+                  value={pf.pedi}
+                  title={i18n.t.personEdit.pedigreeTitle}
+                  aria-label={i18n.t.personEdit.pedigreeTitle}
+                  onchange={(e) => commitPedigree(pf, e.currentTarget.value)}
+                >
+                  {#each PEDIGREES as p (p)}<option value={p}>{parentsHeadings()[p]}</option>{/each}
+                </select>
+                {#if parentFams.length > 1}
+                  <label class="check" title={i18n.t.personEdit.preferredTitle}>
+                    <input type="radio" name="preferred-parents" checked={pf.fam === preferredFam} onchange={() => commitPreferred(pf)} />
+                    {i18n.t.personEdit.preferred}
+                  </label>
+                {/if}
+              </div>
+            </details>
+          </div>
+        {/each}
+        {#if parentFams.length === 0}
+          <div class="chips">
+            <button class="chip-add" onclick={() => addParent()}>
+              <Plus size={14} />
+              {i18n.t.personEdit.addParentButton}
+            </button>
+          </div>
+        {/if}
+        <details class="more" open={isOpen("moreParents", false)} ontoggle={onToggle("moreParents")}>
+          <summary>
+            <span class="chev"><ChevronRight size={14} /></span>
+            {i18n.t.personEdit.moreParents}
+          </summary>
+          <div class="row add-row">
+            <select
+              bind:value={newParentPedi}
+              title={i18n.t.personEdit.newParentFamilyTitle}
+              aria-label={i18n.t.personEdit.newParentFamilyTitle}
+            >
+              <option value="adopted">{i18n.t.personEdit.adoptiveParents}</option>
+              <option value="foster">{i18n.t.personEdit.fosterParents}</option>
+              <option value="birth">{i18n.t.personEdit.birthParents}</option>
             </select>
-            <input type="text" placeholder={i18n.t.personEdit.nickname} value={n.nickname ?? ""} onchange={(e) => commitNameFields(n, { nickname: e.currentTarget.value })} />
+            <button onclick={addParentFamily}>
+              <Plus size={14} />
+              {i18n.t.personEdit.addParentFamily}
+            </button>
           </div>
         </details>
-      </div>
-    {/each}
-    <button class="add-name" onclick={commitAddName}>{i18n.t.personEdit.addName}</button>
+      </section>
 
-    <h3>{i18n.t.common.events}</h3>
-    {#each events as ev (ev.node)}
-      <EventEditor
-        {ev}
-        onchange={(f) => commitEvent(ev.node, f)}
-        ondelete={() => commitDeleteEvent(ev.node)}
-        adoption={ev.tag === "ADOP" ? { families: adoptionChoices, onchange: (fam, by) => commitAdoption(ev.node, fam, by) } : undefined}
-      />
-    {/each}
-    <div class="row">
-      <select bind:value={newEventTag}>
-        {#each INDIVIDUAL_EVENT_TAGS as tag (tag)}
-          <option value={tag}>{eventLabels()[tag]}</option>
+      <section>
+        <h3>{i18n.t.personEdit.partnersAndChildren}</h3>
+        {#each families as fam (fam.xref)}
+          {@const spouse = model.spouseIn(fam, person)}
+          <div class="family">
+            <h4>{i18n.t.personEdit.familyWith(spouse ? nameOf(spouse).full : undefined)}</h4>
+            <div class="chips">
+              {#if spouse}
+                <span class="person-chip">
+                  <span class="chip-name">{nameOf(spouse).full}</span>
+                  {@render removeButton(i18n.t.personEdit.removeSpouseTitle, nameOf(spouse).full, () => removeSpouse(fam, spouse))}
+                </span>
+              {/if}
+              {#each model.childrenIn(fam) as c (c.xref)}
+                {@const pedi = model.pedigreeIn(c, fam.xref)}
+                <span class="person-chip">
+                  <span class="role">{i18n.t.personEdit.childRole(pedi)}</span>
+                  <span class="chip-name">{nameOf(c).full}</span>
+                  {@render removeButton(i18n.t.personEdit.removeChildTitle, nameOf(c).full, () => removeChildLink(fam, c))}
+                </span>
+              {/each}
+              <button class="chip-add" onclick={() => addChild(fam.xref)}>
+                <Plus size={14} />
+                {i18n.t.personEdit.addChildButton}
+              </button>
+            </div>
+            {#each familyEvents.get(fam.xref!) ?? [] as ev (ev.node)}
+              <EventEditor {ev} onchange={(f) => commitEvent(ev.node, f)} ondelete={() => commitDeleteFamilyEvent(fam, ev.node)} />
+            {/each}
+            <div class="row add-row">
+              <select
+                bind:value={newFamilyEventTag[fam.xref!]}
+                aria-label={i18n.t.personEdit.newFamilyEventType}
+                title={i18n.t.personEdit.newFamilyEventType}
+              >
+                {#each FAMILY_EVENT_TAGS as tag (tag)}
+                  <option value={tag}>{eventLabels()[tag]}</option>
+                {/each}
+              </select>
+              <button
+                title={i18n.t.personEdit.addFamilyEvent}
+                aria-label={i18n.t.personEdit.addFamilyEvent}
+                onclick={() => commitAddFamilyEvent(fam)}
+              >
+                <Plus size={14} />
+                {i18n.t.common.add}
+              </button>
+            </div>
+          </div>
         {/each}
-      </select>
-      <button onclick={commitAddEvent}>{i18n.t.personEdit.addEvent}</button>
-    </div>
-
-    <h3>{i18n.t.common.parents}</h3>
-    {#each parentFams as pf (pf.fam.xref)}
-      {@const ps = model.parentsIn(pf.fam)}
-      <div class="parent-fam">
-        <div class="ev-head">
-          <select value={pf.pedi} title={i18n.t.personEdit.pedigreeTitle} onchange={(e) => commitPedigree(pf, e.currentTarget.value)}>
-            {#each PEDIGREES as p (p)}<option value={p}>{parentsHeadings()[p]}</option>{/each}
-          </select>
-          {#if parentFams.length > 1}
-            <label class="small" title={i18n.t.personEdit.preferredTitle}>
-              <input type="radio" name="preferred-parents" checked={pf.fam === preferredFam} onchange={() => commitPreferred(pf)} />
-              {i18n.t.personEdit.preferred}
-            </label>
-          {/if}
-          <button class="x" title={i18n.t.personEdit.unlinkParentFamilyTitle} onclick={() => removeParentFamily(pf)}>×</button>
-        </div>
         <div class="chips">
-          {#each ps as p (p.xref)}
-            <span class="person-chip">
-              {nameOf(p).full}
-              <button class="x" title={i18n.t.common.remove} onclick={() => removeParent(pf.fam, p)}>×</button>
-            </span>
-          {/each}
-          {#if ps.length < 2}
-            <button onclick={() => addParent(pf.fam)}>{i18n.t.personEdit.addParentButton}</button>
+          <button class="chip-add" onclick={addSpouse}>
+            <Plus size={14} />
+            {i18n.t.personEdit.addSpouseButton}
+          </button>
+          {#if families.length === 0}
+            <button class="chip-add" onclick={() => addChild()}>
+              <Plus size={14} />
+              {i18n.t.personEdit.addChildButton}
+            </button>
           {/if}
         </div>
-      </div>
-    {/each}
-    <div class="chips">
-      {#if parentFams.length === 0}
-        <button onclick={() => addParent()}>{i18n.t.personEdit.addParentButton}</button>
-      {/if}
-      <select bind:value={newParentPedi} title={i18n.t.personEdit.newParentFamilyTitle}>
-        <option value="adopted">{i18n.t.personEdit.adoptiveParents}</option>
-        <option value="foster">{i18n.t.personEdit.fosterParents}</option>
-        <option value="birth">{i18n.t.personEdit.birthParents}</option>
-      </select>
-      <button onclick={addParentFamily}>{i18n.t.personEdit.addParentFamily}</button>
-    </div>
+      </section>
 
-    {#each families as fam (fam.xref)}
-      {@const spouse = model.spouseIn(fam, person)}
-      <h3>{i18n.t.personEdit.familyWith(spouse ? nameOf(spouse).full : undefined)}</h3>
-      <div class="chips">
-        {#if spouse}
-          <span class="person-chip">
-            {nameOf(spouse).full}
-            <button class="x" title={i18n.t.personEdit.removeSpouseTitle} onclick={() => removeSpouse(fam, spouse)}>×</button>
-          </span>
+      <section>
+        <h3>{i18n.t.common.photos}</h3>
+        {#if media.length > 0}
+          <ul class="media">
+            {#each media as m, i (i)}
+              {@const fileName = m.title ?? m.url.split("/").pop() ?? ""}
+              <li class="media-row">
+                <MediaImg class="thumb" src={m.url} alt={m.title ?? ""} />
+                <span class="media-name" title={m.url}>{fileName}</span>
+                <button
+                  class="ghost icon star"
+                  class:on={m.primary}
+                  title={m.primary ? i18n.t.personEdit.primaryPhoto : i18n.t.personEdit.makePrimaryPhoto}
+                  aria-label={m.primary ? i18n.t.personEdit.primaryPhoto : i18n.t.personEdit.makePrimaryPhoto}
+                  aria-pressed={m.primary}
+                  onclick={() => makePrimary(m.node)}
+                >
+                  <Star size={16} fill={m.primary ? "currentColor" : "none"} />
+                </button>
+                <button
+                  class="ghost icon danger quiet"
+                  title={i18n.t.personEdit.removePhotoTitle}
+                  aria-label={i18n.t.personEdit.removeNamed(i18n.t.personEdit.removePhotoTitle, fileName)}
+                  onclick={() => removePhoto(m.node)}
+                >
+                  <Trash size={15} />
+                </button>
+              </li>
+            {/each}
+          </ul>
         {/if}
-        {#each model.childrenIn(fam) as c (c.xref)}
-          {@const pedi = model.pedigreeIn(c, fam.xref)}
-          <span class="person-chip">
-            <span class="role">{i18n.t.personEdit.childRole(pedi)}</span>
-            {nameOf(c).full}
-            <button class="x" title={i18n.t.personEdit.removeChildTitle} onclick={() => removeChildLink(fam, c)}>×</button>
-          </span>
-        {/each}
-        <button onclick={() => addChild(fam.xref)}>{i18n.t.personEdit.addChildButton}</button>
-      </div>
-      {#each familyEvents.get(fam.xref!) ?? [] as ev (ev.node)}
-        <EventEditor {ev} onchange={(f) => commitEvent(ev.node, f)} ondelete={() => commitDeleteFamilyEvent(fam, ev.node)} />
-      {/each}
-      <div class="row">
-        <select bind:value={newFamilyEventTag[fam.xref!]}>
-          {#each FAMILY_EVENT_TAGS as tag (tag)}
-            <option value={tag}>{eventLabels()[tag]}</option>
-          {/each}
-        </select>
-        <button onclick={() => commitAddFamilyEvent(fam)}>{i18n.t.personEdit.addFamilyEvent}</button>
-      </div>
-    {/each}
-
-    <div class="chips" style="margin-top: 0.8rem">
-      <button onclick={addSpouse}>{i18n.t.personEdit.addSpouseButton}</button>
-      {#if families.length === 0}
-        <button onclick={() => addChild()}>{i18n.t.personEdit.addChildButton}</button>
-      {/if}
-    </div>
-
-    <h3>{i18n.t.personEdit.associations}</h3>
-    {#each associations as a (a.node)}
-      <div class="row asso">
+        <div>
+          <button onclick={addPhoto}>
+            <ImagePlus size={16} />
+            {i18n.t.personEdit.addPhoto}
+          </button>
+        </div>
         <input
-          type="text"
-          list="asso-roles"
-          placeholder={i18n.t.personEdit.assoRolePlaceholder}
-          value={a.rela ?? ""}
-          title={i18n.t.personEdit.assoRoleTitle(name?.full)}
-          onchange={(e) => commitAssoRela(a, e.currentTarget.value)}
+          bind:this={fileInput}
+          type="file"
+          accept="image/jpeg,image/png,image/gif,image/webp"
+          multiple
+          hidden
+          onchange={(e) => {
+            const input = e.currentTarget;
+            if (input.files?.length) uploadPhotos(input.files);
+            input.value = "";
+          }}
         />
-        <span class="asso-person">
-          {a.target ? nameOf(a.target).full : a.targetXref}{a.context ? i18n.t.personEdit.assoContext(a.context) : ""}
-        </span>
-        <button class="x" title={i18n.t.personEdit.removeAssociation} onclick={() => commitRemoveAsso(a)}>×</button>
-      </div>
-    {/each}
-    <datalist id="asso-roles">
-      {#each associationRoles() as r (r)}<option value={r}></option>{/each}
-    </datalist>
-    <button onclick={addAssociationPick}>{i18n.t.personEdit.addAssociation}</button>
-    {#if incoming.length}
-      <div class="muted small incoming">
-        {#each incoming as a (a.node)}
-          <div>{inverseAssociationLabel(a)} {nameOf(a.owner).full}</div>
-        {/each}
-      </div>
-    {/if}
+      </section>
 
-    <h3>{i18n.t.common.photos}</h3>
-    {#each media as m, i (i)}
-      <div class="media-row">
-        <MediaImg class="thumb" src={m.url} alt={m.title ?? ""} />
-        <span class="media-name" title={m.url}>
-          {m.title ?? m.url.split("/").pop()}
-        </span>
-        <button
-          class="star"
-          class:primary={m.primary}
-          title={m.primary ? i18n.t.personEdit.primaryPhoto : i18n.t.personEdit.makePrimaryPhoto}
-          onclick={() => makePrimary(m.node)}
-        >
-          {m.primary ? "★" : "☆"}
-        </button>
-        <button class="x" title={i18n.t.personEdit.removePhotoTitle} onclick={() => removePhoto(m.node)}>×</button>
-      </div>
-    {/each}
-    <button onclick={addPhoto}>{i18n.t.personEdit.addPhoto}</button>
-    <input
-      bind:this={fileInput}
-      type="file"
-      accept="image/jpeg,image/png,image/gif,image/webp"
-      multiple
-      hidden
-      onchange={(e) => {
-        const input = e.currentTarget;
-        if (input.files?.length) uploadPhotos(input.files);
-        input.value = "";
-      }}
-    />
+      <section>
+        <h3>{i18n.t.personEdit.note}</h3>
+        <textarea
+          rows="4"
+          placeholder={i18n.t.personEdit.notePlaceholder}
+          aria-label={i18n.t.personEdit.note}
+          value={note}
+          onchange={(e) => commitNote(e.currentTarget.value)}
+        ></textarea>
+      </section>
 
-    <h3>{i18n.t.personEdit.personSources}</h3>
-    <CitationEditor target={() => model?.individual(person?.xref)} label={i18n.t.personEdit.generalSources} />
+      <section>
+        <h3>{i18n.t.personEdit.personSources}</h3>
+        <CitationEditor target={() => model?.individual(person?.xref)} label={i18n.t.personEdit.generalSources} />
+      </section>
 
-    <h3>{i18n.t.personEdit.note}</h3>
-    <textarea
-      rows="4"
-      placeholder={i18n.t.personEdit.notePlaceholder}
-      value={note}
-      onchange={(e) => commitNote(e.currentTarget.value)}
-    ></textarea>
+      <details class="section" open={isOpen("asso", associations.length > 0 || incoming.length > 0)} ontoggle={onToggle("asso")}>
+        <summary>
+          <h3>{i18n.t.personEdit.associations}</h3>
+          <span class="chev down"><ChevronDown size={16} /></span>
+        </summary>
+        <div class="stack">
+          {#each associations as a (a.node)}
+            {@const target = a.target ? nameOf(a.target).full : (a.targetXref ?? "")}
+            <div class="row center asso">
+              <input
+                type="text"
+                list="asso-roles"
+                placeholder={i18n.t.personEdit.assoRolePlaceholder}
+                aria-label={i18n.t.personEdit.assoRoleLabel(target)}
+                value={a.rela ?? ""}
+                title={i18n.t.personEdit.assoRoleTitle(name?.full)}
+                onchange={(e) => commitAssoRela(a, e.currentTarget.value)}
+              />
+              <span class="asso-person">
+                {target}{a.context ? i18n.t.personEdit.assoContext(a.context) : ""}
+              </span>
+              {@render removeButton(i18n.t.personEdit.removeAssociation, target, () => commitRemoveAsso(a))}
+            </div>
+          {/each}
+          <datalist id="asso-roles">
+            {#each associationRoles() as r (r)}<option value={r}></option>{/each}
+          </datalist>
+          <div>
+            <button class="chip-add" onclick={addAssociationPick}>
+              <Plus size={14} />
+              {i18n.t.personEdit.addAssociation}
+            </button>
+          </div>
+          {#if incoming.length}
+            <ul class="incoming">
+              {#each incoming as a (a.node)}
+                <li>{inverseAssociationLabel(a)} {nameOf(a.owner).full}</li>
+              {/each}
+            </ul>
+          {/if}
+        </div>
+      </details>
 
-    <h3>{i18n.t.personEdit.dangerZone}</h3>
-    <button class="danger" onclick={deletePerson}>
-      {i18n.t.personEdit.deleteButton(name?.full ?? "", lifespan)}
-    </button>
+      <section class="danger-zone">
+        <h3>{i18n.t.personEdit.dangerZone}</h3>
+        <div>
+          <button class="danger" onclick={deletePerson}>
+            <Trash size={16} />
+            {i18n.t.personEdit.deleteButton(name?.full ?? "", lifespan)}
+          </button>
+        </div>
+      </section>
+    </div>
   </aside>
 {/if}
 
@@ -644,176 +891,328 @@
   aside {
     width: 24rem;
     flex-shrink: 0;
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
     background: var(--panel);
     border-left: 1px solid var(--border);
-    padding: 1rem;
   }
 
+  /* Kopf bleibt beim Scrollen stehen: „Fertig“ ist immer erreichbar */
   .head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
   }
 
-  .head h2 {
-    margin: 0;
-    font-size: 1.15rem;
-  }
-
-  h3 {
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-    margin: 1.2rem 0 0.4rem;
-  }
-
-  .name-block {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.35rem 0.5rem;
-    margin-bottom: 0.4rem;
-  }
-
-  .name-type {
-    font-size: 0.85rem;
-  }
-
-  .name-block .ev-head {
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .name-block .ev-head .name-type {
-    margin-right: auto;
-  }
-
-  .name-block .muted {
-    color: var(--muted);
-  }
-
-  .name-block .small {
-    font-size: 0.8rem;
-  }
-
-  .name-block .link {
-    border: none;
-    background: none;
-    padding: 0 0.3rem;
-    color: var(--accent);
-    font-weight: 400;
-    font-size: 0.82rem;
-  }
-
-  .name-extra summary {
-    font-size: 0.8rem;
-    color: var(--muted);
-    cursor: pointer;
-    margin: 0.15rem 0;
-  }
-
-  .add-name {
-    font-size: 0.85rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .asso {
-    align-items: center;
-  }
-
-  .asso input {
-    flex: 0 0 9rem;
-  }
-
-  .asso-person {
-    flex: 1;
-    font-size: 0.9rem;
-  }
-
-  .incoming {
-    margin-top: 0.4rem;
-  }
-
-  .parent-fam {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.35rem 0.5rem;
-    margin-bottom: 0.4rem;
-  }
-
-  .parent-fam .ev-head {
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .parent-fam .ev-head select {
-    margin-right: auto;
-    font-size: 0.85rem;
-  }
-
-  .parent-fam .small {
-    font-size: 0.8rem;
-  }
-
-  .row {
-    display: flex;
-    gap: 0.4rem;
-    margin-bottom: 0.4rem;
-  }
-
-  .row input {
+  .titles {
     flex: 1;
     min-width: 0;
   }
 
-  /* Datumsfeld zeigt darunter Vorschau/Fehler — Ortsfeld oben ausrichten. */
-  select {
-    font: inherit;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--panel);
-    padding: 0.3rem;
+  .head h2 {
+    margin: 0;
+    font-size: var(--fs-lg);
   }
 
-  .ev-head {
+  .who {
+    margin: 0;
+    font-size: var(--fs-sm);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 1rem 1.5rem;
+  }
+
+  /* --- Abschnitte --- */
+
+  section,
+  details.section {
+    margin-top: 1.5rem;
+  }
+
+  section,
+  .stack,
+  .name-block,
+  .parent-fam,
+  .family {
     display: flex;
-    justify-content: space-between;
-    margin-bottom: 0.3rem;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
-  .x {
-    border: none;
-    background: none;
+  h3 {
+    margin: 0;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     color: var(--muted);
-    padding: 0 0.2rem;
-    font-size: 1rem;
-    line-height: 1;
   }
 
-  .x:hover {
-    color: #b3261e;
+  h4 {
+    margin: 0;
+    font-size: var(--fs-md);
+    font-weight: 600;
   }
 
-  .chips {
+  .family + .family,
+  .family + .chips {
+    margin-top: 0.5rem;
+  }
+
+  .card {
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--panel-2);
+    padding: 0.5rem 0.75rem;
+  }
+
+  .card-head {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin-right: -0.5rem;
+  }
+
+  .card-head .name-type {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .card-head .link {
+    flex-shrink: 0;
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+  }
+
+  .card-head.plain {
+    margin-right: 0;
+    font-size: var(--fs-sm);
+  }
+
+  .card-head.plain .name-type {
+    flex: none;
+    width: calc(50% - 0.25rem);
+  }
+
+  /* --- Eingeklapptes --- */
+
+  summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.25rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .more > summary {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    padding: 0.25rem 0;
+  }
+
+  .more > summary:hover,
+  details.section > summary:hover h3 {
+    color: var(--text);
+  }
+
+  .more[open] > summary {
+    margin-bottom: 0.25rem;
+  }
+
+  details.section > summary {
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  details.section[open] > summary {
+    margin-bottom: 0.5rem;
+  }
+
+  /* auf Höhe der ersten Textzeile, auch wenn die Beschriftung umbricht */
+  .chev {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: 1.45em;
+    color: var(--muted);
+    transition: transform 0.12s;
+  }
+
+  details[open] > summary .chev {
+    transform: rotate(90deg);
+  }
+
+  details[open] > summary .chev.down {
+    transform: rotate(180deg);
+  }
+
+  /* --- Felder --- */
+
+  .row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+  }
+
+  .row.center {
     align-items: center;
   }
 
-  .role {
+  .field {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .field > span {
+    font-size: var(--fs-xs);
     color: var(--muted);
-    font-size: 0.75rem;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+  }
+
+  .field.narrow {
+    flex: none;
+    width: calc(50% - 0.25rem);
+  }
+
+  .add-row select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .add-row button {
+    flex-shrink: 0;
   }
 
   textarea {
     width: 100%;
-    font: inherit;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.4rem 0.6rem;
     resize: vertical;
+  }
+
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+  }
+
+  /* --- Personen und Hinzufügen-Knöpfe --- */
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .fam-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .fam-row .chips {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* hier nicht klickbar, deshalb ohne die Hervorhebung beim Überfahren */
+  .person-chip,
+  .person-chip:hover {
+    align-items: center;
+    max-width: 100%;
+    padding: 0.1rem 0.15rem 0.1rem 0.7rem;
+    background: var(--neutral);
+    border-color: var(--border);
+  }
+
+  .chip-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .person-chip button {
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    padding: 0.1rem;
+    border-radius: 999px;
+  }
+
+  .role {
+    color: var(--muted);
+    font-size: var(--fs-xs);
+  }
+
+  .chip-add {
+    border-style: dashed;
+    border-color: var(--border-strong);
+    border-radius: 999px;
+    padding: 0.2rem 0.7rem 0.2rem 0.5rem;
+    background: transparent;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    text-align: left;
+  }
+
+  .chip-add:hover:not(:disabled) {
+    color: var(--text);
+  }
+
+  .quiet {
+    color: var(--muted);
+  }
+
+  .quiet:hover:not(:disabled) {
+    color: var(--danger-text);
+  }
+
+  /* --- Paten, Zeugen --- */
+
+  .asso input {
+    flex: 0 0 9rem;
+    min-width: 0;
+  }
+
+  .asso-person {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .incoming {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+
+  /* --- Fotos --- */
+
+  .media {
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
   .media-row {
@@ -821,15 +1220,17 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.25rem 0;
-    border-bottom: 1px solid var(--neutral);
-    margin-bottom: 0.3rem;
+  }
+
+  .media-row + .media-row {
+    border-top: 1px solid var(--border);
   }
 
   .media-row :global(img.thumb) {
-    width: 40px;
-    height: 40px;
+    width: 2.5rem;
+    height: 2.5rem;
     object-fit: cover;
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     border: 1px solid var(--border);
   }
 
@@ -839,28 +1240,24 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
   }
 
   .star {
-    border: none;
-    background: none;
-    font-size: 1.1rem;
-    padding: 0 0.2rem;
     color: var(--muted);
   }
 
-  .star.primary {
-    color: #d4a017;
+  .star.on {
+    color: var(--accent-text);
   }
 
-  .danger {
-    border-color: #b3261e;
-    color: #b3261e;
-    width: 100%;
+  .danger-zone {
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
   }
 
-  .danger:hover {
-    background: #fbeae9;
+  .danger-zone button {
+    max-width: 100%;
+    text-align: left;
   }
 </style>

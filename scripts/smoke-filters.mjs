@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { installFakeTauri, serveMedia } from "./lib/fake-tauri.mjs";
+import { gotoView, action } from "./lib/ui.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:1420";
 const GED = process.env.GED ?? new URL("../testdata/musterfamilie.ged", import.meta.url).pathname;
@@ -27,7 +28,7 @@ page.on("pageerror", (e) => errors.push(String(e)));
 await serveMedia(page, GED);
 await page.addInitScript(installFakeTauri, { gedPath: GED_PATH, gedText: readFileSync(GED, "utf8"), startupPath: GED_PATH });
 const shot = async (name) => SHOTS && (await page.screenshot({ path: `${SHOTS}/${name}.png` }));
-const nav = (label) => page.locator("header nav").getByRole("button", { name: label, exact: true }).click();
+const nav = (label) => gotoView(page, label);
 const fsGet = (p) => page.evaluate((x) => window.__fake.fs.get(x), p);
 const countText = () => page.locator(".list .bar .muted").first().innerText();
 
@@ -38,10 +39,10 @@ await page.locator(".filename").waitFor({ timeout: 15000 });
 await nav("Personen");
 check("Ohne Filter alle Personen", /264 von 264/.test(await countText()));
 await page.getByRole("button", { name: "Filter…" }).click();
-const dlg = page.locator('[role="dialog"][aria-label="Personenfilter"]');
+const dlg = page.getByRole("dialog", { name: /Neuer Filter|Filter bearbeiten/ });
 await dlg.locator(".fname").fill("Wegeners ab 1900");
 await dlg.locator("li").first().locator('input[type="text"]').fill("Wegener");
-await dlg.getByRole("button", { name: "+ Regel" }).click();
+await dlg.getByRole("button", { name: "Regel hinzufügen" }).click();
 const rule2 = dlg.locator("li").nth(1);
 await rule2.locator("select").first().selectOption("born");
 await rule2.locator('input[placeholder="von"]').fill("1900");
@@ -70,8 +71,8 @@ const mapFilter = page.locator(".map .filter-select select");
 check("Karte zeigt aktiven Filter", (await mapFilter.inputValue()) !== "");
 
 // --- Teilbaum-Export ---
-await page.getByRole("button", { name: "Exportieren…" }).click();
-const exp = page.locator('[role="dialog"][aria-label="GEDCOM exportieren"]');
+await action(page, "export").click();
+const exp = page.getByRole("dialog", { name: "GEDCOM exportieren", exact: true });
 check("Export mit Filter vorbelegt", /Teilbaum mit \d+ von 264/.test(await exp.innerText()));
 await page.evaluate(() => window.__fake.dialogQueue.push("/fake/ordner/teilbaum.ged"));
 await exp.getByRole("button", { name: "Exportieren…" }).click();
@@ -82,8 +83,8 @@ check("Teilbaum enthält genau die Filter-Personen", subPersons === preview, `${
 check("Teilbaum ist vollständiges GEDCOM", sub.replace(/^\uFEFF/, "").startsWith("0 HEAD") && /0 TRLR\s*$/.test(sub));
 
 // --- Personenliste als Bericht ---
-await page.getByRole("button", { name: "Berichte…" }).click();
-const rep = page.locator('[role="dialog"][aria-label="Berichte"]');
+await action(page, "reports").click();
+const rep = page.getByRole("dialog", { name: "Berichte", exact: true });
 await rep.getByLabel("Personenliste (Filter)").check();
 const repText = await rep.locator(".preview").innerText();
 check("Bericht Personenliste mit Filtername", /Personenliste: Wegeners ab 1900/.test(repText));
@@ -98,10 +99,10 @@ check("Filter abwählbar", /264 von 264/.test(await countText()));
 
 // --- 4.4 Änderungsdatum ---
 await page.locator("tr", { hasText: "Jonas Wegener" }).first().click();
-await page.getByRole("button", { name: "✎ Bearbeiten" }).click();
-await page.locator('.name-block input[placeholder="Nachname"]').first().fill("Wegener-Test");
-await page.locator('.name-block input[placeholder="Nachname"]').first().press("Tab");
-await page.getByRole("button", { name: "✓ Fertig" }).click();
+await page.locator("aside").getByRole("button", { name: "Bearbeiten", exact: true }).click();
+await page.locator(".name-block").first().getByLabel("Nachname").fill("Wegener-Test");
+await page.locator(".name-block").first().getByLabel("Nachname").press("Tab");
+await page.getByRole("button", { name: "Fertig", exact: true }).click();
 await nav("Prüfen");
 await page.getByRole("tab", { name: /Änderungen/ }).click();
 const firstChange = page.locator(".research tbody tr").first();
@@ -118,13 +119,14 @@ check("_UPD bleibt unverändert", /1 _UPD /.test(record));
 const stampedToday = (text) => (text.match(new RegExp(`\\n1 CHAN\\r?\\n2 DATE ${today}\\r?\\n`, "g")) ?? []).length;
 check("Nur ein Datensatz gestempelt", stampedToday(saved) === 1, String(stampedToday(saved)));
 
-// Abschalten: weitere Änderung ohne CHAN
+// Abschalten (unter „Weitere Einstellungen“): weitere Änderung ohne CHAN
+await page.locator(".research details.more > summary").click();
 await page.getByLabel(/Änderungsdatum \(CHAN\) beim Bearbeiten setzen/).uncheck();
 await nav("Personen");
 await page.locator("tr", { hasText: "Elisabeth Diehl" }).first().click();
-await page.getByRole("button", { name: "✎ Bearbeiten" }).click();
-await page.locator('.name-block input[placeholder="Vorname(n)"]').first().fill("Elisabeth Maria");
-await page.locator('.name-block input[placeholder="Vorname(n)"]').first().press("Tab");
+await page.locator("aside").getByRole("button", { name: "Bearbeiten", exact: true }).click();
+await page.locator(".name-block").first().getByLabel("Vorname(n)").fill("Elisabeth Maria");
+await page.locator(".name-block").first().getByLabel("Vorname(n)").press("Tab");
 await page.keyboard.press("Control+s");
 await page.waitForFunction(() => !document.querySelector(".dirty"), null, { timeout: 5000 });
 const saved2 = await fsGet(GED_PATH);

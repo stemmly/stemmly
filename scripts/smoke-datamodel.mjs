@@ -38,7 +38,7 @@ const saved = async () => {
   return page.evaluate((p) => window.__fake.fs.get(p), GED_PATH);
 };
 const openPerson = async (text) => {
-  await page.getByRole("button", { name: "Personen", exact: true }).click();
+  await page.locator("nav.main-nav [data-view='list']").click();
   await page.locator("tbody tr", { hasText: text }).first().click();
   await detail.locator("h2").waitFor();
 };
@@ -47,7 +47,7 @@ await page.goto(BASE);
 await page.locator(".filename").waitFor({ timeout: 15000 });
 
 // --- 3.2 Namen ---
-await page.getByRole("button", { name: "Personen", exact: true }).click();
+await page.locator("nav.main-nav [data-view='list']").click();
 const keller = page.locator("tbody tr", { hasText: "Anna Maria Keller" });
 check("Weiterer Name in der Liste", (await keller.innerText()).includes("(Anna Maria Brenner)"), await keller.innerText());
 const names = await page.locator("tbody tr td:first-child").allInnerTexts();
@@ -58,10 +58,14 @@ const call = page.locator("tbody tr", { hasText: "Johann Georg Brenner" }).first
 check("Rufname unterstrichen", (await call.count()) === 1 && (await call.innerText()) === "Georg");
 await shot("datenmodell-liste");
 
-await page.locator(".search input").fill("Brenner Anna");
-const hit = page.locator(".dropdown li", { hasText: "Anna Maria Keller" });
+// Suche in der Befehlspalette (Strg+K)
+await page.keyboard.press("Control+k");
+const palette = page.getByRole("dialog", { name: "Suchen" }).getByRole("combobox");
+await palette.fill("Brenner Anna");
+const hit = page.getByRole("option", { name: /Anna Maria Keller/ });
 check("Suche findet Ehenamen", (await hit.count()) === 1 && (await hit.innerText()).includes("auch: Anna Maria Brenner"));
-await page.locator(".search input").fill("");
+await page.keyboard.press("Escape");
+check("Escape schließt die Befehlspalette", (await palette.count()) === 0);
 
 // --- 3.5 Kalender, 3.4 Paten ---
 await openPerson("Johann Georg Brenner");
@@ -77,7 +81,7 @@ await pate.locator(".person-chip").click();
 check("Gegenrichtung „Taufpate von“", (await detail.locator(".events li", { hasText: "Taufpate von" }).innerText()).includes("Peter Brenner"));
 
 // --- 3.3 Geschlecht unbekannt ---
-await page.getByRole("button", { name: "Personen", exact: true }).click();
+await page.locator("nav.main-nav [data-view='list']").click();
 await page.locator("tbody tr", { hasText: /^\s*Brenner/ }).first().click();
 check("Symbol für „unbekannt“", (await detail.locator(".sex.u").count()) === 1);
 
@@ -99,12 +103,12 @@ await shot("datenmodell-umschalter");
 
 // Ahnentafel folgt demselben Umschalter
 await page.getByRole("button", { name: "Ahnentafel", exact: true }).click();
-const pedigreeText = await page.locator(".pedigree svg").textContent();
+const pedigreeText = await page.locator(".pedigree .scroll svg").textContent();
 check("Ahnentafel mit leiblichen Eltern", pedigreeText.includes("Peter Brenner"));
 
 // Editor: bevorzugte Elternfamilie wechseln, Art ändern
 await openPerson("Maria Brenner");
-await detail.getByRole("button", { name: "✎ Bearbeiten" }).click();
+await detail.getByRole("button", { name: "Bearbeiten", exact: true }).click();
 const famBlocks = page.locator(".parent-fam");
 check("Editor zeigt zwei Elternfamilien", (await famBlocks.count()) === 2);
 await famBlocks.nth(0).locator('input[type="radio"]').check();
@@ -113,28 +117,31 @@ let text = await saved();
 check("Bevorzugt + Art gespeichert", text.includes("1 FAMC @F2@\n2 PEDI birth\n2 _PRIMARY Y\n1 FAMC @F3@\n2 PEDI foster\n"), text.match(/1 FAMC[\s\S]{0,80}/)?.[0]);
 
 // Editor: weiterer Name (Ehename) für Lena
-await page.getByRole("button", { name: "✓ Fertig" }).click();
+await page.getByRole("button", { name: "Fertig", exact: true }).click();
 await openPerson("Lena Seiler");
-await detail.getByRole("button", { name: "✎ Bearbeiten" }).click();
+await detail.getByRole("button", { name: "Bearbeiten", exact: true }).click();
 await page.getByRole("button", { name: /Weiterer Name/ }).click();
 const second = page.locator(".name-block").nth(1);
-await second.locator('input[placeholder="Nachname"]').fill("Roth");
-await second.locator('input[placeholder="Nachname"]').press("Tab");
+await second.getByLabel("Nachname").fill("Roth");
+await second.getByLabel("Nachname").press("Tab");
 check("Neuer Name als Ehename", (await second.locator("select.name-type").inputValue()) === "married");
 
 // Editor: Familienereignis Verlobung bei Karl und Rosa
-await page.getByRole("button", { name: "✓ Fertig" }).click();
+await page.getByRole("button", { name: "Fertig", exact: true }).click();
 await openPerson("Karl Seiler");
-await detail.getByRole("button", { name: "✎ Bearbeiten" }).click();
+await detail.getByRole("button", { name: "Bearbeiten", exact: true }).click();
 const famSelect = page.locator("select", { has: page.locator('option[value="ENGA"]') }).first();
 await famSelect.selectOption("ENGA");
-await page.getByRole("button", { name: "+ Familienereignis" }).first().click();
+await page.getByRole("button", { name: "Ereignis der Familie hinzufügen" }).first().click();
 const enga = page.locator(".event", { has: page.locator("strong", { hasText: "Verlobung" }) });
 await enga.locator(".date-input input").fill("um 1745");
 await enga.locator(".date-input input").press("Tab");
 
 // Editor: Beziehung (Trauzeuge) für Karl
-await page.getByRole("button", { name: /\+ Beziehung/ }).click();
+// der Abschnitt ist eingeklappt, solange keine Beziehungen eingetragen sind
+const addAsso = page.getByRole("button", { name: /Beziehung \(Pate/ });
+if (!(await addAsso.isVisible())) await page.locator("aside summary", { hasText: "Paten, Zeugen" }).click();
+await addAsso.click();
 await page.locator(".dialog input[type=search]").fill("Jakob");
 await page.locator(".dialog li button", { hasText: "Jakob Wendel" }).click();
 const asso = page.locator(".asso").first();

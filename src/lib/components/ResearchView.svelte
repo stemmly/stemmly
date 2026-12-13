@@ -25,6 +25,15 @@
   } from "@stemmly/gedcom-core";
   import { normalize } from "../util";
   import { i18n } from "../i18n.svelte";
+  import EmptyState from "./ui/EmptyState.svelte";
+  import ArrowRight from "@lucide/svelte/icons/arrow-right";
+  import Check from "@lucide/svelte/icons/check";
+  import CircleCheck from "@lucide/svelte/icons/circle-check";
+  import OctagonExclamationPoint from "@lucide/svelte/icons/octagon-exclamation-point";
+  import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
+  import SearchX from "@lucide/svelte/icons/search-x";
+  import SlidersHorizontal from "@lucide/svelte/icons/sliders-horizontal";
+  import TriangleExclamationPoint from "@lucide/svelte/icons/triangle-exclamation-point";
 
   let showChecked = $state(false);
   let showRules = $state(false);
@@ -116,64 +125,115 @@
   function open(xref: string | undefined) {
     if (xref) app.show(xref);
   }
+
+  function openGap(g: { xref: string; category: GapCategory }) {
+    app.show(g.xref);
+    // „Ohne Quelle“: gleich in den Editor mit den Zitat-Feldern
+    if (g.category === "noSource" && app.canEdit) app.editing = true;
+  }
+
+  const TABS = [
+    { id: "issues", label: () => i18n.t.researchView.tabIssues },
+    { id: "gaps", label: () => i18n.t.researchView.tabGaps },
+    { id: "integrity", label: () => i18n.t.researchView.tabIntegrity },
+    { id: "duplicates", label: () => i18n.t.researchView.tabDuplicates },
+    { id: "changes", label: () => i18n.t.researchView.tabChanges },
+    { id: "tasks", label: () => i18n.t.researchView.tabTasks },
+  ] as const;
+
+  /** Zähler am Reiter; `undefined` = kein Zähler. */
+  function tabCount(id: (typeof TABS)[number]["id"]): number | undefined {
+    if (id === "issues") return openIssues.length;
+    if (id === "gaps") return analysis.gaps.length;
+    if (id === "integrity") return integrityCount;
+    if (id === "duplicates" && app.researchTab === "duplicates") return duplicates.length;
+    return undefined;
+  }
+
+  /** Pfeiltasten wechseln den Reiter (wie bei Reitern üblich). */
+  function tabKey(e: KeyboardEvent) {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const idx = TABS.findIndex((t) => t.id === app.researchTab);
+    const next = TABS[(idx + step + TABS.length) % TABS.length];
+    app.researchTab = next.id;
+    (e.currentTarget as HTMLElement).querySelector<HTMLElement>(`[data-tab="${next.id}"]`)?.focus();
+  }
 </script>
+
+<!-- Schweregrad: Icon und Wort, nicht nur Farbe -->
+{#snippet severity(level: "error" | "warning", text: string, hidden?: string)}
+  <span class="badge {level}">
+    {#if level === "error"}<OctagonExclamationPoint size={13} />{:else}<TriangleExclamationPoint size={13} />{/if}{#if hidden}<span class="sr-only">{hidden}: </span>{/if}{text}</span>
+{/snippet}
+
+<!-- Person in einer Zeile: Knopf, damit sie auch per Tastatur erreichbar ist -->
+{#snippet who(xref: string | undefined, onopen: () => void, note?: string)}
+  {#if person(xref)}
+    <button
+      class="person"
+      onclick={(e) => {
+        e.stopPropagation();
+        onopen();
+      }}>{label(xref)}</button
+    >
+  {:else}
+    {label(xref)}
+  {/if}
+  <span class="years">{note ?? (person(xref) ? lifespanOf(person(xref)!) : "")}</span>
+{/snippet}
+
+{#snippet noMatches()}
+  <EmptyState icon={SearchX} title={i18n.t.researchView.noMatches} text={i18n.t.researchView.noMatchesText}>
+    <button onclick={() => (filter = "")}>{i18n.t.researchView.clearFilter}</button>
+  </EmptyState>
+{/snippet}
 
 <div class="research">
   <div class="bar">
-    <div class="tabs" role="tablist">
-      <button role="tab" aria-selected={app.researchTab === "issues"} class:active={app.researchTab === "issues"} onclick={() => (app.researchTab = "issues")}>
-        {i18n.t.researchView.tabIssues} <span class="count">{openIssues.length}</span>
-      </button>
-      <button role="tab" aria-selected={app.researchTab === "gaps"} class:active={app.researchTab === "gaps"} onclick={() => (app.researchTab = "gaps")}>
-        {i18n.t.researchView.tabGaps} <span class="count">{analysis.gaps.length}</span>
-      </button>
-      <button
-        role="tab"
-        aria-selected={app.researchTab === "integrity"}
-        class:active={app.researchTab === "integrity"}
-        onclick={() => (app.researchTab = "integrity")}
-      >
-        {i18n.t.researchView.tabIntegrity} <span class="count" class:alert={integrityCount > 0}>{integrityCount}</span>
-      </button>
-      <button
-        role="tab"
-        aria-selected={app.researchTab === "duplicates"}
-        class:active={app.researchTab === "duplicates"}
-        onclick={() => (app.researchTab = "duplicates")}
-      >
-        {i18n.t.researchView.tabDuplicates}{#if app.researchTab === "duplicates"}<span class="count">{duplicates.length}</span>{/if}
-      </button>
-      <button
-        role="tab"
-        aria-selected={app.researchTab === "changes"}
-        class:active={app.researchTab === "changes"}
-        onclick={() => (app.researchTab = "changes")}
-      >
-        {i18n.t.researchView.tabChanges}
-      </button>
-      <button
-        role="tab"
-        aria-selected={app.researchTab === "tasks"}
-        class:active={app.researchTab === "tasks"}
-        onclick={() => (app.researchTab = "tasks")}
-      >
-        {i18n.t.researchView.tabTasks}
-      </button>
+    <!-- svelte-ignore a11y_interactive_supports_focus -->
+    <div class="tabs" role="tablist" aria-label={i18n.t.researchView.tabsLabel} onkeydown={tabKey}>
+      {#each TABS as tab (tab.id)}
+        {@const count = tabCount(tab.id)}
+        <button
+          role="tab"
+          data-tab={tab.id}
+          aria-selected={app.researchTab === tab.id}
+          tabindex={app.researchTab === tab.id ? 0 : -1}
+          class:active={app.researchTab === tab.id}
+          onclick={() => (app.researchTab = tab.id)}
+        >
+          {tab.label()}{#if count !== undefined}{" "}<span class="count" class:alert={tab.id === "integrity" && count > 0}>{count}</span>{/if}
+        </button>
+      {/each}
     </div>
-    <input type="search" placeholder={i18n.t.common.filterPlaceholder} bind:value={filter} />
-    {#if app.researchTab === "issues"}
-      <label class="muted"><input type="checkbox" bind:checked={showChecked} /> {i18n.t.researchView.showChecked}</label>
-      <button onclick={() => (showRules = true)} title={i18n.t.researchView.rulesTitle}>{i18n.t.researchView.rules}</button>
-    {/if}
+    <input
+      type="search"
+      class="filter"
+      placeholder={i18n.t.common.filterPlaceholder}
+      aria-label={i18n.t.researchView.filterLabel}
+      bind:value={filter}
+    />
   </div>
 
-  {#if treeSettings.error}<p class="hint err">{treeSettings.error}</p>{/if}
+  {#if treeSettings.error}<p class="error" role="alert">{treeSettings.error}</p>{/if}
 
   {#if app.researchTab === "issues"}
-    <p class="hint muted">{i18n.t.researchView.issuesHint}</p>
+    <p class="intro">{i18n.t.researchView.issuesHint}</p>
+    <div class="opts">
+      <label class="check"><input type="checkbox" bind:checked={showChecked} /> {i18n.t.researchView.showChecked}</label>
+      <button class="compact" onclick={() => (showRules = true)} title={i18n.t.researchView.rulesTitle}>
+        <SlidersHorizontal size={15} />{i18n.t.researchView.rules}
+      </button>
+    </div>
     <div class="table-wrap">
       {#if issueRows.length === 0}
-        <p class="empty muted">{i18n.t.researchView.noIssues}</p>
+        {#if filter.trim()}
+          {@render noMatches()}
+        {:else}
+          <EmptyState positive icon={CircleCheck} title={i18n.t.researchView.noIssues} text={i18n.t.researchView.noIssuesText} />
+        {/if}
       {:else}
         <table>
           <tbody>
@@ -181,12 +241,9 @@
               {@const checked = analysis.checked.has(issueKey(i))}
               <tr class:checked onclick={() => app.show(i.xref)}>
                 <td class="sev">
-                  <span class="badge {i.severity}">{i.severity === "error" ? i18n.t.researchView.severityError : i18n.t.researchView.severityWarning}</span>
+                  {@render severity(i.severity, i.severity === "error" ? i18n.t.researchView.severityError : i18n.t.researchView.severityWarning)}
                 </td>
-                <td class="who">
-                  {label(i.xref)}
-                  <span class="years">{person(i.xref) ? lifespanOf(person(i.xref)!) : ""}</span>
-                </td>
+                <td class="who">{@render who(i.xref, () => app.show(i.xref))}</td>
                 <td>{i.message}</td>
                 <td class="act">
                   <button
@@ -196,7 +253,7 @@
                       analysis.setChecked(i, !checked);
                     }}
                   >
-                    {checked ? i18n.t.researchView.markOpen : i18n.t.researchView.markChecked}
+                    {#if checked}<RotateCcw size={14} />{:else}<Check size={14} />{/if}<span class="lbl">{checked ? i18n.t.researchView.markOpen : i18n.t.researchView.markChecked}</span>
                   </button>
                 </td>
               </tr>
@@ -206,9 +263,9 @@
       {/if}
     </div>
   {:else if app.researchTab === "duplicates"}
-    <p class="hint muted">
-      {i18n.t.researchView.duplicatesHint}
-      <label class="thr">
+    <p class="intro">{i18n.t.researchView.duplicatesHint}</p>
+    <div class="opts">
+      <label class="field">
         {i18n.t.researchView.minScore}
         <select
           value={String(threshold)}
@@ -224,23 +281,27 @@
           title={i18n.t.researchView.showIgnoredTitle}
         >{i18n.t.researchView.showIgnored(dupSettings.ignored.length)}</button>
       {/if}
-    </p>
+    </div>
     <div class="table-wrap">
       {#if dupRows.length === 0}
-        <p class="empty muted">{i18n.t.researchView.noDuplicates}</p>
+        {#if filter.trim() && duplicates.length > 0}
+          {@render noMatches()}
+        {:else}
+          <EmptyState positive icon={CircleCheck} title={i18n.t.researchView.noDuplicates} text={i18n.t.researchView.noDuplicatesText} />
+        {/if}
       {:else}
         <table>
           <tbody>
             {#each dupRows as d (duplicateKey(d.a, d.b))}
               <tr onclick={() => app.show(d.a)}>
                 <td class="sev"><span class="score" title={i18n.t.researchView.scoreTitle}>{d.score}</span></td>
-                <td class="who">
-                  {label(d.a)} <span class="years">{person(d.a) ? lifespanOf(person(d.a)!) : ""}</span>
+                <td>
+                  <div class="pair">
+                    <span class="who">{@render who(d.a, () => app.show(d.a))}</span>
+                    <span class="who">{@render who(d.b, () => app.show(d.b))}</span>
+                  </div>
+                  <div class="small muted">{d.reasons.join(", ")}</div>
                 </td>
-                <td class="who">
-                  {label(d.b)} <span class="years">{person(d.b) ? lifespanOf(person(d.b)!) : ""}</span>
-                </td>
-                <td class="small muted">{d.reasons.join(", ")}</td>
                 <td class="act">
                   {#if app.canEdit}
                     <button
@@ -250,6 +311,7 @@
                       }}>{i18n.t.researchView.compare}</button
                     >
                     <button
+                      class="ghost"
                       onclick={(e) => {
                         e.stopPropagation();
                         ignoreDuplicate(d);
@@ -264,16 +326,20 @@
       {/if}
     </div>
   {:else if app.researchTab === "integrity"}
-    <p class="hint muted">{i18n.t.researchView.integrityHint}</p>
+    <p class="intro">{i18n.t.researchView.integrityHint}</p>
     <div class="table-wrap">
       {#if dateRows.length === 0 && integrityRows.length === 0}
-        <p class="empty muted">{i18n.t.researchView.noIntegrity}</p>
+        {#if filter.trim() && integrityCount > 0}
+          {@render noMatches()}
+        {:else}
+          <EmptyState positive icon={CircleCheck} title={i18n.t.researchView.noIntegrity} text={i18n.t.researchView.noIntegrityText} />
+        {/if}
       {/if}
       {#if dateRows.length > 0}
         <div class="section-head">
           <h3>{i18n.t.researchView.invalidDates} <span class="count">{dateRows.length}</span></h3>
           {#if app.canEdit && autoDates.length > 0}
-            <button onclick={() => applyDates(autoDates)}>
+            <button class="compact" onclick={() => applyDates(autoDates)}>
               {i18n.t.researchView.fixAllDates(autoDates.length)}
             </button>
           {/if}
@@ -281,16 +347,13 @@
         <table>
           <tbody>
             {#each dateRows as d (d.node)}
-              <tr onclick={() => open(d.personXref)}>
-                <td class="who">
-                  {label(d.personXref)}
-                  <span class="years">{d.label}</span>
-                </td>
+              <tr onclick={() => open(d.personXref)} class:static={!d.personXref}>
+                <td class="who">{@render who(d.personXref, () => open(d.personXref), d.label)}</td>
                 <td>
                   <code>{d.raw}</code>
-                  {#if d.reason}<div class="small err">{d.reason}</div>{/if}
+                  {#if d.reason}<div class="small reason">{d.reason}</div>{/if}
                 </td>
-                <td>→ {d.display}</td>
+                <td class="becomes"><ArrowRight size={14} /><span class="sr-only">{i18n.t.researchView.becomes}</span> {d.display}</td>
                 <td class="act">
                   {#if app.canEdit}
                     <button
@@ -318,9 +381,25 @@
             {#each integrityRows as i (integrityKey(i))}
               <tr onclick={() => open(i.personXref)} class:static={!i.personXref}>
                 <td class="sev">
-                  <span class="badge {i.severity}">{integrityLabels()[i.code]}</span>
+                  {@render severity(
+                    i.severity,
+                    integrityLabels()[i.code],
+                    i.severity === "error" ? i18n.t.researchView.severityError : i18n.t.researchView.severityWarning,
+                  )}
                 </td>
-                <td>{i.message}</td>
+                <td>
+                  {#if i.personXref}
+                    <button
+                      class="person plain"
+                      onclick={(e) => {
+                        e.stopPropagation();
+                        open(i.personXref);
+                      }}>{i.message}</button
+                    >
+                  {:else}
+                    {i.message}
+                  {/if}
+                </td>
                 <td class="act">
                   {#if app.canEdit && i.repairLabel}
                     <button
@@ -342,13 +421,14 @@
       {/if}
     </div>
   {:else if app.researchTab === "changes"}
-    <ChangesTab {filter} />
+    <ChangesTab {filter} onClearFilter={() => (filter = "")} />
   {:else if app.researchTab === "tasks"}
-    <TasksTab {filter} />
+    <TasksTab {filter} onClearFilter={() => (filter = "")} />
   {:else}
-    <div class="chips">
+    <p class="intro">{i18n.t.researchView.gapsHint}</p>
+    <div class="chips" role="group" aria-label={i18n.t.researchView.gapCategories}>
       {#each categories as c (c)}
-        <button class:active={category === c} onclick={() => (category = c)} title={gapLabels()[c].hint}>
+        <button class="compact" class:active={category === c} aria-pressed={category === c} onclick={() => (category = c)} title={gapLabels()[c].hint}>
           {gapLabels()[c].title} <span class="count">{gapCounts[c]}</span>
         </button>
       {/each}
@@ -356,22 +436,17 @@
     <p class="hint muted">{gapLabels()[category].hint}</p>
     <div class="table-wrap">
       {#if gapRows.length === 0}
-        <p class="empty muted">{i18n.t.researchView.noEntries}</p>
+        {#if filter.trim() && gapCounts[category] > 0}
+          {@render noMatches()}
+        {:else}
+          <EmptyState positive icon={CircleCheck} title={i18n.t.researchView.noGaps} text={i18n.t.researchView.noGapsText} />
+        {/if}
       {:else}
         <table>
           <tbody>
             {#each gapRows as g, idx (idx)}
-              <tr
-                onclick={() => {
-                  app.show(g.xref);
-                  // „Ohne Quelle“: gleich in den Editor mit den Zitat-Feldern
-                  if (g.category === "noSource" && app.canEdit) app.editing = true;
-                }}
-              >
-                <td class="who">
-                  {label(g.xref)}
-                  <span class="years">{person(g.xref) ? lifespanOf(person(g.xref)!) : ""}</span>
-                </td>
+              <tr onclick={() => openGap(g)}>
+                <td class="who">{@render who(g.xref, () => openGap(g))}</td>
                 <td>{g.detail ?? ""}</td>
               </tr>
             {/each}
@@ -396,164 +471,242 @@
     display: flex;
     flex-direction: column;
     padding: 1rem;
-    gap: 0.5rem;
+    gap: 0.75rem;
   }
   .bar {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.75rem;
     flex-wrap: wrap;
   }
-  .bar input[type="search"] {
-    width: 16rem;
+  /* Reiter füllen die Zeile; passt der Filter nicht daneben, rückt er linksbündig darunter */
+  .bar .tabs {
+    flex: 1 1 auto;
   }
-  .tabs {
-    display: inline-flex;
-    gap: 0.25rem;
+  .bar .filter {
+    flex: 0 1 14rem;
+    min-width: 10rem;
   }
-  .tabs button.active,
-  .chips button.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
+  /* Zähler als ruhige Plakette */
   .count {
     display: inline-block;
-    min-width: 1.4em;
-    padding: 0 0.35em;
-    margin-left: 0.2em;
+    min-width: 1.5em;
+    padding: 0 0.4em;
+    margin-left: 0.15em;
     border-radius: 999px;
-    background: var(--neutral);
-    color: var(--text);
-    font-size: 0.8em;
+    background: var(--hover);
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    font-weight: 600;
     text-align: center;
+  }
+  button.active .count {
+    background: color-mix(in srgb, var(--on-accent) 22%, transparent);
+    color: var(--on-accent);
+  }
+  .count.alert,
+  button.active .count.alert {
+    background: var(--danger-soft);
+    color: var(--danger-text);
+  }
+  .intro {
+    margin: 0;
+    max-width: 52rem;
+    color: var(--muted);
+  }
+  .hint {
+    margin: 0;
+    font-size: var(--fs-sm);
+    max-width: 52rem;
+  }
+  .error {
+    margin: 0;
+    color: var(--danger-text);
+  }
+  .opts {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: var(--fs-sm);
+  }
+  .check,
+  .field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .field select {
+    font-size: var(--fs-sm);
+    padding: 0.25rem 0.5rem;
+  }
+  button.compact,
+  .act button {
+    font-size: var(--fs-sm);
+    padding: 0.25rem 0.6rem;
   }
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-  .hint {
-    margin: 0;
-    font-size: 0.85rem;
-    max-width: 60rem;
+    gap: 0.5rem;
   }
   .table-wrap {
+    container-type: inline-size;
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--r-lg);
   }
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.92rem;
   }
   td {
-    padding: 0.4rem 0.75rem;
-    border-bottom: 1px solid var(--neutral);
-    vertical-align: top;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
   }
   tbody tr {
     cursor: pointer;
   }
   tbody tr:hover {
-    background: var(--accent-soft);
+    background: var(--hover);
   }
-  tr.checked {
-    opacity: 0.5;
+  tr.static {
+    cursor: default;
+  }
+  tr.checked td:not(.act) {
+    opacity: 0.6;
   }
   .who {
     white-space: nowrap;
     font-weight: 600;
   }
+  /* Personenname als Knopf: sieht aus wie Text, ist aber per Tastatur erreichbar */
+  .person {
+    border: none;
+    background: none;
+    padding: 0;
+    font-weight: 600;
+    text-align: left;
+    color: var(--text);
+  }
+  .person.plain {
+    font-weight: 400;
+  }
+  .person:hover:not(:disabled) {
+    background: none;
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  /* Duplikat-Paar: nebeneinander, bei wenig Platz untereinander */
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.15rem 1rem;
+    margin-bottom: 0.15rem;
+  }
   .years {
     font-weight: 400;
     color: var(--muted);
     margin-left: 0.4rem;
-    font-size: 0.85em;
+    font-size: var(--fs-sm);
   }
   .sev,
   .act {
     width: 1%;
     white-space: nowrap;
   }
-  .act button {
-    font-size: 0.8rem;
-    padding: 0.15rem 0.5rem;
+  .act {
+    text-align: right;
+  }
+  .act button + button {
+    margin-left: 0.25rem;
   }
   .badge {
-    font-size: 0.75rem;
-    border-radius: 6px;
-    padding: 0.1rem 0.45rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    border-radius: var(--r-sm);
+    padding: 0.15rem 0.45rem;
+    border: 1px solid transparent;
   }
   .badge.error {
-    background: #fde2e1;
-    color: #9b1c15;
+    background: var(--danger-soft);
+    color: var(--danger-text);
   }
   .badge.warning {
-    background: #fff1cc;
-    color: #7a5600;
-  }
-  .empty {
-    padding: 1rem;
-    margin: 0;
-  }
-  .muted {
-    color: var(--muted);
-  }
-  .count.alert {
-    background: #fde2e1;
-    color: #9b1c15;
+    background: var(--warn-soft);
+    color: var(--warn-text);
+    border-color: var(--warn-border);
   }
   .section-head {
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding: 0.6rem 0.75rem 0.3rem;
+    padding: 0.5rem 0.75rem;
     position: sticky;
     top: 0;
-    background: var(--panel);
+    z-index: 1;
+    background: var(--panel-2);
     border-bottom: 1px solid var(--border);
   }
   .section-head h3 {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: var(--fs-xs);
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: var(--muted);
   }
-  .section-head button {
-    font-size: 0.8rem;
-    padding: 0.15rem 0.5rem;
-  }
   .small {
-    font-size: 0.8rem;
+    font-size: var(--fs-sm);
   }
-  .err {
-    color: #9b1c15;
+  .reason {
+    color: var(--danger-text);
   }
-  tr.static {
-    cursor: default;
+  .becomes {
+    white-space: nowrap;
+  }
+  .becomes :global(svg) {
+    vertical-align: -2px;
+    color: var(--muted);
+  }
+  /* Wenig Platz (z. B. Detailbereich offen): Namen dürfen umbrechen, „geprüft“ wird zum Icon-Knopf */
+  @container (max-width: 44rem) {
+    .who {
+      white-space: normal;
+    }
+    .who .years {
+      display: block;
+      margin-left: 0;
+    }
+    .act .lbl {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .act button:has(.lbl) {
+      padding: 0.35rem;
+    }
   }
   .score {
     display: inline-block;
-    min-width: 2em;
+    min-width: 2.2em;
+    padding: 0.1rem 0.3rem;
     text-align: center;
     font-weight: 600;
-    border-radius: 6px;
+    font-size: var(--fs-sm);
+    border-radius: var(--r-sm);
     background: var(--accent-soft);
-    color: var(--accent);
-  }
-  .thr {
-    margin-left: 1rem;
-  }
-  .link {
-    border: none;
-    background: none;
-    color: var(--accent);
-    cursor: pointer;
-    font-size: 0.85rem;
+    color: var(--accent-text);
   }
 </style>

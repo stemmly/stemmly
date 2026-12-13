@@ -51,11 +51,12 @@ export const dialogs = {
     entries: (count: number) => n(count, "Eintrag", "Einträge"),
     print: "Drucken",
     pickerTitle: "Person für den Bericht",
+    emptyTitle: "Noch kein Bericht",
+    pickPerson: "Person wählen…",
   },
 
   shareDialog: {
-    ariaLabel: "Baum teilen",
-    heading: (name: string) => `„${name}" teilen`,
+    heading: (name: string) => `„${name}“ teilen`,
     userNotFound: "Kein Nutzer mit dieser E-Mail registriert.",
     alreadyOwner: "Diese Person ist bereits Eigentümer.",
     inviteFailed: "Einladen fehlgeschlagen.",
@@ -64,6 +65,11 @@ export const dialogs = {
     revokeAsk: (email: string) => `Zugriff von ${email} entfernen?`,
     removeFailed: "Entfernen fehlgeschlagen.",
     emailPlaceholder: "E-Mail des Nutzers",
+    roleLabel: "Rolle",
+    roleOf: (email: string) => `Rolle von ${email}`,
+    membersHeading: "Personen mit Zugriff",
+    noMembers: "Noch mit niemandem geteilt",
+    noMembersText: "Lade oben jemanden per E-Mail ein — nur zum Lesen oder zum Mitbearbeiten.",
     invite: "Einladen",
     inviteHint: "Die Person muss bereits ein Konto haben. Leser sehen den Baum, Bearbeiter dürfen speichern.",
     seesLivingTitle: "Ohne Haken sieht diese Person lebende Angehörige nur anonymisiert",
@@ -98,11 +104,14 @@ export const dialogs = {
     detected: (count: number) => `${count} erkannt`,
     livingRule: (year: number) =>
       `Als lebend gilt, wer keinen Tod/kein Begräbnis hat und nach ${year} geboren ist bzw. sein könnte (abgeschätzt über Eltern, Kinder, Partner und Heirat).`,
-    livingAnonymize: "anonymisieren — Name „Lebende Person“ + Nachname, keine Daten, Beziehungen bleiben (empfohlen)",
-    livingRemove: "ganz entfernen",
-    livingKeep: "unverändert lassen",
-    alsoRemove: "Außerdem entfernen",
+    livingAnonymize: "Anonymisieren (empfohlen)",
+    livingAnonymizeHint: "Name „Lebende Person“ + Nachname, keine Daten; die Beziehungen bleiben erhalten.",
+    livingRemove: "Ganz entfernen",
+    livingKeep: "Unverändert lassen",
+    more: "Weitere Optionen",
+    alsoRemove: "Zusätzlich entfernen",
     photoLinks: "Foto-Verweise",
+    websiteHeading: "Als Website weitergeben",
     websiteHint: "Eine HTML-Datei mit Namensindex und Suche zum Weitergeben oder Hochladen — immer ohne lebende Personen",
     website: "Als Website (HTML)…",
     export: "Exportieren…",
@@ -127,7 +136,6 @@ export const dialogs = {
   },
 
   versionsDialog: {
-    ariaLabel: "Versionen",
     heading: (name: string) => `Versionen von „${name}“`,
     downloadFailed: "Herunterladen fehlgeschlagen.",
     restoreAsk: (version: number, date: string, unsaved: boolean) =>
@@ -139,10 +147,12 @@ export const dialogs = {
     restoreFailed: "Wiederherstellen fehlgeschlagen.",
     hint:
       "Jeder gespeicherte Stand wird aufbewahrt (die letzten 50 und je Tag einer für 90 Tage). Wiederherstellen legt eine neue Version an — nichts geht verloren.",
-    none: "Noch keine Versionen gespeichert.",
+    none: "Noch keine Versionen gespeichert",
+    noneText: "Sobald du den Baum speicherst, erscheint hier jeder Stand.",
     colVersion: "Version",
     colSaved: "Gespeichert",
     colChanges: "Änderungen",
+    colActions: "Aktionen",
     current: "aktuell",
     initial: "Ausgangsstand",
     downloadTitle: "Diesen Stand als .ged herunterladen",
@@ -150,7 +160,6 @@ export const dialogs = {
   },
 
   conflictDialog: {
-    ariaLabel: "Speicherkonflikt",
     title: "Gleichzeitig geändert",
     /** Datensatzart je GEDCOM-Tag. */
     kinds: {
@@ -170,7 +179,7 @@ export const dialogs = {
     },
     intro: "Seit du den Baum geöffnet hast, hat jemand anderes gespeichert.",
     autoMerged: (theirs: number, mine: number) =>
-      `${theirs} fremde und ${mine} eigene Änderung(en) an verschiedenen Datensätzen werden automatisch zusammengeführt.`,
+      `${n(theirs, "fremde Änderung", "fremde Änderungen")} und ${mine} eigene an anderen Datensätzen werden automatisch zusammengeführt.`,
     choose: (count: number) =>
       `Bei ${count === 1 ? "einem Datensatz" : `${count} Datensätzen`} habt ihr beide etwas geändert — bitte wähle jeweils eine Fassung.`,
     allMine: "Überall meine Fassung",
@@ -178,22 +187,25 @@ export const dialogs = {
     mine: "Meine Fassung",
     theirs: "Fremde Fassung",
     hint:
-      "Hängen Änderungen zusammen (z. B. ein neues Kind und seine Familie), wähle für beide dieselbe Seite. Fehler in der Verknüpfung zeigt danach „Prüfen → Integrität“.",
+      "Hängen Änderungen zusammen (z. B. ein neues Kind und seine Familie), wähle für beide dieselbe Seite. Fehler in der Verknüpfung zeigt danach „Prüfen → Datenfehler“.",
     mergeAndSave: "Zusammenführen und speichern",
   },
 
   treesView: {
     title: "Meine Stammbäume",
-    upload: "+ GEDCOM hochladen",
+    lead: "Eigene und mit dir geteilte Bäume.",
+    newTree: "Neuen Stammbaum beginnen",
+    upload: "GEDCOM hochladen",
     openFailed: "Öffnen fehlgeschlagen.",
     invalidGedcom: "Die Datei ist keine gültige GEDCOM-Datei.",
-    deleteAsk: (name: string) => `Baum „${name}" wirklich löschen? Das kann nicht rückgängig gemacht werden.`,
+    deleteAsk: (name: string) => `Baum „${name}“ wirklich löschen? Das kann nicht rückgängig gemacht werden.`,
+    deleteLabel: (name: string) => `„${name}“ löschen`,
     deleteFailed: "Löschen fehlgeschlagen.",
-    leaveAsk: (name: string) => `Zugriff auf „${name}" verlassen?`,
+    leaveAsk: (name: string) => `Zugriff auf „${name}“ verlassen?`,
     leaveFailed: "Verlassen fehlgeschlagen.",
-    none: "Noch keine Stammbäume.",
-    /** `{ext}` wird durch die Dateiendung (als Code) ersetzt. */
-    emptyHint: "Lade eine GEDCOM-Datei ({ext}) hoch, um zu starten.",
+    none: "Noch kein Stammbaum",
+    noneText: "Fang bei dir selbst an oder lade eine GEDCOM-Datei (.ged) hoch, zum Beispiel einen Export aus einem anderen Programm.",
+    dropHint: "Du kannst eine GEDCOM-Datei auch einfach in dieses Fenster ziehen.",
     meta: (version: number, date: string) => `Version ${version} · zuletzt ${date}`,
     sharedBy: (email: string) => `· von ${email}`,
     share: "Teilen",
@@ -202,7 +214,7 @@ export const dialogs = {
   },
 
   loginView: {
-    title: "🌳 Stemmly",
+    title: "Stemmly",
     wrongCredentials: "E-Mail oder Passwort falsch.",
     emailTaken: "Diese E-Mail ist bereits registriert.",
     invalidInput: "Bitte gültige E-Mail und Passwort (min. 8 Zeichen) eingeben.",
@@ -211,6 +223,7 @@ export const dialogs = {
     registerIntro: "Erstelle ein neues Konto.",
     email: "E-Mail",
     password: "Passwort",
+    passwordHint: "Mindestens 8 Zeichen.",
     login: "Anmelden",
     register: "Registrieren",
     noAccount: "Noch kein Konto?",
@@ -257,6 +270,7 @@ export const dialogs = {
     filterImages: "Bilder",
     saveAsUtf8: "Als UTF-8-Datei speichern unter",
     saveAs: "Speichern unter",
+    saveNewTree: "Neuen Stammbaum speichern unter",
   },
 
   /** Fehlertexte der Baum-Einstellungen (`settings.svelte.ts`). */

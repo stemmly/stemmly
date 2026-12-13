@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { installFakeTauri } from "./lib/fake-tauri.mjs";
+import { gotoView } from "./lib/ui.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:1420";
 const GED = new URL("../testdata/sonderfaelle.ged", import.meta.url).pathname;
@@ -25,7 +26,7 @@ page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 page.on("pageerror", (e) => errors.push(String(e)));
 await page.addInitScript(installFakeTauri, { gedPath: GED_PATH, gedText: readFileSync(GED, "utf8"), startupPath: GED_PATH });
 const shot = async (name) => SHOTS && (await page.screenshot({ path: `${SHOTS}/${name}.png` }));
-const nav = (label) => page.locator("header nav").getByRole("button", { name: label, exact: true }).click();
+const nav = (label) => gotoView(page, label);
 const rows = () => page.locator(".research tbody tr");
 
 await page.goto(BASE);
@@ -38,7 +39,7 @@ check("Begründungen sichtbar", /Geburt passt/.test(await rows().first().innerTe
 
 // Vergleichen: Anna Maria Keller ~ Keler; Name und Geburt des zweiten Eintrags wählen
 await rows().filter({ hasText: "Keler" }).getByRole("button", { name: "Vergleichen…" }).click();
-const dlg = page.locator('[role="dialog"][aria-label="Personen zusammenführen"]');
+const dlg = page.getByRole("dialog", { name: "Personen zusammenführen" });
 await dlg.waitFor();
 check("Abweichende Geburt markiert", (await dlg.locator("tr.diff").count()) >= 2);
 await shot("zusammenfuehren");
@@ -59,10 +60,11 @@ check("Wieder einblenden", (await rows().count()) === 1);
 // Zusammenführen aus dem Detailpanel
 await nav("Personen");
 await page.locator("tr", { hasText: "Johann Georg Brenner" }).filter({ hasText: "1850" }).first().click();
-await page.getByRole("button", { name: "Zusammenführen mit…" }).click();
+await page.locator("aside .menu > button").click();
+await page.getByRole("menuitem", { name: "Zusammenführen mit…" }).click();
 await page.getByPlaceholder("Name suchen…").fill("Prenner");
 await page.locator(".dialog ul button").first().click();
-const dlg2 = page.locator('[role="dialog"][aria-label="Personen zusammenführen"]');
+const dlg2 = page.getByRole("dialog", { name: "Personen zusammenführen" });
 await dlg2.waitFor();
 check("Vergleich aus dem Detailpanel", /Johan Georg Prenner/.test(await dlg2.innerText()));
 await dlg2.getByRole("button", { name: "Abbrechen" }).click();
@@ -85,8 +87,8 @@ await page.waitForFunction(() => window.__fake.calls.some((c) => c.cmd === "save
 const text = await page.evaluate(() => window.__fake.calls.filter((c) => c.cmd === "save_gedcom").at(-1).args.text);
 check("Duplikat-Datensätze entfernt", !/0 @I12@ INDI/.test(text) && !/0 @I13@ INDI/.test(text) && !/0 @F4@ FAM/.test(text));
 check("Weiterer Name bleibt erhalten", /1 NAME Johan Georg \/Prenner\//.test(text));
-const integrity = page.getByRole("tab", { name: /Integrität/ });
-check("Integrität ohne Fehler", /Integrität\s*1/.test(await integrity.innerText()), await integrity.innerText()); // nur „unbenutzte Quelle“
+const integrity = page.getByRole("tab", { name: /Datenfehler/ });
+check("Datenfehler: keine Fehler", /Datenfehler\s*1/.test(await integrity.innerText()), await integrity.innerText()); // nur „unbenutzte Quelle“
 
 check("Keine Konsolenfehler", errors.length === 0, errors.join(" | "));
 await browser.close();

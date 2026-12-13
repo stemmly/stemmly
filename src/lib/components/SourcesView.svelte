@@ -25,6 +25,15 @@
   import { ask } from "../platform";
   import { normalize } from "../util";
   import { i18n } from "../i18n.svelte";
+  import EmptyState from "./ui/EmptyState.svelte";
+  import BookOpen from "@lucide/svelte/icons/book-open";
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
+  import ChevronRight from "@lucide/svelte/icons/chevron-right";
+  import Plus from "@lucide/svelte/icons/plus";
+  import SearchX from "@lucide/svelte/icons/search-x";
+  import Trash from "@lucide/svelte/icons/trash";
+  import TriangleExclamationPoint from "@lucide/svelte/icons/triangle-exclamation-point";
+  import X from "@lucide/svelte/icons/x";
 
   let filter = $state("");
   let selected = $state<string | null>(null);
@@ -135,113 +144,162 @@
   }
 </script>
 
-<div class="sources">
-  <section class="list">
-    <div class="bar">
-      <input type="search" placeholder={i18n.t.sourcesView.filterPlaceholder} bind:value={filter} />
-      {#if !ro}<button onclick={addSource}>{i18n.t.sourcesView.addSource}</button>{/if}
-    </div>
-    <p class="muted small">{i18n.t.sourcesView.summary(sources.length, repositories.length)}</p>
-    {#if duplicates.length > 0}
-      <button class="dup-toggle" onclick={() => (showDuplicates = !showDuplicates)}>
-        {i18n.t.sourcesView.possibleDuplicates(duplicates.length)}
-      </button>
-      {#if showDuplicates}
-        <ul class="dups">
-          {#each duplicates as g (g[0].xref)}
-            <li>
-              <div><strong>{g[0].title}</strong>{#if g[0].author}<span class="muted"> · {g[0].author}</span>{/if}</div>
-              <div class="muted small">{g.map((s) => i18n.t.sourcesView.duplicateEntry(s.xref, s.citationCount)).join(", ")}</div>
-              {#if !ro}
-                <button onclick={() => merge(g)} title={i18n.t.sourcesView.mergeTitle(g[0].xref)}>{i18n.t.sourcesView.merge}</button>
-              {/if}
-            </li>
-          {/each}
-        </ul>
-      {/if}
-    {/if}
-    <ul class="items">
-      {#each rows as s (s.xref)}
-        <li>
-          <button class:active={selected === s.xref} onclick={() => (selected = s.xref)}>
-            <span class="title">{s.title}</span>
-            <span class="meta muted">{s.author ?? ""}</span>
-            <span class="count" title={i18n.t.sourcesView.citationCountTitle}>{s.citationCount}</span>
-          </button>
-        </li>
-      {/each}
-    </ul>
-  </section>
-
-  <section class="detail">
-    {#if !current}
-      <p class="muted empty">{i18n.t.sourcesView.selectHint(ro)}</p>
-    {:else}
-      <div class="head">
-        <h2>{current.title}</h2>
-        <span class="muted">{current.xref}</span>
-        {#if !ro}<button class="danger" onclick={removeSource}>{i18n.t.common.delete}</button>{/if}
+{#if sources.length === 0}
+  <div class="sources none">
+    <section>
+      <EmptyState icon={BookOpen} title={i18n.t.sourcesView.emptyTitle} text={i18n.t.sourcesView.emptyText}>
+        {#if !ro}<button class="primary" onclick={addSource}><Plus size={16} />{i18n.t.sourcesView.addSource}</button>{/if}
+      </EmptyState>
+    </section>
+  </div>
+{:else}
+  <div class="sources">
+    <section class="list">
+      <div class="bar">
+        <input
+          type="search"
+          placeholder={i18n.t.sourcesView.filterPlaceholder}
+          aria-label={i18n.t.sourcesView.filterLabel}
+          bind:value={filter}
+        />
+        {#if !ro}<button class="primary" onclick={addSource}><Plus size={16} />{i18n.t.sourcesView.addSource}</button>{/if}
       </div>
-      <label>{i18n.t.sourcesView.fieldTitle}<input type="text" value={current.title} disabled={ro} onchange={(e) => setField({ title: e.currentTarget.value })} /></label>
-      <div class="two">
-        <label>{i18n.t.sourcesView.fieldAuthor}<input type="text" value={current.author ?? ""} disabled={ro} onchange={(e) => setField({ author: e.currentTarget.value })} /></label>
-        <label>{i18n.t.sourcesView.fieldAbbreviation}<input type="text" value={current.abbreviation ?? ""} disabled={ro} onchange={(e) => setField({ abbreviation: e.currentTarget.value })} /></label>
-      </div>
-      <label>{i18n.t.sourcesView.fieldPublication}<input type="text" value={current.publication ?? ""} disabled={ro} onchange={(e) => setField({ publication: e.currentTarget.value })} /></label>
-      <label>{i18n.t.sourcesView.fieldText}<textarea rows="3" value={current.text ?? ""} disabled={ro} onchange={(e) => setField({ text: e.currentTarget.value })}></textarea></label>
-
-      <h3>{i18n.t.sourcesView.repositories}</h3>
-      {#each current.repositories as r (r.xref)}
-        <div class="repo">
-          <input
-            type="text"
-            value={r.name ?? r.xref}
-            disabled={ro}
-            title={i18n.t.sourcesView.repositoryNameTitle}
-            onchange={(e) => renameRepo(r.xref, e.currentTarget.value)}
-          />
-          <input
-            type="text"
-            class="caln"
-            placeholder={i18n.t.sourcesView.callNumber}
-            value={r.callNumber ?? ""}
-            disabled={ro}
-            onchange={(e) => setCallNumber(r.xref, e.currentTarget.value)}
-          />
-          {#if !ro}<button class="x" title={i18n.t.sourcesView.unlinkTitle} onclick={() => unlinkRepo(r.xref)}>×</button>{/if}
-        </div>
-      {/each}
-      {#if !ro}
-        <div class="repo add">
-          <select onchange={(e) => (linkRepo(e.currentTarget.value), (e.currentTarget.value = ""))}>
-            <option value="">{i18n.t.sourcesView.linkExisting}</option>
-            {#each repositories.filter((r) => !current?.repositories.some((c) => c.xref === r.xref)) as r (r.xref)}
-              <option value={r.xref}>{r.name}</option>
+      <p class="summary">{i18n.t.sourcesView.summary(sources.length, repositories.length)}</p>
+      <div class="scroll">
+      {#if duplicates.length > 0}
+        <button class="dup-toggle" aria-expanded={showDuplicates} onclick={() => (showDuplicates = !showDuplicates)}>
+          <TriangleExclamationPoint size={15} />
+          <span class="grow">{i18n.t.sourcesView.possibleDuplicates(duplicates.length)}</span>
+          {#if showDuplicates}<ChevronDown size={15} />{:else}<ChevronRight size={15} />{/if}
+        </button>
+        {#if showDuplicates}
+          <ul class="dups">
+            {#each duplicates as g (g[0].xref)}
+              <li>
+                <div class="dup-title" title={g[0].title}>{g[0].title}</div>
+                {#if g[0].author}<div class="muted small">{g[0].author}</div>{/if}
+                <div class="muted small">{g.map((s) => i18n.t.sourcesView.duplicateEntry(s.xref, s.citationCount)).join(", ")}</div>
+                {#if !ro}
+                  <button onclick={() => merge(g)} title={i18n.t.sourcesView.mergeTitle(g[0].xref)}>{i18n.t.sourcesView.merge}</button>
+                {/if}
+              </li>
             {/each}
-          </select>
-          <input type="text" placeholder={i18n.t.sourcesView.newRepositoryPlaceholder} bind:value={newRepoName} onkeydown={(e) => e.key === "Enter" && newRepo()} />
-          <button onclick={newRepo} disabled={!newRepoName.trim()}>+</button>
-        </div>
+          </ul>
+        {/if}
       {/if}
-
-      <h3>{i18n.t.sourcesView.citedBy(currentUses.length)}</h3>
-      {#if currentUses.length === 0}
-        <p class="muted small">{i18n.t.sourcesView.notCited}</p>
+      {#if rows.length === 0}
+        <EmptyState compact icon={SearchX} title={i18n.t.sourcesView.noMatches} text={i18n.t.sourcesView.noMatchesText}>
+          <button onclick={() => (filter = "")}>{i18n.t.sourcesView.clearFilter}</button>
+        </EmptyState>
       {:else}
-        <ul class="uses">
-          {#each currentUses as u (u.node)}
+        <ul class="items">
+          {#each rows as s (s.xref)}
             <li>
-              <button onclick={() => u.personXref && app.show(u.personXref)} disabled={!u.personXref}>
-                {model ? citationLabel(model, u) : u.recordXref}
+              <button
+                class:selected={selected === s.xref}
+                aria-current={selected === s.xref ? "true" : undefined}
+                title={s.title}
+                onclick={() => (selected = s.xref)}
+              >
+                <span class="title">{s.title}</span>
+                <span class="meta">{s.author ?? ""}</span>
+                <span class="count" title={i18n.t.sourcesView.citationCountTitle}>{s.citationCount}</span>
               </button>
-              {#if u.page}<span class="muted small">{u.page}</span>{/if}
             </li>
           {/each}
         </ul>
       {/if}
-    {/if}
-  </section>
-</div>
+      </div>
+    </section>
+
+    <section class="detail">
+      {#if !current}
+        <EmptyState icon={BookOpen} title={i18n.t.sourcesView.selectTitle} text={i18n.t.sourcesView.selectHint(ro)} />
+      {:else}
+        <div class="head">
+          <div class="titles">
+            <h2 title={current.title}>{current.title}</h2>
+            <span class="xref">{current.xref}</span>
+          </div>
+          {#if !ro}<button class="danger" onclick={removeSource}><Trash size={16} />{i18n.t.common.delete}</button>{/if}
+        </div>
+        <label>{i18n.t.sourcesView.fieldTitle}<input type="text" value={current.title} disabled={ro} onchange={(e) => setField({ title: e.currentTarget.value })} /></label>
+        <div class="two">
+          <label>{i18n.t.sourcesView.fieldAuthor}<input type="text" value={current.author ?? ""} disabled={ro} onchange={(e) => setField({ author: e.currentTarget.value })} /></label>
+          <label>{i18n.t.sourcesView.fieldAbbreviation}<input type="text" value={current.abbreviation ?? ""} disabled={ro} onchange={(e) => setField({ abbreviation: e.currentTarget.value })} /></label>
+        </div>
+        <label>{i18n.t.sourcesView.fieldPublication}<input type="text" value={current.publication ?? ""} disabled={ro} onchange={(e) => setField({ publication: e.currentTarget.value })} /></label>
+        <label>{i18n.t.sourcesView.fieldText}<textarea rows="3" value={current.text ?? ""} disabled={ro} onchange={(e) => setField({ text: e.currentTarget.value })}></textarea></label>
+
+        <h3>{i18n.t.sourcesView.repositories}</h3>
+        {#each current.repositories as r (r.xref)}
+          <div class="repo">
+            <input
+              type="text"
+              value={r.name ?? r.xref}
+              disabled={ro}
+              title={i18n.t.sourcesView.repositoryNameTitle}
+              aria-label={i18n.t.sourcesView.repositoryName}
+              onchange={(e) => renameRepo(r.xref, e.currentTarget.value)}
+            />
+            <input
+              type="text"
+              class="caln"
+              placeholder={i18n.t.sourcesView.callNumber}
+              aria-label={i18n.t.sourcesView.callNumber}
+              value={r.callNumber ?? ""}
+              disabled={ro}
+              onchange={(e) => setCallNumber(r.xref, e.currentTarget.value)}
+            />
+            {#if !ro}
+              <button class="ghost icon" title={i18n.t.sourcesView.unlinkTitle} aria-label={i18n.t.sourcesView.unlinkTitle} onclick={() => unlinkRepo(r.xref)}>
+                <X size={16} />
+              </button>
+            {/if}
+          </div>
+        {/each}
+        {#if !ro}
+          <div class="repo add">
+            <select aria-label={i18n.t.sourcesView.linkExisting} onchange={(e) => (linkRepo(e.currentTarget.value), (e.currentTarget.value = ""))}>
+              <option value="">{i18n.t.sourcesView.linkExisting}</option>
+              {#each repositories.filter((r) => !current?.repositories.some((c) => c.xref === r.xref)) as r (r.xref)}
+                <option value={r.xref}>{r.name}</option>
+              {/each}
+            </select>
+            <span class="new">
+              <input
+                type="text"
+                placeholder={i18n.t.sourcesView.newRepositoryPlaceholder}
+                aria-label={i18n.t.sourcesView.newRepositoryLabel}
+                bind:value={newRepoName}
+                onkeydown={(e) => e.key === "Enter" && newRepo()}
+              />
+              <button class="icon" title={i18n.t.sourcesView.addRepository} aria-label={i18n.t.sourcesView.addRepository} onclick={newRepo} disabled={!newRepoName.trim()}>
+                <Plus size={16} />
+              </button>
+            </span>
+          </div>
+        {/if}
+
+        <h3>{i18n.t.sourcesView.citedBy(currentUses.length)}</h3>
+        {#if currentUses.length === 0}
+          <p class="muted small">{i18n.t.sourcesView.notCited}</p>
+        {:else}
+          <ul class="uses">
+            {#each currentUses as u (u.node)}
+              <li>
+                <button class="link" onclick={() => u.personXref && app.show(u.personXref)} disabled={!u.personXref}>
+                  {model ? citationLabel(model, u) : u.recordXref}
+                </button>
+                {#if u.page}<span class="muted small">{u.page}</span>{/if}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      {/if}
+    </section>
+  </div>
+{/if}
 
 <style>
   .sources {
@@ -250,27 +308,52 @@
     grid-template-columns: minmax(18rem, 26rem) 1fr;
     gap: 1rem;
     padding: 1rem;
-    box-sizing: border-box;
+  }
+  .sources.none {
+    grid-template-columns: 1fr;
   }
   section {
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--r-lg);
     overflow-y: auto;
     min-height: 0;
+    min-width: 0;
   }
   .list {
     display: flex;
     flex-direction: column;
-    padding: 0.6rem;
+    gap: 0.5rem;
+    padding: 0.75rem 0.75rem 0;
+    overflow: hidden;
+  }
+  /* Suche bleibt stehen, die Liste rollt */
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0 -0.25rem;
+    padding: 0.25rem 0.25rem 0.75rem;
   }
   .bar {
     display: flex;
-    gap: 0.4rem;
+    gap: 0.5rem;
   }
   .bar input {
     flex: 1;
     min-width: 0;
+  }
+  .bar button {
+    white-space: nowrap;
+  }
+  .summary {
+    margin: 0;
+    padding: 0 0.25rem;
+    color: var(--muted);
+    font-size: var(--fs-sm);
   }
   .items,
   .dups,
@@ -282,24 +365,20 @@
   .items button {
     width: 100%;
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 0.5rem;
     text-align: left;
     border: none;
     background: none;
-    padding: 0.35rem 0.4rem;
-    border-radius: 6px;
-    cursor: pointer;
+    padding: 0.4rem 0.5rem;
+    border-radius: var(--r-md);
   }
   .items button:hover {
+    background: var(--hover);
+  }
+  .items button.selected,
+  .items button.selected:hover {
     background: var(--accent-soft);
-  }
-  .items button.active {
-    background: var(--accent);
-    color: #fff;
-  }
-  .items button.active .muted {
-    color: #e6f0ea;
   }
   .title {
     font-weight: 600;
@@ -307,132 +386,174 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .items button.selected .title {
+    color: var(--accent-text);
+  }
   .meta {
     grid-column: 1;
-    font-size: 0.8rem;
+    min-height: 1.2em;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .count {
     grid-row: 1 / span 2;
     grid-column: 2;
     align-self: center;
-    font-size: 0.78rem;
-    background: var(--neutral);
-    color: var(--text);
+    min-width: 1.6em;
+    text-align: center;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    background: var(--hover);
+    color: var(--muted);
     border-radius: 999px;
-    padding: 0 0.45em;
+    padding: 0.05rem 0.45em;
+  }
+  .items button.selected .count,
+  .items button:hover .count {
+    background: var(--panel);
   }
   .dup-toggle {
-    margin: 0.2rem 0 0.4rem;
-    background: #fff4d6;
-    border-color: #e6c96b;
-    font-size: 0.85rem;
+    width: 100%;
+    text-align: left;
+    background: var(--warn-soft);
+    border-color: var(--warn-border);
+    color: var(--warn-text);
+    font-size: var(--fs-sm);
+  }
+  .dup-toggle:hover:not(:disabled) {
+    background: var(--warn-soft);
+    border-color: var(--warn-text);
+  }
+  .grow {
+    flex: 1;
+  }
+  .dups {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
   .dups li {
-    border: 1px solid #e6c96b;
-    border-radius: 6px;
-    padding: 0.4rem;
-    margin-bottom: 0.4rem;
-    font-size: 0.85rem;
+    border: 1px solid var(--warn-border);
+    border-radius: var(--r-md);
+    padding: 0.5rem 0.75rem;
+    font-size: var(--fs-sm);
+  }
+  .dup-title {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .dups button {
-    margin-top: 0.3rem;
-    font-size: 0.8rem;
+    margin-top: 0.5rem;
+    font-size: var(--fs-sm);
+    padding: 0.25rem 0.6rem;
   }
   .detail {
-    padding: 1rem 1.25rem;
-  }
-  .empty {
-    margin-top: 2rem;
-    text-align: center;
+    padding: 1rem 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
   }
   .head {
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     gap: 0.75rem;
   }
-  .head h2 {
-    margin: 0 0 0.75rem;
-    font-size: 1.15rem;
+  .titles {
     flex: 1;
+    min-width: 0;
+  }
+  .head h2 {
+    margin: 0;
+    font-size: var(--fs-xl);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .xref {
+    color: var(--faint);
+    font-size: var(--fs-xs);
+    font-family: var(--font-mono);
   }
   label {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
-    font-size: 0.8rem;
+    gap: 0.25rem;
+    font-size: var(--fs-sm);
     color: var(--muted);
-    margin-bottom: 0.5rem;
   }
   label input,
   label textarea {
-    font: inherit;
-    font-size: 0.95rem;
-    color: var(--text);
+    width: 100%;
+    min-width: 0;
   }
   textarea {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.35rem 0.6rem;
+    resize: vertical;
   }
   .two {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     gap: 0.75rem;
   }
   h3 {
-    font-size: 0.85rem;
+    font-size: var(--fs-xs);
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: var(--muted);
-    margin: 1.2rem 0 0.4rem;
+    margin: 0.75rem 0 0;
   }
   .repo {
     display: flex;
-    gap: 0.4rem;
-    margin-bottom: 0.35rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
-  .repo input {
-    flex: 1;
+  .repo input,
+  .repo select {
+    flex: 1 1 10rem;
     min-width: 0;
+  }
+  .repo .new {
+    flex: 1 1 12rem;
+    min-width: 0;
+    display: flex;
+    gap: 0.5rem;
   }
   .repo .caln {
     flex: 0 0 9rem;
   }
-  .repo select {
-    flex: 1;
-    font: inherit;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--panel);
-  }
   .uses li {
     display: flex;
-    gap: 0.6rem;
+    gap: 0.75rem;
     align-items: baseline;
-    padding: 0.2rem 0;
-    border-bottom: 1px solid var(--neutral);
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .uses li:last-child {
+    border-bottom: none;
   }
   .uses button {
-    border: none;
-    background: none;
-    padding: 0;
-    color: var(--accent);
-    cursor: pointer;
     text-align: left;
+    text-decoration: none;
   }
-  .x {
-    border: none;
-    background: none;
-    color: var(--muted);
-    font-size: 1rem;
+  .uses button:hover:not(:disabled) {
+    text-decoration: underline;
   }
-  .danger {
-    color: #9b1c15;
+  .uses button:disabled {
+    color: var(--text);
+    opacity: 1;
   }
   .muted {
-    color: var(--muted);
+    margin: 0;
   }
   .small {
-    font-size: 0.82rem;
+    font-size: var(--fs-sm);
   }
 </style>

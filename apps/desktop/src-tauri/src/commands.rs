@@ -6,7 +6,7 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
-use tauri::State;
+use tauri::{AppHandle, Manager, State};
 
 use crate::files::{self, stamp_of};
 use crate::AppState;
@@ -243,6 +243,36 @@ pub fn write_settings(ged_path: String, text: String) -> CmdResult<()> {
 }
 
 /// Beim Start übergebene .ged-Datei (einmalig; danach None).
+/// Dateiname der mitgelieferten Beispiel-Familie (erfundene Daten).
+const SAMPLE_FILE: &str = "musterfamilie.ged";
+
+/// Legt die mitgelieferte Beispiel-Familie samt Fotos im Datenordner der App
+/// ab — nur beim ersten Mal, damit eigene Versuche darin erhalten bleiben —
+/// und liefert den Pfad der .ged-Datei.
+#[tauri::command]
+pub fn install_sample(app: AppHandle) -> CmdResult<String> {
+    let missing = |e: tauri::Error| CmdError::new("io", "sampleMissing", format!("Beispiel-Familie nicht gefunden: {e}"));
+    let source = app.path().resource_dir().map_err(missing)?.join("sample");
+    let target = app.path().app_data_dir().map_err(missing)?.join("sample");
+    install_sample_dir(&source, &target)
+}
+
+fn install_sample_dir(source: &Path, target: &Path) -> CmdResult<String> {
+    if !source.join(SAMPLE_FILE).is_file() {
+        return Err(CmdError::new("io", "sampleMissing", "Beispiel-Familie nicht gefunden"));
+    }
+    if let Some(parent) = target.parent() {
+        fs::create_dir_all(parent).map_err(|e| CmdError::io("sampleCopyFailed", "Beispiel-Familie konnte nicht angelegt werden", e))?;
+    }
+    // unvollständigen Ordner (ohne die Datei) ersetzen
+    if target.exists() && !target.join(SAMPLE_FILE).is_file() {
+        fs::remove_dir_all(target).map_err(|e| CmdError::io("sampleCopyFailed", "Beispiel-Familie konnte nicht angelegt werden", e))?;
+    }
+    files::migrate_dir(source, target)
+        .map_err(|e| CmdError::io("sampleCopyFailed", "Beispiel-Familie konnte nicht angelegt werden", e))?;
+    Ok(target.join(SAMPLE_FILE).to_string_lossy().to_string())
+}
+
 #[tauri::command]
 pub fn startup_file(state: State<'_, AppState>) -> Option<String> {
     state.startup_file.lock().unwrap().take().map(|p| p.to_string_lossy().to_string())
@@ -271,5 +301,56 @@ mod settings_tests {
         assert_eq!(read_settings(ged_str).unwrap().as_deref(), Some(r#"{"schema":1}"#));
         // Die alte Datei bleibt unangetastet.
         assert_eq!(fs::read_to_string(dir.path().join("baum.ged.stammbaum.json")).unwrap(), r#"{"schema":1,"alt":true}"#);
+    }
+}
+
+#[cfg(test)]
+mod sample_tests {
+    use super::*;
+
+    fn sample_source(dir: &Path) -> PathBuf {
+        let source = dir.join("resources").join("sample");
+        fs::create_dir_all(source.join("medien").join("musterfamilie")).unwrap();
+        fs::write(source.join(SAMPLE_FILE), "0 HEAD\n0 TRLR\n").unwrap();
+        fs::write(source.join("medien").join("musterfamilie").join("foto.png"), [1u8, 2, 3]).unwrap();
+        source
+    }
+
+    #[test]
+    fn beispiel_wird_samt_fotos_angelegt() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = sample_source(dir.path());
+        let target = dir.path().join("daten").join("sample");
+        let path = install_sample_dir(&source, &target).unwrap();
+        assert_eq!(PathBuf::from(&path), target.join(SAMPLE_FILE));
+        assert!(target.join("medien").join("musterfamilie").join("foto.png").is_file());
+    }
+
+    #[test]
+    fn eigene_aenderungen_am_beispiel_bleiben() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = sample_source(dir.path());
+        let target = dir.path().join("sample");
+        install_sample_dir(&source, &target).unwrap();
+        fs::write(target.join(SAMPLE_FILE), "geändert").unwrap();
+        install_sample_dir(&source, &target).unwrap();
+        assert_eq!(fs::read_to_string(target.join(SAMPLE_FILE)).unwrap(), "geändert");
+    }
+
+    #[test]
+    fn unvollstaendiger_ordner_wird_ersetzt() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = sample_source(dir.path());
+        let target = dir.path().join("sample");
+        fs::create_dir_all(&target).unwrap();
+        let path = install_sample_dir(&source, &target).unwrap();
+        assert!(PathBuf::from(path).is_file());
+    }
+
+    #[test]
+    fn fehlende_quelle_meldet_fehler() {
+        let dir = tempfile::tempdir().unwrap();
+        let err = install_sample_dir(&dir.path().join("fehlt"), &dir.path().join("sample")).unwrap_err();
+        assert_eq!(err.code, "sampleMissing");
     }
 }

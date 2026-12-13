@@ -1,5 +1,5 @@
 // Smoke-Test Integrität (Desktop-Frontend mit nachgebildeter Tauri-IPC):
-// Importbericht, Reiter „Integrität“, Datums-Sammelkorrektur, Reparaturen,
+// Importbericht, Reiter „Datenfehler“, Datums-Sammelkorrektur, Reparaturen,
 // Rückgängig — und dass Baum/Ahnentafel/Fächer bei einer Ahnenschleife nicht hängen.
 //
 // Voraussetzung: `npm run dev:desktop-ui` läuft (Port 1420).
@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { installFakeTauri } from "./lib/fake-tauri.mjs";
+import { gotoView } from "./lib/ui.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:1420";
 const GED = new URL("../testdata/integritaet.ged", import.meta.url).pathname;
@@ -37,7 +38,7 @@ await page.addInitScript((p) => {
   }
 }, GED_PATH);
 const shot = async (name) => SHOTS && (await page.screenshot({ path: `${SHOTS}/${name}.png` }));
-const nav = (label) => page.locator("header nav").getByRole("button", { name: label, exact: true }).click();
+const nav = (label) => gotoView(page, label);
 
 await page.goto(BASE);
 await page.locator(".filename").waitFor({ timeout: 15000 });
@@ -62,11 +63,11 @@ for (const view of ["Stammbaum", "Ahnentafel", "Fächer"]) {
   check(`${view} rendert trotz Schleife`, (await page.locator("main svg").count()) > 0);
 }
 
-// Zum Reiter „Integrität“
+// Zum Reiter „Datenfehler“
 await report.getByRole("button", { name: "Ansehen" }).click();
 check("Banner verschwindet", (await page.locator(".banner.report").count()) === 0);
-const integrityTab = page.getByRole("tab", { name: /Integrität/ });
-check("Reiter Integrität aktiv", (await integrityTab.getAttribute("aria-selected")) === "true");
+const integrityTab = page.getByRole("tab", { name: /Datenfehler/ });
+check("Reiter Datenfehler aktiv", (await integrityTab.getAttribute("aria-selected")) === "true");
 check("Zähler im Reiter", /19/.test(await integrityTab.innerText()), await integrityTab.innerText());
 await shot("integritaet");
 

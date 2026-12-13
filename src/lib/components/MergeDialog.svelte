@@ -20,6 +20,9 @@
   } from "@stemmly/gedcom-core";
   import { app } from "../state.svelte";
   import { i18n } from "../i18n.svelte";
+  import Info from "@lucide/svelte/icons/info";
+  import Merge from "@lucide/svelte/icons/merge";
+  import Dialog from "./ui/Dialog.svelte";
 
   let { a, b, onClose, onIgnore }: { a: string; b: string; onClose: () => void; onIgnore?: () => void } = $props();
 
@@ -87,196 +90,189 @@
   }
 </script>
 
-<div
-  class="backdrop"
-  onclick={(e) => e.target === e.currentTarget && onClose()}
-  onkeydown={(e) => e.key === "Escape" && onClose()}
-  role="presentation"
->
-  <div class="dialog" role="dialog" aria-modal="true" aria-label={i18n.t.mergeDialog.title}>
-    <div class="head">
-      <h2>{i18n.t.mergeDialog.title}</h2>
-      <button class="close" onclick={onClose} title={i18n.t.common.close}>×</button>
-    </div>
-    {#if pa && pb}
-      <table>
-        <thead>
-          <tr>
-            <th></th>
-            {#each [["a", pa], ["b", pb]] as [s, p] (s)}
-              <th>
-                <label class="keep">
-                  <input type="radio" name="keep" value={s} bind:group={keepSide} />
-                  {keepSide === s ? i18n.t.mergeDialog.keep : i18n.t.mergeDialog.mergeIn}
-                </label>
-                <div class="who">{nameOf(p as GedcomNode).full}</div>
-                <div class="muted small">{lifespanOf(p as GedcomNode)} · {(p as GedcomNode).xref}</div>
-              </th>
-            {/each}
-          </tr>
-        </thead>
-        <tbody>
-          <tr class:diff={nameOf(pa).full !== nameOf(pb).full}>
-            <td>{i18n.t.mergeDialog.primaryName}</td>
-            {#each ["a", "b"] as s (s)}
-              <td>
-                {#if nameOf(pa).full !== nameOf(pb).full}
-                  <label><input type="radio" checked={(nameSide ?? keepSide) === s} onchange={() => (nameSide = s as "a" | "b")} />
-                    {nameOf(s === "a" ? pa : pb).full}</label>
-                {:else}{nameOf(pa).full}{/if}
-              </td>
-            {/each}
-          </tr>
-          <tr class:diff={sexOf(pa) && sexOf(pb) && sexOf(pa) !== sexOf(pb)}>
-            <td>{i18n.t.mergeDialog.sex}</td>
-            {#each ["a", "b"] as s (s)}
-              <td>
-                {#if sexOf(pa) && sexOf(pb) && sexOf(pa) !== sexOf(pb)}
-                  <label><input type="radio" checked={(sexSide ?? keepSide) === s} onchange={() => (sexSide = s as "a" | "b")} />
-                    {sexLabel(s === "a" ? pa : pb)}</label>
-                {:else}{sexLabel(s === "a" ? pa : pb)}{/if}
-              </td>
-            {/each}
-          </tr>
-          {#each rows as tag (tag)}
-            {@const conflict = conflicts.includes(tag)}
-            <tr class:diff={conflict}>
-              <td>{eventLabels()[tag]}</td>
-              {#each ["a", "b"] as s (s)}
-                <td>
-                  {#if conflict}
-                    <label>
-                      <input
-                        type="radio"
-                        checked={eventSide(tag) === s}
-                        disabled={eventSide(tag) === "both"}
-                        onchange={() => (eventSides[tag] = s as "a" | "b")}
-                      />
-                      {ev(s === "a" ? pa : pb, tag)}
-                    </label>
-                  {:else}{ev(s === "a" ? pa : pb, tag)}{/if}
-                </td>
-              {/each}
-            </tr>
-            {#if conflict}
-              <tr class="both">
-                <td></td>
-                <td colspan="2">
-                  <label><input type="checkbox" checked={eventSide(tag) === "both"} onchange={(e) => (eventSides[tag] = e.currentTarget.checked ? "both" : keepSide)} />
-                    {i18n.t.mergeDialog.keepBoth(eventLabels()[tag])}</label>
-                </td>
-              </tr>
-            {/if}
+<Dialog title={i18n.t.mergeDialog.title} subtitle={i18n.t.mergeDialog.intro} onclose={onClose} size="lg">
+  {#if pa && pb}
+    {@const nameDiff = nameOf(pa).full !== nameOf(pb).full}
+    {@const sexDiff = !!sexOf(pa) && !!sexOf(pb) && sexOf(pa) !== sexOf(pb)}
+    <table>
+      <thead>
+        <tr>
+          <td></td>
+          {#each [["a", pa], ["b", pb]] as [s, p] (s)}
+            <th scope="col" class:kept={keepSide === s}>
+              <label class="keep">
+                <input type="radio" name="keep" value={s} bind:group={keepSide} />
+                {keepSide === s ? i18n.t.mergeDialog.keep : i18n.t.mergeDialog.mergeIn}
+              </label>
+              <div class="who">{nameOf(p as GedcomNode).full}</div>
+              <div class="muted small">{lifespanOf(p as GedcomNode)} · {(p as GedcomNode).xref}</div>
+            </th>
           {/each}
-          <tr><td>{i18n.t.common.parents}</td><td>{names(pa, "parents")}</td><td>{names(pb, "parents")}</td></tr>
-          <tr><td>{i18n.t.mergeDialog.partners}</td><td>{names(pa, "spouses")}</td><td>{names(pb, "spouses")}</td></tr>
-          <tr><td>{i18n.t.common.children}</td><td>{names(pa, "children")}</td><td>{names(pb, "children")}</td></tr>
-          <tr><td>{i18n.t.mergeDialog.sourcesPhotos}</td><td>{count(pa)} / {mediaOf(pa).length}</td><td>{count(pb)} / {mediaOf(pb).length}</td></tr>
-        </tbody>
-      </table>
-      <p class="hint">
-        {i18n.t.mergeDialog.hint(nameOf(model!.individual(dropX)!).full, dropX, nameOf(model!.individual(keepX)!).full, keepX)}
-      </p>
-      <div class="buttons">
-        {#if onIgnore}<button onclick={onIgnore}>{i18n.t.mergeDialog.notDuplicate}</button>{/if}
-        <button onclick={onClose}>{i18n.t.common.cancel}</button>
-        <button class="primary" onclick={merge}>{i18n.t.mergeDialog.merge}</button>
-      </div>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class:diff={nameDiff}>
+          <th scope="row">{i18n.t.mergeDialog.primaryName}</th>
+          {#each ["a", "b"] as s (s)}
+            <td>
+              {#if nameDiff}
+                <label><input type="radio" checked={(nameSide ?? keepSide) === s} onchange={() => (nameSide = s as "a" | "b")} />
+                  {nameOf(s === "a" ? pa : pb).full}</label>
+              {:else}{nameOf(pa).full}{/if}
+            </td>
+          {/each}
+        </tr>
+        <tr class:diff={sexDiff}>
+          <th scope="row">{i18n.t.mergeDialog.sex}</th>
+          {#each ["a", "b"] as s (s)}
+            <td>
+              {#if sexDiff}
+                <label><input type="radio" checked={(sexSide ?? keepSide) === s} onchange={() => (sexSide = s as "a" | "b")} />
+                  {sexLabel(s === "a" ? pa : pb)}</label>
+              {:else}{sexLabel(s === "a" ? pa : pb)}{/if}
+            </td>
+          {/each}
+        </tr>
+        {#each rows as tag (tag)}
+          {@const conflict = conflicts.includes(tag)}
+          <tr class:diff={conflict}>
+            <th scope="row">{eventLabels()[tag]}</th>
+            {#each ["a", "b"] as s (s)}
+              <td>
+                {#if conflict}
+                  <label>
+                    <input
+                      type="radio"
+                      checked={eventSide(tag) === s}
+                      disabled={eventSide(tag) === "both"}
+                      onchange={() => (eventSides[tag] = s as "a" | "b")}
+                    />
+                    {ev(s === "a" ? pa : pb, tag)}
+                  </label>
+                {:else}{ev(s === "a" ? pa : pb, tag)}{/if}
+              </td>
+            {/each}
+          </tr>
+          {#if conflict}
+            <tr class="both">
+              <td></td>
+              <td colspan="2">
+                <label><input type="checkbox" checked={eventSide(tag) === "both"} onchange={(e) => (eventSides[tag] = e.currentTarget.checked ? "both" : keepSide)} />
+                  {i18n.t.mergeDialog.keepBoth(eventLabels()[tag])}</label>
+              </td>
+            </tr>
+          {/if}
+        {/each}
+        <tr><th scope="row">{i18n.t.common.parents}</th><td>{names(pa, "parents")}</td><td>{names(pb, "parents")}</td></tr>
+        <tr><th scope="row">{i18n.t.mergeDialog.partners}</th><td>{names(pa, "spouses")}</td><td>{names(pb, "spouses")}</td></tr>
+        <tr><th scope="row">{i18n.t.common.children}</th><td>{names(pa, "children")}</td><td>{names(pb, "children")}</td></tr>
+        <tr><th scope="row">{i18n.t.mergeDialog.sourcesPhotos}</th><td>{count(pa)} / {mediaOf(pa).length}</td><td>{count(pb)} / {mediaOf(pb).length}</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">
+      <Info size={16} />
+      <span>{i18n.t.mergeDialog.hint(nameOf(model!.individual(dropX)!).full, dropX, nameOf(model!.individual(keepX)!).full, keepX)}</span>
+    </p>
+  {/if}
+
+  {#snippet footer()}
+    {#if onIgnore}
+      <button onclick={onIgnore}>{i18n.t.mergeDialog.notDuplicate}</button>
+      <span class="spacer"></span>
     {/if}
-  </div>
-</div>
+    <button onclick={onClose}>{i18n.t.common.cancel}</button>
+    <button class="primary" onclick={merge} disabled={!pa || !pb}>
+      <Merge size={16} />
+      {i18n.t.mergeDialog.merge}
+    </button>
+  {/snippet}
+</Dialog>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-  }
-  .dialog {
-    width: 56rem;
-    max-width: calc(100vw - 2rem);
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.5rem;
-    max-height: calc(100vh - 4rem);
-    overflow-y: auto;
-  }
-  .head {
-    display: flex;
-    align-items: center;
-    margin-bottom: 0.5rem;
-  }
-  .head h2 {
-    margin: 0;
-    flex: 1;
-    font-size: 1.1rem;
-  }
-  .close {
-    border: none;
-    background: none;
-    font-size: 1.4rem;
-    line-height: 1;
-    cursor: pointer;
-    color: var(--muted);
-  }
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.9rem;
     table-layout: fixed;
   }
+
   th,
   td {
     text-align: left;
-    padding: 0.35rem 0.5rem;
-    border-bottom: 1px solid var(--neutral);
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
     vertical-align: top;
+    overflow-wrap: anywhere;
   }
-  th:first-child,
-  td:first-child {
+
+  thead td,
+  tbody th {
     width: 9rem;
     color: var(--muted);
-  }
-  tr.diff td {
-    background: #fff8e1;
-  }
-  tr.both td {
-    font-size: 0.8rem;
-    color: var(--muted);
-    border-bottom: 1px solid var(--neutral);
-    background: #fff8e1;
-  }
-  .keep {
-    font-size: 0.78rem;
     font-weight: 400;
-    color: var(--accent);
   }
-  .who {
+
+  thead th {
+    font-weight: 400;
+    border-bottom-color: var(--border-strong);
+  }
+
+  /* Abweichungen: Hintergrund und zusätzlich die Auswahlknöpfe in der Zeile */
+  tr.diff > *,
+  tr.both > * {
+    background: var(--warn-soft);
+  }
+
+  tr.diff:has(+ tr.both) > * {
+    border-bottom-color: transparent;
+    padding-bottom: 0.25rem;
+  }
+
+  tr.both td {
+    padding-top: 0;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+
+  label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .keep {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+
+  .kept .keep {
+    color: var(--accent-text);
     font-weight: 600;
   }
-  .hint {
-    font-size: 0.82rem;
-    color: var(--muted);
+
+  .who {
+    font-weight: 600;
+    font-size: var(--fs-lg);
   }
-  .buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-  }
-  .primary {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-  }
-  .muted {
-    color: var(--muted);
-  }
+
   .small {
-    font-size: 0.8rem;
+    font-size: var(--fs-sm);
+  }
+
+  .hint {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--info-border);
+    border-radius: var(--r-md);
+    background: var(--info-soft);
+    color: var(--text);
+    font-size: var(--fs-sm);
+  }
+
+  .hint :global(svg) {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+    color: var(--info-text);
   }
 </style>

@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { installFakeTauri, serveMedia } from "./lib/fake-tauri.mjs";
+import { gotoView, action } from "./lib/ui.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:1420";
 const GED = process.env.GED ?? new URL("../testdata/musterfamilie.ged", import.meta.url).pathname;
@@ -30,11 +31,11 @@ const fake = (fn, arg) => page.evaluate(fn, arg);
 await page.goto(BASE);
 await page.locator(".filename").waitFor({ timeout: 15000 });
 // Bezugsperson öffnen
-await page.locator("header nav").getByRole("button", { name: "Personen", exact: true }).click();
+await gotoView(page, "Personen");
 await page.locator("tr", { hasText: "Jonas Wegener" }).first().click();
 
-await page.getByRole("button", { name: "Berichte…" }).click();
-const dlg = page.locator('[role="dialog"][aria-label="Berichte"]');
+await action(page, "reports").click();
+const dlg = page.getByRole("dialog", { name: "Berichte", exact: true });
 const preview = dlg.locator(".preview");
 await preview.locator("h1").waitFor();
 

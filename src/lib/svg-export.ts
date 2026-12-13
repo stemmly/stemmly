@@ -30,6 +30,20 @@ export interface ExportableSvg {
  * Größe = Inhalt (Zoom/Pan der Ansicht spielt keine Rolle).
  */
 export function exportableSvg(source: SVGSVGElement, padding = 16): ExportableSvg {
+  // Ausgaben (SVG, PDF, Druck) sind immer hell, auch bei dunkler Darstellung:
+  // für das Auslesen der Stile kurz auf „hell“ stellen (ohne sichtbaren Wechsel).
+  const root = document.documentElement;
+  const theme = root.dataset.theme;
+  root.dataset.theme = "light";
+  try {
+    return buildExportableSvg(source, padding);
+  } finally {
+    if (theme === undefined) delete root.dataset.theme;
+    else root.dataset.theme = theme;
+  }
+}
+
+function buildExportableSvg(source: SVGSVGElement, padding: number): ExportableSvg {
   const clone = source.cloneNode(true) as SVGSVGElement;
   const src = [source, ...source.querySelectorAll("*")];
   const dst = [clone, ...clone.querySelectorAll("*")];

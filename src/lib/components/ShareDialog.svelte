@@ -3,6 +3,11 @@
   import { api, ApiError, type Member, type TreeMeta, type TreeRole } from "../api";
   import { DEFAULT_PRIVACY, normalizeTreeSettings, type PrivacySettings } from "@stemmly/gedcom-core";
   import { i18n } from "../i18n.svelte";
+  import Trash from "@lucide/svelte/icons/trash";
+  import UserPlus from "@lucide/svelte/icons/user-plus";
+  import Users from "@lucide/svelte/icons/users";
+  import Dialog from "./ui/Dialog.svelte";
+  import EmptyState from "./ui/EmptyState.svelte";
 
   interface Props {
     tree: TreeMeta;
@@ -115,65 +120,68 @@
   }
 </script>
 
-<div
-  class="backdrop"
-  onclick={(e) => e.target === e.currentTarget && onClose()}
-  onkeydown={(e) => e.key === "Escape" && onClose()}
-  role="presentation"
->
-  <div class="dialog" role="dialog" aria-modal="true" aria-label={t.ariaLabel}>
-    <div class="head">
-      <h2>{t.heading(tree.name)}</h2>
-      <button class="close" onclick={onClose} title={i18n.t.common.close}>×</button>
-    </div>
+<Dialog title={t.heading(tree.name)} onclose={onClose} size="md">
+  <form class="invite" onsubmit={invite}>
+    <input
+      type="email"
+      bind:value={email}
+      placeholder={t.emailPlaceholder}
+      aria-label={t.emailPlaceholder}
+      autocomplete="off"
+      required
+    />
+    <select bind:value={role} aria-label={t.roleLabel}>
+      <option value="viewer">{ROLE_LABEL.viewer}</option>
+      <option value="editor">{ROLE_LABEL.editor}</option>
+    </select>
+    <button class="primary" type="submit" disabled={busy}><UserPlus size={16} /> {t.invite}</button>
+  </form>
+  <p class="hint">{t.inviteHint}</p>
 
-    <form class="invite" onsubmit={invite}>
-      <input type="email" bind:value={email} placeholder={t.emailPlaceholder} autocomplete="off" required />
-      <select bind:value={role}>
-        <option value="viewer">{ROLE_LABEL.viewer}</option>
-        <option value="editor">{ROLE_LABEL.editor}</option>
-      </select>
-      <button class="primary" type="submit" disabled={busy}>{t.invite}</button>
-    </form>
-    <p class="hint">{t.inviteHint}</p>
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
 
-    {#if error}<p class="error">{error}</p>{/if}
-
+  <section>
+    <h3>{t.membersHeading}</h3>
     {#if loading}
       <p class="muted">{i18n.t.common.loading}</p>
+    {:else if members.every((m) => m.isOwner)}
+      <EmptyState compact icon={Users} title={t.noMembers} text={t.noMembersText} />
     {:else}
       <ul>
         {#each members as m (m.userId)}
           <li>
             <span class="email">{m.email}</span>
             {#if m.isOwner}
-              <span class="badge owner">{ROLE_LABEL.owner}</span>
+              <span class="badge">{ROLE_LABEL.owner}</span>
             {:else}
-              <select
-                value={m.role}
-                disabled={busy}
-                onchange={(e) => changeRole(m, (e.currentTarget as HTMLSelectElement).value as Exclude<TreeRole, "owner">)}
-              >
-                <option value="viewer">{ROLE_LABEL.viewer}</option>
-                <option value="editor">{ROLE_LABEL.editor}</option>
-              </select>
               {#if m.role === "viewer"}
                 <label class="living" title={t.seesLivingTitle}>
                   <input type="checkbox" checked={m.seeLiving} disabled={busy} onchange={(e) => setSeeLiving(m, e.currentTarget.checked)} />
                   {t.seesLiving}
                 </label>
               {/if}
-              <button class="del" title={t.revoke} onclick={() => revoke(m)} disabled={busy}>🗑</button>
+              <select
+                value={m.role}
+                disabled={busy}
+                aria-label={t.roleOf(m.email)}
+                onchange={(e) => changeRole(m, (e.currentTarget as HTMLSelectElement).value as Exclude<TreeRole, "owner">)}
+              >
+                <option value="viewer">{ROLE_LABEL.viewer}</option>
+                <option value="editor">{ROLE_LABEL.editor}</option>
+              </select>
+              <button class="ghost icon danger" title={t.revoke} aria-label={t.revoke} onclick={() => revoke(m)} disabled={busy}>
+                <Trash size={16} />
+              </button>
             {/if}
           </li>
         {/each}
       </ul>
     {/if}
+  </section>
 
+  <section>
     <h3>{t.privacyHeading}</h3>
-    <p class="hint">
-      {t.privacyHint}
-    </p>
+    <p class="hint">{t.privacyHint}</p>
     <div class="privacy">
       <label>
         {tc.livingPeople}
@@ -202,46 +210,12 @@
         {t.yearsNoDeath}
       </label>
     </div>
-  </div>
-</div>
+  </section>
+</Dialog>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-  }
-  .dialog {
-    width: 38rem;
-    max-width: calc(100vw - 2rem);
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.5rem;
-    max-height: calc(100vh - 4rem);
-    overflow-y: auto;
-  }
-  .head {
-    display: flex;
-    align-items: center;
-    margin-bottom: 1rem;
-  }
-  .head h2 {
+  p {
     margin: 0;
-    flex: 1;
-    font-size: 1.1rem;
-  }
-  .close {
-    border: none;
-    background: none;
-    font-size: 1.4rem;
-    line-height: 1;
-    cursor: pointer;
-    color: var(--muted);
   }
   .invite {
     display: flex;
@@ -249,98 +223,80 @@
   }
   .invite input {
     flex: 1;
-    padding: 0.45rem 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-  }
-  select {
-    padding: 0.4rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--panel);
-  }
-  .primary {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-    padding: 0.45rem 0.9rem;
+    min-width: 0;
   }
   .hint {
-    font-size: 0.78rem;
-    color: var(--muted, #666);
-    margin: 0.5rem 0 0.75rem;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-top: 1px solid var(--border);
+    padding-top: 0.75rem;
+    margin-top: 0.25rem;
+  }
+  h3 {
+    margin: 0;
+    font-size: var(--fs-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
   }
   ul {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
   }
   li {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem 0;
-    border-top: 1px solid var(--neutral, #eee);
+    gap: 0.75rem;
+    min-height: 2.5rem;
+    padding: 0.25rem 0;
+  }
+  li + li {
+    border-top: 1px solid var(--border);
+  }
+  .email {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .living {
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
     color: var(--muted);
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
-    gap: 0.2rem;
+    gap: 0.3rem;
   }
-  h3 {
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+  .badge {
+    font-size: var(--fs-xs);
     color: var(--muted);
-    margin: 1.2rem 0 0.3rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.1rem 0.6rem;
   }
   .privacy {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
-    font-size: 0.88rem;
+    gap: 0.5rem;
   }
   .privacy label {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.5rem;
     flex-wrap: wrap;
   }
   .privacy input[type="number"] {
     width: 4.5rem;
-    padding: 0.25rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-  }
-  .email {
-    flex: 1;
-    overflow-wrap: anywhere;
-  }
-  .badge.owner {
-    font-size: 0.75rem;
-    color: var(--muted, #666);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.15rem 0.5rem;
-  }
-  .del {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--panel);
-    cursor: pointer;
-    padding: 0.2rem 0.5rem;
   }
   .error {
-    color: #c0392b;
-    font-size: 0.85rem;
-  }
-  .muted {
-    color: var(--muted, #666);
+    color: var(--danger-text);
+    background: var(--danger-soft);
+    border-radius: var(--r-md);
+    padding: 0.5rem 0.75rem;
   }
 </style>

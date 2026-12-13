@@ -38,7 +38,7 @@ await page.locator(".filename").waitFor({ timeout: 15000 });
 // Person öffnen und bearbeiten
 await page.getByRole("button", { name: "Personen", exact: true }).click();
 await page.locator("tr", { hasText: "Jonas" }).filter({ hasText: "Wegener" }).first().click();
-await page.getByRole("button", { name: "✎ Bearbeiten" }).click();
+await page.locator("aside").getByRole("button", { name: "Bearbeiten", exact: true }).click();
 
 const birth = page.locator(".event", { has: page.locator("strong", { hasText: /^Geburt$/ }) }).first();
 const dateField = birth.locator(".date-input input");

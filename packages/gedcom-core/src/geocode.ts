@@ -200,6 +200,15 @@ const US_STATES = new Set([
 ]);
 for (const st of US_STATES) STATE_HINTS[normalizePlaceText(st)] = st;
 
+/**
+ * Gebräuchliche Namen, die im Ortsverzeichnis anders heißen
+ * (normalisiert → Suchschlüssel): GeoNames führt New York als „New York City“.
+ */
+const CITY_ALIASES: Record<string, string> = {
+  "new york": "new york city",
+  nyc: "new york city",
+};
+
 /** Wörter, die keine Orte sind (Konfession, Friedhof, Kirche …). */
 const NOISE = /^(evangelisch|katholisch|ev\.?|kath\.?|rk|r\.k\.|friedhof.*|kirche.*|st\.? .*|sankt .*|pfarrei.*|cemetery.*|.* cemetery|church.*|unbekannt|unknown)$/;
 
@@ -259,6 +268,10 @@ export function parsePlace(text: string): ParsedPlace {
     }
   }
   for (const l of late) if (!names.includes(l)) names.push(l);
+  for (const n of [...names]) {
+    const alias = CITY_ALIASES[n];
+    if (alias && !names.includes(alias)) names.splice(names.indexOf(n) + 1, 0, alias);
+  }
   // Historische Namen: heutigen Namen gleich dahinter probieren (Breslau → Wrocław)
   for (const n of [...names]) {
     for (const m of modernNamesFor(n, parts)) {

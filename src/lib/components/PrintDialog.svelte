@@ -5,6 +5,8 @@
   import { PAPER_MM, pdfLayout, svgToPdf, type Orientation, type Paper } from "../pdf-export";
   import { exportableSvg } from "../svg-export";
   import { i18n } from "../i18n.svelte";
+  import Download from "@lucide/svelte/icons/download";
+  import Dialog from "./ui/Dialog.svelte";
 
   const t = i18n.t.printDialog;
   const tc = i18n.t.dialogsCommon;
@@ -58,87 +60,59 @@
   }
 </script>
 
-<div
-  class="backdrop"
-  onclick={(e) => e.target === e.currentTarget && onclose()}
-  onkeydown={(e) => e.key === "Escape" && onclose()}
-  role="presentation"
->
-  <div class="dialog" role="dialog" aria-label={t.title}>
-    <h3>{t.title}</h3>
+<Dialog title={t.title} {onclose} size="md">
+  <label class="field">
+    {t.titleField}
+    <input type="text" bind:value={title} />
+  </label>
 
+  <div class="row">
     <label class="field">
-      {t.titleField}
-      <input type="text" bind:value={title} />
+      {t.paper}
+      <select bind:value={paper}>
+        {#each Object.keys(PAPER_MM) as p (p)}
+          <option value={p}>{p} ({PAPER_MM[p as Paper][0]} × {PAPER_MM[p as Paper][1]} mm)</option>
+        {/each}
+      </select>
     </label>
-
-    <div class="row">
-      <label class="field">
-        {t.paper}
-        <select bind:value={paper}>
-          {#each Object.keys(PAPER_MM) as p (p)}
-            <option value={p}>{p} ({PAPER_MM[p as Paper][0]} × {PAPER_MM[p as Paper][1]} mm)</option>
-          {/each}
-        </select>
-      </label>
-      <label class="field">
-        {t.orientation}
-        <select bind:value={orientation}>
-          <option value="auto">{t.auto}</option>
-          <option value="portrait">{t.portrait}</option>
-          <option value="landscape">{t.landscape}</option>
-        </select>
-      </label>
-    </div>
-
-    <label class="check">
-      <input type="checkbox" bind:checked={tileA4} disabled={paper === "A4"} />
-      {t.tile}
+    <label class="field">
+      {t.orientation}
+      <select bind:value={orientation}>
+        <option value="auto">{t.auto}</option>
+        <option value="portrait">{t.portrait}</option>
+        <option value="landscape">{t.landscape}</option>
+      </select>
     </label>
-    <label class="check">
-      <input type="checkbox" bind:checked={withFooter} />
-      {t.withFooter}
-    </label>
-
-    <p class="info">
-      {#if tileA4 && paper !== "A4"}
-        {t.posterInfo(pages, layout.cols, layout.rows, paper)}
-      {:else}
-        {t.sheetInfo(paper, layout.pageW > layout.pageH)}
-      {/if}
-      {t.nameSize(fontPt.toFixed(1), fontPt < 6)}
-    </p>
-
-    <div class="buttons">
-      <button onclick={onclose} disabled={busy}>{i18n.t.common.cancel}</button>
-      <button class="primary" onclick={create} disabled={busy}>{busy ? tc.creatingPdf : tc.savePdf}</button>
-    </div>
   </div>
-</div>
+
+  <label class="check">
+    <input type="checkbox" bind:checked={tileA4} disabled={paper === "A4"} />
+    {t.tile}
+  </label>
+  <label class="check">
+    <input type="checkbox" bind:checked={withFooter} />
+    {t.withFooter}
+  </label>
+
+  <p class="info" class:warn={fontPt < 6}>
+    {#if tileA4 && paper !== "A4"}
+      {t.posterInfo(pages, layout.cols, layout.rows, paper)}
+    {:else}
+      {t.sheetInfo(paper, layout.pageW > layout.pageH)}
+    {/if}
+    {t.nameSize(fontPt.toFixed(1), fontPt < 6)}
+  </p>
+
+  {#snippet footer()}
+    <button onclick={onclose} disabled={busy}>{i18n.t.common.cancel}</button>
+    <button class="primary" onclick={create} disabled={busy}>
+      <Download size={16} />
+      {busy ? tc.creatingPdf : tc.savePdf}
+    </button>
+  {/snippet}
+</Dialog>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 200;
-  }
-  .dialog {
-    background: var(--panel);
-    border-radius: 10px;
-    padding: 1.2rem 1.4rem;
-    width: 30rem;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  h3 {
-    margin: 0;
-  }
   .row {
     display: flex;
     gap: 0.75rem;
@@ -147,41 +121,31 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
     color: var(--muted);
     flex: 1;
-  }
-  .field input,
-  .field select {
-    font: inherit;
-    color: var(--text);
-    padding: 0.35rem 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--panel);
+    min-width: 0;
   }
   .check {
     display: flex;
     gap: 0.5rem;
     align-items: flex-start;
-    font-size: 0.9rem;
+  }
+  .check input {
+    margin-top: 0.2rem;
   }
   .info {
-    margin: 0;
-    font-size: 0.85rem;
+    margin: 0.25rem 0 0;
+    font-size: var(--fs-sm);
     color: var(--muted);
-    background: var(--neutral);
-    border-radius: 6px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
     padding: 0.5rem 0.75rem;
   }
-  .buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-  }
-  .primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+  .info.warn {
+    color: var(--warn-text);
+    background: var(--warn-soft);
+    border-color: var(--warn-border);
   }
 </style>

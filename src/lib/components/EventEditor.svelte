@@ -6,6 +6,7 @@
   import { childValue, EVENTS_WITHOUT_DETAIL, type EventFields, type EventInfo } from "@stemmly/gedcom-core";
   import DateInput from "./DateInput.svelte";
   import CitationEditor from "./CitationEditor.svelte";
+  import Trash from "@lucide/svelte/icons/trash";
   import { i18n } from "../i18n.svelte";
 
   let {
@@ -35,23 +36,43 @@
 <div class="event">
   <div class="ev-head">
     <strong>{ev.label}</strong>
-    <button class="x" title={i18n.t.eventEditor.deleteEvent} onclick={ondelete}>×</button>
+    <button
+      class="ghost icon danger quiet"
+      title={i18n.t.eventEditor.deleteEvent}
+      aria-label={i18n.t.eventEditor.deleteNamed(ev.label)}
+      onclick={ondelete}
+    >
+      <Trash size={15} />
+    </button>
   </div>
   {#if !EVENTS_WITHOUT_DETAIL.has(ev.tag)}
+    {@const detailLabel = ev.tag === "EVEN" ? i18n.t.eventEditor.eventTypePlaceholder : i18n.t.eventEditor.detailPlaceholder}
     <input
       type="text"
-      placeholder={ev.tag === "EVEN" ? i18n.t.eventEditor.eventTypePlaceholder : i18n.t.eventEditor.detailPlaceholder}
+      placeholder={detailLabel}
+      aria-label={detailLabel}
       value={detailValue}
       onchange={(e) => onchange({ detail: e.currentTarget.value })}
     />
   {/if}
   {#if adoption}
-    <div class="row">
-      <select value={adoptFam} title={i18n.t.eventEditor.adoptionFamilyTitle} onchange={(e) => adoption.onchange(e.currentTarget.value, adoptBy)}>
+    <div class="row adoption">
+      <select
+        value={adoptFam}
+        title={i18n.t.eventEditor.adoptionFamilyTitle}
+        aria-label={i18n.t.eventEditor.adoptionFamilyTitle}
+        onchange={(e) => adoption.onchange(e.currentTarget.value, adoptBy)}
+      >
         <option value="">{i18n.t.eventEditor.adoptionFamilyNone}</option>
         {#each adoption.families as f (f.xref)}<option value={f.xref}>{f.label}</option>{/each}
       </select>
-      <select value={adoptBy} disabled={!adoptFam} title={i18n.t.eventEditor.adoptedByTitle} onchange={(e) => adoption.onchange(adoptFam, e.currentTarget.value)}>
+      <select
+        value={adoptBy}
+        disabled={!adoptFam}
+        title={i18n.t.eventEditor.adoptedByTitle}
+        aria-label={i18n.t.eventEditor.adoptedByTitle}
+        onchange={(e) => adoption.onchange(adoptFam, e.currentTarget.value)}
+      >
         <option value="BOTH">{i18n.t.eventEditor.adoptedByBoth}</option>
         <option value="HUSB">{i18n.t.eventEditor.adoptedByFather}</option>
         <option value="WIFE">{i18n.t.eventEditor.adoptedByMother}</option>
@@ -59,10 +80,11 @@
     </div>
   {/if}
   <div class="row date-row">
-    <DateInput value={childValue(ev.node, "DATE")} oncommit={(date) => onchange({ date })} />
+    <DateInput value={childValue(ev.node, "DATE")} placeholder={i18n.t.common.date} label={i18n.t.common.date} oncommit={(date) => onchange({ date })} />
     <input
       type="text"
       placeholder={i18n.t.common.place}
+      aria-label={i18n.t.common.place}
       value={childValue(ev.node, "PLAC") ?? ""}
       onchange={(e) => onchange({ place: e.currentTarget.value })}
     />
@@ -72,30 +94,44 @@
 
 <style>
   .event {
-    border: 1px solid var(--neutral);
-    border-radius: 8px;
-    padding: 0.5rem;
-    margin-bottom: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--panel-2);
+    padding: 0.5rem 0.75rem 0.25rem;
   }
 
   .event input {
     width: 100%;
-    margin-bottom: 0.3rem;
   }
 
   .ev-head {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 0.3rem;
+    align-items: center;
+    gap: 0.5rem;
+    /* der Löschen-Knopf ragt nicht über den Kartenrand hinaus */
+    margin: -0.25rem -0.5rem -0.25rem 0;
   }
 
   .row {
     display: flex;
-    gap: 0.4rem;
-    margin-bottom: 0.4rem;
+    gap: 0.5rem;
+  }
+
+  /* Adoptivfamilie über die volle Breite (lange Namen), darunter „von wem“ */
+  .adoption {
+    flex-wrap: wrap;
+  }
+
+  .adoption select:first-child {
+    flex-basis: 100%;
   }
 
   .date-row {
+    /* Datumsfeld zeigt darunter Vorschau/Fehler — Ortsfeld oben ausrichten */
     align-items: flex-start;
   }
 
@@ -105,16 +141,11 @@
     min-width: 0;
   }
 
-  .x {
-    border: none;
-    background: none;
+  .quiet {
     color: var(--muted);
-    padding: 0 0.2rem;
-    font-size: 1rem;
-    line-height: 1;
   }
 
-  .x:hover {
-    color: #b3261e;
+  .quiet:hover:not(:disabled) {
+    color: var(--danger-text);
   }
 </style>

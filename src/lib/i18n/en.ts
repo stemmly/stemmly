@@ -5,6 +5,7 @@ import { editing } from "./en/editing";
 import { viewing } from "./en/viewing";
 import { research } from "./en/research";
 import { dialogs } from "./en/dialogs";
+import { shell } from "./en/shell";
 
 export const en: Messages = {
   language: {
@@ -63,16 +64,14 @@ export const en: Messages = {
     stats: "Statistics",
   },
   app: {
-    backDesktop: "← Start",
     backDesktopTitle: "Close file",
-    backWeb: "← Trees",
+    backWeb: "Trees",
     backWebTitle: "Back to overview",
     undo: "Undo (Ctrl+Z)",
     redo: "Redo (Ctrl+Y)",
     saveTitle: "Save (Ctrl+S)",
-    readOnly: "👁 Read only",
     readOnlyTitle: "Read-only access (viewer role)",
-    rescuePhotos: (count: number) => `⤓ Save ${count} photos`,
+    rescuePhotos: (count: number) => `Save ${count} photos`,
     rescuingPhotos: (progress: string) => `Saving photos… ${progress}`,
     rescuePhotosTitle: "Save remote photo URLs locally",
     rescueAsk: (count: number) =>
@@ -108,19 +107,12 @@ export const en: Messages = {
     convertedEncoding: (from: string) => `· Character encoding ${from} was converted to UTF-8`,
     convertedSavedAsNew: " (saved as a new file; the original is kept)",
     privacyBanner: (count: number) =>
-      `🔒 Privacy: ${count === 1 ? "One living person is" : `${count} living people are`} anonymized or hidden for you. ` +
+      `Privacy: ${count === 1 ? "One living person is" : `${count} living people are`} anonymized or hidden for you. ` +
       "The owner can grant you access.",
     externalChange: "The file was changed outside the app.",
     reload: "Reload",
     dropDesktop: "Drop a GEDCOM file here to open it",
     dropWeb: "Drop a GEDCOM file here (new tree)",
-  },
-  start: {
-    title: "Open a family tree",
-    open: "Open GEDCOM file…",
-    mediaHint: "Photos are looked up and stored relative to the file in the subfolder {medien}. You can also open files by drag and drop.",
-    recent: "Recently opened",
-    removeRecent: "Remove from list",
   },
   cmdErrors: {
     io: (context: string, cause: string) => `${context}: ${cause}`,
@@ -149,9 +141,12 @@ export const en: Messages = {
     targetMissing: "Target path is missing",
     settingsOnlyGed: "Settings exist only for .ged files.",
     settingsTooLarge: "The settings are too large.",
+    sampleMissing: "The sample family was not found in the installation.",
+    sampleCopyFailed: "Could not set up the sample family",
   },
   ...editing,
   ...viewing,
   ...research,
   ...dialogs,
+  ...shell,
 };

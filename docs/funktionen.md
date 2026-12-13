@@ -2,6 +2,20 @@
 
 Kurzfassung und Einstieg: [README](../README.md).
 
+- **Startbildschirm**: Neuen Stammbaum beginnen, Datei öffnen oder die
+  mitgelieferte Beispiel-Familie ansehen (erfundene Daten; sie wird beim
+  ersten Öffnen im Datenordner der App angelegt, eigene Versuche darin
+  bleiben erhalten); darunter die zuletzt geöffneten Dateien
+- **Neuer Stammbaum**: Assistent „Fang bei dir an“ — du, deine Eltern, deine
+  Großeltern in drei Schritten, dann Speicherort wählen. Es entsteht eine
+  gewöhnliche GEDCOM-Datei; leere Felder werden ausgelassen
+- **Navigation**: Seitenleiste mit den Hauptbereichen Stammbaum, Personen,
+  Karte und den Werkzeugen Prüfen, Quellen, Verwandtschaft, Statistik,
+  Berichte; einklappbar auf Symbole
+- **Befehlspalette** (Strg+K): Personen und Befehle in einem Feld suchen,
+  mit Pfeiltasten und Eingabetaste bedienen
+- **Darstellung**: hell, dunkel oder wie das System; Schriftgröße in vier
+  Stufen; Sprache Deutsch/Englisch (alles unter „Einstellungen“)
 - **Stammbaum**: interaktive „Sanduhr"-Ansicht (Vorfahren ↑, Nachkommen ↓) mit
   Pan/Zoom, einstellbarer Tiefe und Klick-Navigation
 - **Personenliste**: durchsuch- und sortierbare Tabelle aller Personen
@@ -43,7 +57,7 @@ Kurzfassung und Einstieg: [README](../README.md).
   Koordinaten aus einem **Offline-Ortsverzeichnis** (GeoNames) vorschlagen.
   Koordinaten werden als GEDCOM-Standard (`PLAC/MAP/LATI/LONG`) gespeichert.
   Es werden keine Ortsnamen an Online-Dienste geschickt.
-- **Integrität**: Reiter „Integrität“ unter „Prüfen“ findet ungültige
+- **Datenfehler**: Reiter „Datenfehler“ unter „Prüfen“ findet ungültige
   Datumswerte (mit Korrekturvorschlag, auch als Sammelkorrektur),
   Ahnenschleifen, einseitige Verweise, leere Familien, Verweise ins Leere und
   unbenutzte Datensätze; Reparaturen mit einem Klick, rückgängig machbar.

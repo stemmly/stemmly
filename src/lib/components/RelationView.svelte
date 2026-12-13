@@ -7,18 +7,25 @@
   import { lifespanOf, nameOf, relationship, sexOf, type GedcomNode, type StepKind } from "@stemmly/gedcom-core";
   import PersonPicker from "./PersonPicker.svelte";
   import { i18n } from "../i18n.svelte";
+  import EmptyState from "./ui/EmptyState.svelte";
+  import ArrowLeftRight from "@lucide/svelte/icons/arrow-left-right";
+  import ArrowRight from "@lucide/svelte/icons/arrow-right";
+  import Waypoints from "@lucide/svelte/icons/waypoints";
 
   let picking = $state<"A" | "B" | null>(null);
 
   $effect(() => {
-    if (!app.relationA && app.model) app.relationA = app.homeXref();
+    if (app.relationA || !app.model) return;
+    // Bezugsperson vorbelegen – außer sie ist schon Person B
+    const home = app.homeXref();
+    if (home !== app.relationB) app.relationA = home;
   });
 
   const a = $derived(app.model?.individual(app.relationA ?? undefined));
   const b = $derived(app.model?.individual(app.relationB ?? undefined));
   const rel = $derived(app.model && a && b ? relationship(app.model, a.xref!, b.xref!) : null);
 
-  const STEP: Record<StepKind, string> = i18n.t.relationView.steps;
+  const STEP: Record<StepKind, string> = $derived(i18n.t.relationView.steps);
 
   function person(x: string): GedcomNode {
     return app.model!.individual(x)!;
@@ -58,7 +65,7 @@
 {#snippet column(xs: string[], spouse: string | null)}
   <div class="column">
     {#each xs as x, i (x)}
-      <div class="link">│</div>
+      <div class="link" aria-hidden="true"></div>
       {#if i === xs.length - 1 && spouse}
         <div class="couple">
           {@render card(x, x === app.relationA || x === app.relationB)}
@@ -72,51 +79,55 @@
   </div>
 {/snippet}
 
+{#snippet pick(which: "A" | "B", p: GedcomNode | undefined, primary: boolean)}
+  <div class="pick">
+    <span class="label">{which === "A" ? i18n.t.relationView.personA : i18n.t.relationView.personB}</span>
+    {#if p}
+      {@render card(p.xref!, true)}
+      <button class="ghost" onclick={() => (picking = which)}>{i18n.t.common.change}</button>
+    {:else}
+      <button class:primary onclick={() => (picking = which)}>{i18n.t.relationView.pickPerson}</button>
+    {/if}
+  </div>
+{/snippet}
+
 <div class="relation">
   <div class="pickers">
-    <div class="pick">
-      <span class="label">{i18n.t.relationView.personA}</span>
-      {#if a}{@render card(a.xref!, true)}{/if}
-      <button onclick={() => (picking = "A")}>{i18n.t.common.change}</button>
-    </div>
-    <button class="swap" onclick={swap} title={i18n.t.relationView.swap} disabled={!b}>⇄</button>
-    <div class="pick">
-      <span class="label">{i18n.t.relationView.personB}</span>
-      {#if b}
-        {@render card(b.xref!, true)}
-        <button onclick={() => (picking = "B")}>{i18n.t.common.change}</button>
-      {:else}
-        <button class="primary" onclick={() => (picking = "B")}>{i18n.t.relationView.pickPerson}</button>
-      {/if}
-    </div>
+    {@render pick("A", a, !a)}
+    <button class="ghost icon swap" onclick={swap} title={i18n.t.relationView.swap} aria-label={i18n.t.relationView.swap} disabled={!a || !b}>
+      <ArrowLeftRight size={18} />
+    </button>
+    {@render pick("B", b, !!a && !b)}
   </div>
 
   {#if rel && a && b}
-    <p class="result">
-      <strong>{nameOf(b).full}</strong>
-      {#if rel.kind === "path"}
-        {i18n.t.relationView.resultChain(nameOf(a).full)}<br /><strong class="label-big">{rel.label}</strong>
-      {:else if rel.kind === "none" || rel.kind === "self"}
-        {i18n.t.relationView.resultIs} <strong class="label-big">{rel.label}</strong>
-      {:else}
-        {i18n.t.relationView.resultBefore(nameOf(a).full)} <strong class="label-big">{rel.label}</strong>{i18n.t.relationView.resultAfter(nameOf(a).full)}
+    <section class="outcome">
+      <p class="result">
+        <strong>{nameOf(b).full}</strong>
+        {#if rel.kind === "path"}
+          {i18n.t.relationView.resultChain(nameOf(a).full)}<br /><strong class="label-big">{rel.label}</strong>
+        {:else if rel.kind === "none" || rel.kind === "self"}
+          {i18n.t.relationView.resultIs} <strong class="label-big">{rel.label}</strong>
+        {:else}
+          {i18n.t.relationView.resultBefore(nameOf(a).full)} <strong class="label-big">{rel.label}</strong>{i18n.t.relationView.resultAfter(nameOf(a).full)}
+        {/if}
+      </p>
+      {#if rel.kind === "social"}
+        <p class="note">
+          {i18n.t.relationView.social(rel.pedigree)}
+        </p>
       {/if}
-    </p>
-    {#if rel.kind === "social"}
-      <p class="muted">
-        {i18n.t.relationView.social(rel.pedigree)}
-      </p>
-    {/if}
-    {#if rel.blood}
-      <p class="muted">
-        {i18n.t.relationView.commonAncestors(
-          rel.blood.ancestors.length,
-          rel.blood.ancestors.map((x) => nameOf(person(x)).full).join(" & "),
-          rel.blood.up,
-          rel.blood.down,
-        )}
-      </p>
-    {/if}
+      {#if rel.blood}
+        <p class="note">
+          {i18n.t.relationView.commonAncestors(
+            rel.blood.ancestors.length,
+            rel.blood.ancestors.map((x) => nameOf(person(x)).full).join(" & "),
+            rel.blood.up,
+            rel.blood.down,
+          )}
+        </p>
+      {/if}
+    </section>
 
     {#if diagram}
       <div class="diagram">
@@ -126,7 +137,10 @@
             {@render card(x, x === app.relationA || x === app.relationB)}
           {/each}
         </div>
-        <div class="columns">
+        {#if diagram.left.length > 0 && diagram.right.length > 0}
+          <div class="link" aria-hidden="true"></div>
+        {/if}
+        <div class="columns" class:two={diagram.left.length > 0 && diagram.right.length > 0}>
           {#if diagram.left.length > 0}{@render column(diagram.left, diagram.spouseLeft)}{/if}
           {#if diagram.right.length > 0}{@render column(diagram.right, diagram.spouseRight)}{/if}
         </div>
@@ -134,7 +148,12 @@
     {:else if rel.kind === "path" && rel.path}
       <div class="chain">
         {#each rel.path as step, i (step.xref)}
-          {#if i > 0}<span class="arrow">→ <small>{STEP[step.via!]}</small> →</span>{/if}
+          {#if i > 0}
+            <span class="arrow">
+              <small>{STEP[step.via!]}</small>
+              <ArrowRight size={16} />
+            </span>
+          {/if}
           {@render card(step.xref, i === 0 || i === rel.path.length - 1)}
         {/each}
       </div>
@@ -143,8 +162,12 @@
         {@render card(a.xref!, true)}<span class="ring">∞</span>{@render card(b.xref!, true)}
       </div>
     {/if}
-  {:else if !b}
-    <p class="muted">{i18n.t.relationView.pickHint(a ? nameOf(a).full : i18n.t.relationView.personA)}</p>
+  {:else}
+    <EmptyState
+      icon={Waypoints}
+      title={i18n.t.relationView.emptyTitle}
+      text={a && !b ? i18n.t.relationView.pickHint(nameOf(a).full) : i18n.t.relationView.emptyText}
+    />
   {/if}
 </div>
 
@@ -165,13 +188,17 @@
   .relation {
     height: 100%;
     overflow: auto;
-    padding: 1rem 1.5rem;
+    padding: 1rem 1.5rem 1.5rem;
   }
   .pickers {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.75rem 1rem;
     flex-wrap: wrap;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 0.75rem 1rem;
   }
   .pick {
     display: flex;
@@ -179,65 +206,70 @@
     gap: 0.5rem;
   }
   .label {
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: var(--muted);
   }
-  .swap {
-    font-size: 1.1rem;
-  }
-  .primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+  .outcome {
+    margin-top: 1.5rem;
   }
   .result {
-    font-size: 1.15rem;
-    margin: 1.25rem 0 0.25rem;
+    font-size: var(--fs-lg);
+    margin: 0 0 0.25rem;
     line-height: 1.6;
   }
   .label-big {
-    color: var(--accent);
-    font-size: 1.3rem;
+    color: var(--accent-text);
+    font-size: var(--fs-xl);
   }
-  .muted {
+  .note {
+    margin: 0.25rem 0 0;
     color: var(--muted);
-    font-size: 0.9rem;
   }
   .card {
     display: inline-flex;
     flex-direction: column;
     align-items: center;
+    gap: 0;
     min-width: 11rem;
-    padding: 0.45rem 0.8rem;
-    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--r-md);
     border: 1.5px solid var(--neutral-border);
     background: var(--neutral);
   }
-  .card.m {
+  .card:hover:not(:disabled) {
+    background: var(--neutral);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-1);
+  }
+  .card.m,
+  .card.m:hover:not(:disabled) {
     background: var(--male);
     border-color: var(--male-border);
   }
-  .card.u {
-    background: var(--unknown);
-    border: 1px dashed var(--unknown-border);
-  }
-
-  .card.f {
+  .card.f,
+  .card.f:hover:not(:disabled) {
     background: var(--female);
     border-color: var(--female-border);
   }
-  .card.highlight {
-    box-shadow: 0 0 0 3px var(--accent);
+  .card.u,
+  .card.u:hover:not(:disabled) {
+    background: var(--unknown);
+    border: 1.5px dashed var(--unknown-border);
+  }
+  .card.highlight,
+  .card.highlight:hover:not(:disabled) {
+    box-shadow: 0 0 0 3px var(--accent-text);
   }
   .card .name {
     font-weight: 600;
-    font-size: 0.9rem;
   }
   .card .years {
     color: var(--muted);
-    font-size: 0.8rem;
+    font-size: var(--fs-sm);
+    min-height: 1.2em;
   }
   .diagram {
     margin-top: 1.5rem;
@@ -258,16 +290,34 @@
   }
   .ring {
     color: var(--muted);
-    font-size: 1.1rem;
+    font-size: var(--fs-lg);
   }
   .arrow {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
     color: var(--muted);
     white-space: nowrap;
   }
+  .arrow small {
+    font-size: var(--fs-xs);
+  }
+  /* zwei Linien: gleich breite Spalten, oben durch einen Querbalken verbunden */
   .columns {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 3rem;
     justify-content: center;
+    position: relative;
+  }
+  .columns.two::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc((100% - 3rem) / 4);
+    right: calc((100% - 3rem) / 4);
+    border-top: 1.5px solid var(--line);
   }
   .column {
     display: flex;
@@ -275,8 +325,8 @@
     align-items: center;
   }
   .link {
-    color: var(--neutral-border);
-    line-height: 1.2;
-    font-size: 1.2rem;
+    width: 0;
+    height: 1.25rem;
+    border-left: 1.5px solid var(--line);
   }
 </style>

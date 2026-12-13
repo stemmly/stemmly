@@ -3,6 +3,8 @@
   import { addTask, removeTask, setTaskDone, tasksOf, type TaskInfo } from "@stemmly/gedcom-core";
   import { app } from "../state.svelte";
   import { i18n } from "../i18n.svelte";
+  import Plus from "@lucide/svelte/icons/plus";
+  import X from "@lucide/svelte/icons/x";
 
   let { xref }: { xref: string } = $props();
 
@@ -24,71 +26,102 @@
 
 {#if tasks.length || app.canEdit}
   <h3>{i18n.t.personTasks.title}</h3>
-  <ul class="tasks">
-    {#each tasks as t (t.node)}
-      <li class:done={t.done}>
-        <label>
-          <input type="checkbox" checked={t.done} disabled={!app.canEdit} onchange={(e) => done(t, e.currentTarget.checked)} />
-          {t.text}
-        </label>
-        {#if app.canEdit}<button class="x" title={i18n.t.personTasks.deleteTask} onclick={() => remove(t)}>×</button>{/if}
-      </li>
-    {/each}
-  </ul>
+  {#if tasks.length}
+    <ul class="tasks">
+      {#each tasks as t (t.node)}
+        <li class:done={t.done}>
+          <label>
+            <input type="checkbox" checked={t.done} disabled={!app.canEdit} onchange={(e) => done(t, e.currentTarget.checked)} />
+            <span>{t.text}</span>
+          </label>
+          {#if app.canEdit}
+            <button
+              class="ghost icon danger quiet"
+              title={i18n.t.personTasks.deleteTask}
+              aria-label={i18n.t.personTasks.deleteTaskNamed(t.text)}
+              onclick={() => remove(t)}
+            >
+              <X size={14} />
+            </button>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+  {/if}
   {#if app.canEdit}
     <div class="new">
-      <input type="text" placeholder={i18n.t.personTasks.newTaskPlaceholder} bind:value={text} onkeydown={(e) => e.key === "Enter" && add()} />
-      <button onclick={add} disabled={!text.trim()}>+</button>
+      <input
+        type="text"
+        placeholder={i18n.t.personTasks.newTaskPlaceholder}
+        aria-label={i18n.t.personTasks.newTask}
+        bind:value={text}
+        onkeydown={(e) => e.key === "Enter" && add()}
+      />
+      <button class="icon" title={i18n.t.personTasks.addTask} aria-label={i18n.t.personTasks.addTask} onclick={add} disabled={!text.trim()}>
+        <Plus size={16} />
+      </button>
     </div>
   {/if}
 {/if}
 
 <style>
-  /* wie die Überschriften im Detailpanel */
+  /* wie die Abschnittsüberschriften im Detailpanel */
   h3 {
-    font-size: 0.85rem;
+    font-size: var(--fs-xs);
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: var(--muted);
-    margin: 1.2rem 0 0.4rem;
-    display: inline-block;
+    margin: 1.25rem 0 0.5rem;
   }
+
   .tasks {
     list-style: none;
-    margin: 0;
+    margin: 0 0 0.5rem;
     padding: 0;
   }
+
   li {
     display: flex;
     align-items: flex-start;
-    gap: 0.3rem;
-    font-size: 0.9rem;
-    padding: 0.1rem 0;
+    gap: 0.25rem;
   }
+
   li label {
     flex: 1;
+    min-width: 0;
     display: flex;
-    gap: 0.4rem;
-    align-items: flex-start;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding: 0.25rem 0;
+    overflow-wrap: anywhere;
   }
+
   li.done label {
     color: var(--muted);
     text-decoration: line-through;
   }
-  .x {
-    border: none;
-    background: none;
-    color: var(--muted);
-    cursor: pointer;
+
+  li button {
+    min-width: 1.75rem;
+    min-height: 1.75rem;
   }
+
+  .quiet {
+    color: var(--muted);
+  }
+
+  .quiet:hover:not(:disabled) {
+    color: var(--danger-text);
+  }
+
   .new {
     display: flex;
-    gap: 0.3rem;
-    margin-top: 0.3rem;
+    gap: 0.5rem;
   }
+
   .new input {
     flex: 1;
     min-width: 0;
-    font-size: 0.85rem;
   }
 </style>

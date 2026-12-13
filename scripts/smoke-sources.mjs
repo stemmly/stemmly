@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { installFakeTauri } from "./lib/fake-tauri.mjs";
+import { gotoView } from "./lib/ui.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:1420";
 const GED = new URL("../testdata/sonderfaelle.ged", import.meta.url).pathname;
@@ -25,7 +26,7 @@ page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 page.on("pageerror", (e) => errors.push(String(e)));
 await page.addInitScript(installFakeTauri, { gedPath: GED_PATH, gedText: readFileSync(GED, "utf8"), startupPath: GED_PATH });
 const shot = async (name) => SHOTS && (await page.screenshot({ path: `${SHOTS}/${name}.png` }));
-const nav = (label) => page.locator("header nav").getByRole("button", { name: label, exact: true }).click();
+const nav = (label) => gotoView(page, label);
 const saved = async () => {
   await page.locator("body").click({ position: { x: 5, y: 890 } });
   const before = await page.evaluate(() => window.__fake.calls.filter((c) => c.cmd === "save_gedcom").length);
@@ -66,9 +67,9 @@ check("Detailpanel zeigt Vertrauensstufe", (await page.locator("aside .quay.q3")
 // --- Zitat im Editor anlegen: Jakob Wendel, Tod ---
 await nav("Personen");
 await page.locator("tr", { hasText: "Jakob Wendel" }).first().click();
-await page.getByRole("button", { name: "✎ Bearbeiten" }).click();
+await page.locator("aside").getByRole("button", { name: "Bearbeiten", exact: true }).click();
 const death = page.locator(".event", { has: page.locator("strong", { hasText: /^Tod$/ }) });
-await death.getByRole("button", { name: "+ Quelle" }).click();
+await death.getByRole("button", { name: "Quelle", exact: true }).click();
 await death.getByPlaceholder("Quelle suchen oder neuen Titel eingeben…").fill("Chronik");
 await death.getByRole("button", { name: /Familienchronik Brenner/ }).click();
 check("Zitat angelegt", /Quellen \(1\)/.test(await death.locator(".citations .toggle").innerText()));
@@ -83,9 +84,9 @@ await shot("zitat-editor");
 
 // Neue Quelle direkt aus dem Editor
 const person = page.locator(".citations").last();
-await person.getByRole("button", { name: "+ Quelle" }).click();
+await person.getByRole("button", { name: "Quelle", exact: true }).click();
 await person.getByPlaceholder("Quelle suchen oder neuen Titel eingeben…").fill("Bürgerbuch Lahr");
-await person.getByRole("button", { name: "+ Neue Quelle „Bürgerbuch Lahr“" }).click();
+await person.getByRole("button", { name: "Neue Quelle „Bürgerbuch Lahr“" }).click();
 check("Neue Quelle aus dem Editor", /Allgemeine Quellen \(1\)/.test(await person.locator(".toggle").innerText()));
 
 let text = await saved();
@@ -99,9 +100,9 @@ check("Neue Quelle als Datensatz", /0 @S3@ SOUR\n1 TITL Bürgerbuch Lahr\n/.test
 check("Datei bleibt bei LF", !text.includes("\r\n"));
 
 // --- Doppelte Quellen zusammenführen ---
-await page.getByRole("button", { name: "✓ Fertig" }).click();
+await page.getByRole("button", { name: "Fertig", exact: true }).click();
 await nav("Quellen");
-await page.getByRole("button", { name: "+ Neue Quelle" }).click();
+await page.getByRole("button", { name: "Neue Quelle", exact: true }).click();
 const t2 = page.locator(".detail label", { hasText: "Titel" }).locator("input").first();
 await t2.fill("Familienchronik  Brenner");
 await t2.press("Tab");

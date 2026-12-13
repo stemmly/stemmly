@@ -8,6 +8,8 @@
   import { app } from "../state.svelte";
   import { treeSettings } from "../settings.svelte";
   import { i18n } from "../i18n.svelte";
+  import EmptyState from "./ui/EmptyState.svelte";
+  import CalendarDays from "@lucide/svelte/icons/calendar-days";
 
   let tab = $state<"overview" | "days">("overview");
   let range = $state(0);
@@ -34,13 +36,13 @@
 {#snippet bars(title: string, items: CountEntry[])}
   <section>
     <h3>{title}</h3>
-    {#if items.length === 0}<p class="muted">{i18n.t.statsView.noData}</p>{/if}
+    {#if items.length === 0}<p class="muted small">{i18n.t.statsView.noData}</p>{/if}
     <ul class="bars">
       {#each items as it (it.label)}
         {@const m = max(items)}
         <li>
           <span class="lbl" title={it.label}>{it.label}</span>
-          <span class="bar"><span style="width:{(it.count / m) * 100}%"></span></span>
+          <span class="bar" aria-hidden="true"><span style="width:{(it.count / m) * 100}%"></span></span>
           <span class="num">{it.count}</span>
         </li>
       {/each}
@@ -62,7 +64,7 @@
         <div><strong>{i18n.t.statsView.percentPair(pct(stats.male, stats.persons), pct(stats.female, stats.persons))}</strong><span>{i18n.t.statsView.maleFemale}</span></div>
         <div><strong>{yrs(stats.avgAge)}</strong><span>{i18n.t.statsView.avgAgeAtDeath(yrs(stats.medianAge))}</span></div>
         <div><strong>{stats.avgChildren === undefined ? "–" : i18n.t.statsView.decimal(stats.avgChildren)}</strong><span>{i18n.t.statsView.childrenPerFamily}</span></div>
-        <div><strong>{yrs(stats.marriageAgeMale)} / {yrs(stats.marriageAgeFemale)}</strong><span>{i18n.t.statsView.marriageAge}</span></div>
+        <div><strong>{stats.marriageAgeMale === undefined ? "–" : i18n.t.statsView.decimal(stats.marriageAgeMale)} / {yrs(stats.marriageAgeFemale)}</strong><span>{i18n.t.statsView.marriageAge}</span></div>
       </section>
 
       <section>
@@ -71,7 +73,7 @@
           <thead><tr><th>{i18n.t.statsView.colBorn}</th><th class="num">{i18n.t.statsView.colPersons}</th><th class="num">{i18n.t.statsView.colWithAge}</th><th class="num">{i18n.t.statsView.colAvgAge}</th></tr></thead>
           <tbody>
             {#each stats.byCentury as c (c.century)}
-              <tr><td>{c.century}–{c.century + 99}</td><td class="num">{c.persons}</td><td class="num">{c.withAge}</td><td class="num">{yrs(c.avgAge)}</td></tr>
+              <tr><td class="nowrap">{c.century}–{c.century + 99}</td><td class="num">{c.persons}</td><td class="num">{c.withAge}</td><td class="num nowrap">{yrs(c.avgAge)}</td></tr>
             {/each}
           </tbody>
         </table>
@@ -107,7 +109,7 @@
     </div>
   {:else if tab === "days"}
     <div class="opts">
-      <select bind:value={range}>
+      <select bind:value={range} aria-label={i18n.t.statsView.rangeLabel}>
         <option value={0}>{i18n.t.statsView.rangeToday}</option>
         <option value={7}>{i18n.t.statsView.rangeDays(7)}</option>
         <option value={30}>{i18n.t.statsView.rangeDays(30)}</option>
@@ -116,13 +118,23 @@
       <label><input type="checkbox" bind:checked={onlyLiving} /> {i18n.t.statsView.onlyLiving}</label>
     </div>
     {#if days.length === 0}
-      <p class="muted">{i18n.t.statsView.noDays}</p>
+      <section>
+        <EmptyState icon={CalendarDays} title={i18n.t.statsView.noDaysTitle} text={i18n.t.statsView.noDaysText} />
+      </section>
     {:else}
       <table class="days">
         <tbody>
           {#each days as d, i (i)}
             {@const when = new Date(new Date().getFullYear(), d.month - 1, d.day)}
-            <tr onclick={() => app.show(d.xref)}>
+            <tr
+              tabindex="0"
+              onclick={() => app.show(d.xref)}
+              onkeydown={(e) => {
+                if (e.key !== "Enter" && e.key !== " ") return;
+                e.preventDefault();
+                app.show(d.xref);
+              }}
+            >
               <td class="when">{d.inDays === 0 ? i18n.t.statsView.today : d.inDays === 1 ? i18n.t.statsView.tomorrow : dayFmt.format(when)}</td>
               <td>
                 <strong>{name(d.xref)}</strong>
@@ -151,14 +163,6 @@
     flex-direction: column;
     gap: 0.75rem;
   }
-  .tabs {
-    display: flex;
-    gap: 0.35rem;
-  }
-  .tabs button.active {
-    background: var(--accent);
-    color: #fff;
-  }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
@@ -167,33 +171,42 @@
   section {
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 0.75rem 1rem;
+    border-radius: var(--r-lg);
+    padding: 1rem;
   }
   h3 {
-    margin: 0 0 0.5rem;
-    font-size: 0.95rem;
+    margin: 0 0 0.75rem;
+    font-size: var(--fs-md);
+    font-weight: 600;
   }
   h4 {
-    margin: 0.5rem 0 0.25rem;
-    font-size: 0.85rem;
+    margin: 0.75rem 0 0.25rem;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     color: var(--muted);
+  }
+  h3 + h4 {
+    margin-top: 0;
   }
   .kpis {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem;
   }
   .kpis div {
     display: flex;
     flex-direction: column;
+    gap: 0.25rem;
   }
   .kpis strong {
-    font-size: 1.25rem;
+    font-size: var(--fs-xl);
+    line-height: 1.2;
   }
   .kpis span {
-    font-size: 0.8rem;
+    font-size: var(--fs-sm);
     color: var(--muted);
   }
   .bars {
@@ -206,8 +219,8 @@
     grid-template-columns: 9rem 1fr 2.5rem;
     gap: 0.5rem;
     align-items: center;
-    font-size: 0.85rem;
-    padding: 0.1rem 0;
+    font-size: var(--fs-sm);
+    padding: 0.15rem 0;
   }
   .lbl {
     overflow: hidden;
@@ -215,45 +228,78 @@
     white-space: nowrap;
   }
   .bar {
-    background: var(--neutral);
-    border-radius: 3px;
-    height: 0.7rem;
+    background: var(--hover);
+    border-radius: var(--r-sm);
+    height: 0.6rem;
+    overflow: hidden;
   }
   .bar span {
     display: block;
     height: 100%;
     background: var(--accent);
-    border-radius: 3px;
+    border-radius: var(--r-sm);
   }
   .num {
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
+  .nowrap {
+    white-space: nowrap;
+  }
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.88rem;
   }
   th,
   td {
     text-align: left;
-    padding: 0.25rem 0.4rem;
-    border-bottom: 1px solid var(--neutral);
+    padding: 0.4rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--muted);
+    vertical-align: bottom;
+  }
+  th:first-child,
+  td:first-child {
+    padding-left: 0;
+  }
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+  tbody tr:last-child td {
+    border-bottom: none;
   }
   th.num,
   td.num {
     text-align: right;
   }
+  /* Jahrestage: Liste als Karte */
   .days {
+    border-collapse: separate;
+    border-spacing: 0;
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--r-lg);
+  }
+  .days td,
+  .days td:first-child,
+  .days td:last-child {
+    padding: 0.5rem 0.75rem;
   }
   .days tr {
     cursor: pointer;
   }
   .days tr:hover {
-    background: var(--accent-soft);
+    background: var(--hover);
+  }
+  .days tr:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: -2px;
+    box-shadow: none;
   }
   .when {
     white-space: nowrap;
@@ -264,32 +310,19 @@
     display: flex;
     gap: 1rem;
     align-items: center;
-    font-size: 0.88rem;
-  }
-  select {
-    font: inherit;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--panel);
-    padding: 0.3rem;
-  }
-  .link {
-    border: none;
-    background: none;
-    padding: 0;
-    color: var(--accent);
-    cursor: pointer;
-    font: inherit;
-  }
-  .muted {
-    color: var(--muted);
+    flex-wrap: wrap;
   }
   .small {
-    font-size: 0.78rem;
+    font-size: var(--fs-sm);
+  }
+  p.small {
+    margin: 0.75rem 0 0;
   }
   ol {
     margin: 0;
-    padding-left: 1.3rem;
-    font-size: 0.88rem;
+    padding-left: 1.25rem;
+  }
+  ol li {
+    padding: 0.1rem 0;
   }
 </style>

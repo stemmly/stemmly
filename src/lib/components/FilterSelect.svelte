@@ -6,6 +6,7 @@
   import { filters } from "../filters.svelte";
   import FilterDialog from "./FilterDialog.svelte";
   import { i18n } from "../i18n.svelte";
+  import Funnel from "@lucide/svelte/icons/funnel";
 
   let {
     value = $bindable(null),
@@ -20,13 +21,14 @@
   <select
     value={value ?? ""}
     title={i18n.t.filterSelect.title}
+    aria-label={i18n.t.filterSelect.title}
     onchange={(e) => (value = e.currentTarget.value || null)}
   >
     <option value="">{allLabel}</option>
     {#each filters.saved as f (f.id)}<option value={f.id}>{i18n.t.filterSelect.option(f.name)}</option>{/each}
   </select>
   {#if editable}
-    <button title={i18n.t.filterSelect.editTitle} onclick={() => (editing = value)}>{i18n.t.filterSelect.edit}</button>
+    <button title={i18n.t.filterSelect.editTitle} onclick={() => (editing = value)}><Funnel size={15} />{i18n.t.filterSelect.edit}</button>
   {/if}
 </span>
 
@@ -43,14 +45,10 @@
 <style>
   .filter-select {
     display: inline-flex;
-    gap: 0.35rem;
+    gap: 0.5rem;
     align-items: center;
   }
   select {
-    font: inherit;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--panel);
-    padding: 0.3rem;
+    max-width: 16rem;
   }
 </style>

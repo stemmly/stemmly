@@ -8,6 +8,11 @@
   import { api, ApiError, type TreeVersionInfo } from "../api";
   import { ask, message, saveTextFile } from "../platform";
   import { i18n } from "../i18n.svelte";
+  import Download from "@lucide/svelte/icons/download";
+  import FileClock from "@lucide/svelte/icons/file-clock";
+  import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
+  import Dialog from "./ui/Dialog.svelte";
+  import EmptyState from "./ui/EmptyState.svelte";
 
   const t = i18n.t.versionsDialog;
   const tc = i18n.t.dialogsCommon;
@@ -78,118 +83,80 @@
   }
 </script>
 
-<div
-  class="backdrop"
-  onclick={(e) => e.target === e.currentTarget && onClose()}
-  onkeydown={(e) => e.key === "Escape" && onClose()}
-  role="presentation"
->
-  <div class="dialog" role="dialog" aria-modal="true" aria-label={t.ariaLabel}>
-    <div class="head">
-      <h2>{t.heading(app.fileName)}</h2>
-      <button class="close" onclick={onClose} title={i18n.t.common.close}>×</button>
-    </div>
-    <p class="hint">
-      {t.hint}
-    </p>
+<Dialog title={t.heading(app.fileName)} onclose={onClose} size="lg">
+  <p class="hint">{t.hint}</p>
 
-    {#if error}<p class="error">{error}</p>{/if}
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
 
-    {#if loading}
-      <p class="muted">{i18n.t.common.loading}</p>
-    {:else if versions.length === 0}
-      <p class="muted">{t.none}</p>
-    {:else}
-      <table>
-        <thead>
-          <tr><th>{t.colVersion}</th><th>{t.colSaved}</th><th>{t.colChanges}</th><th></th></tr>
-        </thead>
-        <tbody>
-          {#each versions as v (v.version)}
-            {@const current = v.version === app.version}
-            <tr class:current>
-              <td class="num">
-                {v.version}
-                {#if current}<span class="badge">{t.current}</span>{/if}
-              </td>
-              <td>
-                {fmt.format(new Date(v.createdAt))}
-                <div class="muted small">{v.createdByEmail ?? i18n.t.common.unknown} · {kb(v.size)}</div>
-              </td>
-              <td>{v.summary ?? t.initial}</td>
-              <td class="act">
-                <button onclick={() => download(v)} disabled={busy} title={t.downloadTitle}>⤓</button>
+  {#if loading}
+    <p class="muted">{i18n.t.common.loading}</p>
+  {:else if versions.length === 0}
+    <EmptyState icon={FileClock} title={t.none} text={t.noneText} />
+  {:else}
+    <table>
+      <thead>
+        <tr>
+          <th>{t.colVersion}</th>
+          <th>{t.colSaved}</th>
+          <th>{t.colChanges}</th>
+          <th><span class="sr-only">{t.colActions}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each versions as v (v.version)}
+          {@const current = v.version === app.version}
+          <tr class:current>
+            <td class="num">
+              {v.version}
+              {#if current}<span class="badge">{t.current}</span>{/if}
+            </td>
+            <td>
+              {fmt.format(new Date(v.createdAt))}
+              <div class="meta">{v.createdByEmail ?? i18n.t.common.unknown} · {kb(v.size)}</div>
+            </td>
+            <td>{v.summary ?? t.initial}</td>
+            <td class="act">
+              <span class="actions">
                 {#if app.canEdit && !current}
-                  <button onclick={() => restore(v)} disabled={busy}>{t.restore}</button>
+                  <button onclick={() => restore(v)} disabled={busy}><RotateCcw size={14} /> {t.restore}</button>
                 {/if}
-              </td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    {/if}
-  </div>
-</div>
+                <button class="ghost icon" onclick={() => download(v)} disabled={busy} title={t.downloadTitle} aria-label={t.downloadTitle}>
+                  <Download size={16} />
+                </button>
+              </span>
+            </td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  {/if}
+</Dialog>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-  }
-  .dialog {
-    width: 46rem;
-    max-width: calc(100vw - 2rem);
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.5rem;
-    max-height: calc(100vh - 4rem);
-    overflow-y: auto;
-  }
-  .head {
-    display: flex;
-    align-items: center;
-    margin-bottom: 0.5rem;
-  }
-  .head h2 {
+  p {
     margin: 0;
-    flex: 1;
-    font-size: 1.1rem;
-  }
-  .close {
-    border: none;
-    background: none;
-    font-size: 1.4rem;
-    line-height: 1;
-    cursor: pointer;
-    color: var(--muted);
   }
   .hint {
-    font-size: 0.8rem;
+    font-size: var(--fs-sm);
     color: var(--muted);
-    margin: 0 0 0.75rem;
   }
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.9rem;
   }
   th {
     text-align: left;
     font-weight: 600;
-    font-size: 0.78rem;
+    font-size: var(--fs-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     color: var(--muted);
-    padding: 0.3rem 0.5rem;
+    padding: 0.25rem 0.5rem;
     border-bottom: 1px solid var(--border);
   }
   td {
-    padding: 0.45rem 0.5rem;
-    border-bottom: 1px solid var(--neutral);
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--border);
     vertical-align: top;
   }
   tr.current {
@@ -200,29 +167,37 @@
     font-weight: 600;
   }
   .badge {
-    font-size: 0.7rem;
-    font-weight: 400;
-    margin-left: 0.3rem;
-    padding: 0.05rem 0.4rem;
-    border-radius: 6px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    margin-left: 0.25rem;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
+  }
+  .meta {
+    font-size: var(--fs-xs);
+    color: var(--muted);
   }
   .act {
     white-space: nowrap;
-    text-align: right;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
   }
-  .act button {
-    font-size: 0.8rem;
-    padding: 0.15rem 0.5rem;
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.25rem;
   }
-  .small {
-    font-size: 0.78rem;
-  }
-  .muted {
-    color: var(--muted);
+  .actions button:not(.icon) {
+    font-size: var(--fs-sm);
+    padding: 0.25rem 0.6rem;
   }
   .error {
-    color: #9b1c15;
+    color: var(--danger-text);
+    background: var(--danger-soft);
+    border-radius: var(--r-md);
+    padding: 0.5rem 0.75rem;
   }
 </style>

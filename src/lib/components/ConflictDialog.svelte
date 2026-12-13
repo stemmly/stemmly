@@ -7,6 +7,8 @@
   import { nameOf, type GedcomModel, type MergeSide, type RecordChange, type RecordConflict } from "@stemmly/gedcom-core";
   import type { PendingConflict } from "../state.svelte";
   import { i18n } from "../i18n.svelte";
+  import GitMerge from "@lucide/svelte/icons/git-merge";
+  import Dialog from "./ui/Dialog.svelte";
 
   let { pending }: { pending: PendingConflict } = $props();
 
@@ -52,132 +54,107 @@
   };
 </script>
 
-<div class="backdrop" role="presentation">
-  <div class="dialog" role="dialog" aria-modal="true" aria-label={tx.ariaLabel}>
-    <h2>{tx.title}</h2>
-    <p class="hint">
-      {tx.intro}
-      {pending.fromTheirs + pending.fromMine > 0 ? tx.autoMerged(pending.fromTheirs, pending.fromMine) : ""}
-      {tx.choose(pending.conflicts.length)}
-    </p>
-    <div class="bulk">
-      <button onclick={() => setAll("mine")}>{tx.allMine}</button>
-      <button onclick={() => setAll("theirs")}>{tx.allTheirs}</button>
-    </div>
-    <ul>
-      {#each pending.conflicts as c (c.key)}
-        {@const onlyMine = diffLines(c.mineText, c.theirsText)}
-        {@const onlyTheirs = diffLines(c.theirsText, c.mineText)}
-        <li>
-          <div class="what">
-            <span class="kind">{KIND[c.tag] ?? c.tag}</span>
-            <strong>{label(c)}</strong>
-          </div>
-          <div class="sides">
-            <label class:chosen={choices[c.key] === "mine"}>
-              <input type="radio" name={c.key} value="mine" bind:group={choices[c.key]} />
-              {tx.mine} <span class="muted">({CHANGE[c.mine]})</span>
-              {#if onlyMine.length}<pre>{onlyMine.slice(0, 8).join("\n")}{onlyMine.length > 8 ? "\n…" : ""}</pre>{/if}
-            </label>
-            <label class:chosen={choices[c.key] === "theirs"}>
-              <input type="radio" name={c.key} value="theirs" bind:group={choices[c.key]} />
-              {tx.theirs} <span class="muted">({CHANGE[c.theirs]})</span>
-              {#if onlyTheirs.length}<pre>{onlyTheirs.slice(0, 8).join("\n")}{onlyTheirs.length > 8 ? "\n…" : ""}</pre>{/if}
-            </label>
-          </div>
-        </li>
-      {/each}
-    </ul>
-    <p class="hint">
-      {tx.hint}
-    </p>
-    <div class="buttons">
-      <button onclick={() => pending.resolve(null)}>{i18n.t.common.cancel}</button>
-      <button class="primary" onclick={() => pending.resolve($state.snapshot(choices))}>{tx.mergeAndSave}</button>
-    </div>
+<!-- Nur „Abbrechen“ bzw. der Schließen-Knopf beenden den Dialog (kein Escape, kein Klick daneben). -->
+<Dialog title={tx.title} onclose={() => pending.resolve(null)} size="lg" dismissable={false}>
+  <p class="intro">
+    {tx.intro}
+    {pending.fromTheirs + pending.fromMine > 0 ? tx.autoMerged(pending.fromTheirs, pending.fromMine) : ""}
+    {tx.choose(pending.conflicts.length)}
+  </p>
+  <div class="bulk">
+    <button onclick={() => setAll("mine")}>{tx.allMine}</button>
+    <button onclick={() => setAll("theirs")}>{tx.allTheirs}</button>
   </div>
-</div>
+  <ul>
+    {#each pending.conflicts as c (c.key)}
+      {@const onlyMine = diffLines(c.mineText, c.theirsText)}
+      {@const onlyTheirs = diffLines(c.theirsText, c.mineText)}
+      <li>
+        <div class="what">
+          <span class="kind">{KIND[c.tag] ?? c.tag}</span>
+          <strong>{label(c)}</strong>
+        </div>
+        <div class="sides">
+          <label class:chosen={choices[c.key] === "mine"}>
+            <input type="radio" name={c.key} value="mine" bind:group={choices[c.key]} />
+            {tx.mine} <span class="muted">({CHANGE[c.mine]})</span>
+            {#if onlyMine.length}<pre>{onlyMine.slice(0, 8).join("\n")}{onlyMine.length > 8 ? "\n…" : ""}</pre>{/if}
+          </label>
+          <label class:chosen={choices[c.key] === "theirs"}>
+            <input type="radio" name={c.key} value="theirs" bind:group={choices[c.key]} />
+            {tx.theirs} <span class="muted">({CHANGE[c.theirs]})</span>
+            {#if onlyTheirs.length}<pre>{onlyTheirs.slice(0, 8).join("\n")}{onlyTheirs.length > 8 ? "\n…" : ""}</pre>{/if}
+          </label>
+        </div>
+      </li>
+    {/each}
+  </ul>
+  <p class="hint">{tx.hint}</p>
+
+  {#snippet footer()}
+    <button onclick={() => pending.resolve(null)}>{i18n.t.common.cancel}</button>
+    <button class="primary" onclick={() => pending.resolve($state.snapshot(choices))}>
+      <GitMerge size={16} />
+      {tx.mergeAndSave}
+    </button>
+  {/snippet}
+</Dialog>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 120;
-  }
-  .dialog {
-    width: 52rem;
-    max-width: calc(100vw - 2rem);
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.5rem;
-    max-height: calc(100vh - 4rem);
-    overflow-y: auto;
-  }
-  h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1.1rem;
+  p {
+    margin: 0;
   }
   .hint {
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
     color: var(--muted);
-    margin: 0 0 0.75rem;
   }
   .bulk {
     display: flex;
     gap: 0.5rem;
-    margin-bottom: 0.5rem;
   }
   .bulk button {
-    font-size: 0.8rem;
+    font-size: var(--fs-sm);
   }
   ul {
     list-style: none;
-    margin: 0 0 0.75rem;
+    margin: 0;
     padding: 0;
   }
   li {
-    border-top: 1px solid var(--neutral);
-    padding: 0.5rem 0;
+    border-top: 1px solid var(--border);
+    padding: 0.75rem 0;
   }
   .kind {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     color: var(--muted);
-    margin-right: 0.4rem;
+    margin-right: 0.5rem;
   }
   .sides {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
-    margin-top: 0.35rem;
+    margin-top: 0.5rem;
   }
   .sides label {
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 0.4rem 0.5rem;
-    font-size: 0.88rem;
+    border-radius: var(--r-md);
+    padding: 0.5rem 0.75rem;
     cursor: pointer;
   }
+  .sides label:hover {
+    border-color: var(--border-strong);
+  }
   .sides label.chosen {
-    border-color: var(--accent);
+    border-color: var(--accent-text);
     background: var(--accent-soft);
   }
   pre {
-    margin: 0.35rem 0 0;
-    font-size: 0.75rem;
+    margin: 0.5rem 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
     white-space: pre-wrap;
     word-break: break-word;
-  }
-  .muted {
-    color: var(--muted);
-  }
-  .buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

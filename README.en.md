@@ -12,10 +12,14 @@ account, no cloud. Your data stays on your computer.
 > **Status:** in development, no release yet.
 > Roadmap to 1.0 (German): [`PLAN-RELEASE.md`](PLAN-RELEASE.md).
 > The app is available in German and English; the language follows your
-> system and can be switched in the header.
+> system and can be switched in the settings.
 
 ## What Stemmly does
 
+- **Get started:** start a new family tree (“begin with yourself”), open a
+  GEDCOM or Gramps file, or explore the sample family; light and dark
+  appearance, adjustable text size, full keyboard use (command palette
+  with Ctrl+K)
 - **View:** interactive family tree (ancestors and descendants), pedigree
   chart, fan chart, person list, family places on a map, statistics and
   anniversaries

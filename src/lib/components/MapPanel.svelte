@@ -17,17 +17,15 @@
   import { filters } from "../filters.svelte";
   import FilterSelect from "./FilterSelect.svelte";
   import { i18n } from "../i18n.svelte";
+  import EmptyState from "./ui/EmptyState.svelte";
+  import MapPin from "@lucide/svelte/icons/map-pin";
+  import X from "@lucide/svelte/icons/x";
 
   let { ongotoPlaces }: { ongotoPlaces: () => void } = $props();
 
   type Kind = "birth" | "marriage" | "death" | "other";
-  const KIND_LABELS: Record<Kind, string> = i18n.t.mapPanel.kinds;
-  const KIND_COLORS: Record<Kind, string> = {
-    birth: "#2f6f4f",
-    marriage: "#b8860b",
-    death: "#6b5b95",
-    other: "#8a8578",
-  };
+  /** Reihenfolge der Legende; die Farben stehen als `--ev-*` in app.css. */
+  const KINDS: Kind[] = ["birth", "marriage", "death", "other"];
   const kindOf = (tag: string): Kind =>
     ["BIRT", "CHR", "BAPM"].includes(tag)
       ? "birth"
@@ -149,28 +147,84 @@
   }
 
   const radius = (n: number) => (3 + Math.sqrt(n) * 2.2) / Math.sqrt(transform.k);
+
+  /** Ortsname ohne Kreis, Land …: „Lich, Gießen, Hessen“ → „Lich“. */
+  const shortName = (place: string) => place.split(",")[0].trim();
+
+  interface PlaceLabel {
+    key: string;
+    text: string;
+    x: number;
+    y: number;
+    anchor: "start" | "end" | "middle";
+  }
+  type Box = [left: number, top: number, right: number, bottom: number];
+  const LABEL_HEIGHT = 15;
+  /** Geschätzte Zeichenbreite der Beschriftung (11 px Schrift). */
+  const LABEL_CHAR = 6.2;
+  const MAX_LABELS = 80;
+
+  /**
+   * Ortsnamen neben den Kreisen, in Bildschirmkoordinaten: die größten Orte
+   * zuerst; eine Beschriftung entfällt, wenn sie an keiner der vier Seiten
+   * Platz hat, ohne eine andere Beschriftung oder einen Kreis zu überdecken.
+   */
+  const labels = $derived.by(() => {
+    const k = transform.k;
+    const visible: { name: string; sx: number; sy: number; r: number }[] = [];
+    for (const p of points) {
+      const [x, y] = project(p.place.coords.lon, p.place.coords.lat);
+      const sx = x * k + transform.x;
+      const sy = y * k + transform.y;
+      if (sx < 0 || sx > width || sy < 0 || sy > height) continue;
+      visible.push({ name: p.place.name, sx, sy, r: radius(p.refs.length) * k });
+    }
+    const taken: Box[] = visible.map((v) => [v.sx - v.r, v.sy - v.r, v.sx + v.r, v.sy + v.r]);
+    const free = (b: Box) => !taken.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    const result: (PlaceLabel & { sx: number; sy: number })[] = [];
+    for (const v of visible) {
+      if (result.length >= MAX_LABELS) break;
+      const text = shortName(v.name);
+      // gleichnamige Nachbarn (Schreibweisen desselben Orts) nur einmal beschriften
+      if (!text || result.some((o) => o.text === text && Math.hypot(o.sx - v.sx, o.sy - v.sy) < 80)) continue;
+      const w = text.length * LABEL_CHAR + 4;
+      const h = LABEL_HEIGHT;
+      const d = v.r + 3;
+      const candidates: { x: number; y: number; anchor: PlaceLabel["anchor"]; box: Box }[] = [
+        { x: v.sx + d, y: v.sy, anchor: "start", box: [v.sx + d - 2, v.sy - h / 2, v.sx + d + w, v.sy + h / 2] },
+        { x: v.sx - d, y: v.sy, anchor: "end", box: [v.sx - d - w, v.sy - h / 2, v.sx - d + 2, v.sy + h / 2] },
+        { x: v.sx, y: v.sy - d - h / 2, anchor: "middle", box: [v.sx - w / 2, v.sy - d - h, v.sx + w / 2, v.sy - d] },
+        { x: v.sx, y: v.sy + d + h / 2, anchor: "middle", box: [v.sx - w / 2, v.sy + d, v.sx + w / 2, v.sy + d + h] },
+      ];
+      const c = candidates.find((c) => free(c.box));
+      if (!c) continue;
+      taken.push(c.box);
+      result.push({ key: v.name, text, x: c.x, y: c.y, anchor: c.anchor, sx: v.sx, sy: v.sy });
+    }
+    return result;
+  });
 </script>
 
 <div class="map">
-  <div class="view-toolbar">
-    {#each Object.keys(KIND_LABELS) as k (k)}
-      <label class="chip" style="--c:{KIND_COLORS[k as Kind]}">
-        <input type="checkbox" bind:checked={kinds[k as Kind]} />
-        {KIND_LABELS[k as Kind]}
-      </label>
-    {/each}
+  <div class="map-bar">
+    <fieldset class="kinds">
+      <legend class="sr-only">{i18n.t.mapPanel.kindsLabel}</legend>
+      {#each KINDS as k (k)}
+        <label class="kind">
+          <input type="checkbox" bind:checked={kinds[k]} />
+          <span class="dot {k}" aria-hidden="true"></span>
+          {i18n.t.mapPanel.kinds[k]}
+        </label>
+      {/each}
+    </fieldset>
     <span class="group">
-      {i18n.t.mapPanel.from} <input type="number" min={minYear} max={to} value={from} onchange={(e) => (fromYear = Number(e.currentTarget.value))} />
-      {i18n.t.mapPanel.to} <input type="number" min={from} max={maxYear} value={to} onchange={(e) => (toYear = Number(e.currentTarget.value))} />
-      <label><input type="checkbox" bind:checked={includeUndated} /> {i18n.t.mapPanel.undated}</label>
+      <span class="muted">{i18n.t.mapPanel.period}</span>
+      <input type="number" aria-label={i18n.t.mapPanel.fromYear} min={minYear} max={to} value={from} onchange={(e) => (fromYear = Number(e.currentTarget.value))} />
+      <span class="muted" aria-hidden="true">–</span>
+      <input type="number" aria-label={i18n.t.mapPanel.toYear} min={from} max={maxYear} value={to} onchange={(e) => (toYear = Number(e.currentTarget.value))} />
+      <label class="undated"><input type="checkbox" bind:checked={includeUndated} /> {i18n.t.mapPanel.undated}</label>
     </span>
-    <span class="group">
-      <FilterSelect bind:value={filters.activeId} />
-    </span>
-    <span class="group">
-      <button class:active={extent === "main"} onclick={() => showExtent("main")} title={i18n.t.mapPanel.mainAreaTitle}>{i18n.t.mapPanel.mainArea}</button>
-      <button class:active={extent === "all"} onclick={() => showExtent("all")}>{i18n.t.mapPanel.allPlaces}</button>
-    </span>
+    <FilterSelect bind:value={filters.activeId} />
   </div>
 
   <div class="canvas" bind:this={container}>
@@ -178,7 +232,7 @@
       <g transform={transform.toString()}>
         {#if world}
           {#each world.features as f, i (i)}
-            <path d={path(f) ?? ""} class="country" stroke-width={0.6 / transform.k} />
+            <path d={path(f) ?? ""} class="country" stroke-width={1 / transform.k} />
           {/each}
         {/if}
         {#if lifePath.length > 1}
@@ -195,13 +249,17 @@
             cx={x}
             cy={y}
             r={radius(p.refs.length)}
-            fill={KIND_COLORS[p.main]}
+            class="pt {p.main}"
             class:selected={selected === p.place.name}
             stroke-width={1.5 / transform.k}
             role="button"
             tabindex="0"
             onclick={() => (selected = selected === p.place.name ? null : p.place.name)}
-            onkeydown={(e) => e.key === "Enter" && (selected = p.place.name)}
+            onkeydown={(e) => {
+              if (e.key !== "Enter" && e.key !== " ") return;
+              e.preventDefault();
+              selected = p.place.name;
+            }}
           >
             <title>{i18n.t.mapPanel.placeTitle(p.place.name, p.refs.length)}</title>
           </circle>
@@ -213,6 +271,11 @@
           </g>
         {/each}
       </g>
+      <g class="labels" aria-hidden="true">
+        {#each labels as l (l.key)}
+          <text x={l.x} y={l.y} dy="0.35em" text-anchor={l.anchor}>{l.text}</text>
+        {/each}
+      </g>
     </svg>
 
     <div class="info">
@@ -221,6 +284,13 @@
         {i18n.t.mapPanel.withoutCoords(missing)} <button class="link" onclick={ongotoPlaces}>{i18n.t.mapPanel.cleanPlaces}</button>
       {/if}
     </div>
+
+    <span class="segmented" role="group" aria-label={i18n.t.mapPanel.extentLabel}>
+      <button class:active={extent === "main"} aria-pressed={extent === "main"} onclick={() => showExtent("main")} title={i18n.t.mapPanel.mainAreaTitle}>
+        {i18n.t.mapPanel.mainArea}
+      </button>
+      <button class:active={extent === "all"} aria-pressed={extent === "all"} onclick={() => showExtent("all")}>{i18n.t.mapPanel.allPlaces}</button>
+    </span>
 
     {#if lifePath.length > 0 && app.detailXref}
       <div class="legend">
@@ -237,15 +307,17 @@
       <div class="popup">
         <div class="popup-head">
           <strong>{selectedPoint.place.name}</strong>
-          <button class="close" onclick={() => (selected = null)}>×</button>
+          <button class="ghost icon" onclick={() => (selected = null)} title={i18n.t.common.close} aria-label={i18n.t.common.close}><X size={16} /></button>
         </div>
         <ul>
           {#each [...selectedPoint.refs].sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999)) as r, i (i)}
             <li>
               <button onclick={() => r.persons[0] && app.show(r.persons[0])}>
-                <span class="dot" style="background:{KIND_COLORS[kindOf(r.event.tag)]}"></span>
-                {eventLabel(r.event)}{r.year ? ` ${r.year}` : ""}:
-                {r.persons.map((x) => nameOf(app.model!.individual(x)!).full).join(" & ")}
+                <span class="dot {kindOf(r.event.tag)}" title={i18n.t.mapPanel.kinds[kindOf(r.event.tag)]}></span>
+                <span>
+                  {eventLabel(r.event)}{r.year ? ` ${r.year}` : ""}:
+                  {r.persons.map((x) => nameOf(app.model!.individual(x)!).full).join(" & ")}
+                </span>
               </button>
             </li>
           {/each}
@@ -255,8 +327,9 @@
 
     {#if located.length === 0}
       <div class="empty">
-        <p>{i18n.t.mapPanel.empty}</p>
-        <button class="primary" onclick={ongotoPlaces}>{i18n.t.mapPanel.suggestCoords}</button>
+        <EmptyState icon={MapPin} title={i18n.t.mapPanel.empty} text={i18n.t.mapPanel.emptyText}>
+          <button class="primary" onclick={ongotoPlaces}>{i18n.t.mapPanel.suggestCoords}</button>
+        </EmptyState>
       </div>
     {/if}
     <p class="attribution">{geoAttribution()}</p>
@@ -270,78 +343,182 @@
     flex-direction: column;
     position: relative;
   }
-  .view-toolbar {
-    position: static !important;
-    margin: 0.5rem 0.75rem;
+
+  /* Filterleiste über der Karte */
+  .map-bar {
+    display: flex;
+    align-items: center;
     flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding: 0.75rem 1rem;
+    font-size: var(--fs-sm);
   }
-  .chip {
+  .kinds {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    border: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .kind,
+  .undated,
+  .group {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    border-left: 4px solid var(--c);
-    padding-left: 0.4rem;
+    gap: 0.35rem;
+    white-space: nowrap;
   }
-  .group button.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+  .undated {
+    margin-left: 0.25rem;
   }
   .group input[type="number"] {
-    width: 5rem;
+    width: 4.75rem;
+    padding: 0.25rem 0.4rem;
+    font-size: var(--fs-sm);
   }
+  .map-bar :global(.filter-select select),
+  .map-bar :global(.filter-select button) {
+    padding-block: 0.25rem;
+    font-size: var(--fs-sm);
+  }
+  /* Kartenausschnitt: liegt oben rechts auf der Karte */
+  .segmented {
+    position: absolute;
+    right: 0.75rem;
+    top: 0.75rem;
+    box-shadow: var(--shadow-1);
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    background: var(--panel);
+  }
+  .segmented button {
+    border: none;
+    border-radius: 0;
+    padding: 0.25rem 0.7rem;
+    background: none;
+    font-size: var(--fs-sm);
+  }
+  .segmented button + button {
+    border-left: 1px solid var(--border);
+  }
+  .segmented button:hover:not(.active) {
+    background: var(--hover);
+  }
+  .segmented button.active {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  /* Farbpunkte der Ereignisarten (Legende, Kreise, Ortsliste) */
+  .dot {
+    flex-shrink: 0;
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+  }
+  .dot.birth {
+    background: var(--ev-birth);
+  }
+  .dot.marriage {
+    background: var(--ev-marriage);
+  }
+  .dot.death {
+    background: var(--ev-death);
+  }
+  .dot.other {
+    background: var(--ev-other);
+  }
+
   .canvas {
     flex: 1;
     position: relative;
     overflow: hidden;
-    background: #dfeaf0;
+    /* Wasserfläche */
+    background: var(--map-water);
+    border-top: 1px solid var(--border);
     min-height: 0;
   }
   svg {
     display: block;
     cursor: grab;
   }
-  .country {
-    fill: #f4f1ea;
-    stroke: #c9c2b2;
+  svg:active {
+    cursor: grabbing;
   }
-  circle {
-    fill-opacity: 0.75;
-    stroke: #fff;
+  .country {
+    fill: var(--map-land);
+    stroke: var(--map-border);
+  }
+  .pt {
+    fill-opacity: 0.8;
+    stroke: var(--panel);
     cursor: pointer;
   }
-  circle.selected {
-    stroke: #000;
+  .pt.birth {
+    fill: var(--ev-birth);
+  }
+  .pt.marriage {
+    fill: var(--ev-marriage);
+  }
+  .pt.death {
+    fill: var(--ev-death);
+  }
+  .pt.other {
+    fill: var(--ev-other);
+  }
+  /* Auswahl und Tastaturfokus: kräftiger Rand in Bildschirm-Pixeln */
+  .pt.selected,
+  .pt:focus-visible {
+    outline: none;
+    stroke: var(--text);
+    stroke-width: 2.5px;
+    vector-effect: non-scaling-stroke;
     fill-opacity: 1;
   }
   .life {
     fill: none;
-    stroke: #c0392b;
+    stroke: var(--danger);
   }
   .stop {
-    fill: #c0392b;
-    stroke: #fff;
+    fill: var(--danger);
+    stroke: var(--panel);
     stroke-width: 1.5;
-    fill-opacity: 1;
-    cursor: default;
   }
   .stop-label {
-    fill: #fff;
+    fill: var(--on-accent);
     font-size: 11px;
     font-weight: 700;
     text-anchor: middle;
     pointer-events: none;
   }
+  /* Ortsnamen: kleine Schrift mit Kontur in der Farbe der Landfläche */
+  .labels text {
+    font-size: 11px;
+    fill: var(--text);
+    stroke: var(--map-land);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    pointer-events: none;
+    user-select: none;
+  }
+
   .info,
   .legend,
   .popup,
   .empty {
     position: absolute;
-    background: rgba(255, 255, 255, 0.95);
+    background: color-mix(in srgb, var(--panel) 94%, transparent);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-1);
     padding: 0.5rem 0.75rem;
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
   }
   .info {
     left: 0.75rem;
@@ -355,73 +532,63 @@
     overflow-y: auto;
   }
   .legend ol {
-    margin: 0.3rem 0 0;
-    padding-left: 1.3rem;
+    margin: 0.25rem 0 0;
+    padding-left: 1.25rem;
   }
   .popup {
     right: 0.75rem;
-    top: 0.75rem;
+    top: 3.25rem;
     width: 22rem;
-    max-height: calc(100% - 3rem);
+    max-width: calc(100% - 1.5rem);
+    max-height: calc(100% - 5.5rem);
     overflow-y: auto;
   }
   .popup-head {
     display: flex;
     justify-content: space-between;
+    align-items: flex-start;
     gap: 0.5rem;
+  }
+  .popup-head strong {
+    padding-top: 0.25rem;
+    font-size: var(--fs-md);
+  }
+  .popup-head button {
+    margin: -0.15rem -0.35rem 0 0;
+    color: var(--muted);
   }
   .popup ul {
     list-style: none;
-    margin: 0.4rem 0 0;
+    margin: 0.25rem 0 0;
     padding: 0;
   }
   .popup li button {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
     border: none;
     background: none;
     text-align: left;
-    padding: 0.2rem 0.2rem;
+    padding: 0.25rem;
     width: 100%;
+    font-size: var(--fs-sm);
   }
   .popup li button:hover {
-    background: var(--accent-soft);
-  }
-  .dot {
-    display: inline-block;
-    width: 0.6rem;
-    height: 0.6rem;
-    border-radius: 50%;
-    margin-right: 0.3rem;
-  }
-  .close {
-    border: none;
-    background: none;
-    font-size: 1.1rem;
-    padding: 0 0.2rem;
+    background: var(--hover);
   }
   .empty {
     left: 50%;
-    top: 40%;
+    top: 45%;
     transform: translate(-50%, -50%);
-    text-align: center;
-  }
-  .primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
-  .link {
-    border: none;
-    background: none;
+    width: min(32rem, calc(100% - 2rem));
     padding: 0;
-    color: var(--accent);
-    text-decoration: underline;
   }
   .attribution {
     position: absolute;
     right: 0.5rem;
     bottom: 0.25rem;
     margin: 0;
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
     color: var(--muted);
   }
 </style>

@@ -68,7 +68,21 @@ STEMMLY_REAL_GED=/pfad/zur/datei.ged npm run check:private
 
 Desktop-Smoke-Tests (`npm run smoke:features` usw.) brauchen
 `npm run dev:desktop-ui` (Port 1420) und Playwright-Chromium (alternativ
-`CHROMIUM_PATH=…`).
+`CHROMIUM_PATH=…`). Sie bedienen die Oberfläche über die Hilfen in
+`scripts/lib/ui.mjs` (`gotoView`, `action`, `menuItem`), damit sie nicht an
+Beschriftungen hängen.
+
+## Oberfläche
+
+Aufbau, Design-Tokens, Bausteine und Regeln für neue Ansichten stehen in
+[design-system.md](design-system.md).
+
+```bash
+npm run smoke:shell                  # Gerüst: Start, Assistent, Befehlspalette, Einstellungen, Tastatur
+npm run smoke:a11y                   # alle Ansichten: Namen, Beschriftungen, Tastaturbedienung
+npm run ui:screenshots -- nachher    # Bilder aller Ansichten nach ui-audit/nachher/ (THEME=dark, LOCALE=en)
+npm run icons:build                  # App-Icons aus public/favicon.svg neu erzeugen
+```
 
 ## Zweisprachigkeit (Deutsch/Englisch)
 
@@ -154,8 +168,15 @@ Lizenzen: GeoNames CC BY 4.0 (Hinweis in der App), Ländergrenzen Natural Earth
   - `privacy.ts`: Erkennung lebender Personen, Datenschutz-Export
   - `places.ts` / `geocode.ts`: Orte, Koordinaten, Schreibvarianten,
     Offline-Geokodierung
+  - `starter.ts`: neuer Stammbaum aus wenigen Angaben (du, Eltern, Großeltern)
 - `src/lib/state.svelte.ts` — globaler Zustand, Undo/Redo (Snapshots), Speichern
-- `src/lib/components/` — Svelte-5-Komponenten der Ansichten
+- `src/lib/ui.svelte.ts` / `actions.svelte.ts` — offene Dialoge, Befehlspalette
+  und die Aktionen, die Kopfzeile, Tastaturkürzel und Palette teilen
+- `src/lib/prefs.svelte.ts` — Einstellungen des Geräts (Darstellung,
+  Schriftgröße, Namensanzeige)
+- `src/app.css` — Design-Tokens und Grundgestaltung
+- `src/lib/components/` — Svelte-5-Komponenten der Ansichten; gemeinsame
+  Bausteine (Dialog, Menü, leerer Zustand) unter `components/ui/`
 - `src/lib/tree-layout.ts` — Layout-Berechnung für die Stammbaum-Ansicht
 - `src/lib/platform/` — Plattform-Schicht: Desktop (Tauri) bzw. Web (Server-API)
 - `apps/desktop/` — Tauri-2-Desktop-App (Rust: Datei-I/O, Medien, Dialoge)

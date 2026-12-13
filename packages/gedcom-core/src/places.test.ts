@@ -11,6 +11,9 @@ import {
   parseCoord,
   placeKey,
   placeSuggestions,
+  completeForms,
+  isIncompleteForm,
+  type PlaceInfo,
   renamePlace,
   setPlaceCoords,
 } from "./places";
@@ -83,6 +86,39 @@ describe("places: Vorschläge zum Vereinheitlichen", () => {
   });
 });
 
+describe("places: unvollständige Angaben", () => {
+  const info = (name: string, n = 1): PlaceInfo => ({ name, refs: Array.from({ length: n }, () => ({}) as PlaceInfo["refs"][number]) });
+  const map = (...names: string[]) => new Map(names.map((name) => [name, info(name)]));
+
+  it("erkennt verkürzte Formen über die Reihenfolge der Bestandteile", () => {
+    const full = ["lich", "giessen", "hessen", "deutschland"];
+    expect(isIncompleteForm(["lich"], full)).toBe(true);
+    expect(isIncompleteForm(["lich", "hessen"], full)).toBe(true);
+    expect(isIncompleteForm(["lich", "hessen", "deutschland"], full)).toBe(true);
+    expect(isIncompleteForm(["lich", "deutschland", "hessen"], full)).toBe(false);
+    expect(isIncompleteForm(["lich", "bayern"], full)).toBe(false);
+    expect(isIncompleteForm(["laubach", "hessen"], full)).toBe(false);
+    expect(isIncompleteForm(full, full)).toBe(false);
+  });
+
+  it("schlägt die vollständigste Form vor, auch über Zwischenstufen", () => {
+    const s = placeSuggestions(map("Lich", "Lich, Hessen", "Lich, Gießen, Hessen, Deutschland"));
+    expect(s).toEqual([{ kind: "incomplete", target: "Lich, Gießen, Hessen, Deutschland", variants: ["Lich", "Lich, Hessen"] }]);
+  });
+
+  it("schlägt nichts vor, wenn mehrere vollständige Angaben in Frage kommen", () => {
+    const s = placeSuggestions(map("Neustadt", "Neustadt, Hessen, Deutschland", "Neustadt, Bayern, Deutschland", "Neustadt, Hessen"));
+    // „Neustadt“ ist mehrdeutig, „Neustadt, Hessen“ nicht
+    expect(s).toEqual([{ kind: "incomplete", target: "Neustadt, Hessen, Deutschland", variants: ["Neustadt, Hessen"] }]);
+    expect(completeForms(["neustadt", "neustadt|hessen|deutschland", "neustadt|bayern|deutschland"]).size).toBe(0);
+  });
+
+  it("fasst Schreibweisen der verkürzten Form zusammen", () => {
+    const s = placeSuggestions(map("Giessen", "Gießen", "Gießen, Hessen, Deutschland"));
+    expect(s).toContainEqual({ kind: "incomplete", target: "Gießen, Hessen, Deutschland", variants: ["Giessen", "Gießen"] });
+  });
+});
+
 describe("geocode: Offline-Abgleich", () => {
   const row = (name: string, lat: number, lon: number, country: string, state?: string, district?: string, municipality?: string, population = 0, alternates?: string[]) =>
     ({ name, lat, lon, country, state, district, municipality, population, alternates });
@@ -96,6 +132,8 @@ describe("geocode: Offline-Abgleich", () => {
     row("Helden", 48.1, 11.5, "DE", "Bayern"),
     row("Attendorn", 51.127, 7.904, "DE", "Nordrhein-Westfalen", "Kreis Olpe", "Attendorn", 24000),
     row("Findlay", 41.044, -83.65, "US", "Ohio", undefined, undefined, 41000),
+    row("New York City", 40.714, -74.006, "US", "New York", undefined, undefined, 8804190),
+    row("York", 39.963, -76.728, "US", "Pennsylvania", undefined, undefined, 44800),
     row("Wrocław", 51.1, 17.03, "PL", undefined, undefined, undefined, 640000, ["Breslau"]),
   ]);
   const index = buildIndex(g);
@@ -124,6 +162,14 @@ describe("geocode: Offline-Abgleich", () => {
     expect(r.get("Breslau, Schlesien")!.label).toContain("Wrocław");
   });
 
+  it("findet New York unter dem Namen des Verzeichnisses", () => {
+    const r = geocodePlaces(index, ["New York, New York, USA", "New York, USA", "NYC", "York, Pennsylvania, USA"]);
+    for (const name of ["New York, New York, USA", "New York, USA", "NYC"]) {
+      expect(r.get(name), name).toMatchObject({ lat: 40.714, lon: -74.006, country: "US" });
+    }
+    expect(r.get("York, Pennsylvania, USA")).toMatchObject({ lat: 39.963 });
+  });
+
   it("entscheidet Mehrdeutiges über die Nähe zu sicher erkannten Orten", () => {
     const r = geocodePlaces(index, ["Helden", "Attendorn", "Lette, Coesfeld, NRW"]);
     expect(r.get("Helden")).toMatchObject({ lat: 51.116, confidence: "geschätzt" });
@@ -140,8 +186,11 @@ describe.skipIf(!existsSync(GAZ))("Orte der Musterfamilie", () => {
     const res = geocodePlaces(index, [...places.keys()]);
     expect(sugg).toContainEqual(expect.objectContaining({ kind: "spelling", target: "Gießen, Hessen, Deutschland", variants: ["Giessen, Hessen, Germany"] }));
     expect(sugg).toContainEqual(expect.objectContaining({ kind: "incomplete", variants: ["Butzbach"] }));
-    // Nicht gefunden: „bei Orel, Russland“ (kein Ort) und bisher „New York“ (GeoNames: „New York City“)
-    expect(res.size).toBeGreaterThanOrEqual(places.size - 2);
+    // Nicht gefunden: „bei Orel, Russland“ (kein Ort)
+    expect(res.size).toBeGreaterThanOrEqual(places.size - 1);
+    expect(res.get("New York, New York, USA")).toMatchObject({ label: expect.stringContaining("New York City") });
+    // verkürzte Angaben, obwohl es mehrere längere Formen gibt
+    expect(sugg).toContainEqual({ kind: "incomplete", target: "Lich, Gießen, Hessen, Deutschland", variants: ["Lich", "Lich, Hessen"] });
     expect(res.get("Lich, Gießen, Hessen, Deutschland")).toMatchObject({ confidence: "sicher" });
     expect(res.get("Lititz, Lancaster County, Pennsylvania, USA")?.lat).toBeCloseTo(40.16, 1);
   });

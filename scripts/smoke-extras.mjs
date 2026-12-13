@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
 import { installFakeTauri } from "./lib/fake-tauri.mjs";
+import { gotoView, action } from "./lib/ui.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:1420";
 const SHOTS = process.env.SHOTS;
@@ -36,7 +37,7 @@ async function openApp(gedPath, init) {
 // --- Sonderfälle: Statistik, Markierungen, Aufgaben, Website ---
 const GED_PATH = "/fake/ordner/sonderfaelle.ged";
 const page = await openApp(GED_PATH, { gedText: readFileSync(new URL("../testdata/sonderfaelle.ged", import.meta.url), "utf8") });
-const nav = (label) => page.locator("header nav").getByRole("button", { name: label, exact: true }).click();
+const nav = (label) => gotoView(page, label);
 const shot = async (name) => SHOTS && (await page.screenshot({ path: `${SHOTS}/${name}.png` }));
 
 await nav("Statistik");
@@ -68,7 +69,7 @@ await shot("markierung-aufgabe");
 
 // Filterregel „Hat Markierung“
 await page.getByRole("button", { name: "Filter…" }).click();
-const fdlg = page.locator('[role="dialog"][aria-label="Personenfilter"]');
+const fdlg = page.getByRole("dialog", { name: "Neuer Filter" });
 await fdlg.locator(".fname").fill("Offen");
 await fdlg.locator("li").first().locator("select").first().selectOption("tag");
 check("Filter nach Markierung: 1 Treffer", (await fdlg.locator(".result strong").innerText()).trim() === "1");
@@ -93,9 +94,10 @@ const sidecar = await page.evaluate((p) => window.__fake.fs.get(p + ".stemmly.js
 check("Markierung in der Begleitdatei", /Forschung offen/.test(sidecar ?? "") && /"@I5@"/.test(sidecar ?? ""));
 
 // Website-Export
-await page.getByRole("button", { name: "Exportieren…" }).click();
-const exp = page.locator('[role="dialog"][aria-label="GEDCOM exportieren"]');
+await action(page, "export").click();
+const exp = page.getByRole("dialog", { name: "GEDCOM exportieren", exact: true });
 await page.evaluate(() => window.__fake.dialogQueue.push("/fake/ordner/website.html"));
+await exp.getByText("Weitere Optionen").click();
 await exp.getByRole("button", { name: "Als Website (HTML)…" }).click();
 await page.waitForFunction(() => window.__fake.fs.has("/fake/ordner/website.html"), null, { timeout: 10000 });
 const html = await page.evaluate(() => window.__fake.fs.get("/fake/ordner/website.html"));
@@ -108,7 +110,7 @@ const gz = [...gzipSync(readFileSync(new URL("../testdata/gramps-beispiel.gramps
 const gpage = await openApp(GRAMPS_PATH, { gedBytes: gz });
 const banner = await gpage.locator(".banner.report").innerText();
 check("Gramps: Hinweis im Importbericht", /Aus Gramps XML nach GEDCOM umgewandelt/.test(banner), banner);
-await gpage.locator("header nav").getByRole("button", { name: "Personen", exact: true }).click();
+await gotoView(gpage, "Personen");
 check("Gramps: Personen übernommen", (await gpage.locator("tbody tr").count()) === 5);
 check("Gramps: Name mit Titel und Zusatz", (await gpage.locator("tbody tr", { hasText: "Dr. Johann Georg von Brenner" }).count()) === 1);
 if (SHOTS) await gpage.screenshot({ path: `${SHOTS}/gramps-import.png` });

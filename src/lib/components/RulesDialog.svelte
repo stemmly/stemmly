@@ -15,6 +15,10 @@
   } from "@stemmly/gedcom-core";
   import { treeSettings } from "../settings.svelte";
   import { i18n } from "../i18n.svelte";
+  import Dialog from "./ui/Dialog.svelte";
+  import OctagonExclamationPoint from "@lucide/svelte/icons/octagon-exclamation-point";
+  import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
+  import TriangleExclamationPoint from "@lucide/svelte/icons/triangle-exclamation-point";
 
   let { onClose }: { onClose: () => void } = $props();
 
@@ -57,7 +61,7 @@
 
 {#snippet limitInput(key: keyof PlausibilityLimits)}
   <label class="limit">
-    <span>{limitLabels()[key].label}</span>
+    <span class="name">{limitLabels()[key].label}</span>
     <input
       type="number"
       min="0"
@@ -73,24 +77,18 @@
   </label>
 {/snippet}
 
-<div
-  class="backdrop"
-  onclick={(e) => e.target === e.currentTarget && onClose()}
-  onkeydown={(e) => e.key === "Escape" && onClose()}
-  role="presentation"
->
-  <div class="dialog" role="dialog" aria-modal="true" aria-label={i18n.t.rulesDialog.title}>
-    <div class="head">
-      <h2>{i18n.t.rulesDialog.title}</h2>
-      {#if customized}<button onclick={reset}>{i18n.t.rulesDialog.reset}</button>{/if}
-      <button class="close" onclick={onClose} title={i18n.t.common.close}>×</button>
-    </div>
-    <p class="hint">{i18n.t.rulesDialog.hint(treeSettings.shared)}</p>
+<Dialog title={i18n.t.rulesDialog.title} subtitle={i18n.t.rulesDialog.hint(treeSettings.shared)} onclose={onClose} size="lg">
+  {#if generalLimits.length}
+    <section>
+      <h3>{i18n.t.rulesDialog.general}</h3>
+      <div class="general">
+        {#each generalLimits as key (key)}{@render limitInput(key)}{/each}
+      </div>
+    </section>
+  {/if}
 
-    <div class="general">
-      {#each generalLimits as key (key)}{@render limitInput(key)}{/each}
-    </div>
-
+  <section>
+    <h3>{i18n.t.rulesDialog.rules}</h3>
     <ul>
       {#each ruleCodes as code (code)}
         {@const rule = PLAUSIBILITY_RULES[code]}
@@ -98,8 +96,11 @@
         <li class:off={!on}>
           <label class="rule">
             <input type="checkbox" checked={on} onchange={(e) => setEnabled(code, e.currentTarget.checked)} />
-            <span class="badge {rule.severity}">{rule.severity === "error" ? i18n.t.researchView.severityError : i18n.t.researchView.severityWarning}</span>
-            {ruleLabel(code)}
+            <span class="text">{ruleLabel(code)}</span>
+            <span class="badge {rule.severity}">
+              {#if rule.severity === "error"}<OctagonExclamationPoint size={13} />{:else}<TriangleExclamationPoint size={13} />{/if}{rule.severity === "error"
+                ? i18n.t.researchView.severityError
+                : i18n.t.researchView.severityWarning}</span>
           </label>
           {#if rule.limits && on}
             <div class="limits">
@@ -109,63 +110,38 @@
         </li>
       {/each}
     </ul>
-    {#if treeSettings.error}<p class="error">{treeSettings.error}</p>{/if}
-  </div>
-</div>
+  </section>
+  {#if treeSettings.error}<p class="error" role="alert">{treeSettings.error}</p>{/if}
+
+  {#snippet footer()}
+    <button onclick={reset} disabled={!customized}><RotateCcw size={15} />{i18n.t.rulesDialog.reset}</button>
+    <span class="spacer"></span>
+    <button class="primary" onclick={onClose}>{i18n.t.rulesDialog.done}</button>
+  {/snippet}
+</Dialog>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.4);
+  section {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
+    flex-direction: column;
+    gap: 0.5rem;
   }
-  .dialog {
-    width: 40rem;
-    max-width: calc(100vw - 2rem);
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.5rem;
-    max-height: calc(100vh - 4rem);
-    overflow-y: auto;
-  }
-  .head {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.5rem;
-  }
-  .head h2 {
+  h3 {
     margin: 0;
-    flex: 1;
-    font-size: 1.1rem;
-  }
-  .head button:not(.close) {
-    font-size: 0.8rem;
-    padding: 0.2rem 0.6rem;
-  }
-  .close {
-    border: none;
-    background: none;
-    font-size: 1.4rem;
-    line-height: 1;
-    cursor: pointer;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     color: var(--muted);
-  }
-  .hint {
-    font-size: 0.8rem;
-    color: var(--muted);
-    margin: 0 0 0.75rem;
   }
   .general {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
     padding: 0.5rem 0.75rem;
-    background: var(--neutral);
-    border-radius: 8px;
-    margin-bottom: 0.5rem;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
   }
   ul {
     list-style: none;
@@ -173,10 +149,13 @@
     padding: 0;
   }
   li {
-    padding: 0.35rem 0;
-    border-bottom: 1px solid var(--neutral);
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
   }
-  li.off .rule {
+  li:last-child {
+    border-bottom: none;
+  }
+  li.off .text {
     color: var(--muted);
   }
   .rule {
@@ -185,8 +164,12 @@
     gap: 0.5rem;
     cursor: pointer;
   }
+  .rule .text {
+    flex: 1;
+    min-width: 0;
+  }
   .limits {
-    margin: 0.3rem 0 0.1rem 1.6rem;
+    margin: 0.5rem 0 0 1.5rem;
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -194,43 +177,56 @@
   .limit {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    font-size: 0.85rem;
+    gap: 0.5rem;
+    font-size: var(--fs-sm);
   }
-  .limit > span:first-child {
-    min-width: 15rem;
+  .limit .name {
+    flex: 0 1 15rem;
+  }
+  /* Eingabefelder bündig mit denen im Kasten „Allgemein“ */
+  .limits .name {
+    flex-basis: 14.25rem;
   }
   .limit input {
-    width: 4.5rem;
-    font: inherit;
-    padding: 0.15rem 0.35rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
+    width: 5rem;
+    font-size: var(--fs-sm);
+    padding: 0.25rem 0.5rem;
   }
   .limit input.changed {
-    border-color: var(--accent);
+    border-color: var(--accent-text);
     background: var(--accent-soft);
   }
   .unit,
   .default {
     color: var(--muted);
-    font-size: 0.8rem;
+    font-size: var(--fs-sm);
   }
   .badge {
-    font-size: 0.7rem;
-    border-radius: 6px;
-    padding: 0.05rem 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    border-radius: var(--r-sm);
+    padding: 0.15rem 0.45rem;
+    border: 1px solid transparent;
+    white-space: nowrap;
   }
   .badge.error {
-    background: #fde2e1;
-    color: #9b1c15;
+    background: var(--danger-soft);
+    color: var(--danger-text);
   }
   .badge.warning {
-    background: #fff1cc;
-    color: #7a5600;
+    background: var(--warn-soft);
+    color: var(--warn-text);
+    border-color: var(--warn-border);
+  }
+  li.off .badge {
+    opacity: 0.6;
   }
   .error {
-    color: #9b1c15;
-    font-size: 0.85rem;
+    margin: 0;
+    color: var(--danger-text);
+    font-size: var(--fs-sm);
   }
 </style>

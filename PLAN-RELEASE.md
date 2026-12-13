@@ -78,7 +78,7 @@ Einstieg, Online-Demo und Screenshots ist.
   Tod der Mutter, Altersunterschied, Nachzügler mit 47, ein Duplikat,
   Ahnenschwund ab Nr. 26/27, Adoption, Halbgeschwister)
 - [ ] Platzhalter-Fotos (Silhouetten) für Demo/Screenshots durch schönere,
-  lizenzfreie Illustrationen ersetzen (Phase 2)
+  lizenzfreie Illustrationen ersetzen (vor den Screenshots für die Homepage, Phase 6)
 
 ### 0.2 Tests auf die Musterfamilie umstellen · M — ✅ erledigt
 
@@ -114,7 +114,8 @@ Einstieg, Online-Demo und Screenshots ist.
   `stemmly-dev` (Entwicklung, Container `stemmly-db`, eigenes Volume); alter
   Container `stammbaum-db` samt Daten unangetastet; Hinweis für bestehende
   Installationen in `apps/server/README.md`
-- [ ] App-Icon und Favicon für Stemmly (Phase 2, Design)
+- [x] App-Icon und Favicon für Stemmly (Bildmarke `public/favicon.svg`,
+  `npm run icons:build`)
 
 ### 0.4 Lizenz · S — ✅ erledigt
 
@@ -156,13 +157,13 @@ Veröffentlichung; TMview-Suche `stemm*` (Klassen 9/42).
 
 ---
 
-### Beim Umstellen gefundene Schwächen (für Phase 2)
+### Beim Umstellen gefundene Schwächen — ✅ behoben (mit Phase 2)
 
-- Orte bereinigen: „Lich“ und „Lich, Hessen“ werden nicht als unvollständige
-  Form von „Lich, Gießen, Hessen, Deutschland“ vorgeschlagen (bei „Butzbach“
-  klappt es)
-- Ortshierarchie: „Lich, Hessen“ legt „Hessen“ als eigenes Land an
-- Ortsverzeichnis findet „New York, New York, USA“ nicht (GeoNames:
+- ✅ Orte bereinigen: „Lich“ und „Lich, Hessen“ werden als verkürzte Form von
+  „Lich, Gießen, Hessen, Deutschland“ vorgeschlagen (`completeForms`)
+- ✅ Ortshierarchie: „Lich, Hessen“ steht beim vollständigen Ort; „Hessen“
+  ist kein eigenes Land mehr
+- ✅ Ortsverzeichnis findet „New York, New York, USA“ (GeoNames:
   „New York City“)
 - Playwright 1.60 erwartet einen anderen Chromium-Build als installiert →
   `npx playwright install` bzw. `CHROMIUM_PATH`
@@ -221,21 +222,59 @@ Katalog hat den Typ des deutschen, fehlende Texte sind Typfehler (damit ist
 
 ## Phase 2 — Professionelle, einfache Oberfläche
 
-- ☐ **UI-Audit** mit Screenshots aller Ansichten (vorher/nachher)
-- ☐ Design-System: Tokens (Farben, Abstände, Typografie), Dunkelmodus,
-  Icon-Set (Lucide), einheitliche Dialoge/Buttons/Formulare
-- ☐ **Startbildschirm**: Neuen Stammbaum beginnen · Datei öffnen ·
-  Beispiel-Familie ansehen
-- ☐ **Neuer Stammbaum** (gibt es heute nicht) mit Assistent
-  „Fang bei dir an“ (du, Eltern, Großeltern)
-- ☐ Navigation: Hauptbereiche Stammbaum · Personen · Karte · Familie;
-  Werkzeuge (Prüfen, Quellen, Duplikate, Statistik, Berichte,
-  Verwandtschaft) gebündelt
-- ☐ Schrittweise Offenlegung in Editor und Dialogen
-- ☐ Befehlspalette (Strg+K)
-- ☐ Leere Zustände mit Hinweis auf den nächsten Schritt
-- ☐ Barrierefreiheit: Tastatur, Fokus, Kontrast WCAG AA, Schriftgröße
-- ☐ „Über Stemmly“ mit Version, Lizenzen, Unterstützen-Link (zurückhaltend)
+Beschreibung des Ergebnisses und Regeln für neue Ansichten:
+[`docs/design-system.md`](docs/design-system.md).
+
+- ✅ **UI-Audit** mit Bildern aller Ansichten: `npm run ui:screenshots -- <name>`
+  (hell/dunkel, Deutsch/Englisch, beliebige Fenstergröße; Ordner `ui-audit/`
+  bleibt lokal). Hauptbefunde vorher: 14 gleich aussehende Knöpfe in zwei
+  Zeilen, leerer Startbildschirm, zehn Dialoge mit je eigenem Aufbau, feste
+  Farbwerte, Sonderzeichen als Symbole
+- ✅ **Design-System**: Tokens für Farben, Schrift, Abstände, Radien und
+  Schatten in `src/app.css`; **Dunkelmodus** (wie das System, hell, dunkel);
+  Symbole aus Lucide; gemeinsame Bausteine `Dialog`, `Menu`, `EmptyState`;
+  alle Dialoge und Ansichten umgestellt (keine festen Farben mehr in den
+  Komponenten). Ausgaben (SVG, PDF, Druck) bleiben hell
+- ✅ **Bildmarke und App-Icon** (`public/favicon.svg`, `npm run icons:build`)
+- ✅ **Startbildschirm**: Neuen Stammbaum beginnen · Datei öffnen ·
+  Beispiel-Familie ansehen, darunter „Zuletzt geöffnet“. Die Beispiel-Familie
+  liegt der Desktop-App bei und wird beim ersten Öffnen im Datenordner der
+  App angelegt (eigene Versuche darin bleiben erhalten)
+- ✅ **Neuer Stammbaum** mit Assistent „Fang bei dir an“ (du, Eltern,
+  Großeltern, Speicherort); Kernfunktion `createStarterTree` mit Tests; in
+  der Web-Variante legt derselbe Assistent einen Baum auf dem Server an
+- ✅ **Navigation**: Seitenleiste mit Stammbaum · Personen · Karte und den
+  Werkzeugen Prüfen, Quellen, Verwandtschaft, Statistik, Berichte;
+  Ahnentafel und Fächer als Darstellungen des Stammbaums; einklappbar, in
+  schmalen Fenstern von selbst. „Familie“ kommt mit Phase 3 dazu. Duplikate
+  bleiben ein Reiter von „Prüfen“
+- ✅ **Schrittweise Offenlegung**: Editor (Namenszusätze, Art der
+  Elternschaft, Paten/Zeugen eingeklappt, bei vorhandenen Daten offen),
+  Export („Weitere Optionen“), Änderungen, Detailpanel (seltene Aktionen im
+  Menü), Diagramme („Drucken & Export“)
+- ✅ **Befehlspalette** (Strg+K): Personen und Befehle in einem Feld; ersetzt
+  das frühere Suchfeld
+- ✅ **Leere Zustände** mit Hinweis auf den nächsten Schritt in allen Listen
+  und Ansichten
+- ✅ **Barrierefreiheit**: Tastaturbedienung aller Ansichten, Fokusführung in
+  Dialogen, Kontrast WCAG AA für beide Darstellungen (Test
+  `design-tokens.test.ts`), Schriftgröße in vier Stufen; Prüfungen
+  `npm run smoke:shell` und `npm run smoke:a11y`
+- ✅ **„Über Stemmly“** mit Version, Lizenz, Datenschutzhinweis und
+  zurückhaltendem Unterstützen-Knopf (öffnet `https://stemmly.app/support` —
+  **diese Seite muss die Homepage in Phase 6 bereitstellen**)
+- ✅ Reiter „Integrität“ heißt jetzt „Datenfehler“ (verständlicher)
+
+Offen für später:
+
+- ☐ Mit zwei, drei Personen aus der Zielgruppe ausprobieren (Startbildschirm,
+  Assistent, erste Person bearbeiten) und Stolperstellen nacharbeiten
+- ☐ In der echten Desktop-App unter Windows und macOS ansehen (bisher im
+  Browser mit nachgebildeter Desktop-Schicht und unter Linux geprüft):
+  Beispiel-Familie aus den Ressourcen, Verweise im Browser öffnen, Icon
+- ☐ Ahnentafel und Fächer ohne Zoomen/Verschieben wie im Stammbaum
+- ☐ Karte: bei offenem Personen-Panel bricht die Filterleiste um
+- ☐ Screenreader-Durchgang (NVDA/VoiceOver) mit einem Menschen
 
 ## Phase 3 — Austausch in der Familie
 

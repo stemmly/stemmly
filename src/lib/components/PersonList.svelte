@@ -9,6 +9,10 @@
   import { dateSortKey } from "@stemmly/gedcom-core";
   import { normalize } from "../util";
   import { i18n } from "../i18n.svelte";
+  import EmptyState from "./ui/EmptyState.svelte";
+  import ArrowUp from "@lucide/svelte/icons/arrow-up";
+  import ArrowDown from "@lucide/svelte/icons/arrow-down";
+  import SearchX from "@lucide/svelte/icons/search-x";
 
   interface Row {
     xref: string;
@@ -18,10 +22,18 @@
     others: string[];
     surname: string;
     norm: string;
-    birthText: string;
+    birth: When;
     birthKey: number;
-    deathText: string;
+    death: When;
     deathKey: number;
+  }
+
+  /** Datum und Ort eines Ereignisses, getrennt für die Anzeige. */
+  interface When {
+    date: string;
+    place: string;
+    /** „Datum, Ort“ – für Suche und Tooltip. */
+    text: string;
   }
 
   let filter = $state("");
@@ -34,8 +46,13 @@
       const n = nameOf(indi);
       const birth = eventOf(indi, "BIRT");
       const death = eventOf(indi, "DEAT");
-      const fmt = (e?: { dateText?: string; place?: string }) =>
-        [e?.dateText, e?.place].filter(Boolean).join(", ");
+      const when = (e?: { dateText?: string; place?: string }): When => ({
+        date: e?.dateText ?? "",
+        place: e?.place ?? "",
+        text: [e?.dateText, e?.place].filter(Boolean).join(", "),
+      });
+      const b = when(birth);
+      const d = when(death);
       const all = allNameTexts(indi);
       return {
         xref: indi.xref!,
@@ -43,10 +60,10 @@
         person: n,
         others: all.filter((t) => t !== n.full && t !== n.nickname),
         surname: surnameSortKey(n, prefs.value.sortIgnorePrefix),
-        norm: normalize(`${all.join(" ")} ${fmt(birth)} ${fmt(death)}`),
-        birthText: fmt(birth),
+        norm: normalize(`${all.join(" ")} ${b.text} ${d.text}`),
+        birth: b,
         birthKey: (birth?.date && dateSortKey(birth.date)) ?? Number.MAX_SAFE_INTEGER,
-        deathText: fmt(death),
+        death: d,
         deathKey: (death?.date && dateSortKey(death.date)) ?? Number.MAX_SAFE_INTEGER,
       };
     });
@@ -74,54 +91,89 @@
     }
   }
 
-  function arrow(by: typeof sortBy): string {
-    return sortBy === by ? (asc ? " ▲" : " ▼") : "";
+  const ariaSort = (by: typeof sortBy) => (sortBy === by ? (asc ? "ascending" : "descending") : "none");
+
+  function resetFilter() {
+    filter = "";
+    filters.activeId = null;
+  }
+
+  /** Enter/Leertaste öffnet die Person, Pfeiltasten wandern durch die Zeilen. */
+  function onRowKey(e: KeyboardEvent, xref: string) {
+    const row = e.currentTarget as HTMLTableRowElement;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      app.show(xref);
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const next = e.key === "ArrowDown" ? row.nextElementSibling : row.previousElementSibling;
+      (next as HTMLElement | null)?.focus();
+    }
   }
 </script>
 
+{#snippet sortHead(by: typeof sortBy, label: string)}
+  <th aria-sort={ariaSort(by)}>
+    <button onclick={() => sort(by)}>
+      {label}
+      {#if sortBy === by}
+        {#if asc}<ArrowUp size={14} />{:else}<ArrowDown size={14} />{/if}
+      {/if}
+    </button>
+  </th>
+{/snippet}
+
+{#snippet whenCell(w: When)}
+  <td title={w.text || undefined}>
+    {#if w.date}<span class="date">{w.date}</span>{/if}
+    {#if w.place}<span class="place">{w.place}</span>{/if}
+  </td>
+{/snippet}
+
 <div class="list">
   <div class="bar">
-    <input type="search" placeholder={i18n.t.common.filterPlaceholder} bind:value={filter} />
+    <input type="search" placeholder={i18n.t.common.filterPlaceholder} aria-label={i18n.t.personList.searchLabel} bind:value={filter} />
     <FilterSelect bind:value={filters.activeId} />
-    <span class="muted">{i18n.t.personList.countOf(visible.length, rows.length)}</span>
-    <span class="prefs">
-      <label title={i18n.t.personList.callNameTitle}>
-        <input type="checkbox" checked={prefs.value.highlightCallName} onchange={(e) => prefs.set("highlightCallName", e.currentTarget.checked)} />
-        {i18n.t.personList.callName}
-      </label>
-      <label title={i18n.t.personList.ignorePrefixTitle}>
-        <input type="checkbox" checked={prefs.value.sortIgnorePrefix} onchange={(e) => prefs.set("sortIgnorePrefix", e.currentTarget.checked)} />
-        {i18n.t.personList.ignorePrefix}
-      </label>
-    </span>
+    <span class="muted count" aria-live="polite">{i18n.t.personList.countOf(visible.length, rows.length)}</span>
   </div>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th><button onclick={() => sort("name")}>{i18n.t.common.name}{arrow("name")}</button></th>
-          <th><button onclick={() => sort("birth")}>{i18n.t.personList.birth}{arrow("birth")}</button></th>
-          <th><button onclick={() => sort("death")}>{i18n.t.personList.death}{arrow("death")}</button></th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each visible as r (r.xref)}
-          <tr
-            class:selected={app.detailXref === r.xref}
-            onclick={() => app.show(r.xref)}
-          >
-            <td>
-              <NameText name={r.person} />
-              {#each tags.of(r.xref) as t (t.id)}<span class="tagdot" style="background:{t.color}" title={t.name}></span>{/each}
-              {#if r.others.length}<span class="other-names">({r.others.join("; ")})</span>{/if}
-            </td>
-            <td>{r.birthText}</td>
-            <td>{r.deathText}</td>
+  {#if visible.length === 0 && rows.length > 0}
+    <div class="table-wrap empty">
+      <EmptyState icon={SearchX} title={i18n.t.empty.noMatches} text={i18n.t.empty.noMatchesText}>
+        <button onclick={resetFilter}>{i18n.t.empty.resetFilter}</button>
+      </EmptyState>
+    </div>
+  {:else}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            {@render sortHead("name", i18n.t.common.name)}
+            {@render sortHead("birth", i18n.t.personList.birth)}
+            {@render sortHead("death", i18n.t.personList.death)}
           </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          {#each visible as r (r.xref)}
+            <tr
+              class:selected={app.detailXref === r.xref}
+              aria-current={app.detailXref === r.xref ? "true" : undefined}
+              tabindex="0"
+              onclick={() => app.show(r.xref)}
+              onkeydown={(e) => onRowKey(e, r.xref)}
+            >
+              <td title={r.others.length ? `${r.name} (${r.others.join("; ")})` : r.name}>
+                <span class="name"><NameText name={r.person} /></span>
+                {#each tags.of(r.xref) as t (t.id)}<span class="tagdot" style="background:{t.color}" title={t.name}></span>{/each}
+                {#if r.others.length}<span class="other-names">({r.others.join("; ")})</span>{/if}
+              </td>
+              {@render whenCell(r.birth)}
+              {@render whenCell(r.death)}
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -130,87 +182,139 @@
     display: flex;
     flex-direction: column;
     padding: 1rem;
-    gap: 0.5rem;
+    gap: 0.75rem;
   }
 
   .bar {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
   }
 
   .bar input[type="search"] {
     width: 18rem;
+    max-width: 100%;
   }
 
-  .prefs {
+  .count {
     margin-left: auto;
-    display: flex;
-    gap: 1rem;
-    font-size: 0.82rem;
-    color: var(--muted);
+    font-size: var(--fs-sm);
+    white-space: nowrap;
   }
 
   .tagdot {
     display: inline-block;
-    width: 0.55rem;
-    height: 0.55rem;
+    width: 0.5rem;
+    height: 0.5rem;
     border-radius: 50%;
-    margin-left: 0.3rem;
+    margin-left: 0.25rem;
   }
 
   .other-names {
     color: var(--muted);
-    font-size: 0.85em;
-    margin-left: 0.4em;
+    font-size: var(--fs-sm);
+    margin-left: 0.25rem;
   }
 
   .table-wrap {
     overflow-y: auto;
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--r-lg);
   }
 
+  .table-wrap.empty {
+    flex: 1;
+  }
+
+  /* feste Spaltenbreiten: lange Orte werden gekürzt statt umbrochen */
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.92rem;
+    table-layout: fixed;
   }
 
   th {
     position: sticky;
     top: 0;
-    background: var(--neutral);
+    z-index: 1;
+    background: var(--panel-2);
     text-align: left;
     padding: 0;
-    border-bottom: 1px solid var(--border);
+    box-shadow: inset 0 -1px 0 var(--border);
+  }
+
+  th:first-child {
+    width: 34%;
   }
 
   th button {
     width: 100%;
+    justify-content: flex-start;
     text-align: left;
     border: none;
     background: none;
     padding: 0.5rem 0.75rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
+    color: var(--muted);
     border-radius: 0;
   }
 
-  td {
-    padding: 0.4rem 0.75rem;
-    border-bottom: 1px solid var(--neutral);
+  th[aria-sort="ascending"] button,
+  th[aria-sort="descending"] button {
+    color: var(--text);
   }
 
+  td {
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .date + .place {
+    margin-left: 0.25rem;
+  }
+
+  .place {
+    color: var(--muted);
+  }
+
+  /* Zeilen sind Schaltflächen: ohne Textauswahl, sonst blendet der Klick
+     (Textmarke in der Zelle) die Auslassungspunkte der Zeile aus */
   tbody tr {
     cursor: pointer;
+    user-select: none;
   }
 
   tbody tr:hover {
+    background: var(--hover);
+  }
+
+  /* Fokusring innen, damit ihn der Tabellenrand nicht abschneidet */
+  tbody tr:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+
+  tr.selected,
+  tr.selected:hover {
     background: var(--accent-soft);
   }
 
-  tr.selected {
-    background: var(--accent-soft);
+  tr.selected td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent-text);
+  }
+
+  tr.selected .name {
+    font-weight: 600;
   }
 </style>

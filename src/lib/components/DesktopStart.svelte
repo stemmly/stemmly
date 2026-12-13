@@ -1,8 +1,21 @@
 <script lang="ts">
-  /** Startbildschirm der Desktop-App: Datei öffnen und zuletzt geöffnete Dateien. */
+  /**
+   * Startbildschirm der Desktop-App: neuen Stammbaum beginnen, Datei öffnen,
+   * Beispiel-Familie ansehen — darunter die zuletzt geöffneten Dateien.
+   */
+  import Sprout from "@lucide/svelte/icons/sprout";
+  import FolderOpen from "@lucide/svelte/icons/folder-open";
+  import Users from "@lucide/svelte/icons/users";
+  import FileText from "@lucide/svelte/icons/file-text";
+  import X from "@lucide/svelte/icons/x";
   import { pickAndOpen, openLocalPath } from "../local-file";
+  import { desktop, errorText } from "../platform/desktop";
   import { recentFiles, removeRecent, type RecentFile } from "../platform/recent";
   import { i18n } from "../i18n.svelte";
+  import { ui } from "../ui.svelte";
+  import Logo from "./ui/Logo.svelte";
+
+  const t = $derived(i18n.t.start);
 
   let recent = $state<RecentFile[]>(recentFiles());
   let error = $state<string | null>(null);
@@ -19,116 +32,226 @@
     }
   }
 
+  /** Legt die mitgelieferte Beispiel-Familie beim ersten Mal an und öffnet sie. */
+  async function openSample(): Promise<string | null> {
+    try {
+      return await openLocalPath(await desktop.installSample());
+    } catch (e) {
+      return t.sampleFailed(errorText(e));
+    }
+  }
+
   function forget(path: string) {
     removeRecent(path);
     recent = recentFiles();
   }
 
   const fmt = (d: string) => new Date(d).toLocaleString(i18n.intl, { dateStyle: "medium", timeStyle: "short" });
-  const [hintBefore, hintAfter] = i18n.t.start.mediaHint.split("{medien}");
 </script>
 
 <div class="start">
-  <div class="head">
-    <h2>{i18n.t.start.title}</h2>
-    <button class="primary" onclick={() => run(pickAndOpen)} disabled={busy}>{i18n.t.start.open}</button>
+  <div class="hero">
+    <Logo size={64} />
+    <h1>{t.title}</h1>
+    <p class="lead">{t.lead}</p>
   </div>
-  <p class="muted">{hintBefore}<code>medien/</code>{hintAfter}</p>
 
-  {#if error}<p class="error">{error}</p>{/if}
+  <div class="actions">
+    <button class="card" onclick={() => ui.open("newTree")} disabled={busy} data-action="new-tree">
+      <span class="icon accent"><Sprout size={26} strokeWidth={1.75} /></span>
+      <span class="title">{t.newTree}</span>
+      <span class="text">{t.newTreeText}</span>
+    </button>
+    <button class="card" onclick={() => run(pickAndOpen)} disabled={busy} data-action="open-file">
+      <span class="icon"><FolderOpen size={26} strokeWidth={1.75} /></span>
+      <span class="title">{t.open}</span>
+      <span class="text">{t.openText}</span>
+    </button>
+    <button class="card" onclick={() => run(openSample)} disabled={busy} data-action="open-sample">
+      <span class="icon"><Users size={26} strokeWidth={1.75} /></span>
+      <span class="title">{t.sample}</span>
+      <span class="text">{t.sampleText}</span>
+    </button>
+  </div>
+
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
 
   {#if recent.length > 0}
-    <h3>{i18n.t.start.recent}</h3>
-    <ul>
-      {#each recent as r (r.path)}
-        <li>
-          <button class="open" onclick={() => run(() => openLocalPath(r.path))} disabled={busy} title={r.path}>
-            <span class="name">{r.name}</span>
-            <span class="meta">{r.path} · {fmt(r.openedAt)}</span>
-          </button>
-          <button class="del" title={i18n.t.start.removeRecent} onclick={() => forget(r.path)} disabled={busy}>×</button>
-        </li>
-      {/each}
-    </ul>
+    <section class="recent">
+      <h2>{t.recent}</h2>
+      <ul>
+        {#each recent as r (r.path)}
+          <li>
+            <button class="open" onclick={() => run(() => openLocalPath(r.path))} disabled={busy} title={r.path}>
+              <span class="file-icon"><FileText size={18} /></span>
+              <span class="file">
+                <span class="name">{r.name}</span>
+                <span class="meta">{r.path}</span>
+              </span>
+              <span class="when">{fmt(r.openedAt)}</span>
+            </button>
+            <button class="ghost icon del" title={t.removeRecent} aria-label={t.removeRecent} onclick={() => forget(r.path)} disabled={busy}>
+              <X size={16} />
+            </button>
+          </li>
+        {/each}
+      </ul>
+    </section>
   {/if}
+
+  <p class="drop-hint">{t.dropHint}</p>
 </div>
 
 <style>
   .start {
-    max-width: 44rem;
-    margin: 2rem auto;
-    padding: 0 1rem;
+    max-width: 54rem;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 2rem;
+    height: 100%;
+    overflow-y: auto;
   }
-  .head {
+  .hero {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 1rem;
-    margin-bottom: 0.5rem;
+    text-align: center;
+    gap: 0.4rem;
+    margin-bottom: 2rem;
   }
-  .head h2 {
+  h1 {
+    margin: 0.6rem 0 0;
+    font-size: var(--fs-2xl);
+    letter-spacing: -0.01em;
+  }
+  .lead {
     margin: 0;
-    flex: 1;
+    color: var(--muted);
+    font-size: var(--fs-lg);
   }
-  h3 {
-    margin: 1.5rem 0 0.5rem;
-    font-size: 1rem;
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
   }
-  .primary {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-    padding: 0.5rem 1rem;
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 0.35rem;
+    padding: 1.1rem 1.1rem 1.2rem;
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-1);
+  }
+  .card:hover:not(:disabled) {
+    background: var(--panel);
+    border-color: var(--accent-text);
+  }
+  .icon {
+    display: inline-flex;
+    padding: 0.55rem;
+    border-radius: var(--r-md);
+    background: var(--hover);
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+  .icon.accent {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .title {
+    font-weight: 600;
+    font-size: var(--fs-lg);
+  }
+  .text {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    line-height: 1.4;
+  }
+  .recent {
+    margin-top: 2.25rem;
+  }
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: var(--fs-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
   }
   ul {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
   }
   li {
     display: flex;
-    gap: 0.5rem;
+    align-items: center;
+    gap: 0.25rem;
+    padding-right: 0.4rem;
+  }
+  li + li {
+    border-top: 1px solid var(--border);
   }
   .open {
     flex: 1;
     min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
     text-align: left;
+    border: none;
+    border-radius: 0;
+    background: none;
+    padding: 0.65rem 0.9rem;
+  }
+  .file-icon {
+    display: inline-flex;
+    color: var(--muted);
+  }
+  .file {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--panel);
-    cursor: pointer;
-  }
-  .open:hover {
-    border-color: var(--accent);
   }
   .name {
     font-weight: 600;
   }
   .meta {
-    font-size: 0.8rem;
-    color: var(--muted, #666);
+    font-size: var(--fs-xs);
+    color: var(--muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .when {
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    white-space: nowrap;
+  }
   .del {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--panel);
-    cursor: pointer;
-    padding: 0 0.75rem;
+    color: var(--muted);
   }
   .error {
-    color: #c0392b;
+    margin: 1rem 0 0;
+    color: var(--danger-text);
+    background: var(--danger-soft);
+    border-radius: var(--r-md);
+    padding: 0.5rem 0.75rem;
   }
-  .muted {
-    color: var(--muted, #666);
-    font-size: 0.9rem;
+  .drop-hint {
+    margin: 1.5rem 0 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+  @media (max-width: 760px) {
+    .actions {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

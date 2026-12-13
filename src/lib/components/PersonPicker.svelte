@@ -4,6 +4,10 @@
   import { allNameTexts, lifespanOf, nameOf } from "@stemmly/gedcom-core";
   import { normalize } from "../util";
   import { i18n } from "../i18n.svelte";
+  import Search from "@lucide/svelte/icons/search";
+  import UserPlus from "@lucide/svelte/icons/user-plus";
+  import Dialog from "./ui/Dialog.svelte";
+  import EmptyState from "./ui/EmptyState.svelte";
 
   let {
     title,
@@ -38,6 +42,8 @@
       .slice(0, 12);
   });
 
+  const canCreate = $derived(!!newGiven.trim() || !!newSurname.trim());
+
   function createNew() {
     if (!newGiven.trim() && !newSurname.trim()) return;
     let xref = "";
@@ -53,154 +59,147 @@
   }
 </script>
 
-<div
-  class="backdrop"
-  onclick={(e) => e.target === e.currentTarget && oncancel()}
-  onkeydown={(e) => e.key === "Escape" && oncancel()}
-  role="presentation"
->
-  <div class="dialog" role="dialog" aria-label={title}>
-    <h3>{title}</h3>
+<Dialog {title} onclose={oncancel} size="sm">
+  <section>
+    <h3>{i18n.t.personPicker.pickExisting}</h3>
+    <!-- svelte-ignore a11y_autofocus -->
+    <input
+      type="search"
+      placeholder={i18n.t.personPicker.searchPlaceholder}
+      aria-label={i18n.t.personPicker.searchPlaceholder}
+      bind:value={query}
+      autofocus
+    />
+    {#if results.length > 0}
+      <ul>
+        {#each results as r (r.indi.xref)}
+          <li>
+            <button class="ghost" onclick={() => onpick(r.indi.xref!)}>
+              <span class="name">{nameOf(r.indi).full}</span>
+              <span class="years">{lifespanOf(r.indi)}</span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {:else if query.trim().length >= 2}
+      <EmptyState
+        compact
+        icon={Search}
+        title={i18n.t.personPicker.noMatchTitle}
+        text={allowCreate ? i18n.t.personPicker.noMatchCreate : i18n.t.personPicker.noMatch}
+      />
+    {:else}
+      <p class="hint">{i18n.t.personPicker.searchHint}</p>
+    {/if}
+  </section>
 
+  {#if allowCreate}
     <section>
-      <h4>{i18n.t.personPicker.pickExisting}</h4>
-      <!-- svelte-ignore a11y_autofocus -->
-      <input type="search" placeholder={i18n.t.personPicker.searchPlaceholder} bind:value={query} autofocus />
-      {#if results.length > 0}
-        <ul>
-          {#each results as r (r.indi.xref)}
-            <li>
-              <button onclick={() => onpick(r.indi.xref!)}>
-                {nameOf(r.indi).full}
-                <span class="years">{lifespanOf(r.indi)}</span>
-              </button>
-            </li>
-          {/each}
-        </ul>
-      {/if}
-    </section>
-
-    {#if allowCreate}
-    <section>
-      <h4>{i18n.t.personPicker.orCreate}</h4>
+      <h3>{i18n.t.personPicker.orCreate}</h3>
       <div class="row">
-        <input type="text" placeholder={i18n.t.common.givenNames} bind:value={newGiven} />
-        <input type="text" placeholder={i18n.t.common.surname} bind:value={newSurname} />
-        <select bind:value={newSex}>
+        <input
+          type="text"
+          placeholder={i18n.t.common.givenNames}
+          aria-label={i18n.t.common.givenNames}
+          bind:value={newGiven}
+          onkeydown={(e) => e.key === "Enter" && createNew()}
+        />
+        <input
+          type="text"
+          placeholder={i18n.t.common.surname}
+          aria-label={i18n.t.common.surname}
+          bind:value={newSurname}
+          onkeydown={(e) => e.key === "Enter" && createNew()}
+        />
+        <select bind:value={newSex} aria-label={i18n.t.personPicker.sex} title={i18n.t.personPicker.sex}>
           <option value="">–</option>
-          <option value="M">♂</option>
-          <option value="F">♀</option>
+          <option value="M">{i18n.t.personEdit.sexMale}</option>
+          <option value="F">{i18n.t.personEdit.sexFemale}</option>
           <option value="U">{i18n.t.personPicker.sexUnknown}</option>
         </select>
       </div>
-      <button class="primary" onclick={createNew} disabled={!newGiven.trim() && !newSurname.trim()}>
+    </section>
+  {/if}
+
+  {#snippet footer()}
+    <button onclick={oncancel}>{i18n.t.common.cancel}</button>
+    {#if allowCreate}
+      <button class="primary" onclick={createNew} disabled={!canCreate}>
+        <UserPlus size={16} />
         {i18n.t.personPicker.createAndLink}
       </button>
-    </section>
     {/if}
-
-    <button class="cancel" onclick={oncancel}>{i18n.t.common.cancel}</button>
-  </div>
-</div>
+  {/snippet}
+</Dialog>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.35);
+  section {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 200;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
-  .dialog {
-    background: var(--panel);
-    border-radius: 10px;
-    padding: 1.2rem 1.4rem;
-    width: 26rem;
-    max-height: 80vh;
-    overflow-y: auto;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  section + section {
+    border-top: 1px solid var(--border);
+    padding-top: 0.75rem;
   }
 
   h3 {
-    margin: 0 0 0.8rem;
-  }
-
-  h4 {
-    font-size: 0.8rem;
+    margin: 0.25rem 0 0;
+    font-size: var(--fs-xs);
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: var(--muted);
-    margin: 1rem 0 0.4rem;
   }
 
-  input[type="search"],
-  input[type="text"] {
+  input[type="search"] {
     width: 100%;
   }
 
   ul {
     list-style: none;
-    margin: 0.4rem 0 0;
-    padding: 0;
-    max-height: 12rem;
+    /* Platz für den Fokusring innerhalb des scrollenden Bereichs */
+    margin: -0.25rem;
+    padding: 0.25rem;
+    max-height: 14rem;
     overflow-y: auto;
   }
 
   ul button {
     width: 100%;
-    text-align: left;
-    border: none;
-    background: none;
     display: flex;
     justify-content: space-between;
-    padding: 0.35rem 0.5rem;
-    border-radius: 6px;
+    align-items: baseline;
+    gap: 0.75rem;
+    text-align: left;
+    padding: 0.4rem 0.5rem;
   }
 
-  ul button:hover {
-    background: var(--accent-soft);
+  .name {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .years {
+    flex-shrink: 0;
     color: var(--muted);
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+  }
+
+  .hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-sm);
   }
 
   .row {
     display: flex;
-    gap: 0.4rem;
-    margin-bottom: 0.5rem;
+    gap: 0.5rem;
   }
 
   .row input {
     flex: 1;
     min-width: 0;
-  }
-
-  select {
-    font: inherit;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--panel);
-  }
-
-  .primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-    width: 100%;
-  }
-
-  .primary:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .cancel {
-    margin-top: 1rem;
-    width: 100%;
   }
 </style>

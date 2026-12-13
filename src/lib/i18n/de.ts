@@ -11,6 +11,7 @@ import { editing } from "./de/editing";
 import { viewing } from "./de/viewing";
 import { research } from "./de/research";
 import { dialogs } from "./de/dialogs";
+import { shell } from "./de/shell";
 
 export const de = {
   language: {
@@ -69,16 +70,14 @@ export const de = {
     stats: "Statistik",
   },
   app: {
-    backDesktop: "← Start",
     backDesktopTitle: "Datei schließen",
-    backWeb: "← Bäume",
+    backWeb: "Bäume",
     backWebTitle: "Zurück zur Übersicht",
     undo: "Rückgängig (Strg+Z)",
     redo: "Wiederholen (Strg+Y)",
     saveTitle: "Speichern (Strg+S)",
-    readOnly: "👁 Nur lesen",
     readOnlyTitle: "Nur-Lese-Zugriff (Leserolle)",
-    rescuePhotos: (count: number) => `⤓ ${count} Fotos sichern`,
+    rescuePhotos: (count: number) => `${count} Fotos sichern`,
     rescuingPhotos: (progress: string) => `Fotos sichern… ${progress}`,
     rescuePhotosTitle: "Entfernte Foto-URLs lokal sichern",
     rescueAsk: (count: number) =>
@@ -114,19 +113,12 @@ export const de = {
     convertedEncoding: (from: string) => `· Zeichenkodierung ${from} wurde nach UTF-8 umgewandelt`,
     convertedSavedAsNew: " (beim Speichern als neue Datei, das Original bleibt erhalten)",
     privacyBanner: (count: number) =>
-      `🔒 Datenschutz: ${count === 1 ? "Eine lebende Person ist" : `${count} lebende Personen sind`} für dich anonymisiert ` +
+      `Datenschutz: ${count === 1 ? "Eine lebende Person ist" : `${count} lebende Personen sind`} für dich anonymisiert ` +
       "oder ausgeblendet. Die Eigentümerin bzw. der Eigentümer kann dir die Freigabe erteilen.",
     externalChange: "Die Datei wurde außerhalb der App geändert.",
     reload: "Neu laden",
     dropDesktop: "GEDCOM-Datei hier ablegen zum Öffnen",
     dropWeb: "GEDCOM-Datei hier ablegen (neuer Baum)",
-  },
-  start: {
-    title: "Stammbaum öffnen",
-    open: "GEDCOM-Datei öffnen…",
-    mediaHint: "Fotos werden relativ zur Datei im Unterordner {medien} gesucht und abgelegt. Dateien lassen sich auch per Drag & Drop öffnen.",
-    recent: "Zuletzt geöffnet",
-    removeRecent: "Aus der Liste entfernen",
   },
   cmdErrors: {
     // Fehler des Desktop-Teils (Rust), nach Code; `{detail}` = Ursache
@@ -156,11 +148,14 @@ export const de = {
     targetMissing: "Zielpfad fehlt",
     settingsOnlyGed: "Einstellungen gibt es nur zu .ged-Dateien.",
     settingsTooLarge: "Einstellungen sind zu groß.",
+    sampleMissing: "Die Beispiel-Familie wurde in der Installation nicht gefunden.",
+    sampleCopyFailed: "Die Beispiel-Familie konnte nicht angelegt werden",
   },
   ...editing,
   ...viewing,
   ...research,
   ...dialogs,
+  ...shell,
 };
 
 export type Messages = typeof de;
