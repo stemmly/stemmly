@@ -34,6 +34,18 @@ const defaults = {
     kofi: "",
   },
 
+  /**
+   * Wo die Seite liegt (Datenschutzerklärung). `logDays` muss zur
+   * Protokollrotation im Webhosting passen: Plesk → stemmly.app → Protokolle
+   * → Protokollrotation, täglich, höchstens `logDays - 1` alte Dateien.
+   * Webstatistiken (Webalizer/AWStats) sind dort abgeschaltet.
+   */
+  hosting: {
+    provider: { name: "netcup GmbH", address: "Emmy-Noether-Straße 10, 76131 Karlsruhe" },
+    location: { de: "Nürnberg", en: "Nuremberg, Germany" },
+    logDays: 7,
+  },
+
   /** Windows-Signatur über die SignPath Foundation eingerichtet? (Dann erscheint deren Pflichtangabe.) */
   signpath: false,
 };

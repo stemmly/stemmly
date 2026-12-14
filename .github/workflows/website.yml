@@ -1,11 +1,15 @@
-# Baut die Homepage (apps/website) samt Online-Demo und veröffentlicht sie auf
-# GitHub Pages (stemmly.app).
+# Baut die Homepage (apps/website) samt Online-Demo und lädt sie auf das
+# Webhosting bei netcup (stemmly.app) hoch — siehe docs/homepage.md.
 #
-# - Läuft von selbst erst, wenn das Repository öffentlich ist: bei Änderungen
-#   auf main und wenn ein Release veröffentlicht oder zurückgezogen wird (die
-#   Download-Seite nennt die neueste Version).
+# - Läuft bei Änderungen auf main und wenn ein Release veröffentlicht oder
+#   zurückgezogen wird (die Download-Seite nennt die neueste Version); von
+#   Hand lässt er sich jederzeit starten.
 # - Der Build bricht ab, solange im Impressum Angaben fehlen
-#   (apps/website/src/config/site.ts) — siehe docs/homepage.md.
+#   (apps/website/src/config/site.ts).
+# - Hochgeladen wird nur, wenn die Zugangsdaten als Secrets hinterlegt sind
+#   (WEBSITE_FTP_USER, WEBSITE_FTP_PASSWORD). Das FTP-Konto (stemmly-deploy)
+#   sieht nur das Verzeichnis /stemmly.app, nicht die übrigen Domains des
+#   Hostings; hochgeladen wird relativ dazu nach httpdocs/.
 name: Homepage
 
 on:
@@ -30,13 +34,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: website
   cancel-in-progress: false
 
+env:
+  FTP_HOST: af91b.netcup.net
+
 jobs:
-  build:
-    name: Bauen
-    if: github.event.repository.visibility == 'public' || github.event_name == 'workflow_dispatch'
+  publish:
+    name: Bauen und hochladen
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -54,20 +60,51 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           ASTRO_TELEMETRY_DISABLED: "1"
         run: npm run build -w @stemmly/website
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: apps/website/dist
 
-  deploy:
-    name: Veröffentlichen
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+      - name: Zugangsdaten vorhanden?
+        id: access
+        env:
+          FTP_USER: ${{ secrets.WEBSITE_FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.WEBSITE_FTP_PASSWORD }}
+        run: |
+          if [ -n "$FTP_USER" ] && [ -n "$LFTP_PASSWORD" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Keine Zugangsdaten für das Webhosting hinterlegt – die Seite wurde nur gebaut, nicht hochgeladen."
+          fi
+
+      - name: Hochladen (FTPS)
+        if: steps.access.outputs.ok == 'true'
+        env:
+          FTP_USER: ${{ secrets.WEBSITE_FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.WEBSITE_FTP_PASSWORD }}
+        run: |
+          sudo apt-get install -y -qq lftp >/dev/null
+          # Nur verschlüsselt (TLS mit geprüftem Zertifikat). --delete entfernt
+          # Dateien, die es nicht mehr gibt; .well-known/ (Let's Encrypt) bleibt.
+          lftp --env-password -u "$FTP_USER" "$FTP_HOST" <<'EOF'
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate true
+          set net:max-retries 3
+          set net:timeout 30
+          mirror --reverse --delete --no-perms --parallel=4 --exclude-glob .well-known/ apps/website/dist/ httpdocs/
+          bye
+          EOF
+
+      - name: Prüfen
+        if: steps.access.outputs.ok == 'true'
+        run: |
+          status() { curl -s -o /dev/null -w '%{http_code}' "https://stemmly.app$1"; }
+          fail=0
+          expect() { got=$(status "$1"); echo "$1 → $got (erwartet $2)"; [ "$got" = "$2" ] || fail=1; }
+          expect / 200
+          expect /en/ 200
+          expect /download/ 200
+          expect /demo/ 200
+          expect /demo/musterfamilie.ged 200
+          expect /gibt-es-nicht/ 404
+          expect /.htaccess 403
+          curl -s https://stemmly.app/imprint/ | grep -q "info@stemmly.app" || { echo "Impressum ohne Kontaktadresse"; fail=1; }
+          curl -sI https://stemmly.app/ | grep -qi "^strict-transport-security" || { echo "HSTS-Kopfzeile fehlt"; fail=1; }
+          exit $fail

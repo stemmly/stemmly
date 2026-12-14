@@ -3,6 +3,8 @@
  * Datenschutzerklärung der Homepage, der Online-Demo und – zur Einordnung –
  * der App. Beschreibt nur, was tatsächlich geschieht: Die Seite setzt keine
  * Cookies, bindet nichts von fremden Servern ein und zählt keine Besuche.
+ * Wie lange der Server Zugriffe protokolliert, steht in config/site.ts
+ * (`hosting.logDays`) und muss zur Protokollrotation im Webhosting passen.
  * Wird sich daran etwas ändern, muss dieser Text zuerst angepasst werden
  * (scripts/smoke-website.mjs prüft die Seite auf fremde Anfragen und Cookies).
  * Maßgeblich ist die deutsche Fassung.
@@ -19,7 +21,8 @@ const l = site.legal;
 const de = locale === "de";
 const incomplete = legalProblems().length > 0;
 /** Stand des Textes; bei inhaltlichen Änderungen anpassen. */
-const UPDATED = "2026-12-13";
+const UPDATED = "2026-12-14";
+const h = site.hosting;
 const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement";
 ---
 
@@ -38,7 +41,10 @@ const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/gith
         <ul>
           <li>Diese Seite setzt keine Cookies, zählt keine Besuche und bindet keine Schriften, Skripte oder Bilder von fremden Servern ein.</li>
           <li>Das Programm Stemmly speichert deinen Stammbaum auf deinem eigenen Rechner. Es gibt kein Benutzerkonto, und wir erhalten keine Daten aus dem Programm.</li>
-          <li>Die Seite wird bei GitHub gespeichert und von dort ausgeliefert. Dabei verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse.</li>
+          <li>
+            Die Seite liegt auf einem Server der netcup GmbH in Deutschland. Dabei fallen technisch notwendige Daten wie deine IP-Adresse an; sie
+            werden nach {h.logDays} Tagen gelöscht.
+          </li>
         </ul>
 
         <h2>Verantwortlicher</h2>
@@ -50,16 +56,17 @@ const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/gith
           E-Mail: {l.email ? <a href={`mailto:${l.email}`}>{l.email}</a> : "—"}
         </address>
 
-        <h2>Aufruf dieser Seite (Hosting bei GitHub Pages)</h2>
+        <h2>Aufruf dieser Seite (Hosting bei netcup)</h2>
         <p>
-          Diese Seite liegt bei GitHub Pages, einem Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Wenn du
-          die Seite aufrufst, verarbeitet GitHub die dafür nötigen Verbindungsdaten: IP-Adresse, Datum und Uhrzeit, die aufgerufene Adresse, die
-          verweisende Seite sowie Angaben zu Browser und Betriebssystem. GitHub nutzt diese Daten nach eigenen Angaben, um die Seite auszuliefern
-          und um den Dienst abzusichern. Wir selbst haben keinen Zugriff auf diese Protokolle und werten sie nicht aus.
+          Diese Seite liegt auf einem Webserver der {h.provider.name}, {h.provider.address}, in einem Rechenzentrum in {h.location.de}. Wenn du
+          die Seite aufrufst, verarbeitet der Server die dafür nötigen Verbindungsdaten und schreibt sie in Protokolldateien: IP-Adresse, Datum
+          und Uhrzeit, die aufgerufene Adresse, Statuscode und übertragene Datenmenge, die verweisende Seite sowie Angaben zu Browser und
+          Betriebssystem. Die Protokolle dienen nur dazu, Störungen und Angriffe zu erkennen und zu beheben. Sie werden nach {h.logDays} Tagen
+          automatisch gelöscht. Wir werten sie nicht für Statistiken aus und führen sie nicht mit anderen Daten zusammen.
         </p>
         <p>
           Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO: unser berechtigtes Interesse, diese Seite zuverlässig und sicher bereitzustellen.
-          Dabei können Daten in die USA übermittelt werden. Näheres steht in der <a href={githubPrivacy}>Datenschutzerklärung von GitHub</a>.
+          netcup verarbeitet die Daten in unserem Auftrag und nach unseren Weisungen (Art. 28 DSGVO).
         </p>
 
         <h2>Keine Cookies, kein Tracking</h2>
@@ -82,8 +89,10 @@ const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/gith
 
         <h2>Herunterladen des Programms</h2>
         <p>
-          Die Installationspakete liegen bei GitHub (github.com). Wenn du einen Download startest, rufst du die Datei direkt dort ab; es gilt
-          dafür das zum Hosting Gesagte.
+          Die Installationspakete liegen bei GitHub, einem Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA.
+          Wenn du einen Download startest, rufst du die Datei direkt dort ab. GitHub verarbeitet dabei die nötigen Verbindungsdaten wie deine
+          IP-Adresse, um die Datei auszuliefern und den Dienst abzusichern; dabei können Daten in die USA übermittelt werden. Näheres steht in der
+          <a href={githubPrivacy}>Datenschutzerklärung von GitHub</a>.
         </p>
 
         <h2>Das Programm Stemmly</h2>
@@ -128,7 +137,10 @@ const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/gith
         <ul>
           <li>This site sets no cookies, does not count visits and loads no fonts, scripts or images from other servers.</li>
           <li>The Stemmly program stores your family tree on your own computer. There is no user account, and we receive no data from the program.</li>
-          <li>The site is stored at GitHub and delivered from there. In doing so, GitHub processes technically necessary data such as your IP address.</li>
+          <li>
+            The site is hosted on a server of netcup GmbH in Germany. This involves technically necessary data such as your IP address, which is
+            deleted after {h.logDays} days.
+          </li>
         </ul>
 
         <h2>Controller</h2>
@@ -140,16 +152,17 @@ const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/gith
           Email: {l.email ? <a href={`mailto:${l.email}`}>{l.email}</a> : "—"}
         </address>
 
-        <h2>Visiting this site (hosting at GitHub Pages)</h2>
+        <h2>Visiting this site (hosting at netcup)</h2>
         <p>
-          This site is hosted on GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. When you
-          visit the site, GitHub processes the connection data needed to do so: IP address, date and time, the address requested, the referring
-          page and details of your browser and operating system. According to GitHub, it uses this data to deliver the site and to keep the
-          service secure. We ourselves have no access to these logs and do not evaluate them.
+          This site is hosted on a web server of {h.provider.name}, {h.provider.address}, in a data centre in {h.location.en}. When you visit
+          the site, the server processes the connection data needed to do so and writes it to log files: IP address, date and time, the address
+          requested, status code and amount of data transferred, the referring page and details of your browser and operating system. The logs
+          serve only to detect and fix faults and attacks. They are deleted automatically after {h.logDays} days. We do not use them for
+          statistics and do not combine them with other data.
         </p>
         <p>
-          The legal basis is Art. 6(1)(f) GDPR: our legitimate interest in providing this site reliably and securely. Data may be transferred to
-          the USA in the process. For details, see the <a href={githubPrivacy}>GitHub privacy statement</a>.
+          The legal basis is Art. 6(1)(f) GDPR: our legitimate interest in providing this site reliably and securely. netcup processes the data
+          on our behalf and according to our instructions (Art. 28 GDPR).
         </p>
 
         <h2>No cookies, no tracking</h2>
@@ -171,8 +184,10 @@ const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/gith
 
         <h2>Downloading the program</h2>
         <p>
-          The installers are hosted at GitHub (github.com). When you start a download, you retrieve the file directly from there; what is said
-          above about hosting applies.
+          The installers are hosted at GitHub, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. When you
+          start a download, you retrieve the file directly from there. GitHub processes the connection data needed to do so, such as your IP
+          address, in order to deliver the file and keep the service secure; data may be transferred to the USA in the process. For details, see
+          the <a href={githubPrivacy}>GitHub privacy statement</a>.
         </p>
 
         <h2>The Stemmly program</h2>

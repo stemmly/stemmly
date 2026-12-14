@@ -452,9 +452,12 @@ Veröffentlichung: [`docs/homepage.md`](docs/homepage.md).
   die Signatur eingerichtet ist
 - ✅ **Bildschirmfotos** beider Sprachen aus der echten Oberfläche
   (`npm run website:screenshots`), Vorschaubild für geteilte Links
-- ✅ **Veröffentlichung vorbereitet:** Workflow `website.yml` (GitHub Pages),
-  bricht ohne vollständiges Impressum ab; baut neu, wenn ein Release
-  erscheint; die CI baut Seite und Demo bei jedem Push
+- ✅ **Veröffentlichung vorbereitet:** Workflow `website.yml` lädt die Seite
+  per FTPS auf das Webhosting bei netcup (Entscheidung 14.12.2026 statt
+  GitHub Pages: Besucherdaten bleiben in Deutschland, Seite kann vor dem
+  Öffentlichmachen online gehen); bricht ohne vollständiges Impressum ab;
+  baut neu, wenn ein Release erscheint; die CI baut Seite und Demo bei
+  jedem Push
 - ✅ App verlinkt je nach Sprache auf `/support/` bzw. `/en/support/`
 
 **Offen — braucht dich:**
@@ -467,8 +470,15 @@ Veröffentlichung: [`docs/homepage.md`](docs/homepage.md).
   lassen (keine Rechtsberatung)
 - ☐ Konten zum Unterstützen anlegen (GitHub Sponsors, Liberapay, Ko-fi) und
   die Adressen eintragen
-- ☐ Repository öffentlich machen, GitHub Pages einschalten, DNS für
-  `stemmly.app` setzen
+- ✅ DNS für `stemmly.app` auf das Webhosting (14.12.2026)
+- ✅ Webhosting eingerichtet (14.12.2026, docs/homepage.md, „Veröffentlichen“):
+  Let's-Encrypt-Zertifikat, HTTPS-Umleitung, Webstatistik aus, Protokolle
+  7 Tage, FTP-Konto `stemmly-deploy` + Secrets
+- ✅ Vertrag zur Auftragsverarbeitung mit netcup besteht (11.12.2026; deckt
+  „Besucher der Website“ und Verkehrsdaten ab)
+- ☐ Solange das Repository privat ist, führen die Links zu GitHub
+  (Quellcode, Fehler melden, Downloads) ins Leere – Repository öffentlich
+  machen
 - ☐ Seite von Menschen aus der Zielgruppe lesen lassen (Verständlichkeit,
   Schriftgröße, Weg zum Download)
 - ☐ Bildschirmfotos im dunklen Design, kurzer Film; eigene Datei in der

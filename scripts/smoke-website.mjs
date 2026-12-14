@@ -148,7 +148,7 @@ try {
   check("Nichts im lokalen Speicher des Browsers", (await page.evaluate(() => localStorage.length + sessionStorage.length)) === 0);
   check("Keine fehlenden Dateien, keine Skriptfehler", failed.length === 0 && errors.length === 0, [...failed, ...errors].slice(0, 3).join(" | "));
   const privacy = await (await page.request.get(`${server.url}/privacy/`)).text();
-  check("Datenschutzerklärung nennt Hosting, Demo-Speicher und Update-Suche", /GitHub Pages/.test(privacy) && /localStorage/.test(privacy) && /neue Version/.test(privacy));
+  check("Datenschutzerklärung nennt Hosting, Speicherdauer, Demo-Speicher und Update-Suche", /netcup GmbH/.test(privacy) && /nach 7 Tagen/.test(privacy) && !/GitHub Pages/.test(privacy) && /localStorage/.test(privacy) && /neue Version/.test(privacy));
 
   // Navigation und Sprache
   await page.goto(`${server.url}/features/`);
@@ -202,7 +202,8 @@ try {
 
   // Sonstige Dateien
   const robots = readFileSync(join(DRAFT, "robots.txt"), "utf8");
-  check("robots.txt, CNAME, Vorschaubild und Symbol liegen bei", /Sitemap: https:\/\/stemmly\.app\/sitemap-index\.xml/.test(robots) && readFileSync(join(DRAFT, "CNAME"), "utf8").trim() === "stemmly.app" && existsSync(join(DRAFT, "og.png")) && existsSync(join(DRAFT, "favicon.svg")));
+  const htaccess = readFileSync(join(DRAFT, ".htaccess"), "utf8");
+  check("robots.txt, .htaccess, Vorschaubild und Symbol liegen bei", /Sitemap: https:\/\/stemmly\.app\/sitemap-index\.xml/.test(robots) && /ErrorDocument 404 \/404\.html/.test(htaccess) && /Strict-Transport-Security/.test(htaccess) && !existsSync(join(DRAFT, "CNAME")) && existsSync(join(DRAFT, "og.png")) && existsSync(join(DRAFT, "favicon.svg")));
   if (SHOTS) {
     for (const [name, path] of [["start", "/"], ["funktionen", "/features/"], ["projekt", "/project/"], ["anleitung", "/help/first-steps/"], ["datenschutz", "/privacy/"]]) {
       await page.goto(server.url + path);

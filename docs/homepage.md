@@ -2,7 +2,7 @@
 
 Die Seite, über die normale Anwender Stemmly finden, ausprobieren und
 herunterladen. Sie liegt in [`apps/website`](../apps/website) und wird als
-statische Seite auf GitHub Pages veröffentlicht.
+statische Seite auf dem Webhosting bei netcup veröffentlicht.
 
 Überblick: [README](../README.md) · Releases: [release.md](release.md)
 
@@ -30,7 +30,7 @@ npm run website:screenshots  # Bildschirmfotos der App neu erzeugen
 ```
 apps/website/
 ├─ astro.config.ts          Adresse, Sitemap, Online-Demo unter /demo/, Abbruch bei fehlendem Impressum
-├─ public/                  favicon.svg, og.png (Vorschaubild), robots.txt, CNAME
+├─ public/                  favicon.svg, og.png (Vorschaubild), robots.txt, .htaccess (Webserver)
 └─ src/
    ├─ config/site.ts        Betreiberangaben, Wege zum Unterstützen, Stand der Signierung
    ├─ i18n/de.ts, en.ts     alle Texte der Seiten (Englisch hat den Typ des Deutschen)
@@ -56,6 +56,7 @@ stehen die Angaben, die nur der Betreiber machen kann:
 | `legal.email` | Kontakt im Impressum und in der Datenschutzerklärung |
 | `legal.phone` | optional: zweiter schneller Kontaktweg |
 | `support.githubSponsors`, `liberapay`, `kofi` | Adressen der Profile; leer = wird nicht angeboten |
+| `hosting` | Anbieter, Standort und Speicherdauer der Server-Protokolle (Datenschutzerklärung) |
 | `signpath` | `true`, sobald die Windows-Signatur über die SignPath Foundation läuft |
 
 Solange Pflichtangaben fehlen, zeigt die Seite in Impressum und
@@ -106,27 +107,45 @@ Beispiel-Familie, dazu das Vorschaubild `public/og.png`. Nach sichtbaren
 Änderungen an der App neu erzeugen und die Bilder mit committen. Es sind
 ausschließlich erfundene Personen zu sehen.
 
-## Veröffentlichen (GitHub Pages)
+## Veröffentlichen (Webhosting bei netcup)
 
-Der Workflow [`website.yml`](../.github/workflows/website.yml) baut und
-veröffentlicht die Seite. Er läuft von selbst erst, wenn das Repository
-öffentlich ist (GitHub Pages gibt es für private Repositories nur in
-bezahlten Tarifen); von Hand lässt er sich jederzeit starten.
+Die Seite liegt auf dem Webhosting bei netcup (Plesk, Server `af91b.netcup.net`,
+Verzeichnis `/stemmly.app/httpdocs`), nicht bei GitHub Pages: So bleiben die
+Verbindungsdaten der Besucher bei einem deutschen Anbieter, und die Seite kann
+online gehen, bevor das Repository öffentlich ist.
 
-Einmalig einzurichten:
+Der Workflow [`website.yml`](../.github/workflows/website.yml) baut Seite und
+Demo bei Änderungen auf `main` und bei jedem Release und lädt sie per FTPS
+(TLS mit geprüftem Zertifikat) hoch; `lftp mirror --delete` entfernt dabei
+Dateien, die es nicht mehr gibt (außer `.well-known/` für Let's Encrypt).
+Danach prüft er einige Adressen der echten Seite. Fehlen die Zugangsdaten,
+baut er nur.
 
-1. Betreiberangaben eintragen (siehe oben) und committen.
-2. Repository-Einstellungen → *Pages* → *Source*: **GitHub Actions**.
-3. Dort als *Custom domain* `stemmly.app` eintragen und *Enforce HTTPS*
-   einschalten, sobald das Zertifikat ausgestellt ist.
-4. Beim Domain-Anbieter die DNS-Einträge für GitHub Pages setzen: für
-   `stemmly.app` die vier A-Einträge (und AAAA-Einträge) aus der
-   GitHub-Dokumentation „Managing a custom domain for your GitHub Pages
-   site“, für `www` einen CNAME auf `stemmly.github.io`.
-5. Empfohlen: die Domain in den Einstellungen der Organisation bestätigen
-   (*Verified domains*), damit niemand sonst sie für Pages verwenden kann.
+Einmalig eingerichtet (Stand 14.12.2026, siehe `PLAN-RELEASE.md`):
 
-Die Datei `public/CNAME` nennt die Domain bereits.
+1. **DNS** (netcup CCP → Domains → stemmly.app → CloudDNS): Vorlage des
+   Webhostings – `@`, `*` und `mail` zeigen auf den Webhosting-Server, dazu
+   MX, SPF und DKIM für die E-Mail-Weiterleitungen.
+2. **Zertifikat** (Plesk → stemmly.app → SSL/TLS-Zertifikate): Let's Encrypt
+   für `stemmly.app` und `www.stemmly.app`, verlängert sich selbst. In den
+   Hosting-Einstellungen leitet Plesk HTTP per 301 auf HTTPS um.
+3. **Webstatistik aus** (Hosting-Einstellungen → Webstatistiken: *Deaktiviert*) –
+   die Datenschutzerklärung sagt zu, dass keine Besuche gezählt werden.
+4. **Protokolle** (Protokolle → Protokollrotation): täglich, höchstens 6 alte
+   Dateien – passend zu `hosting.logDays` (7) in `site.ts`.
+5. **Eigenes FTP-Konto** `stemmly-deploy` mit Basisverzeichnis `/stemmly.app`
+   (Plesk → FTP-Zugang), nicht der Systembenutzer: Der hat Zugriff auf alle
+   Domains des Hostings. Der Workflow lädt relativ dazu nach `httpdocs/`.
+   Benutzername und Passwort als Repository-Secrets `WEBSITE_FTP_USER` und
+   `WEBSITE_FTP_PASSWORD` hinterlegen, etwa mit
+   `gh secret set WEBSITE_FTP_PASSWORD -R stemmly/stemmly` (fragt den Wert ab).
+6. **Auftragsverarbeitung:** Vertrag mit netcup nach Art. 28 DSGVO (CCP →
+   Stammdaten → Auftragsverarbeitung, besteht seit 11.12.2026); Anhang 3 muss
+   „Besucher der Website“ und Verkehrsdaten enthalten – die
+   Datenschutzerklärung beruft sich darauf.
+
+[`public/.htaccess`](../apps/website/public/.htaccess) regelt Fehlerseite,
+Weiterleitung von `www` auf `stemmly.app`, HSTS und das Zwischenspeichern.
 
 ## Tests
 
