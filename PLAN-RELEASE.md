@@ -129,7 +129,7 @@ Einstieg, Online-Demo und Screenshots ist.
   MPL-2.0 unverändert genutzt); `--check` läuft in der CI
 - [x] Rechteinhaber in `NOTICE`: Nico Hilgert
 
-### 0.5 Repository · M — ◐ fast erledigt
+### 0.5 Repository · M — ✅ erledigt
 
 - [x] README Deutsch + `README.en.md` (Projektseite für Anwender), Details
   nach `docs/funktionen.md` und `docs/entwicklung.md` ausgelagert
@@ -145,12 +145,13 @@ Einstieg, Online-Demo und Screenshots ist.
 - [x] Secret-Scan (gitleaks: keine Funde) und Namenssuche
   (`npm run check:private`: keine vollständigen Namen) über alle
   veröffentlichbaren Dateien
-- [ ] Frische Historie: Das lokale Repository (7 Commits, `master`) enthält in
+- [x] Frische Historie: Das lokale Repository (7 Commits, `master`) enthält in
   alten Testdateien echte Namen → Veröffentlichung von einem neuen Branch
   `main` ohne Vorgeschichte; `master` bleibt lokal (vorgemerkter Zwischenstand
   zusätzlich gesichert als `backup/master-index`). Commits mit Name
   „Nico Hilgert“ und GitHub-noreply-Adresse
-- [ ] Veröffentlichung auf GitHub erst nach Freigabe
+- [x] Veröffentlichung auf GitHub (öffentlich seit 14.12.2026; vorher jeden
+  Commit gegen die Namen der echten GED-Datei und mit gitleaks geprüft)
 
 **Manuell (Nico):** ✅ stemmly.app registriert (stemmly.de bewusst nicht),
 ✅ GitHub-Organisation `stemmly` angelegt, ✅ noreply-Adresse für Commits.
@@ -427,11 +428,10 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
 - ☐ Herkunftsnachweis der Pakete (GitHub Artifact Attestations), sobald das
   Repository öffentlich ist
 
-## Phase 6 — Homepage (stemmly.app) — ◐ gebaut, Veröffentlichung offen
+## Phase 6 — Homepage (stemmly.app) — ✅ online seit 14.12.2026
 
-Stand 13.12.2026. Die Seite ist fertig gebaut und geprüft; online geht sie
-erst mit vollständigem Impressum und öffentlichem Repository. Aufbau und
-Veröffentlichung: [`docs/homepage.md`](docs/homepage.md).
+Stand 14.12.2026. Die Seite ist online (netcup-Webhosting, Upload per
+Workflow). Aufbau und Veröffentlichung: [`docs/homepage.md`](docs/homepage.md).
 
 - ✅ **Statische Seite** mit Astro in `apps/website`, Deutsch (`/`) und
   Englisch (`/en/`), hell und dunkel nach System; kein Tracking, keine
@@ -484,9 +484,9 @@ Veröffentlichung: [`docs/homepage.md`](docs/homepage.md).
 - ✅ Plesk → stemmly.app → Apache & nginx: „Intelligente Bearbeitung
   statischer Dateien“ aus (14.12.2026), sonst fehlen bei GET die
   Kopfzeilen der `.htaccess`
-- ☐ Solange das Repository privat ist, führen die Links zu GitHub
-  (Quellcode, Fehler melden, Downloads) ins Leere – Repository öffentlich
-  machen und dann in `site.ts` `repoPublic: true` setzen
+- ✅ Repository öffentlich (14.12.2026), `repoPublic: true`; Private
+  vulnerability reporting, Dependabot-Warnungen, Secret scanning mit Push
+  protection, Ruleset „main schützen“ (kein Löschen, kein Force-Push)
 - ☐ Seite von Menschen aus der Zielgruppe lesen lassen (Verständlichkeit,
   Schriftgröße, Weg zum Download)
 - ☐ Bildschirmfotos im dunklen Design, kurzer Film; eigene Datei in der

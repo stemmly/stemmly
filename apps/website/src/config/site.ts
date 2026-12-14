@@ -14,7 +14,7 @@ const defaults = {
    * Datenschutzerklärung „wird veröffentlicht“ und nennen für Fehlermeldungen
    * die E-Mail-Adresse. Beim Öffentlichmachen auf `true` setzen.
    */
-  repoPublic: false,
+  repoPublic: true,
 
   /** Anbieter der Seite und Verantwortlicher im Sinne der DSGVO. */
   legal: {
