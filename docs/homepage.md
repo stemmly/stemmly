@@ -136,9 +136,12 @@ Einmalig eingerichtet (Stand 14.12.2026, siehe `PLAN-RELEASE.md`):
 5. **Eigenes FTP-Konto** `stemmly-deploy` mit Basisverzeichnis `/stemmly.app`
    (Plesk → FTP-Zugang), nicht der Systembenutzer: Der hat Zugriff auf alle
    Domains des Hostings. Der Workflow lädt relativ dazu nach `httpdocs/`.
-   Benutzername und Passwort als Repository-Secrets `WEBSITE_FTP_USER` und
-   `WEBSITE_FTP_PASSWORD` hinterlegen, etwa mit
-   `gh secret set WEBSITE_FTP_PASSWORD -R stemmly/stemmly` (fragt den Wert ab).
+   Der Benutzername steht im Workflow (`FTP_USER`), das Passwort als
+   Repository-Secret `WEBSITE_FTP_PASSWORD` – am sichersten über GitHub →
+   Settings → Secrets and variables → Actions oder in einem eigenen Terminal
+   mit `gh secret set WEBSITE_FTP_PASSWORD -R stemmly/stemmly` (fragt den
+   Wert ab; ohne Terminal speichert `gh` einen leeren Wert). Lehnt der Server
+   die Anmeldung ab, bricht der Workflow mit einem eindeutigen Hinweis ab.
 6. **Auftragsverarbeitung:** Vertrag mit netcup nach Art. 28 DSGVO (CCP →
    Stammdaten → Auftragsverarbeitung, besteht seit 11.12.2026); Anhang 3 muss
    „Besucher der Website“ und Verkehrsdaten enthalten – die

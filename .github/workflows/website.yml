@@ -7,7 +7,7 @@
 # - Der Build bricht ab, solange im Impressum Angaben fehlen
 #   (apps/website/src/config/site.ts).
 # - Hochgeladen wird nur, wenn die Zugangsdaten als Secrets hinterlegt sind
-#   (WEBSITE_FTP_USER, WEBSITE_FTP_PASSWORD). Das FTP-Konto (stemmly-deploy)
+#   (WEBSITE_FTP_PASSWORD). Das FTP-Konto (FTP_USER, stemmly-deploy)
 #   sieht nur das Verzeichnis /stemmly.app, nicht die übrigen Domains des
 #   Hostings; hochgeladen wird relativ dazu nach httpdocs/.
 name: Homepage
@@ -39,6 +39,8 @@ concurrency:
 
 env:
   FTP_HOST: af91b.netcup.net
+  # FTP-Konto in Plesk (Basisverzeichnis /stemmly.app); kein Geheimnis
+  FTP_USER: stemmly-deploy
 
 jobs:
   publish:
@@ -64,10 +66,9 @@ jobs:
       - name: Zugangsdaten vorhanden?
         id: access
         env:
-          FTP_USER: ${{ secrets.WEBSITE_FTP_USER }}
           LFTP_PASSWORD: ${{ secrets.WEBSITE_FTP_PASSWORD }}
         run: |
-          if [ -n "$FTP_USER" ] && [ -n "$LFTP_PASSWORD" ]; then
+          if [ -n "$LFTP_PASSWORD" ]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::Keine Zugangsdaten für das Webhosting hinterlegt – die Seite wurde nur gebaut, nicht hochgeladen."
@@ -76,10 +77,18 @@ jobs:
       - name: Hochladen (FTPS)
         if: steps.access.outputs.ok == 'true'
         env:
-          FTP_USER: ${{ secrets.WEBSITE_FTP_USER }}
           LFTP_PASSWORD: ${{ secrets.WEBSITE_FTP_PASSWORD }}
         run: |
           sudo apt-get install -y -qq lftp >/dev/null
+          # Erst die Anmeldung allein prüfen, damit ein Fehler eindeutig ist.
+          # Das Passwort geht über die Standardeingabe an curl (Konfiguration
+          # mit maskierten \ und "), nicht über die Kommandozeile.
+          pw=${LFTP_PASSWORD//\\/\\\\}; pw=${pw//\"/\\\"}
+          if ! printf 'user = "%s:%s"\n' "$FTP_USER" "$pw" |
+               curl -sS --ssl-reqd -K - -o /dev/null "ftp://$FTP_HOST/httpdocs/"; then
+            echo "::error::Anmeldung als $FTP_USER bei $FTP_HOST abgelehnt – Passwort im Secret WEBSITE_FTP_PASSWORD prüfen."
+            exit 1
+          fi
           # Nur verschlüsselt (TLS mit geprüftem Zertifikat). --delete entfernt
           # Dateien, die es nicht mehr gibt; .well-known/ (Let's Encrypt) bleibt.
           lftp --env-password -u "$FTP_USER" "$FTP_HOST" <<'EOF'
