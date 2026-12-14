@@ -154,8 +154,9 @@ Einstieg, Online-Demo und Screenshots ist.
 
 **Manuell (Nico):** ✅ stemmly.app registriert (stemmly.de bewusst nicht),
 ✅ GitHub-Organisation `stemmly` angelegt, ✅ noreply-Adresse für Commits.
-Offen: Postfach `conduct@stemmly.app` (und ggf. `hallo@`) einrichten — vor der
-Veröffentlichung; TMview-Suche `stemm*` (Klassen 9/42).
+✅ `conduct@stemmly.app` und `info@stemmly.app` als Weiterleitung angelegt
+(DNS-Zone am 14.12.2026 auf die Webhosting-Vorlage umgestellt: MX, SPF,
+DKIM; Zustellung von außen noch zu prüfen). Offen: TMview-Suche `stemm*` (Klassen 9/42).
 
 ---
 
@@ -458,9 +459,10 @@ Veröffentlichung: [`docs/homepage.md`](docs/homepage.md).
 
 **Offen — braucht dich:**
 
-- ☐ **Impressum:** Anschrift und E-Mail-Adresse in
-  `apps/website/src/config/site.ts` eintragen (§ 5 DDG); Postfach für die
-  Kontaktadresse einrichten
+- ✅ **Impressum:** Anschrift und `info@stemmly.app` in
+  `apps/website/src/config/site.ts` eingetragen (§ 5 DDG)
+- ☐ Zustellung an `info@` und `conduct@stemmly.app` mit einer Testmail von
+  außen prüfen (MX seit 14.12.2026 gesetzt)
 - ☐ Impressum und Datenschutzerklärung selbst lesen, im Zweifel prüfen
   lassen (keine Rechtsberatung)
 - ☐ Konten zum Unterstützen anlegen (GitHub Sponsors, Liberapay, Ko-fi) und

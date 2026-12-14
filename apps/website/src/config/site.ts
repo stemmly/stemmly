@@ -19,7 +19,7 @@ const defaults = {
     city: "Langwedel",
     country: { de: "Deutschland", en: "Germany" },
     /** E-Mail-Adresse für Anfragen. */
-    email: "",
+    email: "info@stemmly.app",
     /** Zweiter schneller Kontaktweg neben der E-Mail (z. B. Telefon); darf leer bleiben, wenn das Postfach verlässlich beantwortet wird. */
     phone: "",
   },
