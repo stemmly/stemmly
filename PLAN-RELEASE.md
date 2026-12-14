@@ -424,13 +424,12 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
 - ☐ Flathub einreichen (Metainfo liegt in `packaging/linux/`; es fehlen
   Screenshots, Manifest mit Build aus dem Quelltext, Domain-Nachweis);
   optional winget, Homebrew
-- ◐ Vorabversion `1.0.0-beta.1` vorbereitet (14.12.2026): Version gesetzt,
-  Linux-Pakete lokal gebaut; `.deb` trug `1.0.0-beta.1` und hätte damit als
-  neuer als `1.0.0` gegolten → `collect` setzt `1.0.0~beta.1`. Offen:
-  Windows/macOS im Workflow, Release veröffentlichen
-- ◐ Herkunftsnachweis der Pakete (GitHub Artifact Attestations): im
-  Release-Workflow eingerichtet (14.12.2026), beim ersten Release mit
-  `gh attestation verify` prüfen
+- ✅ Vorabversion `1.0.0-beta.1` veröffentlicht (14.12.2026, Pre-release):
+  alle Paketformate gebaut und von Nico getestet; `.deb` trug zunächst
+  `1.0.0-beta.1` und hätte als neuer als `1.0.0` gegolten → `collect` setzt
+  `1.0.0~beta.1`
+- ✅ Herkunftsnachweis der Pakete (GitHub Artifact Attestations): bei
+  `1.0.0-beta.1` mit `gh attestation verify` geprüft (14.12.2026)
 
 ## Phase 6 — Homepage (stemmly.app) — ✅ online seit 14.12.2026
 
