@@ -425,8 +425,9 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
   Screenshots, Manifest mit Build aus dem Quelltext, Domain-Nachweis);
   optional winget, Homebrew
 - ☐ Vorabversionen (`1.0.0-beta.1`) mit allen Paketformaten erproben
-- ☐ Herkunftsnachweis der Pakete (GitHub Artifact Attestations), sobald das
-  Repository öffentlich ist
+- ◐ Herkunftsnachweis der Pakete (GitHub Artifact Attestations): im
+  Release-Workflow eingerichtet (14.12.2026), beim ersten Release mit
+  `gh attestation verify` prüfen
 
 ## Phase 6 — Homepage (stemmly.app) — ✅ online seit 14.12.2026
 

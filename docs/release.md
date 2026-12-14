@@ -64,6 +64,18 @@ Update-Hinweis („Was ist neu?“) auf diese Release-Seite.
 Dazu `latest.json` (Update-Liste), je Update-Paket eine `.sig`-Datei und
 `SHA256SUMS` (Prüfsummen aller Dateien).
 
+**Herkunftsnachweis:** Bei einem Release (Tag) erzeugt der Job „Update-Liste,
+Prüfsummen und Herkunftsnachweis“ für jede Datei eine Artifact Attestation
+(`actions/attest-build-provenance`, SLSA-Provenance, signiert über Sigstore).
+Sie belegt, aus welchem Commit und in welchem Workflow-Lauf die Datei
+entstand; die Nachweise stehen unter *Attestations* im Repository. Prüfen:
+
+```bash
+gh attestation verify Stemmly_1.0.0_x64-setup.exe -R stemmly/stemmly
+```
+
+Probe-Builds (von Hand gestartet) erzeugen keine Nachweise.
+
 Probe-Build ohne Release: Workflow „Release“ auf GitHub von Hand starten
 (*Run workflow*). Die Pakete liegen dann 14 Tage als Artefakt am Lauf.
 
@@ -179,7 +191,9 @@ einsammeln“.
 2. CHANGELOG in beiden Sprachen vollständig und verständlich.
 3. `npm run release -- set <version>`, Änderungen ansehen, committen.
 4. Tag `v<version>` setzen und pushen.
-5. Workflow abwarten, Entwurf öffnen. Auf jedem System das Paket installieren:
+5. Workflow abwarten, Entwurf öffnen. Herkunftsnachweis stichprobenartig
+   prüfen (`gh attestation verify <Datei> -R stemmly/stemmly`). Auf jedem
+   System das Paket installieren:
    startet die App, öffnet sie die Beispiel-Familie, stimmt die Version unter
    „Über Stemmly“?
 6. Update prüfen: Vorversion installiert lassen, Entwurf veröffentlichen, App

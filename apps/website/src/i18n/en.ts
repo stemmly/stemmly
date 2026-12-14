@@ -295,6 +295,7 @@ export const en: Messages = {
       "Every release is checked and approved by a person before it is published.",
       "Update packages carry a signature of their own. The app only installs what matches the key built into it.",
       "Every release includes the file SHA256SUMS with the checksums of all files.",
+      "For every file in a release, GitHub confirms with a provenance attestation (artifact attestation) that it was built from this source code by the “Release” workflow. You can check this with the command “gh attestation verify <file> -R stemmly/stemmly”.",
     ],
     signingStatusUnsigned:
       "The packages for Windows and macOS do not yet carry a signature that these systems recognize. That is why a warning appears on first start.",

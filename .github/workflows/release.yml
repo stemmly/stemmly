@@ -5,6 +5,9 @@
 #   Entwurf von Hand (docs/release.md).
 # - Von Hand gestartet (workflow_dispatch): Probe-Build ohne Release; die
 #   Pakete liegen als Artefakt am Workflow-Lauf.
+# - Bei einem Release bestätigt GitHub für jede Datei, dass sie in diesem
+#   Lauf aus dem öffentlichen Quellcode entstanden ist (Artifact Attestation,
+#   prüfbar mit `gh attestation verify <Datei> -R stemmly/stemmly`).
 name: Release
 
 on:
@@ -142,9 +145,14 @@ jobs:
           retention-days: 14
 
   assemble:
-    name: Update-Liste und Prüfsummen
+    name: Update-Liste, Prüfsummen und Herkunftsnachweis
     needs: [check, build]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Herkunftsnachweis: OIDC-Token des Laufs und Ablage der Nachweise
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -163,6 +171,13 @@ jobs:
             echo "::warning::Keine Update-Signaturen: latest.json wird nicht geschrieben (Probe-Build)."
           fi
           ls -l release-assets
+      # Nur für Releases: Probe-Builds sollen keine Nachweise hinterlassen.
+      # Danach werden die Dateien nicht mehr verändert, nur hochgeladen.
+      - name: Herkunftsnachweis (Artifact Attestation)
+        if: github.ref_type == 'tag'
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: release-assets/*
       - name: Text des Releases
         if: github.ref_type == 'tag'
         run: node scripts/release.mjs notes > release-notes.md

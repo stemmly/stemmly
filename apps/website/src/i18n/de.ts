@@ -299,6 +299,7 @@ export const de = {
       "Jedes Release wird vor der Veröffentlichung von einem Menschen geprüft und freigegeben.",
       "Update-Pakete tragen eine eigene Signatur. Die App spielt nur ein, was zu dem Schlüssel passt, der in ihr steckt.",
       "Zu jedem Release gehört die Datei SHA256SUMS mit den Prüfsummen aller Dateien.",
+      "Für jede Datei eines Releases bestätigt GitHub mit einem Herkunftsnachweis (Artifact Attestation), dass sie im Ablauf „Release“ aus diesem Quellcode entstanden ist. Prüfen lässt sich das mit dem Befehl „gh attestation verify <Datei> -R stemmly/stemmly“.",
     ],
     signingStatusUnsigned:
       "Die Pakete für Windows und macOS tragen derzeit noch keine Signatur, die diese Systeme anerkennen. Deshalb erscheint beim ersten Start eine Warnung.",
