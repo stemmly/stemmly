@@ -147,8 +147,23 @@ Einmalig eingerichtet (Stand 14.12.2026, siehe `PLAN-RELEASE.md`):
    „Besucher der Website“ und Verkehrsdaten enthalten – die
    Datenschutzerklärung beruft sich darauf.
 
+7. **Apache & nginx** (Plesk → stemmly.app → Apache & nginx): „Intelligente
+   Bearbeitung statischer Dateien“ und „Statische Dateien direkt durch nginx
+   bedienen“ aus, nginx-Caching aus. Sonst liefert nginx die Seiten ohne die Kopfzeilen aus
+   der `.htaccess` aus (bei HEAD-Anfragen fällt das nicht auf; der Workflow
+   prüft deshalb mit GET).
+
 [`public/.htaccess`](../apps/website/public/.htaccess) regelt Fehlerseite,
-Weiterleitung von `www` auf `stemmly.app`, HSTS und das Zwischenspeichern.
+Weiterleitung von `www` auf `stemmly.app`, Sicherheits-Kopfzeilen (HSTS,
+`nosniff`, für `/demo/` eine CSP nur für eigene Bilder) und das
+Zwischenspeichern. Die Online-Demo speichert nichts im Browser
+(`src/lib/storage.ts`) und lädt keine Bilder von fremden Servern
+(`src/lib/media.ts`) – so steht es in der Datenschutzerklärung.
+
+Solange das Repository privat ist, steht in `site.ts` `repoPublic: false`:
+Impressum und Datenschutzerklärung sagen dann „wird auf GitHub
+veröffentlicht“ und nennen für Fehlermeldungen die E-Mail-Adresse. Beim
+Öffentlichmachen auf `true` setzen.
 
 ## Tests
 

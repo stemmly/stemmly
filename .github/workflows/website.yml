@@ -115,5 +115,12 @@ jobs:
           expect /gibt-es-nicht/ 404
           expect /.htaccess 403
           curl -s https://stemmly.app/imprint/ | grep -q "info@stemmly.app" || { echo "Impressum ohne Kontaktadresse"; fail=1; }
-          curl -sI https://stemmly.app/ | grep -qi "^strict-transport-security" || { echo "HSTS-Kopfzeile fehlt"; fail=1; }
+          # Kopfzeilen bei echten Seitenaufrufen (GET) prüfen – HEAD nimmt bei
+          # nginx einen anderen Weg und täuscht sonst darüber hinweg
+          headers() { curl -s -D - -o /dev/null "https://stemmly.app$1"; }
+          headers / | grep -qi "^strict-transport-security" || { echo "HSTS-Kopfzeile fehlt"; fail=1; }
+          headers / | grep -qi "^x-content-type-options: nosniff" || { echo "nosniff fehlt"; fail=1; }
+          headers /demo/ | grep -qi "^content-security-policy: img-src 'self'" || { echo "CSP der Demo fehlt"; fail=1; }
+          code=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://www.stemmly.app/privacy/)
+          [ "$code" = "301 https://stemmly.app/privacy/" ] || { echo "www-Weiterleitung: $code"; fail=1; }
           exit $fail

@@ -73,9 +73,9 @@ try {
   const paths = [...sitemap.matchAll(/<loc>https:\/\/stemmly\.app([^<]*)<\/loc>/g)].map((m) => m[1]).sort();
   const dePaths = paths.filter((p) => !p.startsWith("/en/"));
   const enPaths = paths.filter((p) => p.startsWith("/en/"));
-  check("Sitemap nennt alle Seiten", paths.length === 32, `${paths.length} Seiten`);
+  check("Sitemap nennt alle Seiten", paths.length === 30, `${paths.length} Seiten`);
   check("Jede Seite gibt es auf Deutsch und Englisch", JSON.stringify(dePaths.map((p) => `/en${p}`)) === JSON.stringify(enPaths));
-  check("Sitemap enthält weder Demo noch Fehlerseite", !paths.some((p) => /demo|404/.test(p)));
+  check("Sitemap enthält weder Demo noch Fehlerseite noch Impressum", !paths.some((p) => /demo|404|imprint/.test(p)));
 
   const context = await browser.newContext({ locale: "de-DE", viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
@@ -148,7 +148,8 @@ try {
   check("Nichts im lokalen Speicher des Browsers", (await page.evaluate(() => localStorage.length + sessionStorage.length)) === 0);
   check("Keine fehlenden Dateien, keine Skriptfehler", failed.length === 0 && errors.length === 0, [...failed, ...errors].slice(0, 3).join(" | "));
   const privacy = await (await page.request.get(`${server.url}/privacy/`)).text();
-  check("Datenschutzerklärung nennt Hosting, Speicherdauer, Demo-Speicher und Update-Suche", /netcup GmbH/.test(privacy) && /nach 7 Tagen/.test(privacy) && !/GitHub Pages/.test(privacy) && /localStorage/.test(privacy) && /neue Version/.test(privacy));
+  check("Datenschutzerklärung nennt Hosting, Speicherdauer, Demo ohne Speicher und Update-Suche", /netcup GmbH/.test(privacy) && /nach 7 Tagen/.test(privacy) && /14 weitere Tage/.test(privacy) && !/GitHub Pages/.test(privacy) && /speichert nichts auf deinem Gerät/.test(privacy) && /neue Version/.test(privacy));
+  check("… mit hervorgehobenem Widerspruchsrecht, Aufsichtsbehörde und Mail-Verarbeitung", /data-legal="objection"[^>]*>\s*<strong>Widerspruchsrecht/.test(privacy) && /LfD Niedersachsen/.test(privacy) && /Mailservern der netcup GmbH/.test(privacy) && /conduct@stemmly\.app/.test(privacy));
 
   // Navigation und Sprache
   await page.goto(`${server.url}/features/`);
@@ -184,6 +185,7 @@ try {
   check("… und sagt, dass es keine Spendenbescheinigung gibt", /keine Spende im steuerlichen Sinn/.test(await page.locator("main").innerText()));
   await page.goto(`${server.url}/imprint/`);
   check("Entwurf: Impressum zeigt deutlich, dass Angaben fehlen", (await page.locator("[data-legal='incomplete']").count()) === 1);
+  check("Impressum nicht für Suchmaschinen", (await page.locator("meta[name='robots'][content='noindex']").count()) === 1);
   await page.goto(`${server.url}/project/`);
   check("Projektseite: Signatur ehrlich als „noch nicht“ beschrieben", (await page.locator("[data-signing-status]").getAttribute("data-signing-status")) === "unsigned" && !/SignPath/.test(await page.locator("main").innerText()));
 
@@ -199,6 +201,13 @@ try {
   await page.locator("[data-action='demo-download']").click();
   await page.waitForURL("**/download/");
   check("Aus der Demo zurück zur Download-Seite", new URL(page.url()).pathname === "/download/");
+  // Die Datenschutzerklärung sagt zu: Die Demo speichert nichts auf dem Gerät.
+  // ?lang=en weicht von der Browsersprache ab und würde sonst gespeichert.
+  await page.goto(`${server.url}/demo/?lang=en`);
+  await page.locator(".filename").waitFor({ timeout: 20000 });
+  await page.waitForTimeout(500);
+  const stored = await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]);
+  check("Online-Demo speichert nichts im Browser", stored[0] === 0 && stored[1] === 0 && stored[2] === "", JSON.stringify(stored));
 
   // Sonstige Dateien
   const robots = readFileSync(join(DRAFT, "robots.txt"), "utf8");

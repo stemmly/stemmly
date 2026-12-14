@@ -22,6 +22,10 @@ Options -Indexes
   <If "%{REQUEST_URI} =~ m#^/(_astro|demo/assets)/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </If>
+  # Online-Demo: Bilder nur von dieser Seite (keine fremden Server)
+  <If "%{REQUEST_URI} =~ m#^/demo/#">
+    Header set Content-Security-Policy "img-src 'self' data: blob:"
+  </If>
   <If "%{REQUEST_URI} =~ m#(/|\.html)$#">
     Header set Cache-Control "no-cache"
   </If>

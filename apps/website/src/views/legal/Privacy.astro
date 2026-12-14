@@ -24,6 +24,12 @@ const incomplete = legalProblems().length > 0;
 const UPDATED = "2026-12-14";
 const h = site.hosting;
 const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement";
+const mail = l.email || "info@stemmly.app";
+/** Zuständige Aufsichtsbehörde (Sitz des Verantwortlichen in Niedersachsen). */
+const authority = {
+  de: "die Datenschutz-Aufsichtsbehörde des Landes Niedersachsen (LfD Niedersachsen), Prinzenstraße 5, 30159 Hannover",
+  en: "the data protection authority of Lower Saxony (LfD Niedersachsen), Prinzenstraße 5, 30159 Hannover, Germany",
+};
 ---
 
 <div class="wrap page-head">
@@ -43,7 +49,7 @@ const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/gith
           <li>Das Programm Stemmly speichert deinen Stammbaum auf deinem eigenen Rechner. Es gibt kein Benutzerkonto, und wir erhalten keine Daten aus dem Programm.</li>
           <li>
             Die Seite liegt auf einem Server der netcup GmbH in Deutschland. Dabei fallen technisch notwendige Daten wie deine IP-Adresse an; sie
-            werden nach {h.logDays} Tagen gelöscht.
+            werden nach {h.logDays} Tagen gelöscht, aus Sicherungskopien spätestens {h.backupDays} Tage später.
           </li>
         </ul>
 
@@ -62,11 +68,13 @@ const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/gith
           die Seite aufrufst, verarbeitet der Server die dafür nötigen Verbindungsdaten und schreibt sie in Protokolldateien: IP-Adresse, Datum
           und Uhrzeit, die aufgerufene Adresse, Statuscode und übertragene Datenmenge, die verweisende Seite sowie Angaben zu Browser und
           Betriebssystem. Die Protokolle dienen nur dazu, Störungen und Angriffe zu erkennen und zu beheben. Sie werden nach {h.logDays} Tagen
-          automatisch gelöscht. Wir werten sie nicht für Statistiken aus und führen sie nicht mit anderen Daten zusammen.
+          automatisch gelöscht; in Sicherungskopien von netcup können sie bis zu {h.backupDays} weitere Tage enthalten sein. Wir werten sie
+          nicht für Statistiken aus und führen sie nicht mit anderen Daten zusammen.
         </p>
         <p>
           Rechtsgrundlage ist Art. 6 Abs. 1 Buchst. f DSGVO: unser berechtigtes Interesse, diese Seite zuverlässig und sicher bereitzustellen.
-          netcup verarbeitet die Daten in unserem Auftrag und nach unseren Weisungen (Art. 28 DSGVO).
+          netcup verarbeitet die Daten in unserem Auftrag und nach unseren Weisungen (Art. 28 DSGVO). Du bist nicht verpflichtet, uns Daten
+          bereitzustellen; ohne deine IP-Adresse kann der Server die Seite aber nicht ausliefern.
         </p>
 
         <h2>Keine Cookies, kein Tracking</h2>
@@ -79,19 +87,19 @@ const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/gith
 
         <h2>Online-Demo</h2>
         <p>
-          Die <a href="/demo/?lang=de">Online-Demo</a> ist das Programm im Browser, mit einer erfundenen Familie. Alles, was du dort eingibst,
-          bleibt im Arbeitsspeicher deines Browsers und geht beim Schließen des Fensters verloren; es wird nicht an uns oder an Dritte
-          übertragen. Damit Sprache, Darstellung und Schriftgröße bei deinem nächsten Besuch erhalten bleiben, speichert die Demo diese
-          Einstellungen und ihre Arbeitseinstellungen im lokalen Speicher deines Browsers (localStorage). Diese Angaben verlassen deinen Rechner
-          nicht; du kannst sie jederzeit über die Einstellungen deines Browsers löschen. Die Speicherung ist für die von dir gewünschte Funktion
-          erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).
+          Die <a href="/demo/?lang=de">Online-Demo</a> ist das Programm im Browser, mit einer erfundenen Familie. Der Stammbaum, deine
+          Änderungen daran und alle Einstellungen (etwa Sprache, Darstellung, Markierungen oder ein Absendername beim Austausch) liegen nur im
+          Arbeitsspeicher dieses Browserfensters und gehen beim Schließen oder Neuladen verloren. Die Demo speichert nichts auf deinem Gerät
+          und überträgt nichts an uns oder an Dritte; sie lädt nur Dateien von dieser Seite, auch keine Bilder von fremden Servern.
         </p>
 
         <h2>Herunterladen des Programms</h2>
         <p>
           Die Installationspakete liegen bei GitHub, einem Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA.
           Wenn du einen Download startest, rufst du die Datei direkt dort ab. GitHub verarbeitet dabei die nötigen Verbindungsdaten wie deine
-          IP-Adresse, um die Datei auszuliefern und den Dienst abzusichern; dabei können Daten in die USA übermittelt werden. Näheres steht in der
+          IP-Adresse, um die Datei auszuliefern und den Dienst abzusichern, und ist dafür selbst verantwortlich. Dabei können Daten in die USA
+          übermittelt werden; GitHub, Inc. ist nach dem EU-US Data Privacy Framework zertifiziert, die Übermittlung stützt sich auf den
+          Angemessenheitsbeschluss der EU-Kommission vom 10. Juli 2023 (Art. 45 DSGVO). Näheres steht in der
           <a href={githubPrivacy}>Datenschutzerklärung von GitHub</a>.
         </p>
 
@@ -113,22 +121,33 @@ const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/gith
 
         <h2>Kontakt per E-Mail</h2>
         <p>
-          Wenn du uns schreibst, verarbeiten wir deine Angaben, um dein Anliegen zu beantworten (Art. 6 Abs. 1 Buchst. f DSGVO). Wir löschen die
-          Nachricht, sobald sie erledigt ist und keine gesetzliche Pflicht zur Aufbewahrung besteht.
+          Wenn du uns schreibst – an {mail} oder an conduct@stemmly.app für Meldungen nach unseren Verhaltensregeln –, verarbeiten wir deine
+          Angaben, um dein Anliegen zu beantworten (Art. 6 Abs. 1 Buchst. f DSGVO). Unsere E-Mail-Adressen und das Postfach, in dem die
+          Nachrichten ankommen, liegen auf Mailservern der {h.provider.name} in Deutschland, die sie in unserem Auftrag verarbeitet (Art. 28
+          DSGVO). Wir löschen die Nachricht, sobald sie erledigt ist und keine gesetzliche Pflicht zur Aufbewahrung besteht.
         </p>
 
         <h2>Fehlermeldungen und Unterstützen</h2>
         <p>
-          Fehler und Wünsche werden auf GitHub gemeldet; die Seite <a href={href(locale, "support")}>Unterstützen</a> verweist gegebenenfalls
+          {site.repoPublic ? "Fehler und Wünsche werden auf GitHub gemeldet" : `Fehler und Wünsche nehmen wir bis zur Veröffentlichung des Quellcodes auf GitHub per E-Mail an ${mail} entgegen`};
+          die Seite <a href={href(locale, "support")}>Unterstützen</a> verweist gegebenenfalls
           auf Anbieter wie GitHub Sponsors, Liberapay oder Ko-fi. Sobald du einem solchen Link folgst, gelten die Datenschutzbestimmungen des
           jeweiligen Anbieters. Bitte schick in Fehlermeldungen keine echten Personendaten mit.
         </p>
 
         <h2>Deine Rechte</h2>
         <p>
-          Du hast das Recht auf Auskunft über die dich betreffenden Daten, auf Berichtigung, Löschung und Einschränkung der Verarbeitung, auf
-          Datenübertragbarkeit sowie das Recht, der Verarbeitung zu widersprechen (Art. 15 bis 21 DSGVO). Außerdem kannst du dich bei einer
-          Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der für deinen Wohnort zuständigen.
+          Du hast das Recht auf Auskunft über die dich betreffenden Daten, auf Berichtigung, Löschung und Einschränkung der Verarbeitung sowie
+          auf Datenübertragbarkeit (Art. 15 bis 20 DSGVO). Eine formlose Nachricht an {mail} genügt.
+        </p>
+        <p class="notice" data-legal="objection">
+          <strong>Widerspruchsrecht (Art. 21 DSGVO):</strong> Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 Buchst. f DSGVO verarbeiten
+          (Server-Protokolle, E-Mail), kannst du dem jederzeit aus Gründen widersprechen, die sich aus deiner besonderen Situation ergeben. Eine
+          Nachricht an {mail} genügt.
+        </p>
+        <p>
+          Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, etwa bei der für deinen Wohnort zuständigen. Zuständig für
+          uns ist {authority.de}.
         </p>
       </>
     ) : (
@@ -139,7 +158,7 @@ const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/gith
           <li>The Stemmly program stores your family tree on your own computer. There is no user account, and we receive no data from the program.</li>
           <li>
             The site is hosted on a server of netcup GmbH in Germany. This involves technically necessary data such as your IP address, which is
-            deleted after {h.logDays} days.
+            deleted after {h.logDays} days, and from backups at most {h.backupDays} days later.
           </li>
         </ul>
 
@@ -157,12 +176,13 @@ const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/gith
           This site is hosted on a web server of {h.provider.name}, {h.provider.address}, in a data centre in {h.location.en}. When you visit
           the site, the server processes the connection data needed to do so and writes it to log files: IP address, date and time, the address
           requested, status code and amount of data transferred, the referring page and details of your browser and operating system. The logs
-          serve only to detect and fix faults and attacks. They are deleted automatically after {h.logDays} days. We do not use them for
-          statistics and do not combine them with other data.
+          serve only to detect and fix faults and attacks. They are deleted automatically after {h.logDays} days; netcup's backups may contain
+          them for up to {h.backupDays} more days. We do not use them for statistics and do not combine them with other data.
         </p>
         <p>
           The legal basis is Art. 6(1)(f) GDPR: our legitimate interest in providing this site reliably and securely. netcup processes the data
-          on our behalf and according to our instructions (Art. 28 GDPR).
+          on our behalf and according to our instructions (Art. 28 GDPR). You are not obliged to provide us with any data; without your IP
+          address, however, the server cannot deliver the site.
         </p>
 
         <h2>No cookies, no tracking</h2>
@@ -174,20 +194,20 @@ const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/gith
 
         <h2>Online demo</h2>
         <p>
-          The <a href="/demo/?lang=en">online demo</a> is the program running in your browser, with an invented family. Everything you enter
-          there stays in your browser’s memory and is lost when you close the window; it is not transmitted to us or to anyone else. So that
-          language, appearance and font size are kept for your next visit, the demo stores these settings and its working settings in your
-          browser’s local storage (localStorage). This information does not leave your computer; you can delete it at any time in your browser
-          settings. Storing it is necessary for the function you asked for (§ 25(2) no. 2 TDDDG, the German law on data protection in digital
-          services).
+          The <a href="/demo/?lang=en">online demo</a> is the program running in your browser, with an invented family. The family tree, your
+          changes to it and all settings (such as language, appearance, tags or a sender name for the exchange feature) are kept only in the
+          memory of this browser window and are lost when you close or reload it. The demo stores nothing on your device and transmits nothing
+          to us or to anyone else; it only loads files from this site and no images from other servers.
         </p>
 
         <h2>Downloading the program</h2>
         <p>
           The installers are hosted at GitHub, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. When you
           start a download, you retrieve the file directly from there. GitHub processes the connection data needed to do so, such as your IP
-          address, in order to deliver the file and keep the service secure; data may be transferred to the USA in the process. For details, see
-          the <a href={githubPrivacy}>GitHub privacy statement</a>.
+          address, in order to deliver the file and keep the service secure, and is itself the controller for this processing. Data may be
+          transferred to the USA in the process; GitHub, Inc. is certified under the EU-US Data Privacy Framework, and transfers rely on the
+          European Commission's adequacy decision of 10 July 2023 (Art. 45 GDPR). For details, see the
+          <a href={githubPrivacy}>GitHub privacy statement</a>.
         </p>
 
         <h2>The Stemmly program</h2>
@@ -208,22 +228,32 @@ const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/gith
 
         <h2>Contact by email</h2>
         <p>
-          If you write to us, we process your details in order to answer your request (Art. 6(1)(f) GDPR). We delete the message once the matter
-          is settled and there is no legal obligation to keep it.
+          If you write to us – to {mail}, or to conduct@stemmly.app to report a breach of our code of conduct – we process your details in
+          order to answer your request (Art. 6(1)(f) GDPR). Our email addresses and the mailbox in which messages arrive are on mail servers
+          of {h.provider.name} in Germany, which processes them on our behalf (Art. 28 GDPR). We delete the message once the matter is settled
+          and there is no legal obligation to keep it.
         </p>
 
         <h2>Bug reports and support</h2>
         <p>
-          Bugs and wishes are reported on GitHub; the <a href={href(locale, "support")}>Support</a> page may link to providers such as GitHub
+          {site.repoPublic ? "Bugs and wishes are reported on GitHub" : `Until the source code is published on GitHub, we take bug reports and wishes by email to ${mail}`};
+          the <a href={href(locale, "support")}>Support</a> page may link to providers such as GitHub
           Sponsors, Liberapay or Ko-fi. As soon as you follow such a link, the privacy terms of the respective provider apply. Please do not
           include real personal data in bug reports.
         </p>
 
         <h2>Your rights</h2>
         <p>
-          You have the right to information about the data concerning you, to rectification, erasure and restriction of processing, to data
-          portability, and the right to object to processing (Art. 15 to 21 GDPR). You can also lodge a complaint with a data protection
-          supervisory authority, for example the one responsible for your place of residence.
+          You have the right of access to the data concerning you, and the rights to rectification, erasure, restriction of processing and data
+          portability (Art. 15 to 20 GDPR). An informal message to {mail} is enough.
+        </p>
+        <p class="notice" data-legal="objection">
+          <strong>Right to object (Art. 21 GDPR):</strong> Where we process data on the basis of Art. 6(1)(f) GDPR (server logs, email), you
+          may object at any time on grounds relating to your particular situation. A message to {mail} is enough.
+        </p>
+        <p>
+          You can also lodge a complaint with a data protection supervisory authority, for example the one responsible for your place of
+          residence. The authority responsible for us is {authority.en}.
         </p>
         <p class="muted small">This is a translation for your convenience. The German version of this privacy policy is the authoritative one.</p>
       </>

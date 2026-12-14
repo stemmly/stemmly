@@ -61,7 +61,7 @@ const descriptions: Partial<Record<PageId, string>> = {
 };
 ---
 
-<Base locale={locale} path={path} title={titles[page]} description={descriptions[page]}>
+<Base locale={locale} path={path} title={titles[page]} description={descriptions[page]} noindex={page === "imprint"}>
   {page === "" && <Home locale={locale} />}
   {page === "features" && <Features locale={locale} />}
   {page === "download" && <Download locale={locale} />}

@@ -1,4 +1,4 @@
-import { storageKey } from "./storage";
+import { storageKey, store } from "./storage";
 /**
  * Baum-Einstellungen des offenen Baums (Plan 0.2): „geprüft“-Markierungen,
  * später Prüfgrenzen, ignorierte Duplikate u. a. Ablage je nach Quelle:
@@ -34,7 +34,7 @@ const LOCAL_KEY = storageKey("treeSettings");
 
 function readLocalAll(): Record<string, unknown> {
   try {
-    const v = JSON.parse(localStorage.getItem(LOCAL_KEY) ?? "{}");
+    const v = JSON.parse(store().getItem(LOCAL_KEY) ?? "{}");
     return v && typeof v === "object" ? v : {};
   } catch {
     return {};
@@ -50,12 +50,12 @@ function localKeyOf(source: SettingsSource): string {
 /** Holt (und entfernt) alte „geprüft“-Markierungen aus dem `localStorage`. */
 function takeLegacyChecked(legacyKey: string, remove: boolean): string[] {
   try {
-    const all = JSON.parse(localStorage.getItem(LEGACY_CHECKED_KEY) ?? "{}") as Record<string, string[]>;
+    const all = JSON.parse(store().getItem(LEGACY_CHECKED_KEY) ?? "{}") as Record<string, string[]>;
     const found = Array.isArray(all[legacyKey]) ? all[legacyKey] : [];
     if (remove && found.length) {
       delete all[legacyKey];
-      if (Object.keys(all).length) localStorage.setItem(LEGACY_CHECKED_KEY, JSON.stringify(all));
-      else localStorage.removeItem(LEGACY_CHECKED_KEY);
+      if (Object.keys(all).length) store().setItem(LEGACY_CHECKED_KEY, JSON.stringify(all));
+      else store().removeItem(LEGACY_CHECKED_KEY);
     }
     return found;
   } catch {
@@ -177,7 +177,7 @@ class TreeSettingsState {
     }
     const all = readLocalAll();
     all[localKeyOf(source)] = this.data;
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(all));
+    store().setItem(LOCAL_KEY, JSON.stringify(all));
   }
 }
 

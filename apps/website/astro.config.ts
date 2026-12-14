@@ -35,7 +35,11 @@ export default defineConfig({
   site: site.url,
   trailingSlash: "always",
   integrations: [
-    sitemap({ i18n: { defaultLocale: "de", locales: { de: "de", en: "en" } } }),
+    sitemap({
+      i18n: { defaultLocale: "de", locales: { de: "de", en: "en" } },
+      // Das Impressum (Privatanschrift) bleibt verlinkt, aber nicht in Suchmaschinen
+      filter: (page) => !/\/imprint\/$/.test(page),
+    }),
     onlineDemo(),
   ],
   // Kein Werkzeug, das im Entwicklungsmodus Skripte in die Seite einfügt.

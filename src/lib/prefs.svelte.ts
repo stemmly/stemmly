@@ -1,4 +1,4 @@
-import { storageKey } from "./storage";
+import { storageKey, store } from "./storage";
 /**
  * Persönliche Anzeige-Einstellungen (pro Gerät/Browser, nicht pro Baum):
  * gelten für alle Bäume und auch für Leser, die keine Baum-Einstellungen
@@ -39,7 +39,7 @@ const DEFAULTS: Prefs = {
 
 function load(): Prefs {
   try {
-    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(KEY) : null;
+    const raw = store().getItem(KEY);
     return { ...DEFAULTS, ...(raw ? (JSON.parse(raw) as Partial<Prefs>) : {}) };
   } catch {
     return { ...DEFAULTS };
@@ -80,7 +80,7 @@ class PrefsState {
     this.value = { ...this.value, [key]: v };
     this.apply();
     try {
-      localStorage.setItem(KEY, JSON.stringify(this.value));
+      store().setItem(KEY, JSON.stringify(this.value));
     } catch {
       // Speicher voll oder gesperrt: gilt dann nur für diese Sitzung
     }

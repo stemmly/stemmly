@@ -156,7 +156,7 @@ Einstieg, Online-Demo und Screenshots ist.
 ✅ GitHub-Organisation `stemmly` angelegt, ✅ noreply-Adresse für Commits.
 ✅ `conduct@stemmly.app` und `info@stemmly.app` als Weiterleitung angelegt
 (DNS-Zone am 14.12.2026 auf die Webhosting-Vorlage umgestellt: MX, SPF,
-DKIM; Zustellung von außen noch zu prüfen). Offen: TMview-Suche `stemm*` (Klassen 9/42).
+DKIM; Zustellung am 14.12.2026 geprüft). Offen: TMview-Suche `stemm*` (Klassen 9/42).
 
 ---
 
@@ -464,8 +464,8 @@ Veröffentlichung: [`docs/homepage.md`](docs/homepage.md).
 
 - ✅ **Impressum:** Anschrift und `info@stemmly.app` in
   `apps/website/src/config/site.ts` eingetragen (§ 5 DDG)
-- ☐ Zustellung an `info@` und `conduct@stemmly.app` mit einer Testmail von
-  außen prüfen (MX seit 14.12.2026 gesetzt)
+- ✅ Zustellung an `info@` und `conduct@stemmly.app` mit Testmail von außen
+  geprüft (14.12.2026)
 - ☐ Impressum und Datenschutzerklärung selbst lesen, im Zweifel prüfen
   lassen (keine Rechtsberatung)
 - ☐ Konten zum Unterstützen anlegen (GitHub Sponsors, Liberapay, Ko-fi) und
@@ -476,9 +476,17 @@ Veröffentlichung: [`docs/homepage.md`](docs/homepage.md).
   7 Tage, FTP-Konto `stemmly-deploy` + Secrets
 - ✅ Vertrag zur Auftragsverarbeitung mit netcup besteht (11.12.2026; deckt
   „Besucher der Website“ und Verkehrsdaten ab)
+- ✅ Rechtstexte durchgesehen (14.12.2026, mit Fable 5.2; keine
+  Rechtsberatung): Widerspruchsrecht hervorgehoben, Mail über netcup,
+  Aufsichtsbehörde, Sicherungskopien, GitHub/DPF; Demo speichert nichts
+  mehr im Browser und lädt keine fremden Bilder; Impressum ohne
+  Haftungs-Ballast, `noindex`, nicht in der Sitemap
+- ✅ Plesk → stemmly.app → Apache & nginx: „Intelligente Bearbeitung
+  statischer Dateien“ aus (14.12.2026), sonst fehlen bei GET die
+  Kopfzeilen der `.htaccess`
 - ☐ Solange das Repository privat ist, führen die Links zu GitHub
   (Quellcode, Fehler melden, Downloads) ins Leere – Repository öffentlich
-  machen
+  machen und dann in `site.ts` `repoPublic: true` setzen
 - ☐ Seite von Menschen aus der Zielgruppe lesen lassen (Verständlichkeit,
   Schriftgröße, Weg zum Download)
 - ☐ Bildschirmfotos im dunklen Design, kurzer Film; eigene Datei in der

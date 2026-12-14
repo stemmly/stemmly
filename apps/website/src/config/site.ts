@@ -9,6 +9,12 @@
 const defaults = {
   url: "https://stemmly.app",
   repo: "https://github.com/stemmly/stemmly",
+  /**
+   * Ist das Repository schon öffentlich? Solange nicht, sagen Impressum und
+   * Datenschutzerklärung „wird veröffentlicht“ und nennen für Fehlermeldungen
+   * die E-Mail-Adresse. Beim Öffentlichmachen auf `true` setzen.
+   */
+  repoPublic: false,
 
   /** Anbieter der Seite und Verantwortlicher im Sinne der DSGVO. */
   legal: {
@@ -20,7 +26,7 @@ const defaults = {
     country: { de: "Deutschland", en: "Germany" },
     /** E-Mail-Adresse für Anfragen. */
     email: "info@stemmly.app",
-    /** Zweiter schneller Kontaktweg neben der E-Mail (z. B. Telefon); darf leer bleiben, wenn das Postfach verlässlich beantwortet wird. */
+    /** Zweiter Kontaktweg neben der E-Mail (z. B. Telefon); bewusst leer gelassen (Entscheidung 14.12.2026). */
     phone: "",
   },
 
@@ -44,6 +50,8 @@ const defaults = {
     provider: { name: "netcup GmbH", address: "Emmy-Noether-Straße 10, 76131 Karlsruhe" },
     location: { de: "Nürnberg", en: "Nuremberg, Germany" },
     logDays: 7,
+    /** Längste Aufbewahrung in Sicherungskopien des Anbieters (laut AV-Vertrag mit netcup). */
+    backupDays: 14,
   },
 
   /** Windows-Signatur über die SignPath Foundation eingerichtet? (Dann erscheint deren Pflichtangabe.) */
@@ -61,12 +69,13 @@ type Site = typeof defaults;
 function withTestConfig(base: Site): Site {
   const raw = process.env.STEMMLY_SITE_TEST_CONFIG;
   if (!raw) return base;
-  const over = JSON.parse(raw) as Partial<{ legal: Partial<Site["legal"]>; support: Partial<Site["support"]>; signpath: boolean }>;
+  const over = JSON.parse(raw) as Partial<{ legal: Partial<Site["legal"]>; support: Partial<Site["support"]>; signpath: boolean; repoPublic: boolean }>;
   return {
     ...base,
     legal: { ...base.legal, ...over.legal },
     support: { ...base.support, ...over.support },
     signpath: over.signpath ?? base.signpath,
+    repoPublic: over.repoPublic ?? base.repoPublic,
   };
 }
 

@@ -8,14 +8,14 @@
 import { normalizeLocale, setLocale, type Locale } from "@stemmly/gedcom-core";
 import { de, type Messages } from "./i18n/de";
 import { en } from "./i18n/en";
-import { storageKey } from "./storage";
+import { storageKey, store } from "./storage";
 
 const KEY = storageKey("locale");
 const CATALOGS: Record<Locale, Messages> = { de, en };
 
 function initialLocale(): Locale {
   try {
-    const stored = localStorage.getItem(KEY);
+    const stored = store().getItem(KEY);
     if (stored === "de" || stored === "en") return stored;
   } catch {
     // ohne Speicher: Systemsprache
@@ -45,7 +45,7 @@ class I18n {
     this.locale = locale;
     this.apply();
     try {
-      localStorage.setItem(KEY, locale);
+      store().setItem(KEY, locale);
     } catch {
       // nicht speicherbar — gilt dann nur für diese Sitzung
     }

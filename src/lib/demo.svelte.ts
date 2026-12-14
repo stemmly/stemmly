@@ -1,7 +1,8 @@
 /**
  * Online-Demo (Homepage, `vite --mode demo`): lädt die erfundene
  * Beispiel-Familie aus den Dateien der Seite. Es gibt keinen Server und keine
- * Anmeldung; Änderungen leben nur im Arbeitsspeicher dieses Browserfensters.
+ * Anmeldung; Änderungen und Einstellungen leben nur im Arbeitsspeicher
+ * dieses Browserfensters, auf dem Gerät wird nichts gespeichert.
  */
 import { normalizeLocale } from "@stemmly/gedcom-core";
 import { app } from "./state.svelte";
@@ -27,7 +28,8 @@ class DemoState {
       const res = await fetch(`${base()}${SAMPLE_FILE}`);
       if (!res.ok) throw new Error(String(res.status));
       app.load(await res.text(), SAMPLE_FILE);
-      // Einstellungen des Baums („geprüft“, Austausch) bleiben in diesem Browser
+      // Einstellungen des Baums („geprüft“, Austausch) gelten nur bis zum
+      // Schließen; die Demo speichert nichts auf dem Gerät (lib/storage.ts)
       void treeSettings.open({ kind: "local", key: "demo" }, "demo");
     } catch {
       this.failed = true;
