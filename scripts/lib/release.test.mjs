@@ -7,6 +7,7 @@ import {
   assetName,
   changelogDate,
   changelogSection,
+  debianVersion,
   CHANGELOGS,
   checksumLines,
   checkVersions,
@@ -155,6 +156,12 @@ describe("Changelog", () => {
 });
 
 describe("Installationspakete", () => {
+  it("Vorabversionen sortieren im Debian-Paket vor der fertigen Version", () => {
+    expect(debianVersion("1.0.0-beta.1")).toBe("1.0.0~beta.1");
+    expect(debianVersion("1.0.0-rc.2")).toBe("1.0.0~rc.2");
+    expect(debianVersion("1.2.3")).toBe("1.2.3");
+  });
+
   it("erkennt Art und Architektur", () => {
     expect(kindOf("Stemmly_1.2.3_amd64.AppImage")).toEqual({ kind: "appimage", os: "linux", updater: true });
     expect(kindOf("Stemmly_1.2.3_amd64.deb")?.updater).toBe(false);

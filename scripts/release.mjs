@@ -8,9 +8,10 @@
 //   node scripts/release.mjs collect --out <ordner> Gebaute Pakete dieses Rechners einsammeln
 //   node scripts/release.mjs manifest --dir <ordner> [--partial]
 //                                                   latest.json und SHA256SUMS schreiben
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { arch as hostArch } from "node:os";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { arch as hostArch, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -18,6 +19,7 @@ import {
   changelogDate,
   changelogSection,
   CHANGELOGS,
+  debianVersion,
   checksumLines,
   checkVersions,
   isPrerelease,
@@ -123,6 +125,27 @@ function bundleFiles(dir, inBundle = false, out = []) {
   return out;
 }
 
+/**
+ * Schreibt die Debian-Version einer Vorabversion ins .deb (siehe
+ * `debianVersion`). Braucht `dpkg-deb` (auf dem Linux-Runner vorhanden).
+ */
+function fixDebVersion(file, version) {
+  const wanted = debianVersion(version);
+  if (wanted === version) return;
+  const dir = mkdtempSync(join(tmpdir(), "stemmly-deb-"));
+  try {
+    chmodSync(dir, 0o755); // Wurzel des Pakets wie üblich, nicht 700 wie der Temp-Ordner
+    execFileSync("dpkg-deb", ["-R", file, dir]);
+    const control = join(dir, "DEBIAN", "control");
+    const text = readFileSync(control, "utf8");
+    if (!/^Version: /m.test(text)) fail(`${file}: keine Version in DEBIAN/control`);
+    writeFileSync(control, text.replace(/^Version: .*$/m, `Version: ${wanted}`));
+    execFileSync("dpkg-deb", ["--root-owner-group", "-b", dir, file], { stdio: "ignore" });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 function collect() {
   const out = option("out");
   if (typeof out !== "string") fail("Aufruf: npm run release -- collect --out <ordner>");
@@ -134,6 +157,7 @@ function collect() {
     const name = assetName(path, version, host);
     if (!name) continue;
     copyFileSync(path, join(out, name));
+    if (kindOf(name)?.kind === "deb") fixDebVersion(join(out, name), version);
     copied.push(name);
   }
   if (copied.length === 0) fail(`Keine Pakete der Version ${version} unter ${BUNDLE_ROOT} gefunden. Erst bauen: npm run desktop:build`);

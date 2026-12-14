@@ -10,6 +10,8 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+## [1.0.0-beta.1] – 2026-12-14
+
 ### New
 
 - **View your family tree:** tree, pedigree and fan chart, a map of the places
@@ -36,6 +38,12 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ### Good to know
 
+- **Pre-release for trying things out.** Please work with a copy of your file
+  and report anything you notice. Windows and macOS show a warning the first
+  time you open the app, because the packages are not yet registered with
+  Microsoft and Apple; the
+  [installation guide](https://stemmly.app/en/help/install/) explains how to
+  continue.
 - Your family tree is a GEDCOM file on your own computer. There is no user
   account, and Stemmly does not send it anywhere.
 - Stemmly saves without loss: information the program does not know stays in

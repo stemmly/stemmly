@@ -11,6 +11,8 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+## [1.0.0-beta.1] – 2026-12-14
+
 ### Neu
 
 - **Stammbaum ansehen:** Stammbaum, Ahnentafel und Fächerdiagramm, Karte der
@@ -38,6 +40,11 @@ Update unverändert.
 
 ### Gut zu wissen
 
+- **Vorabversion zum Ausprobieren.** Bitte arbeite mit einer Kopie deiner
+  Datei und melde, was dir auffällt. Windows und macOS warnen beim ersten
+  Öffnen, weil die Pakete noch nicht bei Microsoft und Apple registriert sind;
+  die [Anleitung zur Installation](https://stemmly.app/help/install/) zeigt,
+  wie es weitergeht.
 - Dein Stammbaum liegt als GEDCOM-Datei auf deinem Rechner. Es gibt kein
   Benutzerkonto, und Stemmly überträgt ihn nirgendwohin.
 - Stemmly speichert verlustfrei: Angaben, die das Programm nicht kennt,

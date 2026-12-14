@@ -163,6 +163,17 @@ const KINDS = [
   { kind: "dmg", os: "darwin", re: /\.dmg$/, updater: false },
 ];
 
+/**
+ * Versionsnummer im Debian-Paket. Bei Debian trennt der Bindestrich die
+ * Paket-Revision ab: `1.0.0-beta.1` gälte als neuer als `1.0.0`, und apt
+ * behandelte das spätere Update als Downgrade. Mit Tilde sortiert die
+ * Vorabversion davor (`1.0.0~beta.1` < `1.0.0`); beim rpm setzt Tauri sie
+ * selbst so.
+ */
+export function debianVersion(version) {
+  return version.replace("-", "~");
+}
+
 /** Art eines Pakets ({ kind, os, updater }); null = keine Datei, die veröffentlicht wird. */
 export function kindOf(name) {
   const found = KINDS.find((k) => k.re.test(name));

@@ -36,8 +36,12 @@ Dateien (`package.json` der Arbeitsbereiche, `package-lock.json`,
 übereinstimmen. Niemals von Hand in einer einzelnen Datei ändern.
 
 Vorabversionen (`1.0.0-beta.1`) sind möglich: Der Workflow legt sie als
-„Pre-release“ an, installierte Apps bekommen sie nicht angeboten. Noch nicht
-erprobt ist, ob alle Paketformate (vor allem `.rpm`) den Zusatz vertragen.
+„Pre-release“ an, installierte Apps bekommen sie nicht angeboten, und die
+Download-Seite der Homepage zeigt sie nicht (dort steht weiter die letzte
+fertige Version bzw. „in Vorbereitung“). In den Linux-Paketen steht die
+Vorabversion mit Tilde (`1.0.0~beta.1`), damit sie vor `1.0.0` einsortiert
+wird: beim `.rpm` macht das Tauri, beim `.deb` packt
+`npm run release -- collect` das Paket neu (braucht `dpkg-deb`).
 
 ## Neuerungen (CHANGELOG)
 
