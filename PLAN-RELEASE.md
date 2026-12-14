@@ -410,7 +410,7 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
 - ✅ Probe-Build im Workflow (13.12.2026): Linux, macOS (universal, ad hoc
   signiert) und Windows bauen; Update-Liste mit allen acht Einträgen, drei
   Signaturen passen zum Schlüssel der App, Prüfsummen stimmen
-- ☐ Den Schlüssel (`~/.tauri/stemmly-updater.key`) an einem zweiten Ort sichern
+- ✅ Den Schlüssel (`~/.tauri/stemmly-updater.key`) an einem zweiten Ort gesichert (14.12.2026)
 - ☐ Die macOS- und Windows-Pakete auf echten Geräten ausprobieren (bisher
   nur gebaut, nie gestartet)
 - ☐ Ein echtes Update von Version zu Version durchspielen (bisher nur mit
@@ -420,7 +420,7 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
   bis dahin nur ad hoc signiert (Warnung beim ersten Öffnen)
 - ☐ Windows: SignPath Foundation beantragen (setzt öffentliches Repository,
   ein veröffentlichtes Release und eine „Code signing policy“ auf der
-  Homepage voraus); bis dahin SmartScreen-Warnung
+  Homepage voraus); bis dahin SmartScreen-Warnung. Voraussetzungen erfüllt (14.12.2026); Antrag geplant um den 21.12.2026
 - ☐ Flathub einreichen (Metainfo liegt in `packaging/linux/`; es fehlen
   Screenshots, Manifest mit Build aus dem Quelltext, Domain-Nachweis);
   optional winget, Homebrew
@@ -484,6 +484,9 @@ Workflow). Aufbau und Veröffentlichung: [`docs/homepage.md`](docs/homepage.md).
   Aufsichtsbehörde, Sicherungskopien, GitHub/DPF; Demo speichert nichts
   mehr im Browser und lädt keine fremden Bilder; Impressum ohne
   Haftungs-Ballast, `noindex`, nicht in der Sitemap
+- ✅ Postfach von Ionos zu netcup umgezogen (14.12.2026), wie in der
+  Datenschutzerklärung angegeben; MX, SPF und DKIM (`key1`) zeigen auf
+  netcup. Optional: DMARC-Eintrag `_dmarc.stemmly.app` fehlt noch
 - ✅ Plesk → stemmly.app → Apache & nginx: „Intelligente Bearbeitung
   statischer Dateien“ aus (14.12.2026), sonst fehlen bei GET die
   Kopfzeilen der `.htaccess`
