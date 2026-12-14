@@ -14,9 +14,9 @@ const defaults = {
   legal: {
     name: "Nico Hilgert",
     /** Straße und Hausnummer (ladungsfähige Anschrift, kein Postfach). */
-    street: "",
-    postalCode: "",
-    city: "",
+    street: "Alte Turnhalle 5",
+    postalCode: "27299",
+    city: "Langwedel",
     country: { de: "Deutschland", en: "Germany" },
     /** E-Mail-Adresse für Anfragen. */
     email: "",

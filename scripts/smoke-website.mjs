@@ -44,10 +44,12 @@ const browser = await chromium.launch({ args: ["--no-sandbox"], executablePath: 
 
 try {
   // ---------------------------------------------------------------- Bauen
-  const draft = build(DRAFT);
+  // Entwurf und Abbruch mit leeren Betreiberangaben, egal was in site.ts steht.
+  const NO_LEGAL = { STEMMLY_SITE_TEST_CONFIG: JSON.stringify({ legal: { street: "", postalCode: "", city: "", email: "" } }) };
+  const draft = build(DRAFT, NO_LEGAL);
   check("Seite baut (Entwurf: ohne Release, ohne Betreiberangaben)", draft.status === 0, draft.output.split("\n").filter((l) => /error/i.test(l)).slice(0, 3).join(" | "));
 
-  const strict = build(join(tmp, "strict"), { STEMMLY_SITE_STRICT: "1" });
+  const strict = build(join(tmp, "strict"), { ...NO_LEGAL, STEMMLY_SITE_STRICT: "1" });
   check(
     "Veröffentlichung ohne vollständiges Impressum bricht ab",
     strict.status !== 0 && /legal\.street/.test(strict.output) && /legal\.email/.test(strict.output),
