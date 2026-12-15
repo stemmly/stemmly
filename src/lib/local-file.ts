@@ -8,15 +8,18 @@ import { desktop, errorText, isNotFound } from "./platform/desktop";
 import { addRecent, removeRecent } from "./platform/recent";
 import { invalidateMediaCache } from "./media";
 import { i18n } from "./i18n.svelte";
+import { isGedzipName, openGedzipDesktop } from "./gedzip";
 
 /**
  * Öffnet eine Datei per Pfad. Fragt bei ungespeicherten Änderungen nach.
+ * Eine GEDZIP-Datei (`.gdz`) wird als neuer Stammbaum übernommen.
  * Liefert einen Fehlertext oder null.
  */
 export async function openLocalPath(path: string): Promise<string | null> {
   if (app.dirty && !(await ask(i18n.t.localFile.discardAsk))) {
     return null;
   }
+  if (isGedzipName(path)) return openGedzipDesktop(path);
   try {
     const file = await desktop.openGedcom(path);
     app.loadLocal(file);

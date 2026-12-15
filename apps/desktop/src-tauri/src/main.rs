@@ -29,14 +29,19 @@ pub struct AppState {
     pub startup_file: Mutex<Option<PathBuf>>,
 }
 
-/// Erstes Kommandozeilenargument, das eine .ged-Datei oder ein Änderungspaket
-/// (.stemmly) ist (Linux/Windows:
+/// Erstes Kommandozeilenargument, das eine .ged-Datei, ein Änderungspaket
+/// (.stemmly) oder eine GEDZIP-Datei (.gdz) ist (Linux/Windows:
 /// so übergeben Dateizuordnung und „Öffnen mit“ die Datei).
 fn startup_file_from_args() -> Option<PathBuf> {
     std::env::args_os()
         .skip(1)
         .map(PathBuf::from)
-        .find(|p| (files::has_ged_extension(p) || files::has_extension(p, files::PACKAGE_EXTENSION)) && p.is_file())
+        .find(|p| {
+            (files::has_ged_extension(p)
+                || files::has_extension(p, files::PACKAGE_EXTENSION)
+                || files::has_extension(p, files::GEDZIP_EXTENSION))
+                && p.is_file()
+        })
 }
 
 /// App-Kennung (muss `identifier` in `tauri.conf.json` entsprechen). Endet

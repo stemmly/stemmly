@@ -121,7 +121,7 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
           fs.set(args.path, args.text);
           return null;
         case "read_package": {
-          if (!/\.stemmly$/i.test(args.path)) return err("invalid", "Dateityp wird nicht unterstützt.", "unsupportedFileType", args.path.split(".").pop());
+          if (!/\.(stemmly|gdz)$/i.test(args.path)) return err("invalid", "Dateityp wird nicht unterstützt.", "unsupportedFileType", args.path.split(".").pop());
           if (!fs.has(args.path)) return err("io", "Datei konnte nicht gelesen werden: Datei nicht gefunden", "readFailed", "notFound");
           const bytes = fs.get(args.path);
           return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);

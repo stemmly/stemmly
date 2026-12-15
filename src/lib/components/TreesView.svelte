@@ -13,6 +13,7 @@
   import { auth } from "../auth.svelte";
   import { app } from "../state.svelte";
   import { readGedcomFile } from "../fileio";
+  import { createTreeFromGedzip, isGedzipName } from "../gedzip";
   import ShareDialog from "./ShareDialog.svelte";
   import { i18n } from "../i18n.svelte";
   import { ui } from "../ui.svelte";
@@ -67,6 +68,13 @@
     busy = true;
     error = null;
     try {
+      if (isGedzipName(file.name)) {
+        // GEDZIP: Baum anlegen, Fotos hochladen, Pfade eintragen
+        const { id, notice } = await createTreeFromGedzip(file);
+        await openTree(id);
+        app.notice = notice;
+        return;
+      }
       const { text, convertedFrom } = await readGedcomFile(file);
       const name = file.name.replace(/\.(ged|gramps)$/i, "") || i18n.t.app.untitledTree;
       const { tree } = await api.createTree(name, text);
@@ -124,7 +132,7 @@
         {t.newTree}
       </button>
     {/if}
-    <input bind:this={fileInput} type="file" accept=".ged,.gramps" onchange={onUpload} aria-label={t.upload} hidden />
+    <input bind:this={fileInput} type="file" accept=".ged,.gdz,.gramps" onchange={onUpload} aria-label={t.upload} hidden />
   </div>
 
   {#if error}<p class="error" role="alert">{error}</p>{/if}

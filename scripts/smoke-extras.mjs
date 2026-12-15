@@ -1,13 +1,14 @@
 // Smoke-Test Plan 4.5 im Desktop-Frontend (nachgebildete Tauri-IPC):
 // Statistik und Jahrestage, Markierungen (auch als Filterregel), Aufgaben,
 // Suchlinks zu Archiven (PLAN-ERWEITERUNGEN 1),
-// Website-Export und Öffnen einer Gramps-Datei (.gramps, gzip) und einer
-// GEDCOM-7-Datei (PLAN-ERWEITERUNGEN 2).
+// Website-Export und Öffnen einer Gramps-Datei (.gramps, gzip), einer
+// GEDCOM-7-Datei und einer GEDZIP-Datei (PLAN-ERWEITERUNGEN 2).
 //
 // Voraussetzung: `npm run dev:desktop-ui` läuft (Port 1420).
 // Optional: SHOTS=<ordner> speichert Screenshots, CHROMIUM_PATH=… eigener Browser.
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { zipSync } from "fflate";
 import { chromium } from "playwright";
 import { installFakeTauri } from "./lib/fake-tauri.mjs";
 import { gotoView, action } from "./lib/ui.mjs";
@@ -182,6 +183,31 @@ check(
   JSON.stringify(String(g7saved).split("\n").filter((l) => /ASSO|RELA|VERS|CHAR/.test(l))),
 );
 check("GEDCOM 7: Original unverändert", g7orig === g7text);
+
+// --- GEDZIP übernehmen: neuer Stammbaum mit Fotos im Ordner medien ---
+const GDZ_PATH = "/fake/ordner/brandt.gdz";
+const gdz = zipSync({
+  "gedcom.ged": new TextEncoder().encode(g7text.replace("anna%20keller.jpg", "anna%20keller.png").replace("image/jpeg", "image/png")),
+  "medien/familie brandt/anna keller.png": new Uint8Array(png),
+});
+await g7.evaluate(
+  ({ path, bytes }) => {
+    window.__fake.fs.set(path, Uint8Array.from(bytes));
+    window.__fake.dialogQueue.push("/fake/ordner/brandt.ged");
+    window.__fake.emit("open-file", path);
+  },
+  { path: GDZ_PATH, bytes: [...gdz] },
+);
+await g7.waitForFunction(() => window.__fake.fs.has("/fake/ordner/brandt.ged"), null, { timeout: 5000 });
+await g7.locator(".filename", { hasText: "brandt.ged" }).waitFor({ timeout: 5000 });
+const gdzSaved = await g7.evaluate(() => window.__fake.fs.get("/fake/ordner/brandt.ged"));
+const gdzNotice = await g7.locator(".banner.notice").innerText();
+check("GEDZIP: als neuer 5.5.1-Stammbaum gespeichert", /2 VERS 5\.5\.1/.test(gdzSaved) && /1 FILE medien\/anna_keller\.png/.test(gdzSaved));
+check("GEDZIP: Foto im Ordner medien", await g7.evaluate(() => window.__fake.fs.has("/fake/ordner/medien/anna_keller.png")));
+check("GEDZIP: Hinweis", /neuer Stammbaum „brandt\.ged“ übernommen \(aus GEDCOM 7\.0 umgewandelt\)\. 1 Foto wurde übernommen/.test(gdzNotice), gdzNotice);
+check("GEDZIP: Original unverändert", await g7.evaluate((p) => window.__fake.fs.get(p).length, GDZ_PATH) === gdz.length);
+await gotoView(g7, "Personen");
+check("GEDZIP: Personen übernommen", (await g7.locator("tbody tr").count()) === 4);
 
 check("Keine Konsolenfehler", errors.length === 0, errors.join(" | "));
 await browser.close();

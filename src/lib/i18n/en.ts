@@ -99,7 +99,7 @@ export const en: Messages = {
     exportTitle: "Copy for sharing, with protection of living people",
     fileInfo: (file: string, persons: number) => `${file} · ${n(persons, "person", "people")}`,
     logout: "Sign out",
-    dropOnlyGedcom: "Please drop a GEDCOM file (.ged) or Gramps file (.gramps).",
+    dropOnlyGedcom: "Please drop a GEDCOM file (.ged), GEDZIP file (.gdz) or Gramps file (.gramps).",
     quitUnsaved: "There are unsaved changes. Quit anyway?",
     reloadUnsaved: "Discard unsaved changes and reload the file?",
     logoutUnsaved: "There are unsaved changes. Sign out anyway?",

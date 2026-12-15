@@ -59,8 +59,9 @@ export const desktop = {
       multiple: false,
       directory: false,
       filters: [
-        { name: i18n.t.desktopDialogs.filterGedcomOrGramps, extensions: ["ged", "GED", "gramps"] },
+        { name: i18n.t.desktopDialogs.filterGedcomOrGramps, extensions: ["ged", "GED", "gdz", "GDZ", "gramps"] },
         { name: i18n.t.desktopDialogs.filterGedcom, extensions: ["ged", "GED"] },
+        { name: i18n.t.desktopDialogs.filterGedzip, extensions: ["gdz", "GDZ"] },
         { name: "Gramps XML", extensions: ["gramps"] },
       ],
     });
@@ -177,6 +178,9 @@ export const desktop = {
 
   /** Rohbytes eines Änderungspakets. */
   readPackage: async (path: string): Promise<Uint8Array> => new Uint8Array(await invoke<ArrayBuffer>("read_package", { path })),
+
+  /** Rohbytes einer GEDZIP-Datei (`.gdz`; gleicher Befehl und gleiche Grenzen wie bei Paketen). */
+  readArchive: async (path: string): Promise<Uint8Array> => new Uint8Array(await invoke<ArrayBuffer>("read_package", { path })),
 
   /** Speichern-Dialog + Schreiben eines Änderungspakets; liefert den Pfad oder null bei Abbruch. */
   savePackage: async (suggestedName: string, bytes: Uint8Array): Promise<string | null> => {

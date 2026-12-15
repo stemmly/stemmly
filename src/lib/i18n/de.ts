@@ -105,7 +105,7 @@ export const de = {
     exportTitle: "Kopie zum Weitergeben, mit Schutz lebender Personen",
     fileInfo: (file: string, persons: number) => `${file} · ${n(persons, "Person", "Personen")}`,
     logout: "Abmelden",
-    dropOnlyGedcom: "Bitte eine GEDCOM-Datei (.ged) oder Gramps-Datei (.gramps) ablegen.",
+    dropOnlyGedcom: "Bitte eine GEDCOM-Datei (.ged), GEDZIP-Datei (.gdz) oder Gramps-Datei (.gramps) ablegen.",
     quitUnsaved: "Es gibt ungespeicherte Änderungen. Trotzdem beenden?",
     reloadUnsaved: "Ungespeicherte Änderungen verwerfen und die Datei neu laden?",
     logoutUnsaved: "Es gibt ungespeicherte Änderungen. Wirklich abmelden?",

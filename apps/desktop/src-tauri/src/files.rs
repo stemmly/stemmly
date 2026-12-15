@@ -21,6 +21,9 @@ pub fn has_ged_extension(p: &Path) -> bool {
 /// Endung der Änderungspakete des Familien-Austauschs.
 pub const PACKAGE_EXTENSION: &str = "stemmly";
 
+/// Endung von GEDZIP (Stammbaum und Medien in einer ZIP-Datei, GEDCOM 7).
+pub const GEDZIP_EXTENSION: &str = "gdz";
+
 pub fn has_extension(p: &Path, ext: &str) -> bool {
     p.extension().is_some_and(|e| e.eq_ignore_ascii_case(ext))
 }

@@ -75,14 +75,14 @@ Anschrift und E-Mail). Offen zu beobachten: Das Ancestry-Format ließ sich nicht
 direkt prüfen (Seite sperrt automatische Abrufe); im Browser einmal von Hand
 ausprobieren.
 
-## 2. GEDCOM 7 und GEDZIP · L — ◐ in Arbeit (Etappe 1 „Lesen“ erledigt)
+## 2. GEDCOM 7 und GEDZIP · L — ◐ in Arbeit (Lesen von GEDCOM 7 und GEDZIP erledigt)
 
 Ziel: GEDCOM-7-Dateien öffnen und Stammbäume als GEDCOM 7 oder als GEDZIP
 (Stammbaum und Fotos in einer Datei) weitergeben. Gespeichert wird weiter in
 5.5.1; GEDCOM 7 ist ein Import- und Exportformat.
 
 - [x] Erkennung beim Öffnen (`HEAD/GEDC/VERS 7.x`, `isGedcom7`) im Browser,
-      beim Hochladen und auf dem Desktop; `.gdz` folgt mit GEDZIP
+      beim Hochladen und auf dem Desktop; `.gdz` siehe GEDZIP lesen
 - [x] Umwandlung 7 → 5.5.1 in `gedcom-core` (`gedcom7.ts`, 15.12.2026):
       `@`-Schreibweise, `SNOTE` → `NOTE`, HTML-Notizen → Text, Kalender und
       `BCE`, `PHRASE` an Daten (`(…)` bzw. `INT … (…)`), Wochen im Alter,
@@ -102,8 +102,16 @@ Ziel: GEDCOM-7-Dateien öffnen und Stammbäume als GEDCOM 7 oder als GEDZIP
       (wie beim Umzugsassistenten) — Import: Hinweis im Importbericht und im
       Umzugsbericht ✅; die Zählung je Art (`Gedcom7Import.changes`) steht für
       einen ausführlicheren Bericht bereit
-- [ ] GEDZIP lesen: Archiv entpacken, Fotos in den `medien`-Ordner übernehmen,
-      Pfade anpassen
+- [x] GEDZIP lesen (15.12.2026, `gedzip.ts`, `src/lib/gedzip.ts`): `gedcom.ged`
+      in der Wurzel (7 oder 5.5.1, jede Kodierung), Grenzen wie bei den
+      Änderungspaketen, nur Bilder mit passendem Inhalt; Ton, Video, PDF und
+      fehlende Dateien bleiben als Verweis stehen und werden gezählt. Desktop:
+      Speichern-Dialog für die neue `.ged`, Fotos nach `medien/`
+      (`import_media_bytes`), `read_package` liest auch `.gdz`, `.gdz` als
+      Startdatei/„Öffnen mit“/Drag&Drop. Server: Baum anlegen, Fotos
+      hochladen, Pfade per `PUT` eintragen (nicht im Browser gegen den echten
+      Server getestet). Offen: Dateizuordnung `.gdz` in `tauri.conf.json` und
+      `packaging/linux/stemmly-mime.xml`
 - [ ] GEDZIP schreiben: aus „Kopie zum Weitergeben“ heraus, mit denselben
       Filtern (Teil der Familie, Lebende anonymisieren, ohne Fotos …)
 - [x] Testdaten: Die offiziellen Beispieldateien (gedcom.io/tools,
@@ -176,7 +184,7 @@ Stamm, z. B. als Geschenk oder für ein Familientreffen.
 ## Gesamt-Checkliste (Kurzfassung)
 
 - [ ] 1 Suchlinks zu den Archiven (umgesetzt; Homepage/Hilfe mit dem Release)
-- [ ] 2 GEDCOM 7 und GEDZIP (Lesen von GEDCOM 7 erledigt; GEDZIP und Export offen)
+- [ ] 2 GEDCOM 7 und GEDZIP (Lesen von GEDCOM 7 und GEDZIP erledigt; Export offen)
 - [ ] 3 Zeitleiste
 - [ ] 4 Personen auf Gruppenfotos markieren
 - [ ] 5 Familienchronik als Buch

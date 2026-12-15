@@ -25,6 +25,11 @@ for bug fixes. Your family tree file stays as it is with every update.
 - **Photos from other programs:** photos stored as a separate media entry (as
   GEDCOM 7 and many programs do) now also appear with the person. Before,
   Stemmly only showed photos entered directly on the person.
+- **Import GEDZIP files:** opening a GEDZIP file (`.gdz`, family tree and
+  photos in one file) turns it into a new family tree: you choose where the
+  new file goes, and the photos are placed in the “medien” folder next to it.
+  Only images are imported; the notice afterwards names other files such as
+  sound recordings. The GEDZIP file itself stays unchanged.
 
 - **Pedigree chart and fan chart** can now be zoomed with the mouse wheel or
   two fingers and moved with the mouse, just like the family tree; “Center”

@@ -157,15 +157,17 @@ pub fn import_media(ged_path: String, source: String) -> CmdResult<String> {
     Ok(format!("medien/{name}"))
 }
 
-/// Höchstgröße eines Änderungspakets (.stemmly); das Frontend prüft den Inhalt.
+/// Höchstgröße eines Änderungspakets (.stemmly) bzw. einer GEDZIP-Datei (.gdz);
+/// das Frontend prüft den Inhalt.
 const MAX_PACKAGE: u64 = 500 * 1024 * 1024;
 
-/// Liest ein Änderungspaket des Familien-Austauschs (`.stemmly`) als Rohbytes.
-/// Der Ordner des Pakets wird **nicht** zur Medienwurzel.
+/// Liest ein Änderungspaket des Familien-Austauschs (`.stemmly`) oder eine
+/// GEDZIP-Datei (`.gdz`) als Rohbytes. Der Ordner der Datei wird **nicht** zur
+/// Medienwurzel.
 #[tauri::command]
 pub fn read_package(path: String) -> CmdResult<tauri::ipc::Response> {
     let p = Path::new(&path);
-    if !files::has_extension(p, files::PACKAGE_EXTENSION) {
+    if !files::has_extension(p, files::PACKAGE_EXTENSION) && !files::has_extension(p, files::GEDZIP_EXTENSION) {
         let ext = p.extension().map(|e| e.to_string_lossy().to_string()).unwrap_or_default();
         return Err(CmdError::new("invalid", "unsupportedFileType", format!("Dateityp .{ext} wird nicht unterstützt.")).with_detail(ext));
     }

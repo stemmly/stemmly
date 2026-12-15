@@ -246,12 +246,24 @@ export const dialogs: typeof De = {
 
   localFile: {
     discardAsk: "There are unsaved changes. Discard them and open another file?",
+    gedzipDone: (tree: string, photos: number, skipped: number, from?: string) =>
+      `The GEDZIP file was imported as the new family tree “${tree}”${from ? ` (converted from ${from})` : ""}. ` +
+      (photos === 0 ? "It contained no photos." : `${n(photos, "photo was", "photos were")} imported.`) +
+      (skipped === 0 ? "" : ` ${n(skipped, "file was", "files were")} not imported (not an image, too large or missing from the archive).`) +
+      " The GEDZIP file itself stays unchanged.",
+    gedzipErrors: {
+      notZip: "This file is not a GEDZIP file.",
+      tooLarge: "The GEDZIP file is too large.",
+      tooManyEntries: "The GEDZIP file contains too many files.",
+      treeMissing: "The GEDZIP file contains no family tree (gedcom.ged is missing).",
+    },
   },
 
   desktopDialogs: {
     openGedcom: "Open GEDCOM file",
-    filterGedcomOrGramps: "GEDCOM or Gramps file",
+    filterGedcomOrGramps: "GEDCOM, GEDZIP or Gramps file",
     filterGedcom: "GEDCOM file",
+    filterGedzip: "GEDZIP (family tree with photos)",
     pickImages: "Choose photos",
     filterImages: "Images",
     saveAsUtf8: "Save as UTF-8 file",

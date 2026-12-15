@@ -28,6 +28,11 @@ Update unverändert.
   gespeichert sind (so machen es GEDCOM 7 und viele Programme), erscheinen
   jetzt auch bei der Person. Vorher zeigte Stemmly nur Fotos, die direkt bei
   der Person eingetragen waren.
+- **GEDZIP-Dateien übernehmen:** Eine GEDZIP-Datei (`.gdz`, Stammbaum und
+  Fotos in einer Datei) wird beim Öffnen zu einem neuen Stammbaum: Du wählst,
+  wo die neue Datei liegen soll, die Fotos kommen in den Ordner „medien“
+  daneben. Übernommen werden nur Bilder; andere Dateien wie Tonaufnahmen
+  nennt der Hinweis danach. Die GEDZIP-Datei selbst bleibt unverändert.
 
 - **Ahnentafel und Fächer** lassen sich jetzt wie der Stammbaum mit Mausrad
   oder zwei Fingern zoomen und mit der Maus verschieben; „Zentrieren“ holt

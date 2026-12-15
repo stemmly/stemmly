@@ -83,7 +83,7 @@
         else if (e.type === "enter") dragging = true;
         else if (e.type === "drop") {
           dragging = false;
-          const ged = e.paths.find((p) => /\.(ged|gramps|stemmly)$/i.test(p));
+          const ged = e.paths.find((p) => /\.(ged|gdz|gramps|stemmly)$/i.test(p));
           if (ged) open(ged);
           else if (e.paths.length > 0) message(i18n.t.app.dropOnlyGedcom);
         }
