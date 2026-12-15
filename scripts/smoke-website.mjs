@@ -269,6 +269,8 @@ try {
     await p.goto(`${liveServer.url}/en/support/`);
     const platforms = await p.locator("[data-platform]").evaluateAll((as) => as.map((a) => `${a.dataset.platform}=${a.getAttribute("href")}`));
     check("Unterstützen: nur eingerichtete Wege, erst mit Release", JSON.stringify(platforms) === JSON.stringify(["githubSponsors=https://github.com/sponsors/stemmly", "kofi=https://ko-fi.com/stemmly"]), platforms.join(", "));
+    const livePrivacy = await (await p.request.get(`${liveServer.url}/privacy/`)).text();
+    check("Datenschutzerklärung nennt nur die eingerichteten Wege", /data-legal="support"[^>]*>GitHub Sponsors und Ko-fi</.test(livePrivacy) && !/Liberapay/.test(livePrivacy));
     await p.goto(`${liveServer.url}/imprint/`);
     const address = await p.locator("[data-legal='address']").innerText();
     check("Impressum vollständig: Name und Anschrift, kein Entwurfshinweis", /Nico Hilgert/.test(address) && /Musterweg 1/.test(address) && /12345\s+Musterstadt/.test(address) && (await p.locator("[data-legal='incomplete']").count()) === 0, address.replace(/\n/g, ", "));

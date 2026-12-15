@@ -471,8 +471,12 @@ Workflow). Aufbau und Veröffentlichung: [`docs/homepage.md`](docs/homepage.md).
   geprüft (14.12.2026)
 - ☐ Impressum und Datenschutzerklärung selbst lesen, im Zweifel prüfen
   lassen (keine Rechtsberatung)
-- ☐ Konten zum Unterstützen anlegen (GitHub Sponsors, Liberapay, Ko-fi) und
-  die Adressen eintragen
+- ✅ Unterstützen über Ko-fi (`ko-fi.com/nico_h`, 15.12.2026) in
+  `site.ts` eingetragen; die Datenschutzerklärung nennt nur eingerichtete
+  Anbieter. Sichtbar wird es von selbst mit 1.0 (erstes reguläres Release
+  baut die Seite neu). GitHub Sponsors und Liberapay vorerst nicht
+- ☐ Mit 1.0: `.github/FUNDING.yml` (`ko_fi: nico_h`) anlegen, damit auch
+  das Repository den „Sponsor“-Knopf zeigt (vorher bewusst nicht)
 - ✅ DNS für `stemmly.app` auf das Webhosting (14.12.2026)
 - ✅ Webhosting eingerichtet (14.12.2026, docs/homepage.md, „Veröffentlichen“):
   Let's-Encrypt-Zertifikat, HTTPS-Umleitung, Webstatistik aus, Protokolle

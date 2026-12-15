@@ -9,7 +9,7 @@
  * (scripts/smoke-website.mjs prüft die Seite auf fremde Anfragen und Cookies).
  * Maßgeblich ist die deutsche Fassung.
  */
-import { legalProblems, site } from "../../config/site";
+import { legalProblems, site, type SupportPlatform } from "../../config/site";
 import { formatDate, href, t, type Locale } from "../../i18n";
 
 interface Props {
@@ -21,10 +21,14 @@ const l = site.legal;
 const de = locale === "de";
 const incomplete = legalProblems().length > 0;
 /** Stand des Textes; bei inhaltlichen Änderungen anpassen. */
-const UPDATED = "2026-12-14";
+const UPDATED = "2026-12-15";
 const h = site.hosting;
 const githubPrivacy = "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement";
 const mail = l.email || "info@stemmly.app";
+/** Die eingerichteten Wege zum Unterstützen (config/site.ts), z. B. „Ko-fi“. */
+const supportNames = new Intl.ListFormat(locale, { type: "conjunction" }).format(
+  (Object.keys(site.support) as SupportPlatform[]).filter((id) => site.support[id]).map((id) => m.support.platforms[id].name),
+);
 /** Zuständige Aufsichtsbehörde (Sitz des Verantwortlichen in Niedersachsen). */
 const authority = {
   de: "die Datenschutz-Aufsichtsbehörde des Landes Niedersachsen (LfD Niedersachsen), Prinzenstraße 5, 30159 Hannover",
@@ -130,9 +134,15 @@ const authority = {
         <h2>Fehlermeldungen und Unterstützen</h2>
         <p>
           {site.repoPublic ? "Fehler und Wünsche werden auf GitHub gemeldet" : `Fehler und Wünsche nehmen wir bis zur Veröffentlichung des Quellcodes auf GitHub per E-Mail an ${mail} entgegen`};
-          die Seite <a href={href(locale, "support")}>Unterstützen</a> verweist gegebenenfalls
-          auf Anbieter wie GitHub Sponsors, Liberapay oder Ko-fi. Sobald du einem solchen Link folgst, gelten die Datenschutzbestimmungen des
-          jeweiligen Anbieters. Bitte schick in Fehlermeldungen keine echten Personendaten mit.
+          {supportNames ? (
+            <>
+              die Seite <a href={href(locale, "support")}>Unterstützen</a> verweist auf <span data-legal="support">{supportNames}</span>.
+              Sobald du einem solchen Link folgst, gelten die Datenschutzbestimmungen des jeweiligen Anbieters.
+            </>
+          ) : (
+            "über die Seite Unterstützen wird derzeit kein Anbieter angeboten."
+          )}{" "}
+          Bitte schick in Fehlermeldungen keine echten Personendaten mit.
         </p>
 
         <h2>Deine Rechte</h2>
@@ -237,9 +247,15 @@ const authority = {
         <h2>Bug reports and support</h2>
         <p>
           {site.repoPublic ? "Bugs and wishes are reported on GitHub" : `Until the source code is published on GitHub, we take bug reports and wishes by email to ${mail}`};
-          the <a href={href(locale, "support")}>Support</a> page may link to providers such as GitHub
-          Sponsors, Liberapay or Ko-fi. As soon as you follow such a link, the privacy terms of the respective provider apply. Please do not
-          include real personal data in bug reports.
+          {supportNames ? (
+            <>
+              the <a href={href(locale, "support")}>Support</a> page links to <span data-legal="support">{supportNames}</span>. As soon
+              as you follow such a link, the privacy terms of the respective provider apply.
+            </>
+          ) : (
+            "the Support page currently offers no provider."
+          )}{" "}
+          Please do not include real personal data in bug reports.
         </p>
 
         <h2>Your rights</h2>
