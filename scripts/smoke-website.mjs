@@ -160,6 +160,22 @@ try {
   check("Kein Sprachhinweis, wenn die Sprache passt", await page.locator("[data-lang-hint]").isHidden());
   check("Online-Demo in der Sprache der Seite", (await page.locator("nav.menu a", { hasText: "Online-Demo" }).getAttribute("href")) === "/demo/?lang=de");
   {
+    // Bildschirmfotos folgen dem Design des Systems
+    const shotSrc = async (colorScheme) => {
+      const ctx = await browser.newContext({ locale: "de-DE", viewport: { width: 1280, height: 900 }, colorScheme });
+      const p = await ctx.newPage();
+      await p.goto(`${server.url}/`);
+      const img = p.locator(".shot img").first();
+      await img.evaluate((el) => (el.complete ? null : new Promise((r) => el.addEventListener("load", r, { once: true }))));
+      const src = await img.evaluate((el) => el.currentSrc);
+      await ctx.close();
+      return src;
+    };
+    const light = await shotSrc("light");
+    const dark = await shotSrc("dark");
+    check("Bildschirmfotos hell und dunkel passend zum System", /\/tree\./.test(light) && /\/tree-dark\./.test(dark), `${light.split("/").pop()} / ${dark.split("/").pop()}`);
+  }
+  {
     const english = await browser.newContext({ locale: "en-US", viewport: { width: 390, height: 800 } });
     const p = await english.newPage();
     await p.goto(`${server.url}/help/install/`);

@@ -1,6 +1,7 @@
-// Bildschirmfotos der App für die Homepage, je Sprache, mit der erfundenen
-// Beispiel-Familie: apps/website/src/assets/screenshots/<de|en>/*.png und
-// das Vorschaubild apps/website/public/og.png.
+// Bildschirmfotos der App für die Homepage, je Sprache und in hellem und
+// dunklem Design, mit der erfundenen Beispiel-Familie:
+// apps/website/src/assets/screenshots/<de|en>/<name>.png bzw. <name>-dark.png
+// und das Vorschaubild apps/website/public/og.png.
 //
 // Voraussetzung: `npm run dev:desktop-ui -- --port 1420` läuft.
 //   npm run website:screenshots
@@ -61,8 +62,9 @@ function gedWithStory(locale) {
 const browser = await chromium.launch({ args: ["--no-sandbox"], executablePath: process.env.CHROMIUM_PATH || undefined });
 const errors = [];
 
-async function open(locale, startupPath) {
-  const context = await browser.newContext({ locale: locale === "de" ? "de-DE" : "en-GB", viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, colorScheme: "light" });
+async function open(locale, startupPath, colorScheme) {
+  // die App folgt dem Farbschema des Systems (Einstellung „Wie das System“)
+  const context = await browser.newContext({ locale: locale === "de" ? "de-DE" : "en-GB", viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, colorScheme });
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(String(e)));
   await serveMedia(page, GED);
@@ -71,17 +73,18 @@ async function open(locale, startupPath) {
   return page;
 }
 
-for (const locale of ["de", "en"]) {
+for (const [locale, scheme] of ["de", "en"].flatMap((l) => [[l, "light"], [l, "dark"]])) {
   const dir = `${OUT}${locale}/`;
   mkdirSync(dir, { recursive: true });
+  const suffix = scheme === "dark" ? "-dark" : "";
   /** Bild der ganzen Seite oder – bei Dialogen – nur des Dialogs (ohne den abgedunkelten Hintergrund). */
   const shot = async (page, name, target = page) => {
     await page.waitForTimeout(500);
-    await target.screenshot({ path: `${dir}${name}.png` });
-    console.log(`  ${locale}/${name}.png`);
+    await target.screenshot({ path: `${dir}${name}${suffix}.png` });
+    console.log(`  ${locale}/${name}${suffix}.png`);
   };
 
-  const page = await open(locale, GED_PATH);
+  const page = await open(locale, GED_PATH, scheme);
   await page.locator(".filename").waitFor({ timeout: 15000 });
   // Importbericht ausblenden: Er lenkt auf dem Bild nur ab
   await page.locator(".banner.report").getByRole("button", { name: HIDE[locale], exact: true }).click();
@@ -114,7 +117,7 @@ for (const locale of ["de", "en"]) {
   await page.context().close();
 
   // Umzugshilfe: vom Startbildschirm aus
-  const start = await open(locale, null);
+  const start = await open(locale, null, scheme);
   await start.locator("[data-action='move']").click();
   await start.getByRole("dialog").waitFor();
   await shot(start, "move", start.getByRole("dialog"));

@@ -105,6 +105,14 @@ export function createStarterTree(input: StarterTree, now: Date = new Date()): s
   return serializeGedcom(model.file);
 }
 
+/**
+ * GEDCOM-Text eines leeren Stammbaums (nur Kopf und Einreicher), z. B. um
+ * mit einem Änderungspaket aus der Familie anzufangen.
+ */
+export function createEmptyTree(submitter: string, now: Date = new Date()): string {
+  return head(submitter.trim() || "Stemmly", now);
+}
+
 /** Vorschlag für den Dateinamen: Nachname der Ausgangsperson, ohne unzulässige Zeichen. */
 export function starterFileName(input: StarterTree, fallback: string): string {
   const base = (input.self.surname.trim() || input.self.given.trim() || fallback).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").trim();

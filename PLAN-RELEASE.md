@@ -276,8 +276,10 @@ Offen für später:
 - ☐ In der echten Desktop-App unter Windows und macOS ansehen (bisher im
   Browser mit nachgebildeter Desktop-Schicht und unter Linux geprüft):
   Beispiel-Familie aus den Ressourcen, Verweise im Browser öffnen, Icon
-- ☐ Ahnentafel und Fächer ohne Zoomen/Verschieben wie im Stammbaum
-- ☐ Karte: bei offenem Personen-Panel bricht die Filterleiste um
+- ✅ Ahnentafel und Fächer zoomen und verschieben wie der Stammbaum
+  (gemeinsame Hilfe `chart-zoom.svelte.ts`, „Zentrieren“ in allen drei)
+- ✅ Karte: bei schmaler Karte kurze Bezeichnungen der Ereignisarten (eine
+  Zeile), Hinweis oben links überdeckt „Hauptgebiet | Alle Orte“ nicht mehr
 - ☐ Screenreader-Durchgang (NVDA/VoiceOver) mit einem Menschen
 
 ## Phase 3 — Austausch in der Familie
@@ -323,8 +325,8 @@ Ablauf, Paketformat und Sicherheitsprüfungen: [`docs/austausch.md`](docs/austau
 
 Offen für später:
 
-- ☐ Paket ohne eigenen Stammbaum als neuen Stammbaum speichern (für
-  Verwandte, die mit Stemmly erst anfangen)
+- ✅ Paket ohne eigenen Stammbaum: „Mit diesem Paket anfangen“ auf dem
+  Startbildschirm legt einen leeren Stammbaum an und zeigt die Durchsicht
 - ☐ In der echten Desktop-App prüfen: Dateizuordnung `.stemmly`, „Im
   Dateimanager zeigen“, Mailprogramm (Windows, macOS, Linux)
 - ☐ Nicht übertragen werden bisher: Paten/Zeugen (`ASSO`), Notizen und
@@ -366,9 +368,12 @@ Offen für später:
 
 - ☐ Ancestry-Anleitung an der echten Seite prüfen (deutsche und englische
   Menünamen); Gramps-Menünamen gegenlesen
-- ☐ Ancestry-eigene Ereignisse (`_MILT` u. a.) bleiben erhalten, werden aber
-  noch nicht angezeigt
-- ☐ Fett und kursiv zugleich; Geschichten als eigenes Heft (PDF) ausgeben
+- ✅ Eigene Ereignisse anderer Programme (`_MILT` u. a.) erscheinen in der
+  Personenansicht (nur zur Anzeige; `_MILT` als „Militärdienst“, andere mit
+  ihrem Kennzeichen — eine verlässliche Liste der Ancestry-Kennzeichen gibt
+  es nicht)
+- ✅ Fett und kursiv zugleich (`***so***`, auch über die Werkzeugleiste)
+- ☐ Geschichten als eigenes Heft (PDF) ausgeben
 - ☐ Umzug mit echten Exporten ausprobieren (MyHeritage: Ablauf der
   Foto-Links, große Bäume; Ancestry: Medienangaben seit 2022)
 - ☐ Reiter „Orte bereinigen“ als Zustand (`app.geoTab`) statt Klick über
@@ -499,8 +504,9 @@ Workflow). Aufbau und Veröffentlichung: [`docs/homepage.md`](docs/homepage.md).
   protection, Ruleset „main schützen“ (kein Löschen, kein Force-Push)
 - ☐ Seite von Menschen aus der Zielgruppe lesen lassen (Verständlichkeit,
   Schriftgröße, Weg zum Download)
-- ☐ Bildschirmfotos im dunklen Design, kurzer Film; eigene Datei in der
-  Online-Demo öffnen
+- ✅ Bildschirmfotos auch im dunklen Design; die Seite zeigt sie, wenn das
+  System dunkel eingestellt ist
+- ☐ Kurzer Film; eigene Datei in der Online-Demo öffnen
 
 ## Phase 7 — Nach 1.0
 

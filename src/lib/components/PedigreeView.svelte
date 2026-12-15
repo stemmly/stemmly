@@ -1,6 +1,8 @@
 <script lang="ts">
   import ChartSwitch from "./ChartSwitch.svelte";
   import { hierarchy, tree } from "d3-hierarchy";
+  import { onMount, untrack } from "svelte";
+  import { ChartZoom } from "../chart-zoom.svelte";
   import { app } from "../state.svelte";
   import { lifespanOf, nameOf, sexOf } from "@stemmly/gedcom-core";
   import { ancestorHierarchy, type AncestorTreeNode } from "../tree-layout";
@@ -13,15 +15,16 @@
   import Plus from "@lucide/svelte/icons/plus";
   import Printer from "@lucide/svelte/icons/printer";
   import FileDown from "@lucide/svelte/icons/file-down";
+  import LocateFixed from "@lucide/svelte/icons/locate-fixed";
 
   const W = 175;
   const H = 50;
 
   let svgEl = $state<SVGSVGElement>();
+  let toolbarEl: HTMLDivElement;
   let printing = $state(false);
   let generations = $state(5);
-  /** Höhe der schwebenden Werkzeugleiste: der Inhalt beginnt darunter. */
-  let toolbarHeight = $state(0);
+  const chart = new ChartZoom();
 
   interface PlacedNode {
     x: number;
@@ -55,33 +58,36 @@
       }));
   });
 
-  /** Ausdehnung der Tafel in SVG-Einheiten. */
+  /** Ausdehnung der Tafel in SVG-Einheiten (mit Platz für den Umschalter am rechten Rand). */
   const bounds = $derived.by(() => {
-    if (nodes.length === 0) return { x: 0, y: 0, width: 100, height: 100 };
-    const pad = 20;
-    const minX = Math.min(...nodes.map((n) => n.x)) - pad;
-    const minY = Math.min(...nodes.map((n) => n.y)) - H / 2 - pad;
-    const maxX = Math.max(...nodes.map((n) => n.x)) + W + pad;
-    const maxY = Math.max(...nodes.map((n) => n.y)) + H / 2 + pad;
+    if (nodes.length === 0) return { x: 0, y: -H / 2, width: W, height: H };
+    const minX = Math.min(...nodes.map((n) => n.x));
+    const minY = Math.min(...nodes.map((n) => n.y)) - H / 2;
+    const maxX = Math.max(...nodes.map((n) => n.x)) + W + 10;
+    const maxY = Math.max(...nodes.map((n) => n.y)) + H / 2;
     return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
   });
-  const viewBox = $derived(`${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`);
 
-  /** Kleinster Maßstab: darunter sind die Namen nicht mehr lesbar – dann lieber scrollen. */
-  const MIN_SCALE = 0.65;
-  const MAX_SCALE = 1.25;
-  /** Innenabstand des Scrollbereichs (0.75rem) in Pixeln, grob – nur für die Einpassung. */
-  const PAD = 12;
-  let areaWidth = $state(0);
-  let areaHeight = $state(0);
+  /**
+   * Passt die Tafel unter der Werkzeugleiste ein. Darunter sind die Namen
+   * nicht mehr lesbar (0.65): dann bleibt die Hauptperson links im Bild,
+   * der Rest lässt sich verschieben.
+   */
+  function center() {
+    const top = toolbarEl ? toolbarEl.offsetTop + toolbarEl.offsetHeight : 0;
+    chart.fit(bounds, { top, minScale: 0.65, maxScale: 1.25, keep: { x: 0, y: 0 } });
+  }
 
-  /** Größe der Tafel am Bildschirm: eingepasst, aber nie kleiner als MIN_SCALE. */
-  const size = $derived.by(() => {
-    const availW = Math.max(areaWidth - 2 * PAD, 1);
-    const availH = Math.max(areaHeight - toolbarHeight - 3 * PAD, 1);
-    const fit = Math.min(availW / bounds.width, availH / bounds.height);
-    const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, fit));
-    return { width: bounds.width * scale, height: bounds.height * scale };
+  onMount(() => {
+    const detach = chart.attach(svgEl!);
+    center();
+    return detach;
+  });
+
+  // Neue Hauptperson, andere Generationenzahl oder anderes Elternpaar: neu einpassen
+  $effect(() => {
+    void bounds;
+    untrack(center);
   });
 
   function nodeClass(p: PlacedNode["person"]): string {
@@ -107,7 +113,7 @@
 </script>
 
 <div class="pedigree">
-  <div class="view-toolbar" bind:offsetHeight={toolbarHeight}>
+  <div class="view-toolbar" bind:this={toolbarEl}>
     <ChartSwitch />
     <span class="group stepper" role="group" aria-label={i18n.t.common.generations}>
       <span>{i18n.t.common.generations}</span>
@@ -131,14 +137,14 @@
         <Plus size={14} />
       </button>
     </span>
+    <button onclick={center}><LocateFixed size={15} />{i18n.t.treeView.center}</button>
     <Menu label={i18n.t.charts.output} items={outputItems} triggerClass="" align="start">
       {#snippet trigger()}<Printer size={15} />{i18n.t.charts.output}{/snippet}
     </Menu>
   </div>
 
-  <!-- der Inhalt beginnt unter der Werkzeugleiste (0.75rem Abstand oben und unten) -->
-  <div class="scroll" style:padding-top="calc({toolbarHeight}px + 1.5rem)" bind:clientWidth={areaWidth} bind:clientHeight={areaHeight}>
-    <svg bind:this={svgEl} {viewBox} width={size.width} height={size.height} preserveAspectRatio="xMidYMid meet">
+  <svg bind:this={svgEl}>
+    <g transform="translate({chart.transform.x},{chart.transform.y}) scale({chart.transform.k})">
       {#each nodes as n, i (i)}
         {#if n.parentX !== undefined}
           <path class="link" d={linkPath(n)} />
@@ -180,8 +186,8 @@
           {/if}
         </g>
       {/each}
-    </svg>
-  </div>
+    </g>
+  </svg>
 </div>
 
 {#if printing && svgEl}
@@ -212,18 +218,15 @@
     padding: 0.15rem;
   }
 
-  .scroll {
+  svg {
+    width: 100%;
     height: 100%;
-    overflow: auto;
-    padding: 0.75rem;
-    display: flex;
+    display: block;
+    cursor: grab;
   }
 
-  /* mittig, solange die Tafel hineinpasst; sonst scrollbar */
-  svg {
-    display: block;
-    flex-shrink: 0;
-    margin: auto;
+  svg:active {
+    cursor: grabbing;
   }
 
   .link {

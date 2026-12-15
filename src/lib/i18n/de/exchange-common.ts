@@ -10,6 +10,10 @@ export const exchangeCommon = {
       "So geht es weiter: Öffne die Datei mit Stemmly. Du siehst dann jede Angabe einzeln und entscheidest selbst, was du in deinen Stammbaum übernimmst.\n\n" +
       "Stemmly ist kostenlos: https://stemmly.app/\n\nViele Grüße",
     pendingPackage: "Ein Paket wartet: Öffne deinen Stammbaum, dann zeigt Stemmly dir, was es enthält.",
+    pendingNoTree: "Noch keinen eigenen Stammbaum?",
+    startFromPackage: "Mit diesem Paket anfangen",
+    startFromPackageTitle: "Legt einen neuen, leeren Stammbaum an und zeigt dir, was das Paket enthält",
+    newTreeFileName: "Stammbaum",
     errors: {
       notZip: "Diese Datei ist kein Stemmly-Paket.",
       tooLarge: "Das Paket ist zu groß.",

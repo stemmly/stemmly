@@ -149,6 +149,13 @@ export const viewing = {
       death: "Tod/Bestattung",
       other: "Wohnort & Sonstiges",
     },
+    /** Kurzform, wenn die Karte schmal ist (z. B. bei offenem Personen-Panel). */
+    kindsShort: {
+      birth: "Geburt",
+      marriage: "Heirat",
+      death: "Tod",
+      other: "Sonstiges",
+    },
     kindsLabel: "Ereignisarten",
     period: "Zeitraum",
     fromYear: "Zeitraum von (Jahr)",

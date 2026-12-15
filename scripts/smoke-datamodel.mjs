@@ -103,7 +103,7 @@ await shot("datenmodell-umschalter");
 
 // Ahnentafel folgt demselben Umschalter
 await page.getByRole("button", { name: "Ahnentafel", exact: true }).click();
-const pedigreeText = await page.locator(".pedigree .scroll svg").textContent();
+const pedigreeText = await page.locator(".pedigree > svg").textContent();
 check("Ahnentafel mit leiblichen Eltern", pedigreeText.includes("Peter Brenner"));
 
 // Editor: bevorzugte Elternfamilie wechseln, Art ändern

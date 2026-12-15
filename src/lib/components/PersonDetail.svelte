@@ -14,6 +14,7 @@
     gregorianEquivalent,
     parseGedcomDate,
     eventsOf,
+    customEventsOf,
     eventOf,
     lifespanOf,
     mediaOf,
@@ -54,7 +55,12 @@
 
   const families = $derived(person && model ? model.familiesAsSpouse(person) : []);
   /** Ereignisse je Partnerfamilie (hängt über `model` von jedem Commit ab). */
-  const familyEvents = $derived(new Map(model ? families.map((f) => [f.xref!, eventsOf(f)]) : []));
+  const familyEvents = $derived(new Map(model ? families.map((f) => [f.xref!, allEvents(f)]) : []));
+
+  /** Ereignisse samt eigener Ereignisse anderer Programme (z. B. `_MILT` aus Ancestry, nur zur Anzeige). */
+  function allEvents(node: GedcomNode) {
+    return [...eventsOf(node), ...customEventsOf(node)].sort((a, b) => a.sortKey - b.sortKey);
+  }
 
   // Auch von `model` abhängen: Commits mutieren den Baum in-place, `person`
   // bleibt dieselbe Referenz — erst der Modellwechsel löst Re-Rendering aus.
@@ -62,7 +68,7 @@
   /** Weitere Namen (ohne Hauptname). */
   const otherNames = $derived(model && person ? namesOf(person).slice(1) : []);
   const lifespan = $derived(model && person ? lifespanOf(person) : "");
-  const events = $derived(model && person ? eventsOf(person) : []);
+  const events = $derived(model && person ? allEvents(person) : []);
   const media = $derived(model && person ? mediaOf(person) : []);
   const primaryPhoto = $derived(model && person ? primaryPhotoOf(person) : undefined);
   const notes = $derived(model && person ? notesOf(person, model) : []);

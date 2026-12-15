@@ -11,6 +11,10 @@ export const exchangeCommon: typeof German = {
       "What to do next: open the file with Stemmly. You will see every piece of information on its own and decide for yourself what to add to your family tree.\n\n" +
       "Stemmly is free: https://stemmly.app/\n\nBest regards",
     pendingPackage: "A package is waiting: open your family tree and Stemmly will show you what it contains.",
+    pendingNoTree: "No family tree of your own yet?",
+    startFromPackage: "Start with this package",
+    startFromPackageTitle: "Creates a new, empty family tree and shows you what the package contains",
+    newTreeFileName: "Family tree",
     errors: {
       notZip: "This file is not a Stemmly package.",
       tooLarge: "The package is too large.",

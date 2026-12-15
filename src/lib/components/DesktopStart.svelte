@@ -61,7 +61,16 @@
   </div>
 
   {#if exchange.pendingPath}
-    <p class="pending" role="status"><PackageOpen size={18} /> {i18n.t.exchangeCommon.pendingPackage}</p>
+    <div class="pending" role="status">
+      <PackageOpen size={18} />
+      <span>
+        {i18n.t.exchangeCommon.pendingPackage}
+        {i18n.t.exchangeCommon.pendingNoTree}
+        <button class="link" onclick={() => run(() => exchange.startTreeFromPending())} disabled={busy} title={i18n.t.exchangeCommon.startFromPackageTitle} data-action="start-from-package">
+          {i18n.t.exchangeCommon.startFromPackage}
+        </button>
+      </span>
+    </div>
   {/if}
 
   <div class="actions">
@@ -287,13 +296,17 @@
   }
   .pending {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.6rem;
     margin: 0 0 1rem;
     padding: 0.6rem 0.9rem;
     background: var(--info-soft);
     border: 1px solid var(--info-border);
     border-radius: var(--r-md);
+  }
+  .pending :global(svg) {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
   }
   .drop-hint {
     margin: 1.5rem 0 0;

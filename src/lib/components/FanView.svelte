@@ -1,6 +1,8 @@
 <script lang="ts">
   import ChartSwitch from "./ChartSwitch.svelte";
   import { arc } from "d3-shape";
+  import { onMount, untrack } from "svelte";
+  import { ChartZoom } from "../chart-zoom.svelte";
   import { app } from "../state.svelte";
   import { lifespanOf, nameOf } from "@stemmly/gedcom-core";
   import type { GedcomNode } from "@stemmly/gedcom-core";
@@ -14,15 +16,16 @@
   import Plus from "@lucide/svelte/icons/plus";
   import Printer from "@lucide/svelte/icons/printer";
   import FileDown from "@lucide/svelte/icons/file-down";
+  import LocateFixed from "@lucide/svelte/icons/locate-fixed";
 
   const R0 = 80; // Radius des Zentrums
   const RING = 88; // Dicke eines Generationenrings
 
   let svgEl = $state<SVGSVGElement>();
+  let toolbarEl: HTMLDivElement;
   let printing = $state(false);
   let generations = $state(5);
-  /** Höhe der schwebenden Werkzeugleiste: der Inhalt beginnt darunter. */
-  let toolbarHeight = $state(0);
+  const chart = new ChartZoom();
 
   interface Segment {
     person: GedcomNode;
@@ -100,11 +103,29 @@
   }
 
   const R = $derived(R0 + generations * RING);
-  const viewBox = $derived(`${-R - 20} ${-R - 20} ${2 * R + 40} ${R + R0 + 60}`);
+
+  /** Passt den ganzen Fächer unter der Werkzeugleiste ein (Halbkreis plus Mittelpunkt). */
+  function center() {
+    const top = toolbarEl ? toolbarEl.offsetTop + toolbarEl.offsetHeight : 0;
+    chart.fit({ x: -R, y: -R, width: 2 * R, height: R + R0 }, { top, maxScale: 1.25 });
+  }
+
+  onMount(() => {
+    const detach = chart.attach(svgEl!);
+    center();
+    return detach;
+  });
+
+  // Neue Hauptperson oder andere Generationenzahl: neu einpassen
+  $effect(() => {
+    void R;
+    void app.focusXref;
+    untrack(center);
+  });
 </script>
 
 <div class="fan">
-  <div class="view-toolbar" bind:offsetHeight={toolbarHeight}>
+  <div class="view-toolbar" bind:this={toolbarEl}>
     <ChartSwitch />
     <span class="group stepper" role="group" aria-label={i18n.t.common.generations}>
       <span>{i18n.t.common.generations}</span>
@@ -128,14 +149,14 @@
         <Plus size={14} />
       </button>
     </span>
+    <button onclick={center}><LocateFixed size={15} />{i18n.t.treeView.center}</button>
     <Menu label={i18n.t.charts.output} items={outputItems} triggerClass="" align="start">
       {#snippet trigger()}<Printer size={15} />{i18n.t.charts.output}{/snippet}
     </Menu>
   </div>
 
-  <!-- der Inhalt beginnt unter der Werkzeugleiste (0.75rem Abstand oben und unten) -->
-  <div class="scroll" style:padding-top="calc({toolbarHeight}px + 1.5rem)">
-    <svg bind:this={svgEl} {viewBox} width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+  <svg bind:this={svgEl}>
+    <g transform="translate({chart.transform.x},{chart.transform.y}) scale({chart.transform.k})">
       {#each segments as s (s.person.xref + ":" + s.depth + ":" + s.a0)}
         <g
           class="seg {s.side}"
@@ -179,8 +200,8 @@
           </text>
         </g>
       {/if}
-    </svg>
-  </div>
+    </g>
+  </svg>
 </div>
 
 {#if printing && svgEl}
@@ -211,14 +232,15 @@
     padding: 0.15rem;
   }
 
-  .scroll {
+  svg {
+    width: 100%;
     height: 100%;
-    overflow: auto;
-    padding: 0.75rem;
+    display: block;
+    cursor: grab;
   }
 
-  svg {
-    display: block;
+  svg:active {
+    cursor: grabbing;
   }
 
   .seg,

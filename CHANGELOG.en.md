@@ -10,6 +10,23 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+### New
+
+- **Pedigree chart and fan chart** can now be zoomed with the mouse wheel or
+  two fingers and moved with the mouse, just like the family tree; “Center”
+  brings everything back into view.
+- **Start with a package:** if you do not have a family tree of your own yet,
+  you can start a new one straight from a package sent by your family.
+- **Stories:** text can now be bold and italic at the same time.
+- **Events from Ancestry** such as military service now appear in the person
+  view (before, they were only kept in the file).
+
+### Improved
+
+- **Map:** in a narrow window or with the person panel open, the filter bar
+  stays tidy, and the note at the top left no longer covers the “Main area |
+  All places” buttons.
+
 ## [1.0.0-beta.1] – 2026-12-14
 
 ### New

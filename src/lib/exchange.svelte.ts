@@ -13,6 +13,7 @@ import {
   ExchangeError,
   applyImport,
   buildExchange,
+  createEmptyTree,
   draftExchange,
   ensureUids,
   exchangeFileName,
@@ -47,6 +48,7 @@ import { IS_DEMO, IS_DESKTOP, saveBinaryFile } from "./platform";
 import { demo } from "./demo.svelte";
 import { desktop, errorText } from "./platform/desktop";
 import { invalidateMediaCache } from "./media";
+import { openLocalPath } from "./local-file";
 
 export interface SendOptions extends ExchangeContentOptions {
   /** Name, unter dem das Paket verschickt wird. */
@@ -226,6 +228,37 @@ class ExchangeState {
     if (!path || !app.model) return null;
     this.pendingPath = null;
     return this.openPath(path);
+  }
+
+  /**
+   * Desktop: fängt mit dem vorgemerkten Paket einen neuen Stammbaum an — für
+   * Verwandte, die noch keinen eigenen haben. Legt eine leere Datei an,
+   * öffnet sie und zeigt das Paket zur Durchsicht; übernommen wird wie
+   * immer erst mit „Übernehmen“, gespeichert erst durch den Nutzer.
+   * Liefert einen Fehlertext oder null (auch bei Abbruch).
+   */
+  async startTreeFromPending(): Promise<string | null> {
+    const path = this.pendingPath;
+    if (!path || !IS_DESKTOP) return null;
+    let bytes: Uint8Array;
+    let pkg: ExchangePackage;
+    try {
+      bytes = await desktop.readPackage(path);
+      pkg = await unpackExchange(bytes);
+    } catch (e) {
+      return exchangeErrorText(e);
+    }
+    const target = await desktop.pickNewGedcom(`${i18n.t.exchangeCommon.newTreeFileName}.ged`);
+    if (!target) return null;
+    try {
+      await desktop.saveGedcom(target, createEmptyTree(pkg.manifest.recipient ?? ""), null, false);
+    } catch (e) {
+      return errorText(e);
+    }
+    const failed = await openLocalPath(target);
+    if (failed) return failed;
+    this.pendingPath = null;
+    return this.openBytes(bytes, path.split(/[\\/]/).pop() ?? path);
   }
 
   /** Prüft und öffnet ein Paket; liefert einen Fehlertext oder null. */

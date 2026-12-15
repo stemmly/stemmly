@@ -412,6 +412,30 @@ export function eventsOf(node: GedcomNode): EventInfo[] {
     .sort((a, b) => a.sortKey - b.sortKey);
 }
 
+/** Bezeichnungen bekannter eigener Ereignisse anderer Programme (Kennzeichen mit Unterstrich). */
+export const CUSTOM_EVENT_LABELS_DE: Record<string, string> = {
+  _MILT: "Militärdienst",
+};
+
+export const CUSTOM_EVENT_LABELS_EN: Record<keyof typeof CUSTOM_EVENT_LABELS_DE, string> = {
+  _MILT: "Military service",
+};
+
+/**
+ * Eigene Ereignisse anderer Programme, z. B. `_MILT` (Militärdienst) aus
+ * Ancestry: Kennzeichen mit Unterstrich, die wie ein Ereignis aufgebaut sind
+ * (mit Datum oder Ort) oder deren Bedeutung bekannt ist. Sie bleiben beim
+ * Speichern unverändert erhalten und werden nur angezeigt; Unbekannte
+ * tragen ihr Kennzeichen als Bezeichnung (z. B. „_DCAUSE“).
+ */
+export function customEventsOf(node: GedcomNode): EventInfo[] {
+  const labels = localized({ de: CUSTOM_EVENT_LABELS_DE, en: CUSTOM_EVENT_LABELS_EN });
+  return node.children
+    .filter((c) => /^_[A-Z0-9]+$/i.test(c.tag) && (labels[c.tag] !== undefined || child(c, "DATE") !== undefined || child(c, "PLAC") !== undefined))
+    .map((c) => ({ ...eventFromNode(c), label: labels[c.tag] ?? c.tag }))
+    .sort((a, b) => a.sortKey - b.sortKey);
+}
+
 export function eventOf(node: GedcomNode, tag: string): EventInfo | undefined {
   const c = child(node, tag);
   return c ? eventFromNode(c) : undefined;

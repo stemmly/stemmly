@@ -119,6 +119,11 @@ await bodyField.press("Control+b");
 await select("Sommer");
 await bodyField.press("Control+i");
 check("Strg+B und Strg+I im Textfeld", (await bodyField.inputValue()) === "Im *Sommer* 1998 half Jonas in der **Werkstatt**.", await bodyField.inputValue());
+await select("Werkstatt");
+await bodyField.press("Control+i");
+check("Fett und kursiv zugleich", (await bodyField.inputValue()) === "Im *Sommer* 1998 half Jonas in der ***Werkstatt***.", await bodyField.inputValue());
+await bodyField.press("Control+i");
+check("… und kursiv wieder weg, fett bleibt", (await bodyField.inputValue()) === "Im *Sommer* 1998 half Jonas in der **Werkstatt**.", await bodyField.inputValue());
 
 await caretToEnd();
 await page.keyboard.press("Enter");

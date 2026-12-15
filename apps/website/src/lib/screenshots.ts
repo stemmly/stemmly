@@ -10,9 +10,10 @@ const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screenshot
 
 export type ShotName = "tree" | "fan" | "person" | "exchange" | "story" | "move" | "map";
 
-/** Bild für eine Sprache; undefined, wenn es (noch) nicht erzeugt wurde. */
-export function screenshot(locale: Locale, name: ShotName): ImageMetadata | undefined {
-  const found = files[`../assets/screenshots/${locale}/${name}.png`]?.default;
-  if (!found && STRICT) throw new Error(`Bildschirmfoto fehlt: ${locale}/${name}.png (npm run website:screenshots)`);
+/** Bild für eine Sprache und ein Design; undefined, wenn es (noch) nicht erzeugt wurde. */
+export function screenshot(locale: Locale, name: ShotName, scheme: "light" | "dark" = "light"): ImageMetadata | undefined {
+  const file = `${locale}/${name}${scheme === "dark" ? "-dark" : ""}.png`;
+  const found = files[`../assets/screenshots/${file}`]?.default;
+  if (!found && STRICT) throw new Error(`Bildschirmfoto fehlt: ${file} (npm run website:screenshots)`);
   return found;
 }

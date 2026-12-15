@@ -210,15 +210,16 @@
     <fieldset class="kinds">
       <legend class="sr-only">{i18n.t.mapPanel.kindsLabel}</legend>
       {#each KINDS as k (k)}
-        <label class="kind">
-          <input type="checkbox" bind:checked={kinds[k]} />
+        <label class="kind" title={i18n.t.mapPanel.kinds[k]}>
+          <input type="checkbox" bind:checked={kinds[k]} aria-label={i18n.t.mapPanel.kinds[k]} />
           <span class="dot {k}" aria-hidden="true"></span>
-          {i18n.t.mapPanel.kinds[k]}
+          <span class="long" aria-hidden="true">{i18n.t.mapPanel.kinds[k]}</span>
+          <span class="short" aria-hidden="true">{i18n.t.mapPanel.kindsShort[k]}</span>
         </label>
       {/each}
     </fieldset>
     <span class="group">
-      <span class="muted">{i18n.t.mapPanel.period}</span>
+      <span class="muted period">{i18n.t.mapPanel.period}</span>
       <input type="number" aria-label={i18n.t.mapPanel.fromYear} min={minYear} max={to} value={from} onchange={(e) => (fromYear = Number(e.currentTarget.value))} />
       <span class="muted" aria-hidden="true">–</span>
       <input type="number" aria-label={i18n.t.mapPanel.toYear} min={from} max={maxYear} value={to} onchange={(e) => (toYear = Number(e.currentTarget.value))} />
@@ -342,6 +343,8 @@
     display: flex;
     flex-direction: column;
     position: relative;
+    /* schmale Karte (Personen-Panel offen, kleines Fenster): kürzere Beschriftungen */
+    container-type: inline-size;
   }
 
   /* Filterleiste über der Karte */
@@ -355,7 +358,7 @@
   }
   .kinds {
     display: inline-flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.25rem 0.75rem;
     border: none;
     margin: 0;
@@ -372,6 +375,25 @@
   }
   .undated {
     margin-left: 0.25rem;
+  }
+  .kind .short {
+    display: none;
+  }
+  @container (max-width: 44rem) {
+    .map-bar {
+      column-gap: 1rem;
+    }
+    .kind .long {
+      display: none;
+    }
+    .kind .short {
+      display: inline;
+    }
+  }
+  @container (max-width: 34rem) {
+    .period {
+      display: none;
+    }
   }
   .group input[type="number"] {
     width: 4.75rem;
@@ -520,9 +542,11 @@
     padding: 0.5rem 0.75rem;
     font-size: var(--fs-sm);
   }
+  /* rechts davon liegt der Umschalter „Hauptgebiet | Alle Orte“ */
   .info {
     left: 0.75rem;
     top: 0.75rem;
+    max-width: calc(100% - 15rem);
   }
   .legend {
     left: 0.75rem;

@@ -10,7 +10,7 @@
  * Formatierung (eine kleine Auswahl aus Markdown, ohne HTML):
  *
  *   ## Zwischenüberschrift
- *   **fett**, *kursiv*
+ *   **fett**, *kursiv*, ***fett und kursiv***
  *   - Aufzählung
  *   > Zitat
  *   ![Bildunterschrift](medien/foto.jpg)      (in einer eigenen Zeile)
@@ -114,7 +114,7 @@ export function removeStory(story: Pick<StoryInfo, "node" | "owner">): void {
 // --- Formatierung ------------------------------------------------------------
 
 export interface StoryInline {
-  type: "text" | "bold" | "italic";
+  type: "text" | "bold" | "italic" | "boldItalic";
   text: string;
 }
 
@@ -127,15 +127,17 @@ export type StoryBlock =
 
 const IMAGE_RE = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
 const IMAGE_ANYWHERE = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
-const INLINE_RE = /\*\*([^*\n]+?)\*\*|\*([^*\n]+?)\*|(?<![\p{L}\p{N}])_([^_\n]+?)_(?![\p{L}\p{N}])/gu;
+const INLINE_RE = /\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\*([^*\n]+?)\*|(?<![\p{L}\p{N}])_([^_\n]+?)_(?![\p{L}\p{N}])/gu;
 
-/** Zerlegt eine Zeile in normalen, fetten und kursiven Text. */
+/** Zerlegt eine Zeile in normalen, fetten, kursiven und fett-kursiven Text. */
 export function parseStoryInline(line: string): StoryInline[] {
   const out: StoryInline[] = [];
   let last = 0;
   for (const m of line.matchAll(INLINE_RE)) {
     if (m.index > last) out.push({ type: "text", text: line.slice(last, m.index) });
-    out.push(m[1] !== undefined ? { type: "bold", text: m[1] } : { type: "italic", text: m[2] ?? m[3] });
+    out.push(
+      m[1] !== undefined ? { type: "boldItalic", text: m[1] } : m[2] !== undefined ? { type: "bold", text: m[2] } : { type: "italic", text: m[3] ?? m[4] },
+    );
     last = m.index + m[0].length;
   }
   if (last < line.length) out.push({ type: "text", text: line.slice(last) });

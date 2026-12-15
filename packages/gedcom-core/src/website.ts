@@ -66,7 +66,17 @@ function link(p: GedcomNode): string {
 /** Geschichte als HTML: nur eigene Tags, aller Text maskiert; Bilder erscheinen als Bildunterschrift. */
 function storyHtml(title: string, body: string): string {
   const inline = (list: StoryInline[]) =>
-    list.map((i) => (i.type === "bold" ? `<b>${esc(i.text)}</b>` : i.type === "italic" ? `<i>${esc(i.text)}</i>` : esc(i.text))).join("");
+    list
+      .map((i) =>
+        i.type === "boldItalic"
+          ? `<b><i>${esc(i.text)}</i></b>`
+          : i.type === "bold"
+            ? `<b>${esc(i.text)}</b>`
+            : i.type === "italic"
+              ? `<i>${esc(i.text)}</i>`
+              : esc(i.text),
+      )
+      .join("");
   const blocks = parseStoryBody(body).map((b) => {
     switch (b.type) {
       case "paragraph":

@@ -260,6 +260,30 @@ check("Nach dem Öffnen des Stammbaums erscheint das Paket", /Anna Wegener/.test
 check("Mit vollständigem Stammbaum gibt es nichts Neues", (await start.locator("[data-item]").count()) === 0);
 await start.context().close();
 
+// --- 5. Noch kein eigener Stammbaum: mit dem Paket anfangen ----------------------
+const NEW_PATH = `${DIR}/Stammbaum.ged`;
+const fresh = await open(sampleText, null);
+await fresh.getByRole("heading", { name: "Willkommen bei Stemmly" }).waitFor({ timeout: 15000 });
+await putFile(fresh, PACKAGE, packageBytes);
+await fresh.evaluate((p) => window.__fake.emit("open-file", p), PACKAGE);
+await action(fresh, "start-from-package").waitFor({ timeout: 5000 });
+await accessible(fresh, "Startbildschirm mit wartendem Paket");
+await queue(fresh, NEW_PATH);
+await action(fresh, "start-from-package").click();
+await review(fresh).waitFor({ timeout: 15000 });
+check("Neuer Stammbaum angelegt und geöffnet", /Stammbaum\.ged/.test(await fresh.locator(".filename").innerText()));
+check("Ohne eigene Personen keine Zuordnungsfragen", (await fresh.locator("[data-question]").count()) === 0 && (await fresh.locator("[data-item]").count()) > 0);
+await action(fresh, "exchange-accept-all").click();
+await action(fresh, "exchange-apply").click();
+await review(fresh).waitFor({ state: "detached", timeout: 15000 });
+await fresh.keyboard.press("Control+s");
+await fresh.waitForFunction(() => !document.querySelector(".dirty"), null, { timeout: 10000 });
+const freshText = ((await getFile(fresh, NEW_PATH)) as string).replace(/\r\n/g, "\n");
+const freshModel = new GedcomModel(parseGedcom(freshText));
+check("Neuer Stammbaum enthält die Personen des Pakets", freshModel.individuals.size === pkg.manifest.tree.persons, `${freshModel.individuals.size} / ${pkg.manifest.tree.persons}`);
+check("… mit Empfänger als Einreicher", /0 @U1@ SUBM\n1 NAME Jonas/.test(freshText));
+await fresh.context().close();
+
 check("Keine Konsolen-/Seitenfehler", errors.length === 0, [...new Set(errors)].slice(0, 3).join(" | "));
 await browser.close();
 if (failures > 0) {

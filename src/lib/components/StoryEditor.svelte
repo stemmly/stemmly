@@ -34,9 +34,9 @@
 
   /**
    * Fett (`count` 2) oder kursiv (`count` 1) für die Auswahl: setzt die
-   * Sternchen, entfernt sie wieder, wenn sie schon da sind, und tauscht
-   * fett gegen kursiv (beides zugleich kennt das Format nicht). Ohne
-   * Auswahl entsteht ein markierter Platzhalter zum Überschreiben.
+   * Sternchen oder entfernt sie wieder, wenn die Auswahl schon so
+   * formatiert ist. Beides zugleich sind drei Sternchen (`***so***`).
+   * Ohne Auswahl entsteht ein markierter Platzhalter zum Überschreiben.
    */
   export function toggleInline(value: string, start: number, end: number, count: 1 | 2, sample: string): TextEdit {
     const marker = stars(count);
@@ -60,10 +60,13 @@
       .map((segment, i) => splitSegment(segment, i > 0 || atLineStart));
     const filled = segments.filter((s) => s.core);
     if (filled.length === 0) return placeholder();
-    const next = filled.every((s) => s.count === count) ? "" : marker;
-    const text = segments.map((s) => (s.core ? s.lead + next + s.core + next + s.trail : s.lead + s.trail)).join("\n");
+    // Bit 2 = fett, Bit 1 = kursiv (3 = beides); hat jede Zeile die Formatierung schon, fällt sie weg
+    const has = (s: { count: number }) => (s.count & count) !== 0;
+    const remove = filled.every(has);
+    const next = (s: { count: number }) => stars(remove ? s.count & ~count : s.count | count);
+    const text = segments.map((s) => (s.core ? s.lead + next(s) + s.core + next(s) + s.trail : s.lead + s.trail)).join("\n");
     if (segments.length > 1) return { start, end, text, selStart: start, selEnd: start + text.length };
-    const selStart = start + segments[0].lead.length + next.length;
+    const selStart = start + segments[0].lead.length + next(segments[0]).length;
     return { start, end, text, selStart, selEnd: selStart + segments[0].core.length };
   }
 

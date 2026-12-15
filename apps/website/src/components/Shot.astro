@@ -1,6 +1,9 @@
 ---
-/** Bildschirmfoto der App im Rahmen, in passenden Größen ausgeliefert. */
-import { Image } from "astro:assets";
+/**
+ * Bildschirmfoto der App im Rahmen, in passenden Größen ausgeliefert; bei
+ * dunklem Design des Systems das Bild der dunklen App.
+ */
+import { Image, getImage } from "astro:assets";
 import { screenshot, type ShotName } from "../lib/screenshots";
 import { t, type Locale } from "../i18n";
 
@@ -15,19 +18,25 @@ interface Props {
 }
 const { locale, name, alt, eager = false, sizes = "(min-width: 70rem) 36rem, 92vw" } = Astro.props;
 const src = screenshot(locale, name);
+const darkSrc = screenshot(locale, name, "dark");
+const widthsOf = (w: number) => [640, 960, 1280, 1920, w];
+const dark = darkSrc ? await getImage({ src: darkSrc, widths: widthsOf(darkSrc.width), sizes }) : undefined;
 ---
 
 {
   src && (
     <figure class="shot">
-      <Image
-        src={src}
-        alt={t(locale).common.screenshotOf(alt)}
-        widths={[640, 960, 1280, 1920, src.width]}
-        sizes={sizes}
-        loading={eager ? "eager" : "lazy"}
-        fetchpriority={eager ? "high" : undefined}
-      />
+      <picture>
+        {dark && <source media="(prefers-color-scheme: dark)" srcset={dark.srcSet.attribute} sizes={sizes} />}
+        <Image
+          src={src}
+          alt={t(locale).common.screenshotOf(alt)}
+          widths={widthsOf(src.width)}
+          sizes={sizes}
+          loading={eager ? "eager" : "lazy"}
+          fetchpriority={eager ? "high" : undefined}
+        />
+      </picture>
     </figure>
   )
 }

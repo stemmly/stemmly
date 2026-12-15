@@ -15,7 +15,7 @@
   const blocks = $derived(parseStoryBody(body));
 </script>
 
-{#snippet inline(parts: StoryInline[])}{#each parts as part, i (i)}{#if part.type === "bold"}<strong>{part.text}</strong>{:else if part.type === "italic"}<em>{part.text}</em>{:else}{part.text}{/if}{/each}{/snippet}
+{#snippet inline(parts: StoryInline[])}{#each parts as part, i (i)}{#if part.type === "boldItalic"}<strong><em>{part.text}</em></strong>{:else if part.type === "bold"}<strong>{part.text}</strong>{:else if part.type === "italic"}<em>{part.text}</em>{:else}{part.text}{/if}{/each}{/snippet}
 
 {#snippet lines(all: StoryInline[][])}{#each all as line, i (i)}{#if i > 0}<br />{/if}{@render inline(line)}{/each}{/snippet}
 

@@ -4,7 +4,7 @@ import { serializeGedcom } from "./serializer";
 import { GedcomModel, nameOf } from "./model";
 import { validate } from "./edit";
 import { checkIntegrity } from "./integrity";
-import { createStarterTree, starterFileName, type StarterTree } from "./starter";
+import { createEmptyTree, createStarterTree, starterFileName, type StarterTree } from "./starter";
 
 const NOW = new Date(2026, 11, 13);
 const p = (given: string, surname: string, birthDate?: string) => ({ given, surname, birthDate });
@@ -101,5 +101,16 @@ describe("starterFileName", () => {
     expect(starterFileName({ self: p("Jonas", "") }, "Stammbaum")).toBe("Jonas.ged");
     expect(starterFileName({ self: p("", "") }, "Stammbaum")).toBe("Stammbaum.ged");
     expect(starterFileName({ self: p("", 'a/b:c*"d') }, "Stammbaum")).toBe("a b c d.ged");
+  });
+});
+
+describe("createEmptyTree", () => {
+  it("liefert einen gültigen, leeren Stammbaum mit Einreicher", () => {
+    const text = createEmptyTree("Jonas", NOW);
+    const model = new GedcomModel(parseGedcom(text));
+    expect(model.individuals.size).toBe(0);
+    expect(text).toContain("1 NAME Jonas");
+    expect(text).toContain("1 DATE 13 DEC 2026");
+    expect(createEmptyTree("  ", NOW)).toContain("1 NAME Stemmly");
   });
 });

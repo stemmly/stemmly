@@ -155,6 +155,16 @@ describe("Geschichten: Formatierung", () => {
     ]);
   });
 
+  it("kennt fett und kursiv zugleich", () => {
+    expect(parseStoryInline("ganz ***wichtig*** und **fett**")).toEqual([
+      { type: "text", text: "ganz " },
+      { type: "boldItalic", text: "wichtig" },
+      { type: "text", text: " und " },
+      { type: "bold", text: "fett" },
+    ]);
+    expect(storyPlainText("ganz ***wichtig***")).toBe("ganz wichtig");
+  });
+
   it("enthält kein HTML: spitze Klammern bleiben Text", () => {
     const blocks = parseStoryBody("<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>");
     expect(blocks).toEqual([

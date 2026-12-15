@@ -9,8 +9,7 @@
   import LocateFixed from "@lucide/svelte/icons/locate-fixed";
   import Printer from "@lucide/svelte/icons/printer";
   import FileDown from "@lucide/svelte/icons/file-down";
-  import { select } from "d3-selection";
-  import { zoom, zoomIdentity, type D3ZoomEvent } from "d3-zoom";
+  import { ChartZoom } from "../chart-zoom.svelte";
   import { app } from "../state.svelte";
   import { lifespanOf, nameOf, sexOf, parentsHeadings } from "@stemmly/gedcom-core";
   import { CARD_H, CARD_W, layoutTree } from "../tree-layout";
@@ -19,25 +18,17 @@
 
   let svgEl: SVGSVGElement;
   let toolbarEl: HTMLDivElement;
-  /** Breite beim letzten Zentrieren bzw. Größenwechsel (für den Ausgleich beim Öffnen des Seitenpanels). */
-  let lastWidth = 0;
   /** SVG für den Druckdialog (svgEl selbst bleibt bewusst nicht reaktiv). */
   let printSvg = $state<SVGSVGElement | null>(null);
   let upDepth = $state(3);
   let downDepth = $state(2);
-  let transform = $state(zoomIdentity);
+  const chart = new ChartZoom();
 
   const layout = $derived.by(() => {
     const focus = app.focusPerson();
     if (!app.model || !focus) return null;
     return layoutTree(app.model, focus, upDepth, downDepth, app.parentChoice);
   });
-
-  const zoomBehavior = zoom<SVGSVGElement, unknown>()
-    .scaleExtent([0.15, 3])
-    .on("zoom", (e: D3ZoomEvent<SVGSVGElement, unknown>) => {
-      transform = e.transform;
-    });
 
   /** Abstand des Inhalts zur Werkzeugleiste und zum Rand. */
   const PAD = 16;
@@ -51,9 +42,8 @@
    * (höchstens auf MIN_FIT) und beginnt direkt unter der Leiste.
    */
   function center() {
-    if (!svgEl) return;
-    const { width, height } = svgEl.getBoundingClientRect();
-    lastWidth = width;
+    const { width, height } = chart.size();
+    if (!width) return;
     const top = (toolbarEl ? toolbarEl.offsetTop + toolbarEl.offsetHeight : 0) + PAD;
     const cards = layout?.cards ?? [];
     let k = 1;
@@ -68,20 +58,13 @@
       // die Fokusperson (y = 0) bleibt in jedem Fall im Bild
       ty = Math.min(ty, height - PAD - (CARD_H / 2) * k);
     }
-    select(svgEl).call(zoomBehavior.transform, zoomIdentity.translate(width / 2, ty).scale(k));
+    chart.set(width / 2, ty, k);
   }
 
   onMount(() => {
-    select(svgEl).call(zoomBehavior);
+    const detach = chart.attach(svgEl);
     center();
-    // Öffnet oder schließt sich das Seitenpanel, bleibt der Ausschnitt mittig
-    const ro = new ResizeObserver(() => {
-      const { width } = svgEl.getBoundingClientRect();
-      if (lastWidth && width !== lastWidth) select(svgEl).call(zoomBehavior.translateBy, (width - lastWidth) / 2 / transform.k, 0);
-      lastWidth = width;
-    });
-    ro.observe(svgEl);
-    return () => ro.disconnect();
+    return detach;
   });
 
   // Bei Fokuswechsel neu zentrieren
@@ -129,7 +112,7 @@
   </div>
 
   <svg bind:this={svgEl}>
-    <g transform="translate({transform.x},{transform.y}) scale({transform.k})">
+    <g transform="translate({chart.transform.x},{chart.transform.y}) scale({chart.transform.k})">
       {#if layout}
         {#each layout.links as link, i (i)}
           <path class="link" d={link.path} />

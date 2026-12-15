@@ -11,6 +11,23 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- **Ahnentafel und Fächer** lassen sich jetzt wie der Stammbaum mit Mausrad
+  oder zwei Fingern zoomen und mit der Maus verschieben; „Zentrieren“ holt
+  alles wieder ins Bild.
+- **Mit einem Paket anfangen:** Wer noch keinen eigenen Stammbaum hat, kann
+  ein Änderungspaket aus der Familie direkt als neuen Stammbaum beginnen.
+- **Geschichten:** Text kann jetzt zugleich fett und kursiv sein.
+- **Ereignisse aus Ancestry** wie der Militärdienst erscheinen jetzt in der
+  Personenansicht (vorher blieben sie nur in der Datei erhalten).
+
+### Verbessert
+
+- **Karte:** Bei schmalem Fenster oder offenem Personen-Panel bleibt die
+  Filterleiste übersichtlich, und der Hinweis oben links verdeckt die
+  Knöpfe „Hauptgebiet | Alle Orte“ nicht mehr.
+
 ## [1.0.0-beta.1] – 2026-12-14
 
 ### Neu

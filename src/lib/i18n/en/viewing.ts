@@ -153,6 +153,12 @@ export const viewing: typeof De = {
       death: "Death/burial",
       other: "Residence & other",
     },
+    kindsShort: {
+      birth: "Birth",
+      marriage: "Marriage",
+      death: "Death",
+      other: "Other",
+    },
     kindsLabel: "Event types",
     period: "Period",
     fromYear: "Period from (year)",
