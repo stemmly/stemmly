@@ -13,7 +13,7 @@
   import { app } from "../state.svelte";
   import { analysis } from "../analysis.svelte";
   import { distanceKm, eventLabel, nameOf, type PlaceInfo } from "@stemmly/gedcom-core";
-  import { geoAttribution, loadWorld } from "../geo";
+  import { geoAttribution, loadTowns, loadWorld, townName, type Town } from "../geo";
   import { filters } from "../filters.svelte";
   import FilterSelect from "./FilterSelect.svelte";
   import { i18n } from "../i18n.svelte";
@@ -38,6 +38,8 @@
   let kinds = $state<Record<Kind, boolean>>({ birth: true, marriage: true, death: true, other: true });
   let includeUndated = $state(true);
   let world = $state<FeatureCollection<Geometry> | null>(null);
+  /** Größere Städte zur Orientierung (grau, ohne Bedienung). */
+  let towns = $state.raw<Town[]>([]);
   let width = $state(800);
   let height = $state(600);
   let transform = $state(zoomIdentity);
@@ -77,6 +79,9 @@
       .sort((a, b) => b.refs.length - a.refs.length),
   );
 
+  /** Halbe Mindestausdehnung des Ausschnitts in Grad (≈ 40 km in Mitteleuropa). */
+  const MIN_HALF_SPAN = { lat: 0.35, lon: 0.55 };
+
   /** Projektion passend auf alle verorteten Orte (nicht auf die Welt). */
   /**
    * Hauptgebiet: Orte im Umkreis von 600 km um den gewichteten Median (Familien
@@ -96,12 +101,21 @@
     const proj = geoMercator();
     if (coords.length === 0) return proj.center([10, 51]).scale(2000).translate([width / 2, height / 2]);
     const pad = 40;
+    // Nicht näher heranzoomen als etwa 80 × 80 km: liegen alle Orte in einem
+    // Dorf und seinen Nachbarorten, bleibt Platz für Städte zur Orientierung
+    const lons = coords.map((c) => c[0]);
+    const lats = coords.map((c) => c[1]);
+    const mid: [number, number] = [(Math.min(...lons) + Math.max(...lons)) / 2, (Math.min(...lats) + Math.max(...lats)) / 2];
+    const frame: [number, number][] = [
+      [mid[0] - MIN_HALF_SPAN.lon, mid[1] - MIN_HALF_SPAN.lat],
+      [mid[0] + MIN_HALF_SPAN.lon, mid[1] + MIN_HALF_SPAN.lat],
+    ];
     proj.fitExtent(
       [
         [pad, pad],
         [width - pad, height - pad],
       ],
-      { type: "MultiPoint", coordinates: coords.length === 1 ? [coords[0], [coords[0][0] + 0.5, coords[0][1] + 0.5]] : coords },
+      { type: "MultiPoint", coordinates: [...coords, ...frame] },
     );
     return proj;
   });
@@ -127,6 +141,7 @@
 
   onMount(() => {
     loadWorld().then((w) => (world = w));
+    loadTowns().then((t) => (towns = t));
     const ro = new ResizeObserver(() => {
       width = container.clientWidth;
       height = container.clientHeight;
@@ -162,6 +177,8 @@
   const LABEL_HEIGHT = 15;
   /** Geschätzte Zeichenbreite der Beschriftung (11 px Schrift). */
   const LABEL_CHAR = 6.2;
+  /** Dasselbe für die kleinere Schrift der Orientierungsstädte (10 px). */
+  const TOWN_CHAR = 5.6;
   const MAX_LABELS = 80;
 
   /**
@@ -203,6 +220,49 @@
     }
     return result;
   });
+
+  const MAX_TOWNS = 30;
+
+  /**
+   * Größere Städte zur Orientierung, in Bildschirmkoordinaten: die größten
+   * zuerst, nur wo sie weder einen Ort der Familie noch eine Beschriftung
+   * verdecken (mit etwas Abstand, damit die Familie im Vordergrund bleibt).
+   */
+  const townLabels = $derived.by(() => {
+    const k = transform.k;
+    const gap = 4;
+    // oben liegen Hinweis und „Hauptgebiet | Alle Orte“, unten die Quellenangabe
+    const taken: Box[] = [
+      [0, 0, width, 50],
+      [0, height - 22, width, height],
+    ];
+    for (const p of points) {
+      const [x, y] = project(p.place.coords.lon, p.place.coords.lat);
+      const r = radius(p.refs.length) * k + gap;
+      taken.push([x * k + transform.x - r, y * k + transform.y - r, x * k + transform.x + r, y * k + transform.y + r]);
+    }
+    for (const l of labels) {
+      const w = l.text.length * LABEL_CHAR + 4;
+      const left = l.anchor === "start" ? l.x : l.anchor === "end" ? l.x - w : l.x - w / 2;
+      taken.push([left - gap, l.y - LABEL_HEIGHT / 2 - gap, left + w + gap, l.y + LABEL_HEIGHT / 2 + gap]);
+    }
+    const free = (b: Box) => !taken.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    const result: { key: string; text: string; x: number; y: number }[] = [];
+    for (const t of towns) {
+      if (result.length >= MAX_TOWNS) break;
+      const [x, y] = project(t.lon, t.lat);
+      const sx = x * k + transform.x;
+      const sy = y * k + transform.y;
+      if (sx < 0 || sx > width || sy < 0 || sy > height) continue;
+      const text = townName(t.name);
+      const w = text.length * TOWN_CHAR + 10;
+      const box: Box = [sx - 3 - gap, sy - LABEL_HEIGHT / 2 - gap, sx + w + gap, sy + LABEL_HEIGHT / 2 + gap];
+      if (!free(box)) continue;
+      taken.push(box);
+      result.push({ key: `${t.name}:${t.lat}:${t.lon}`, text, x: sx, y: sy });
+    }
+    return result;
+  });
 </script>
 
 <div class="map">
@@ -236,6 +296,15 @@
             <path d={path(f) ?? ""} class="country" stroke-width={1 / transform.k} />
           {/each}
         {/if}
+      </g>
+      <!-- Ortsnamen aus dem Verzeichnis: Eigennamen, keine Texte der Oberfläche -->
+      <g class="towns" aria-hidden="true" data-place-names>
+        {#each townLabels as t (t.key)}
+          <circle cx={t.x} cy={t.y} r="2.5" />
+          <text x={t.x + 6} y={t.y} dy="0.35em">{t.text}</text>
+        {/each}
+      </g>
+      <g transform={transform.toString()}>
         {#if lifePath.length > 1}
           <polyline
             class="life"
@@ -519,6 +588,19 @@
     pointer-events: none;
   }
   /* Ortsnamen: kleine Schrift mit Kontur in der Farbe der Landfläche */
+  .towns circle {
+    fill: var(--map-border);
+  }
+  .towns text {
+    font-size: 10px;
+    fill: var(--muted);
+    stroke: var(--map-land);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    pointer-events: none;
+    user-select: none;
+  }
   .labels text {
     font-size: 11px;
     fill: var(--text);

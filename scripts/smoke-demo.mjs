@@ -63,6 +63,13 @@ async function open(locale, query = "") {
     await page.waitForTimeout(250);
   }
   check("Alle Ansichten öffnen ohne Fehler", log.errors.length === 0, log.errors.slice(0, 3).join(" | "));
+
+  // Karte: Ländergrenzen und Städte zur Orientierung, auch im Hauptgebiet
+  await gotoView(page, "map");
+  await page.waitForFunction(() => document.querySelectorAll(".map path.country").length > 100 && document.querySelectorAll(".map .towns text").length >= 5, null, { timeout: 20000 });
+  const towns = await page.locator(".map .towns text").allTextContents();
+  check("Karte mit Ländern und Städten zur Orientierung", towns.length >= 5 && towns.length <= 30, towns.slice(0, 6).join(", "));
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/demo-karte.png` });
   const a11y = await findA11yProblems(page);
   check("Bedienelemente benannt (mit Demo-Hinweis)", a11y.length === 0, a11y.slice(0, 3).join("; "));
 

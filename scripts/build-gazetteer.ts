@@ -5,6 +5,7 @@
 //   admin1CodesASCII.txt — Namen der Bundesländer/Regionen
 //
 // Aufruf: npx tsx scripts/build-gazetteer.ts <ordner-mit-den-entpackten-dateien>
+// Danach `npm run geo:towns` (Orientierungsstädte der Karte, public/geo/towns.json).
 //
 // Gepackt mit packGazetteer() aus @stemmly/gedcom-core — dieselbe
 // Normalisierung der Suchschlüssel wie in der App.

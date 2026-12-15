@@ -24,6 +24,9 @@ Update unverändert.
 
 ### Verbessert
 
+- **Karte:** Größere Städte erscheinen jetzt grau zur Orientierung. Liegen
+  alle Orte nah beieinander, zoomt die Karte nicht mehr so weit hinein, dass
+  nur noch eine leere Fläche zu sehen ist.
 - **Karte:** Bei schmalem Fenster oder offenem Personen-Panel bleibt die
   Filterleiste übersichtlich, und der Hinweis oben links verdeckt die
   Knöpfe „Hauptgebiet | Alle Orte“ nicht mehr.

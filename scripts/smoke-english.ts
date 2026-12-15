@@ -141,6 +141,8 @@ async function texts(page: Page): Promise<string[]> {
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const p = n.parentElement;
       if (!p || p.tagName === "SCRIPT" || p.tagName === "STYLE") continue;
+      // Ortsnamen aus dem Ortsverzeichnis (z. B. „Limburg an der Lahn“) sind Eigennamen
+      if (p.closest("[data-place-names]")) continue;
       for (const line of (n.textContent ?? "").split("\n")) {
         const t = line.replace(/\s+/g, " ").trim();
         if (t) out.add(t);

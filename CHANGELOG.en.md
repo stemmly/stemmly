@@ -23,6 +23,9 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ### Improved
 
+- **Map:** larger towns now appear in grey for orientation. If all places lie
+  close together, the map no longer zooms in so far that only an empty area
+  is visible.
 - **Map:** in a narrow window or with the person panel open, the filter bar
   stays tidy, and the note at the top left no longer covers the “Main area |
   All places” buttons.

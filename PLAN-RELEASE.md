@@ -280,6 +280,10 @@ Offen für später:
   (gemeinsame Hilfe `chart-zoom.svelte.ts`, „Zentrieren“ in allen drei)
 - ✅ Karte: bei schmaler Karte kurze Bezeichnungen der Ereignisarten (eine
   Zeile), Hinweis oben links überdeckt „Hauptgebiet | Alle Orte“ nicht mehr
+- ✅ Karte: Städte ab 20 000 Einwohnern als graue Orientierung
+  (`public/geo/towns.json` aus dem Ortsverzeichnis, `npm run geo:towns`);
+  Ausschnitt mindestens etwa 80 × 80 km — vorher zeigte das Hauptgebiet
+  der Beispiel-Familie nur eine leere Landfläche (15.12.2026)
 - ☐ Screenreader-Durchgang (NVDA/VoiceOver) mit einem Menschen
 
 ## Phase 3 — Austausch in der Familie

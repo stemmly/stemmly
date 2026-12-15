@@ -37,6 +37,7 @@
     "smoke:filters": "node scripts/smoke-filters.mjs",
     "smoke:extras": "node scripts/smoke-extras.mjs",
     "geo:build": "tsx scripts/build-gazetteer.ts",
+    "geo:towns": "tsx scripts/build-map-towns.ts",
     "sample:build": "tsx scripts/build-sample-family.ts",
     "licenses": "node scripts/license-report.mjs",
     "check:private": "node scripts/check-private-data.mjs",
