@@ -1,0 +1,163 @@
+# Umsetzungsplan: Erweiterungen nach 1.0
+
+Grundlage: die Liste „Was Stemmly (noch) nicht kann“ auf der Homepage
+(`apps/website/src/i18n/de.ts`, `features.notYet`) und die Ideensammlung vom
+15.12.2026. Die Reihenfolge unten ist festgelegt; eine Aufgabe beginnt erst,
+wenn die vorige erledigt oder bewusst zurückgestellt ist.
+
+Legende: ☐ offen · ◐ in Arbeit · ✅ erledigt — Aufwand: S (≤ 1 Tag),
+M (2–4 Tage), L (1–2 Wochen).
+
+---
+
+## Leitlinien (gelten für jede Aufgabe)
+
+- **Ohne Internet bleibt der Normalfall.** Keine Funktion schickt von sich aus
+  Daten nach außen. Was das Internet braucht, startet nur auf einen
+  ausdrücklichen Klick und sagt vorher, was übertragen wird.
+- **GEDCOM 5.5.1 bleibt das Speicherformat.** Unveränderte Datensätze bleiben
+  byte-identisch; neue Angaben werden so abgelegt, dass andere Programme sie
+  übergehen oder verstehen können.
+- **Logik in `packages/gedcom-core`**, mit Unit-Tests (vitest); Oberfläche
+  gemeinsam für Web und Desktop, Texte auf Deutsch und Englisch.
+- **Definition of Done je Aufgabe:** `npm test` und `npm run check` grün,
+  betroffene Smoke-Tests grün, Round-Trip der Testdateien byte-identisch,
+  CHANGELOG (DE/EN), Hilfe und Funktionsseite der Homepage aktualisiert.
+
+## Übersicht
+
+| # | Erweiterung | Aufwand | Streicht/entschärft auf der Homepage |
+|---|---|---|---|
+| 1 | Suchlinks zu den Archiven | S–M | „Kein automatischer Abgleich mit Online-Archiven“ (entschärft) |
+| 2 | GEDCOM 7 und GEDZIP | L | „GEDCOM 7 wird noch nicht gelesen oder geschrieben“ (gestrichen) |
+| 3 | Zeitleiste | M | – (neue Funktion) |
+| 4 | Personen auf Gruppenfotos markieren | M–L | – (neue Funktion) |
+| 5 | Familienchronik als Buch | L | – (neue Funktion) |
+
+Abhängigkeiten: 4 → 5 (Porträtausschnitte im Buch) · 3 → 5 (Zeitleiste als
+Kapitel im Buch, optional) · 2 und 4 teilen sich die Frage, wie Bildausschnitte
+gespeichert werden (GEDCOM 7 `CROP`).
+
+---
+
+## 1. Suchlinks zu den Archiven · S–M — ◐ umgesetzt, Homepage folgt mit dem Release
+
+Ziel: Bei einer Person mit einem Klick in passenden Online-Archiven und
+Datenbanken suchen. Stemmly baut nur die Adresse zusammen und öffnet sie im
+Browser (`openExternal` in `src/lib/links.ts`); es gibt keinen Abruf aus der
+App heraus.
+
+- [x] Liste der Ziele festlegen und URL-Formate prüfen (15.12.2026, Formulare
+      und Ergebnisseiten): FamilySearch, Ancestry, Find a Grave, GEDBAS,
+      Online-OFB (Metasuche genealogy.net, `partner3`), Grabsteine (Latin-1!),
+      Verlustlisten 1. Weltkrieg, Matricula, Archion, GOV
+- [x] Adressen-Bausteine in `gedcom-core` (`web-search.ts`: `personSearchQuery`,
+      `SEARCH_TARGETS`, `orderedSearchTargets`), Tests in `web-search.test.ts`
+- [x] Globus-Menü „Im Internet suchen“ in der Personenansicht; Ziele ohne
+      passende Angaben ausgegraut (z. B. kein Nachname, kein Ort, Verlustlisten
+      nur bei möglichen Kriegsteilnehmern)
+- [x] Datenschutz: bei vermutlich lebenden Personen kein Menü (Grenze aus den
+      Baum-Einstellungen, `analysis.living`)
+- [x] Einstellung: Ziele ein- und ausblenden (`prefs.hiddenSearchTargets`),
+      Reihenfolge nach Sprache (deutsche Archive zuerst bei DE)
+- [x] Desktop: Rechner in `capabilities/default.json` freigegeben, Test
+      `src/lib/web-search-hosts.test.ts` hält beides gleich
+- [x] Smoke-Test in `smoke:extras`, CHANGELOG (DE/EN)
+- [ ] **Mit dem nächsten Release:** Homepage-Punkt „Kein automatischer
+      Abgleich …“ umformulieren („… aber Suchlinks zu Archiven“), Funktion in
+      der Gruppe „Prüfen und aufräumen“ ergänzen, Hilfeseite „Im Internet
+      suchen“ (DE/EN)
+- [ ] Optional später: Suchlink an einer Forschungsaufgabe und in der
+      Ortsliste (Ort → Matricula/Archion/GOV)
+
+Nicht aufgenommen: Volksbund-Gräbersuche (verlangt vor jedem Ergebnis Name,
+Anschrift und E-Mail). Offen zu beobachten: Das Ancestry-Format ließ sich nicht
+direkt prüfen (Seite sperrt automatische Abrufe); im Browser einmal von Hand
+ausprobieren.
+
+## 2. GEDCOM 7 und GEDZIP · L — ☐ offen
+
+Ziel: GEDCOM-7-Dateien öffnen und Stammbäume als GEDCOM 7 oder als GEDZIP
+(Stammbaum und Fotos in einer Datei) weitergeben. Gespeichert wird weiter in
+5.5.1; GEDCOM 7 ist ein Import- und Exportformat.
+
+- [ ] Erkennung beim Öffnen (`HEAD/GEDC/VERS 7.x`), auch für `.gdz`
+- [ ] Umwandlung 7 → 5.5.1 in `gedcom-core`: geänderte Strukturen (u. a.
+      `SCHMA`/Erweiterungs-Tags, `SNOTE`, `EXID`, `CROP`, Datumsformen,
+      `PHRASE`, Medienverweise), Unbekanntes als Hersteller-Tags erhalten
+- [ ] Umwandlung 5.5.1 → 7 für den Export, eigene Tags über `SCHMA` erklärt
+- [ ] Bericht nach Import/Export: was umgewandelt wurde und was verloren ginge
+      (wie beim Umzugsassistenten)
+- [ ] GEDZIP lesen: Archiv entpacken, Fotos in den `medien`-Ordner übernehmen,
+      Pfade anpassen
+- [ ] GEDZIP schreiben: aus „Kopie zum Weitergeben“ heraus, mit denselben
+      Filtern (Teil der Familie, Lebende anonymisieren, ohne Fotos …)
+- [ ] Testdaten: offizielle Beispieldateien der GEDCOM-7-Spezifikation
+      (Lizenz prüfen) und eigene Sonderfälle in `testdata/`
+- [ ] Round-Trip-Test 5.5.1 → 7 → 5.5.1 ohne Verlust bei der Musterfamilie
+- [ ] Homepage und Hilfe: GEDCOM-7-Punkt aus „noch nicht“ streichen,
+      Funktion „Alte Dateien“ bzw. „Kopie zum Weitergeben“ ergänzen
+
+## 3. Zeitleiste · M — ☐ offen
+
+Ziel: Das Leben einer Person (oder Familie) als Zeitstrahl zeigen, mit den
+Ereignissen der Angehörigen und auf Wunsch mit allgemeinen geschichtlichen
+Ereignissen derselben Zeit.
+
+- [ ] Ereignisse sammeln: eigene, Eltern, Geschwister, Partner, Kinder
+      (Geburt, Heirat, Tod), ungenaue Daten richtig einordnen (Sortierung aus 1.2
+      von `PLAN-VERBESSERUNGEN.md` nutzen)
+- [ ] Alter der Person bei jedem Ereignis anzeigen
+- [ ] Eigene Liste geschichtlicher Ereignisse (DE/EN), selbst geschrieben und
+      unter Apache 2.0; Schwerpunkt Mitteleuropa, mit Region, damit nur
+      Passendes erscheint (z. B. Auswanderungswellen, Kriege, Epidemien,
+      Gebietsänderungen)
+- [ ] Ansicht als eigener Reiter in der Personenansicht, Umschalter „mit
+      Weltgeschehen“
+- [ ] Export als PDF/SVG (vorhandene Export-Wege)
+- [ ] Datenschutz-Sicht beachten (Lebende in Freigaben anonymisiert)
+
+## 4. Personen auf Gruppenfotos markieren · M–L — ☐ offen
+
+Ziel: Auf einem Foto Bereiche ziehen und jeweils einer Person zuordnen. Der
+Ausschnitt dient als Porträt der Person; auf dem Foto lassen sich die Namen
+einblenden.
+
+- [ ] Speicherform festlegen: Ausschnitt am `OBJE` der Person, in 5.5.1 als
+      Hersteller-Tag, das GEDCOM 7 `CROP` (TOP/LEFT/HEIGHT/WIDTH) nachbildet,
+      damit Aufgabe 2 es verlustfrei umwandeln kann; prüfen, welche Tags andere
+      Programme (MyHeritage, Gramps) dafür schreiben
+- [ ] Gleiches Foto bei mehreren Personen erkennen (gleiche Datei im
+      `medien`-Ordner) und gemeinsam anzeigen
+- [ ] Editor: Rahmen ziehen, verschieben, Person wählen (`PersonPicker`),
+      Tastaturbedienung
+- [ ] Porträt aus dem Ausschnitt in Stammbaum, Ahnentafel, Personenliste und
+      Familien-Webseite verwenden
+- [ ] Änderungspakete: Markierungen werden mitgeschickt und einzeln angenommen
+- [ ] Optional später: Gesichter vorschlagen (nur lokal, ohne Online-Dienst)
+
+## 5. Familienchronik als Buch · L — ☐ offen
+
+Ziel: Ein zusammenhängendes, druckfertiges PDF über eine Familie oder einen
+Stamm, z. B. als Geschenk oder für ein Familientreffen.
+
+- [ ] Aufbau wählen: Titelseite, Inhaltsverzeichnis, Kapitel je Generation
+      oder je Familie, Personen mit Porträt, Lebensdaten, Geschichten und
+      Fotos, Ahnentafel/Fächer als Bildseite, Quellenverzeichnis,
+      Namens- und Ortsregister mit Seitenzahlen
+- [ ] Auf `report-pdf.ts` und den vorhandenen Berichten aufbauen
+- [ ] Dialog: Ausgangsperson, Umfang (Vorfahren/Nachkommen, Generationen),
+      Kapitel an- und abwählen, Seitenformat (A4, A5), Vorschau
+- [ ] Datenschutz: Lebende weglassen oder anonymisieren wie beim Weitergeben
+- [ ] Porträts aus Aufgabe 4, optional Zeitleiste aus Aufgabe 3 als Kapitel
+- [ ] Schriften einbetten, Druckränder für Bindung, Seitenzahlen
+
+---
+
+## Gesamt-Checkliste (Kurzfassung)
+
+- [ ] 1 Suchlinks zu den Archiven (umgesetzt; Homepage/Hilfe mit dem Release)
+- [ ] 2 GEDCOM 7 und GEDZIP
+- [ ] 3 Zeitleiste
+- [ ] 4 Personen auf Gruppenfotos markieren
+- [ ] 5 Familienchronik als Buch

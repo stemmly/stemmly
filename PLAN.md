@@ -177,3 +177,11 @@ Zeitachse auf der Karte animieren.
 # Ergänzung: Verbesserungen nach Gramps-Vergleich
 
 Eigener Umsetzungsplan mit Checkliste: `PLAN-VERBESSERUNGEN.md`.
+
+---
+
+# Ergänzung: Erweiterungen nach 1.0
+
+Eigener Umsetzungsplan mit festgelegter Reihenfolge: `PLAN-ERWEITERUNGEN.md`
+(Suchlinks zu Archiven, GEDCOM 7/GEDZIP, Zeitleiste, Personen auf Gruppenfotos,
+Familienchronik als Buch).

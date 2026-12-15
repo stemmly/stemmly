@@ -71,6 +71,11 @@ export const shell = {
     names: "Namen",
     highlightCallName: "Rufnamen unterstreichen",
     sortIgnorePrefix: "Namenszusätze wie „von“ und „van“ beim Sortieren übergehen",
+    webSearch: "Im Internet suchen",
+    webSearchHint:
+      "Diese Angebote erscheinen unter dem Globus bei einer Person. Stemmly öffnet die Suche im Browser; dabei gehen Name, Lebensjahre und Orte an den Anbieter. Bei Personen, die vermutlich noch leben, gibt es keine Suchlinks.",
+    webSearchPersons: "Personen",
+    webSearchPlaces: "Kirchenbücher und Orte",
     deviceHint: "Diese Einstellungen gelten für dieses Gerät und für alle Stammbäume.",
   },
   about: {

@@ -20,6 +20,8 @@ export interface Prefs {
   sidebarCollapsed: boolean;
   /** Desktop-App: beim Start nach einer neuen Version fragen. */
   updateCheck: boolean;
+  /** Ausgeblendete Ziele für „Im Internet suchen“ (Kennungen aus `SEARCH_TARGETS`). */
+  hiddenSearchTargets: string[];
 }
 
 export type Theme = "system" | "light" | "dark";
@@ -35,6 +37,7 @@ const DEFAULTS: Prefs = {
   fontSize: "normal",
   sidebarCollapsed: false,
   updateCheck: true,
+  hiddenSearchTargets: [],
 };
 
 function load(): Prefs {

@@ -12,6 +12,7 @@ import {
   type InvalidDate,
   collectPlaces,
   findGaps,
+  livingPersons,
   type GapItem,
   type PlaceInfo,
   type PlausibilityIssue,
@@ -40,6 +41,11 @@ class AnalysisState {
   readonly integrity: IntegrityIssue[] = $derived(app.model ? checkIntegrity(app.model) : []);
   /** Alle Orte des Baums mit Verwendungen und Koordinaten. */
   readonly places: Map<string, PlaceInfo> = $derived(app.model ? collectPlaces(app.model) : new Map());
+
+  /** Vermutlich lebende Personen (Grenze aus den Baum-Einstellungen, Datenschutz). */
+  readonly living: Set<string> = $derived(
+    app.model ? livingPersons(app.model, { years: treeSettings.data.privacy.years }) : new Set(),
+  );
 
   /** Befunde pro Person (für das Detailpanel). */
   readonly issuesByXref: Map<string, PlausibilityIssue[]> = $derived.by(() => {

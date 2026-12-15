@@ -11,6 +11,9 @@ export const viewing = {
     showInTree: "Im Stammbaum zeigen",
     edit: "Bearbeiten",
     moreActions: "Weitere Aktionen",
+    /** Globus-Menü mit vorausgefüllten Suchen bei Archiven (Tooltip/Screenreader). */
+    webSearch: "Im Internet suchen",
+    webSearchSettings: "Suchziele einstellen…",
     /** Beschriftung des Seitenpanels für Screenreader. */
     panelLabel: (name: string) => `Details zu ${name}`,
     relation: "Verwandtschaft…",

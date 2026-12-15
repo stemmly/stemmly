@@ -1,5 +1,6 @@
 // Smoke-Test Plan 4.5 im Desktop-Frontend (nachgebildete Tauri-IPC):
 // Statistik und Jahrestage, Markierungen (auch als Filterregel), Aufgaben,
+// Suchlinks zu Archiven (PLAN-ERWEITERUNGEN 1),
 // Website-Export und Öffnen einer Gramps-Datei (.gramps, gzip).
 //
 // Voraussetzung: `npm run dev:desktop-ui` läuft (Port 1420).
@@ -66,6 +67,31 @@ await detail.locator('.new input[placeholder^="Neue Aufgabe"]').fill("Adoptionsa
 await detail.locator('.new input[placeholder^="Neue Aufgabe"]').press("Enter");
 check("Aufgabe angelegt", (await detail.locator(".tasks li", { hasText: "Adoptionsakte" }).count()) === 1);
 await shot("markierung-aufgabe");
+
+// Im Internet suchen (PLAN-ERWEITERUNGEN 1): Globus-Menü bei Verstorbenen, nicht bei Lebenden
+const globe = detail.getByRole("button", { name: "Im Internet suchen" });
+await globe.click();
+const searchMenu = detail.getByRole("menu");
+const searchItems = await searchMenu.getByRole("menuitem").allInnerTexts();
+check("Suchmenü: deutsche Angebote zuerst", searchItems[0] === "GEDBAS" && searchItems.includes("Matricula"), searchItems.join(", "));
+check("Suchmenü: Verlustlisten 1. WK bei Geburt 1752 gesperrt", await searchMenu.getByRole("menuitem", { name: "Verlustlisten 1. Weltkrieg" }).isDisabled());
+await shot("suchlinks");
+await searchMenu.getByRole("menuitem", { name: "Matricula" }).click();
+const opened = await page.evaluate(() => window.__fake.opened.at(-1));
+check("Suchlink im Browser geöffnet", opened === "https://data.matricula-online.eu/de/suchen/?place=Lahr&date_filter=on&date_range=1752%2C1752", opened);
+// Ziel in den Einstellungen ausblenden
+await globe.click();
+await searchMenu.getByRole("menuitem", { name: "Suchziele einstellen…" }).click();
+const sdlg = page.getByRole("dialog", { name: "Einstellungen" });
+await sdlg.locator('[data-search-target="gedbas"]').uncheck();
+await shot("suchziele-einstellungen");
+await sdlg.getByRole("button", { name: "Schließen" }).first().click();
+await globe.click();
+check("Ausgeblendetes Ziel fehlt im Menü", (await searchMenu.getByRole("menuitem", { name: "GEDBAS" }).count()) === 0);
+await page.keyboard.press("Escape");
+await page.locator("tbody tr", { hasText: "Sophie Brenner" }).first().click();
+check("Keine Suchlinks bei Lebenden", (await detail.getByRole("button", { name: "Im Internet suchen" }).count()) === 0);
+await page.locator("tbody tr", { hasText: "Maria Brenner" }).first().click();
 
 // Filterregel „Hat Markierung“
 await page.getByRole("button", { name: "Filter…" }).click();

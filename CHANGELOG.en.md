@@ -12,6 +12,12 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ### New
 
+- **Search online:** the globe button next to a person starts a ready-filled
+  search on FamilySearch, Find a Grave, GEDBAS, Matricula, Archion and other
+  sites. The search opens in your browser; Stemmly itself sends nothing.
+  People who are probably still alive get no search links. You choose which
+  sites appear under “Settings”.
+
 - **Pedigree chart and fan chart** can now be zoomed with the mouse wheel or
   two fingers and moved with the mouse, just like the family tree; “Center”
   brings everything back into view.

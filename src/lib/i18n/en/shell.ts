@@ -67,6 +67,11 @@ export const shell: typeof German = {
     names: "Names",
     highlightCallName: "Underline the call name",
     sortIgnorePrefix: "Ignore name prefixes such as “von” and “van” when sorting",
+    webSearch: "Search online",
+    webSearchHint:
+      "These sites appear under the globe button for a person. Stemmly opens the search in your browser, which sends the name, years and places to that site. People who are probably still alive get no search links.",
+    webSearchPersons: "People",
+    webSearchPlaces: "Church records and places",
     deviceHint: "These settings apply to this device and to all family trees.",
   },
   about: {

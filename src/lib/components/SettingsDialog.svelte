@@ -1,6 +1,6 @@
 <script lang="ts">
-  /** Einstellungen des Geräts: Darstellung, Schriftgröße, Sprache, Namensanzeige, Updates. */
-  import { LOCALES, type Locale } from "@stemmly/gedcom-core";
+  /** Einstellungen des Geräts: Darstellung, Schriftgröße, Sprache, Namensanzeige, Suchziele, Updates. */
+  import { LOCALES, orderedSearchTargets, type Locale } from "@stemmly/gedcom-core";
   import { i18n } from "../i18n.svelte";
   import { FONT_SIZES, prefs, THEMES } from "../prefs.svelte";
   import { updater } from "../updater.svelte";
@@ -8,6 +8,20 @@
 
   let { onclose }: { onclose: () => void } = $props();
   const t = $derived(i18n.t.settings);
+
+  /** Alle Suchziele in Menü-Reihenfolge, getrennt nach Personen- und Ortssuche. */
+  const targets = $derived(orderedSearchTargets(i18n.locale));
+  const targetGroups = $derived([
+    { title: t.webSearchPersons, items: targets.filter((x) => x.kind === "person") },
+    { title: t.webSearchPlaces, items: targets.filter((x) => x.kind === "place") },
+  ]);
+
+  function setTarget(id: string, shown: boolean) {
+    const hidden = new Set(prefs.value.hiddenSearchTargets);
+    if (shown) hidden.delete(id);
+    else hidden.add(id);
+    prefs.set("hiddenSearchTargets", [...hidden]);
+  }
 </script>
 
 <Dialog title={t.title} {onclose} size="md">
@@ -71,6 +85,29 @@
       />
       {t.sortIgnorePrefix}
     </label>
+  </section>
+
+  <section>
+    <h3>{t.webSearch}</h3>
+    <p class="hint top" id="set-search-hint">{t.webSearchHint}</p>
+    <div class="targets">
+      {#each targetGroups as g (g.title)}
+        <fieldset aria-describedby="set-search-hint">
+          <legend>{g.title}</legend>
+          {#each g.items as target (target.id)}
+            <label class="check" title={target.host}>
+              <input
+                type="checkbox"
+                data-search-target={target.id}
+                checked={!prefs.value.hiddenSearchTargets.includes(target.id)}
+                onchange={(e) => setTarget(target.id, e.currentTarget.checked)}
+              />
+              {target.name}
+            </label>
+          {/each}
+        </fieldset>
+      {/each}
+    </div>
   </section>
 
   {#if updater.supported}
@@ -142,6 +179,27 @@
     display: flex;
     gap: 0.55rem;
     align-items: flex-start;
+  }
+  .targets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  fieldset {
+    border: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+  }
+  .hint.top {
+    margin: 0;
   }
   .hint {
     margin: 0.25rem 0 0;

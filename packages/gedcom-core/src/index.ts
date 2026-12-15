@@ -44,3 +44,4 @@ export * from "./exchange-package";
 export * from "./exchange-create";
 export * from "./exchange-match";
 export * from "./exchange-import";
+export * from "./web-search";

@@ -13,7 +13,12 @@
       "allow": [{ "url": "https://stemmly.app/*" }, { "url": "https://github.com/stemmly/*" },
         { "url": "https://www.myheritage.com/*" },
         { "url": "https://support.ancestry.com/*" },
-        { "url": "https://help-redir.ancestry.com/*" }, { "url": "mailto:*" }]
+        { "url": "https://help-redir.ancestry.com/*" }, { "url": "mailto:*" },
+        { "url": "https://www.familysearch.org/*" }, { "url": "https://www.ancestry.com/*" },
+        { "url": "https://www.findagrave.com/*" }, { "url": "https://gedbas.genealogy.net/*" },
+        { "url": "https://meta.genealogy.net/*" }, { "url": "https://grabsteine.genealogy.net/*" },
+        { "url": "https://des.genealogy.net/*" }, { "url": "https://data.matricula-online.eu/*" },
+        { "url": "https://www.archion.de/*" }, { "url": "https://gov.genealogy.net/*" }]
     },
     "opener:allow-reveal-item-in-dir",
     "updater:allow-check",

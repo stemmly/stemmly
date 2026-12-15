@@ -26,6 +26,8 @@ export const viewing: typeof De = {
     showInTree: "Show in family tree",
     edit: "Edit",
     moreActions: "More actions",
+    webSearch: "Search online",
+    webSearchSettings: "Choose search sites…",
     panelLabel: (name) => `Details for ${name}`,
     relation: "Relationship…",
     merge: "Merge with…",

@@ -13,6 +13,13 @@ Update unverändert.
 
 ### Neu
 
+- **Im Internet suchen:** Über den Globus-Knopf bei einer Person startest du
+  eine fertig ausgefüllte Suche bei FamilySearch, GEDBAS, den
+  Online-Ortsfamilienbüchern, Matricula, Archion und weiteren Angeboten. Die
+  Suche öffnet sich in deinem Browser; Stemmly selbst schickt nichts ab. Bei
+  Personen, die vermutlich noch leben, gibt es keine Suchlinks. Welche
+  Angebote erscheinen, stellst du unter „Einstellungen“ ein.
+
 - **Ahnentafel und Fächer** lassen sich jetzt wie der Stammbaum mit Mausrad
   oder zwei Fingern zoomen und mit der Maus verschieben; „Zentrieren“ holt
   alles wieder ins Bild.

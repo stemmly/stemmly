@@ -25,6 +25,8 @@
     storiesAround,
     storiesOf,
     storyPlainText,
+    orderedSearchTargets,
+    personSearchQuery,
     type CitationInfo,
     type StoryInfo,
   } from "@stemmly/gedcom-core";
@@ -46,6 +48,10 @@
   import TriangleAlert from "@lucide/svelte/icons/triangle-exclamation-point";
   import CircleAlert from "@lucide/svelte/icons/circle-exclamation-point";
   import PenLine from "@lucide/svelte/icons/pen-line";
+  import Globe from "@lucide/svelte/icons/globe";
+  import Settings from "@lucide/svelte/icons/settings";
+  import { openExternal } from "../links";
+  import { prefs } from "../prefs.svelte";
   import { ui } from "../ui.svelte";
   import { analysis, issueKey } from "../analysis.svelte";
   import { i18n } from "../i18n.svelte";
@@ -114,6 +120,29 @@
     { label: i18n.t.personDetail.relation, icon: Waypoints, onselect: () => person && app.showRelation(person.xref!) },
     ...(app.canEdit ? [{ label: i18n.t.personDetail.merge, icon: Merge, onselect: () => (pickMerge = true) }] : []),
   ]);
+
+  /**
+   * „Im Internet suchen“: vorausgefüllte Suchen bei Archiven und Datenbanken,
+   * geöffnet im Browser. Bei vermutlich lebenden Personen nicht angeboten,
+   * damit ihre Namen nicht an fremde Anbieter gehen.
+   */
+  const isLiving = $derived(!!person && analysis.living.has(person.xref!));
+  const webSearch: MenuItem[] = $derived.by(() => {
+    if (!model || !person || isLiving) return [];
+    const q = personSearchQuery(model, person);
+    const targets = orderedSearchTargets(i18n.locale, prefs.value.hiddenSearchTargets);
+    const items: MenuItem[] = targets.map((t, i) => {
+      const url = t.url(q);
+      return {
+        label: t.name,
+        disabled: !url,
+        separator: i > 0 && t.kind !== targets[i - 1].kind,
+        onselect: () => url && void openExternal(url),
+      };
+    });
+    items.push({ label: i18n.t.personDetail.webSearchSettings, icon: Settings, separator: items.length > 0, onselect: () => ui.open("settings") });
+    return items;
+  });
 </script>
 
 {#snippet chip(p: GedcomNode, role?: string)}
@@ -168,6 +197,11 @@
         <button class="primary" onclick={() => (app.editing = true)}><Pencil size={16} />{i18n.t.personDetail.edit}</button>
       {/if}
       <button class:primary={!app.canEdit} onclick={showInTree}><Network size={16} />{i18n.t.personDetail.showInTree}</button>
+      {#if webSearch.length > 0}
+        <Menu label={i18n.t.personDetail.webSearch} items={webSearch} triggerClass="icon web-search">
+          {#snippet trigger()}<Globe size={16} />{/snippet}
+        </Menu>
+      {/if}
     </div>
 
     {#if issues.length > 0}
@@ -443,6 +477,12 @@
     flex: 1 1 0;
     justify-content: center;
     white-space: nowrap;
+  }
+
+  /* Globus-Knopf „Im Internet suchen“ so hoch wie die Nachbarn */
+  .actions :global(button.web-search) {
+    height: 100%;
+    padding: 0 0.6rem;
   }
 
   /* Abschnittsüberschriften wie in der Seitenleiste */
