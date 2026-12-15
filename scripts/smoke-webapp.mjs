@@ -1,5 +1,8 @@
 // E2E-Smoke (Phase 4): Login/Registrierung, Upload, Öffnen, Speichern,
-// Übersicht, Reload (Session), Logout — über den echten Server + Vite-Proxy.
+// Übersicht, Reload (Session), ANSEL- und GEDZIP-Upload, Logout — über den
+// echten Server + Vite-Proxy.
+import { readFileSync } from "node:fs";
+import { zipSync } from "fflate";
 import { chromium } from "playwright";
 import { gotoView, action, menuItem } from "./lib/ui.mjs";
 
@@ -114,6 +117,26 @@ const ansel = await page.locator(".banner.report").innerText();
 check("ANSEL-Upload: Hinweis auf Umwandlung", /Zeichenkodierung ANSEL wurde nach UTF-8 umgewandelt/.test(ansel), ansel);
 await nav("Personen");
 check("ANSEL-Upload: Umlaute korrekt", (await page.locator("tbody tr", { hasText: "Jürgen Müller" }).count()) === 1);
+
+// 8e. GEDZIP hochladen (PLAN-ERWEITERUNGEN 2): Baum anlegen, Foto hochladen, Pfad eintragen
+const g7text = readFileSync(new URL("../testdata/gedcom7-beispiel.ged", import.meta.url), "utf8")
+  .replace("anna%20keller.jpg", "anna%20keller.png")
+  .replace("image/jpeg", "image/png");
+const gdz = zipSync({
+  "gedcom.ged": new TextEncoder().encode(g7text),
+  "medien/familie brandt/anna keller.png": new Uint8Array(readFileSync(new URL("../testdata/medien/foto.png", import.meta.url))),
+});
+await action(page, "home").click();
+await page.getByRole("heading", { name: "Meine Stammbäume" }).waitFor();
+await page.locator('input[type="file"]').setInputFiles({ name: "brandt.gdz", mimeType: "application/zip", buffer: Buffer.from(gdz) });
+await page.locator(".filename", { hasText: "4 Personen" }).waitFor({ timeout: 20000 });
+const gdzNotice = await page.locator(".banner.notice").innerText();
+check("GEDZIP-Upload: Hinweis", /neuer Stammbaum „brandt“ übernommen \(aus GEDCOM 7\.0 umgewandelt\)\. 1 Foto wurde übernommen/.test(gdzNotice), gdzNotice);
+await nav("Personen");
+const photo = page.waitForResponse((r) => r.url().includes("/media/") && r.request().method() === "GET", { timeout: 10000 });
+await page.locator("tbody tr", { hasText: "Anna Keller" }).first().click();
+const photoRes = await photo.catch(() => null);
+check("GEDZIP-Upload: Foto vom Server", photoRes?.status() === 200, photoRes ? `${photoRes.status()} ${photoRes.url()}` : "keine Anfrage");
 
 // 9. Abmelden
 await action(page, "home").click();

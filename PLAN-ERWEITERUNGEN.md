@@ -109,8 +109,8 @@ Ziel: GEDCOM-7-Dateien öffnen und Stammbäume als GEDCOM 7 oder als GEDZIP
       Speichern-Dialog für die neue `.ged`, Fotos nach `medien/`
       (`import_media_bytes`), `read_package` liest auch `.gdz`, `.gdz` als
       Startdatei/„Öffnen mit“/Drag&Drop. Server: Baum anlegen, Fotos
-      hochladen, Pfade per `PUT` eintragen (nicht im Browser gegen den echten
-      Server getestet). Offen: Dateizuordnung `.gdz` in `tauri.conf.json` und
+      hochladen, Pfade per `PUT` eintragen (Schritt in `smoke:web`, gegen den
+      echten Server geprüft). Offen: Dateizuordnung `.gdz` in `tauri.conf.json` und
       `packaging/linux/stemmly-mime.xml`
 - [ ] GEDZIP schreiben: aus „Kopie zum Weitergeben“ heraus, mit denselben
       Filtern (Teil der Familie, Lebende anonymisieren, ohne Fotos …)
