@@ -86,6 +86,8 @@ export const migrationTexts = {
       `Stemmly findet in der Datei keine Kennzeichen von ${chosen}. Das macht nichts, solange es die richtige Datei ist.`,
     converted: (encoding: string) => `Die Zeichenkodierung ${encoding} wird nach UTF-8 umgewandelt, damit Umlaute und Sonderzeichen stimmen.`,
     convertedGramps: "Die Gramps-Datei wird in das GEDCOM-Format umgewandelt. Medienobjekte werden dabei derzeit nicht übernommen.",
+    convertedGedcom7: (version: string) =>
+      `Die Datei liegt im neueren Format ${version} vor und wird in GEDCOM 5.5.1 umgewandelt, das Stemmly speichert. Angaben ohne Gegenstück bleiben als Herstellerangaben erhalten.`,
     remotePhotos: (count: number) =>
       count === 1
         ? "1 Foto liegt noch im Internet und wird gleich gesichert."

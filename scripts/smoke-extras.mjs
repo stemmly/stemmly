@@ -1,7 +1,8 @@
 // Smoke-Test Plan 4.5 im Desktop-Frontend (nachgebildete Tauri-IPC):
 // Statistik und Jahrestage, Markierungen (auch als Filterregel), Aufgaben,
 // Suchlinks zu Archiven (PLAN-ERWEITERUNGEN 1),
-// Website-Export und Öffnen einer Gramps-Datei (.gramps, gzip).
+// Website-Export und Öffnen einer Gramps-Datei (.gramps, gzip) und einer
+// GEDCOM-7-Datei (PLAN-ERWEITERUNGEN 2).
 //
 // Voraussetzung: `npm run dev:desktop-ui` läuft (Port 1420).
 // Optional: SHOTS=<ordner> speichert Screenshots, CHROMIUM_PATH=… eigener Browser.
@@ -147,6 +148,40 @@ const ged = await gpage.evaluate(() => window.__fake.fs.get("/fake/ordner/famili
 const orig = await gpage.evaluate((p) => window.__fake.fs.get(p), GRAMPS_PATH);
 check("Gramps: als neue .ged gespeichert", ged.startsWith("0 HEAD") && /0 @I0001@ INDI/.test(ged));
 check("Gramps: Original unverändert (gzip)", orig instanceof Object && orig[0] === 0x1f && orig[1] === 0x8b);
+
+// --- GEDCOM-7-Datei öffnen (PLAN-ERWEITERUNGEN 2) ---
+const G7_PATH = "/fake/ordner/familie7.ged";
+const g7text = readFileSync(new URL("../testdata/gedcom7-beispiel.ged", import.meta.url), "utf8");
+const g7 = await openApp(G7_PATH, { gedText: g7text });
+const png = readFileSync(new URL("../testdata/medien/foto.png", import.meta.url));
+await g7.route("**/__gedmedia/**", (route) => route.fulfill({ status: 200, contentType: "image/png", body: png }));
+const mediaRequests = [];
+g7.on("request", (r) => r.url().includes("__gedmedia") && mediaRequests.push(decodeURIComponent(r.url())));
+const g7banner = await g7.locator(".banner.report").innerText();
+check("GEDCOM 7: Hinweis im Importbericht", /Aus GEDCOM 7\.0 nach GEDCOM 5\.5\.1 umgewandelt/.test(g7banner), g7banner);
+await gotoView(g7, "Personen");
+check("GEDCOM 7: Personen übernommen", (await g7.locator("tbody tr").count()) === 4);
+await g7.locator("tbody tr", { hasText: "Matthias Brandt" }).first().click();
+const g7detail = await g7.locator("aside").first().innerText();
+check("GEDCOM 7: julianisches Datum", /3\. März 1690 \(jul\.\)/.test(g7detail), g7detail.slice(0, 300));
+check("GEDCOM 7: Pate als Beziehung", /Pate/.test(g7detail) && /Georg Keller/.test(g7detail));
+check("GEDCOM 7: gemeinsame Notiz", /Vogt des Dorfes/.test(g7detail));
+await g7.locator("tbody tr", { hasText: "Anna Keller" }).first().click();
+await g7.locator("aside .photo").first().waitFor({ state: "attached", timeout: 5000 }).catch(() => {});
+await g7.waitForTimeout(300);
+check("GEDCOM 7: Foto aus Medien-Datensatz", mediaRequests.some((u) => u.includes("medien/familie brandt/anna keller.jpg")), mediaRequests.join(", "));
+if (SHOTS) await g7.screenshot({ path: `${SHOTS}/gedcom7-import.png` });
+await g7.evaluate(() => window.__fake.dialogQueue.push("/fake/ordner/familie7-stemmly.ged"));
+await g7.keyboard.press("Control+s");
+await g7.waitForFunction(() => window.__fake.fs.has("/fake/ordner/familie7-stemmly.ged"), null, { timeout: 5000 });
+const g7saved = await g7.evaluate(() => window.__fake.fs.get("/fake/ordner/familie7-stemmly.ged"));
+const g7orig = await g7.evaluate((p) => window.__fake.fs.get(p), G7_PATH);
+check(
+  "GEDCOM 7: als neue 5.5.1-Datei gespeichert",
+  /2 VERS 5\.5\.1/.test(g7saved) && /1 CHAR UTF-8/.test(g7saved) && /\d RELA Pate/.test(g7saved),
+  JSON.stringify(String(g7saved).split("\n").filter((l) => /ASSO|RELA|VERS|CHAR/.test(l))),
+);
+check("GEDCOM 7: Original unverändert", g7orig === g7text);
 
 check("Keine Konsolenfehler", errors.length === 0, errors.join(" | "));
 await browser.close();

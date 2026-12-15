@@ -33,7 +33,7 @@
   /** Mehr Angaben → Vorschlag zum Behalten. */
   function weight(p: GedcomNode | undefined): number {
     if (!p || !model) return 0;
-    return p.children.length + citationsOf(model, p).length + mediaOf(p).length;
+    return p.children.length + citationsOf(model, p).length + mediaOf(p, model).length;
   }
   // svelte-ignore state_referenced_locally -- nur Startwert
   let keepSide = $state<"a" | "b">(weight(model?.individual(b)) > weight(model?.individual(a)) ? "b" : "a");
@@ -166,7 +166,7 @@
         <tr><th scope="row">{i18n.t.common.parents}</th><td>{names(pa, "parents")}</td><td>{names(pb, "parents")}</td></tr>
         <tr><th scope="row">{i18n.t.mergeDialog.partners}</th><td>{names(pa, "spouses")}</td><td>{names(pb, "spouses")}</td></tr>
         <tr><th scope="row">{i18n.t.common.children}</th><td>{names(pa, "children")}</td><td>{names(pb, "children")}</td></tr>
-        <tr><th scope="row">{i18n.t.mergeDialog.sourcesPhotos}</th><td>{count(pa)} / {mediaOf(pa).length}</td><td>{count(pb)} / {mediaOf(pb).length}</td></tr>
+        <tr><th scope="row">{i18n.t.mergeDialog.sourcesPhotos}</th><td>{count(pa)} / {mediaOf(pa, model ?? undefined).length}</td><td>{count(pb)} / {mediaOf(pb, model ?? undefined).length}</td></tr>
       </tbody>
     </table>
     <p class="hint">

@@ -16,6 +16,10 @@ const TEXT = [
   "2 DATE 1960",
   "2 PLAC Kassel",
   "1 _PRIM Y",
+  "1 _CREA",
+  "2 DATE 1 JAN 2026",
+  "1 _NO MARR",
+  "2 DATE BEF 1920",
   "1 BIRT",
   "2 DATE 12 MAR 1890",
   "0 TRLR",
@@ -25,7 +29,7 @@ const TEXT = [
 describe("customEventsOf", () => {
   afterEach(() => setLocale("de"));
 
-  it("zeigt eigene Ereignisse anderer Programme, nicht aber sonstige Kennzeichen", () => {
+  it("zeigt eigene Ereignisse anderer Programme, nicht aber sonstige Kennzeichen (auch nicht _CREA, _NO aus GEDCOM 7)", () => {
     const indi = new GedcomModel(parseGedcom(TEXT)).individual("@I1@")!;
     const events = customEventsOf(indi);
     expect(events.map((e) => e.label)).toEqual(["Militärdienst", "_DCAUSE"]);

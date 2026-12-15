@@ -75,25 +75,43 @@ Anschrift und E-Mail). Offen zu beobachten: Das Ancestry-Format ließ sich nicht
 direkt prüfen (Seite sperrt automatische Abrufe); im Browser einmal von Hand
 ausprobieren.
 
-## 2. GEDCOM 7 und GEDZIP · L — ☐ offen
+## 2. GEDCOM 7 und GEDZIP · L — ◐ in Arbeit (Etappe 1 „Lesen“ erledigt)
 
 Ziel: GEDCOM-7-Dateien öffnen und Stammbäume als GEDCOM 7 oder als GEDZIP
 (Stammbaum und Fotos in einer Datei) weitergeben. Gespeichert wird weiter in
 5.5.1; GEDCOM 7 ist ein Import- und Exportformat.
 
-- [ ] Erkennung beim Öffnen (`HEAD/GEDC/VERS 7.x`), auch für `.gdz`
-- [ ] Umwandlung 7 → 5.5.1 in `gedcom-core`: geänderte Strukturen (u. a.
-      `SCHMA`/Erweiterungs-Tags, `SNOTE`, `EXID`, `CROP`, Datumsformen,
-      `PHRASE`, Medienverweise), Unbekanntes als Hersteller-Tags erhalten
+- [x] Erkennung beim Öffnen (`HEAD/GEDC/VERS 7.x`, `isGedcom7`) im Browser,
+      beim Hochladen und auf dem Desktop; `.gdz` folgt mit GEDZIP
+- [x] Umwandlung 7 → 5.5.1 in `gedcom-core` (`gedcom7.ts`, 15.12.2026):
+      `@`-Schreibweise, `SNOTE` → `NOTE`, HTML-Notizen → Text, Kalender und
+      `BCE`, `PHRASE` an Daten (`(…)` bzw. `INT … (…)`), Wochen im Alter,
+      Aufzählungswerte klein, `OTHER` + `PHRASE` → Text, `ROLE` → `RELA`,
+      Datei-URIs → Pfade, MIME → Endung, `MEDI` → `TYPE`, `LANG` im Kopf als
+      Sprachname, `RESN`-Liste → ein Wert, Datensätze ohne Kennung.
+      Ohne Gegenstück → `_TAG` mit unverändertem Inhalt (`_UID`, `_EXID`,
+      `_CREA`, `_SDATE`, `_NO`, `_SCHMA`, `_CROP`, `_TRAN`, `_LANG`, `_MIME`,
+      `_PHRASE`, `_INIL`); `@VOID@` ohne Angaben entfällt, mit Angaben →
+      `_TAG`, Quelle `@VOID@` → beschriebene Quelle. Gespeichert wird immer
+      als neue Datei (`…-stemmly.ged`), wie bei Gramps
+- [x] Nebenbei behoben: Fotos als Verweis auf einen Medien-Datensatz
+      (`1 OBJE @O1@`, GEDCOM 7 und viele 5.5.1-Programme) zeigt Stemmly jetzt
+      an (`mediaOf(node, model)`); `_CREA`/`_NO` gelten nicht als Ereignis
 - [ ] Umwandlung 5.5.1 → 7 für den Export, eigene Tags über `SCHMA` erklärt
 - [ ] Bericht nach Import/Export: was umgewandelt wurde und was verloren ginge
-      (wie beim Umzugsassistenten)
+      (wie beim Umzugsassistenten) — Import: Hinweis im Importbericht und im
+      Umzugsbericht ✅; die Zählung je Art (`Gedcom7Import.changes`) steht für
+      einen ausführlicheren Bericht bereit
 - [ ] GEDZIP lesen: Archiv entpacken, Fotos in den `medien`-Ordner übernehmen,
       Pfade anpassen
 - [ ] GEDZIP schreiben: aus „Kopie zum Weitergeben“ heraus, mit denselben
       Filtern (Teil der Familie, Lebende anonymisieren, ohne Fotos …)
-- [ ] Testdaten: offizielle Beispieldateien der GEDCOM-7-Spezifikation
-      (Lizenz prüfen) und eigene Sonderfälle in `testdata/`
+- [x] Testdaten: Die offiziellen Beispieldateien (gedcom.io/tools,
+      Repository `FamilySearch/GEDCOM.io`) haben **keine Lizenz** und kommen
+      nicht ins Repository; sie wurden lokal geprüft (alle 20 Dateien
+      umgewandelt, `validate` ohne Befund). Eigene Testdatei:
+      `testdata/gedcom7-beispiel.ged`, Tests in `gedcom7.test.ts`, Smoke-Test
+      in `smoke:extras`
 - [ ] Round-Trip-Test 5.5.1 → 7 → 5.5.1 ohne Verlust bei der Musterfamilie
 - [ ] Homepage und Hilfe: GEDCOM-7-Punkt aus „noch nicht“ streichen,
       Funktion „Alte Dateien“ bzw. „Kopie zum Weitergeben“ ergänzen
@@ -124,7 +142,8 @@ Ausschnitt dient als Porträt der Person; auf dem Foto lassen sich die Namen
 einblenden.
 
 - [ ] Speicherform festlegen: Ausschnitt am `OBJE` der Person, in 5.5.1 als
-      Hersteller-Tag, das GEDCOM 7 `CROP` (TOP/LEFT/HEIGHT/WIDTH) nachbildet,
+      Hersteller-Tag, das GEDCOM 7 `CROP` (TOP/LEFT/HEIGHT/WIDTH) nachbildet
+      (der GEDCOM-7-Import schreibt bereits `_CROP` mit diesen Unterangaben),
       damit Aufgabe 2 es verlustfrei umwandeln kann; prüfen, welche Tags andere
       Programme (MyHeritage, Gramps) dafür schreiben
 - [ ] Gleiches Foto bei mehreren Personen erkennen (gleiche Datei im
@@ -157,7 +176,7 @@ Stamm, z. B. als Geschenk oder für ein Familientreffen.
 ## Gesamt-Checkliste (Kurzfassung)
 
 - [ ] 1 Suchlinks zu den Archiven (umgesetzt; Homepage/Hilfe mit dem Release)
-- [ ] 2 GEDCOM 7 und GEDZIP
+- [ ] 2 GEDCOM 7 und GEDZIP (Lesen von GEDCOM 7 erledigt; GEDZIP und Export offen)
 - [ ] 3 Zeitleiste
 - [ ] 4 Personen auf Gruppenfotos markieren
 - [ ] 5 Familienchronik als Buch

@@ -11,7 +11,17 @@ import { ask, message, open, save } from "@tauri-apps/plugin-dialog";
 import { openUrl, revealItemInDir } from "@tauri-apps/plugin-opener";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check } from "@tauri-apps/plugin-updater";
-import { decodeGedcomBytes, ENCODING_LABELS_DE, importGrampsBytes, importGrampsXml, isGrampsXml, isGzip } from "@stemmly/gedcom-core";
+import {
+  decodeGedcomBytes,
+  ENCODING_LABELS_DE,
+  gedcom7Label,
+  importGedcom7,
+  importGrampsBytes,
+  importGrampsXml,
+  isGedcom7,
+  isGrampsXml,
+  isGzip,
+} from "@stemmly/gedcom-core";
 import { isCmdError, type LocalFile, type PendingUpdate, type UpdateMode } from "./types";
 import { i18n } from "../i18n.svelte";
 
@@ -81,6 +91,11 @@ export const desktop = {
       file = await invoke<LocalFile>("open_gedcom", { path });
       // Unkomprimiertes Gramps XML → GEDCOM
       if (isGrampsXml(file.text)) return { ...file, text: importGrampsXml(file.text).gedcom, convertedFrom: "Gramps XML" };
+      // GEDCOM 7 → 5.5.1 (Speicherformat); das Original bleibt unverändert
+      if (isGedcom7(file.text)) {
+        const r = importGedcom7(file.text);
+        return { ...file, text: r.gedcom, convertedFrom: gedcom7Label(r.version) };
+      }
       // UTF-16 ohne BOM ist formal gültiges UTF-8 (Nullbytes)
       if (!file.text.slice(0, 8).includes("\0")) return file;
     } catch (e) {

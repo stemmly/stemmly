@@ -75,8 +75,8 @@
   const otherNames = $derived(model && person ? namesOf(person).slice(1) : []);
   const lifespan = $derived(model && person ? lifespanOf(person) : "");
   const events = $derived(model && person ? allEvents(person) : []);
-  const media = $derived(model && person ? mediaOf(person) : []);
-  const primaryPhoto = $derived(model && person ? primaryPhotoOf(person) : undefined);
+  const media = $derived(model && person ? mediaOf(person, model) : []);
+  const primaryPhoto = $derived(model && person ? primaryPhotoOf(person, model) : undefined);
   const notes = $derived(model && person ? notesOf(person, model) : []);
   const parentFams = $derived(model && person ? model.parentFamiliesOf(person) : []);
   const preferredFam = $derived(model && person ? model.parentFamily(person) : undefined);

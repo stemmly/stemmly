@@ -86,6 +86,8 @@ export const migrationTexts: typeof German = {
       `Stemmly finds no markers of ${chosen} in the file. That is fine as long as it is the right file.`,
     converted: (encoding: string) => `The character encoding ${encoding} is converted to UTF-8 so that accented letters and special characters are correct.`,
     convertedGramps: "The Gramps file is converted to the GEDCOM format. Media objects are currently not carried over.",
+    convertedGedcom7: (version: string) =>
+      `The file uses the newer format ${version} and is converted to GEDCOM 5.5.1, which Stemmly saves. Details without a counterpart are kept as vendor-specific data.`,
     remotePhotos: (count: number) =>
       count === 1
         ? "1 photo is still on the internet and will be saved in a moment."

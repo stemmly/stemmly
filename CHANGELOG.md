@@ -19,6 +19,15 @@ Update unverändert.
   Suche öffnet sich in deinem Browser; Stemmly selbst schickt nichts ab. Bei
   Personen, die vermutlich noch leben, gibt es keine Suchlinks. Welche
   Angebote erscheinen, stellst du unter „Einstellungen“ ein.
+- **GEDCOM-7-Dateien öffnen:** Stammbäume im neueren Format GEDCOM 7 (zum
+  Beispiel aus neueren Versionen anderer Programme) lassen sich jetzt öffnen.
+  Stemmly wandelt sie beim Öffnen in sein Speicherformat GEDCOM 5.5.1 um und
+  speichert sie als neue Datei; das Original bleibt unverändert. Angaben, für
+  die es in GEDCOM 5.5.1 keinen Platz gibt, bleiben in der Datei erhalten.
+- **Fotos aus anderen Programmen:** Fotos, die als eigener Medien-Eintrag
+  gespeichert sind (so machen es GEDCOM 7 und viele Programme), erscheinen
+  jetzt auch bei der Person. Vorher zeigte Stemmly nur Fotos, die direkt bei
+  der Person eingetragen waren.
 
 - **Ahnentafel und Fächer** lassen sich jetzt wie der Stammbaum mit Mausrad
   oder zwei Fingern zoomen und mit der Maus verschieben; „Zentrieren“ holt

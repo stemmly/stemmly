@@ -17,6 +17,14 @@ for bug fixes. Your family tree file stays as it is with every update.
   sites. The search opens in your browser; Stemmly itself sends nothing.
   People who are probably still alive get no search links. You choose which
   sites appear under “Settings”.
+- **Open GEDCOM 7 files:** family trees in the newer GEDCOM 7 format (for
+  example from newer versions of other programs) can now be opened. Stemmly
+  converts them to its storage format GEDCOM 5.5.1 when opening and saves
+  them as a new file; the original stays unchanged. Details that GEDCOM 5.5.1
+  has no place for are kept in the file.
+- **Photos from other programs:** photos stored as a separate media entry (as
+  GEDCOM 7 and many programs do) now also appear with the person. Before,
+  Stemmly only showed photos entered directly on the person.
 
 - **Pedigree chart and fan chart** can now be zoomed with the mouse wheel or
   two fingers and moved with the mouse, just like the family tree; “Center”

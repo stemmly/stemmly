@@ -251,7 +251,7 @@
     const nodes = node.tag === "FAM" ? [node, ...app.model.parentsIn(node)] : [node];
     const seen = new Set<string>();
     return nodes
-      .flatMap(mediaOf)
+      .flatMap((n) => mediaOf(n, app.model ?? undefined))
       .filter(isImage)
       .filter((m) => !seen.has(m.url) && !!seen.add(m.url));
   });
@@ -284,7 +284,7 @@
       addMediaObject(node, {
         file: relPath,
         form: relPath.split(".").pop()?.toLowerCase(),
-        primary: mediaOf(node).length === 0,
+        primary: mediaOf(node, app.model ?? undefined).length === 0,
       });
     });
     insertPhoto(relPath, "");

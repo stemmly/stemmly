@@ -1,0 +1,114 @@
+0 HEAD
+1 GEDC
+2 VERS 7.0
+1 SCHMA
+2 TAG _HOF https://example.org/stemmly-test/hof
+1 SOUR STEMMLY-TEST
+2 NAME Stemmly – GEDCOM-7-Beispiel
+1 DATE 15 DEC 2026
+2 TIME 20:00
+1 SUBM @U1@
+1 LANG de
+1 NOTE Erfundene Familie für die Tests der GEDCOM-7-Umwandlung. Alle Personen, Orte und Quellen sind frei erfunden.
+2 MIME text/plain
+2 LANG de
+0 @U1@ SUBM
+1 NAME Stemmly-Projekt
+1 LANG de-DE
+0 @I1@ INDI
+1 NAME Matthias /Brandt/
+2 GIVN Matthias
+2 SURN Brandt
+1 SEX M
+1 BIRT
+2 DATE JULIAN 3 MAR 1690
+2 PLAC Tannau, Schwarzwald
+1 CHR
+2 DATE 5 MAR 1690
+2 AGE 2d
+2 ASSO @I4@
+3 ROLE GODP
+1 DEAT
+2 DATE
+3 PHRASE kurz vor dem großen Brand
+2 AGE 70y 3w
+1 FAMS @F1@
+1 UID 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+1 EXID 4711
+2 TYPE https://example.org/stemmly-test/id
+1 SNOTE @N1@
+1 _HOF Oberer Hof
+1 CREA
+2 DATE 1 JAN 2026
+0 @I2@ INDI
+1 NAME Anna /Keller/
+2 GIVN Anna
+2 SURN Keller
+1 NAME Anna /Brandt/
+2 TYPE MARRIED
+1 SEX F
+1 BIRT
+2 DATE 1695
+3 PHRASE um Lichtmess 1695
+1 RESN CONFIDENTIAL, LOCKED
+1 FAMS @F1@
+1 NOTE <p>Anna führte nach dem Tod ihres Mannes den <b>Hof</b> weiter.</p><p>Sie galt als <i>streng</i> &amp; gerecht.</p>
+2 MIME text/html
+1 OBJE @O1@
+2 CROP
+3 TOP 10
+3 LEFT 20
+3 HEIGHT 100
+3 WIDTH 80
+0 @I3@ INDI
+1 NAME Jakob /Brandt/
+1 SEX M
+1 BIRT
+2 DATE ABT 1720
+1 FAMC @F1@
+2 PEDI ADOPTED
+2 STAT PROVEN
+1 FAMC @VOID@
+2 PEDI BIRTH
+2 NOTE Leibliche Eltern unbekannt.
+1 ASSO @VOID@
+2 PHRASE Pfarrer Huber
+2 ROLE CLERGY
+1 NOTE Erreichbar unter jakob@example.org
+2 CONT @@hof im Kirchenbuch.
+0 @I4@ INDI
+1 NAME Georg /Keller/
+1 SEX M
+1 NO MARR
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I3@
+1 CHIL @VOID@
+1 MARR
+2 DATE 12 MAY 1718
+2 PLAC Tannau, Schwarzwald
+2 SOUR @S1@
+3 PAGE Seite 12
+3 EVEN MARR
+4 ROLE WITN
+2 SOUR @VOID@
+3 PAGE Mündliche Überlieferung
+0 @S1@ SOUR
+1 TITL Kirchenbuch Tannau 1700–1750
+1 REPO @R1@
+2 CALN KB 3
+3 MEDI BOOK
+0 @R1@ REPO
+1 NAME Pfarrarchiv Tannau
+0 @O1@ OBJE
+1 FILE medien/familie%20brandt/anna%20keller.jpg
+2 FORM image/jpeg
+3 MEDI PHOTO
+2 TITL Anna Keller
+0 @N1@ SNOTE Matthias war Vogt des Dorfes.
+1 CONT Siehe auch das Gerichtsbuch.
+1 LANG de
+0 SOUR
+1 TITL Quelle ohne Kennung
+0 TRLR

@@ -245,7 +245,11 @@
               {#if r.invalidDates}{i18n.t.app.invalidDates(r.invalidDates)}{/if}
               {#if r.integrityErrors}{i18n.t.app.linkErrors(r.integrityErrors)}{/if}
               {#if r.integrityWarnings}{i18n.t.app.hints(r.integrityWarnings)}{/if}
-              {#if r.convertedFrom}{r.convertedFrom.startsWith("Gramps") ? i18n.t.app.convertedGramps(r.convertedFrom) : i18n.t.app.convertedEncoding(r.convertedFrom)}{app.localPath ? i18n.t.app.convertedSavedAsNew : ""}{/if}
+              {#if r.convertedFrom}{r.convertedFrom.startsWith("Gramps")
+                  ? i18n.t.app.convertedGramps(r.convertedFrom)
+                  : r.convertedFrom.startsWith("GEDCOM 7")
+                    ? i18n.t.app.convertedGedcom7(r.convertedFrom)
+                    : i18n.t.app.convertedEncoding(r.convertedFrom)}{app.localPath ? i18n.t.app.convertedSavedAsNew : ""}{/if}
             </span>
             <span class="spacer"></span>
             {#if reportProblems > 0}<button

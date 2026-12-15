@@ -80,7 +80,7 @@
   const names = $derived(model && person ? namesOf(person) : []);
   const sex = $derived(model && person ? sexOf(person) : undefined);
   const events = $derived(model && person ? eventsOf(person) : []);
-  const media = $derived(model && person ? mediaOf(person) : []);
+  const media = $derived(model && person ? mediaOf(person, model) : []);
   const note = $derived(model && person ? (notesOf(person)[0] ?? "") : "");
   const parentFams = $derived(model && person ? model.parentFamiliesOf(person) : []);
   const preferredFam = $derived(model && person ? model.parentFamily(person) : undefined);
@@ -355,7 +355,7 @@
 
   /** Verknüpft einen relativen Medienpfad als OBJE (erstes Foto = Hauptfoto). */
   function linkMedia(relPath: string) {
-    const isFirst = mediaOf(person!).length === 0;
+    const isFirst = mediaOf(person!, model ?? undefined).length === 0;
     app.commit((m) =>
       addMediaObject(m.individual(person!.xref!)!, {
         file: relPath,

@@ -318,20 +318,23 @@ class AppState {
    * Sicherung `.bak`).
    */
   private async saveConverted(text: string): Promise<string | null> {
-    // Gramps-Dateien nie mit GEDCOM überschreiben: immer „Speichern unter“
+    // Gramps- und GEDCOM-7-Dateien nie mit GEDCOM 5.5.1 überschreiben: immer
+    // „Speichern unter“, damit das Programm, das sie erzeugt hat, sie weiter lesen kann
     const gramps = !!this.convertedFrom?.startsWith("Gramps");
+    const gedcom7 = !!this.convertedFrom?.startsWith("GEDCOM 7");
     const asNew =
       gramps ||
+      gedcom7 ||
       (await ask(i18n.t.stateMessages.convertedAsk(this.convertedFrom ?? "")));
     if (!asNew) {
       const err = await this.saveLocal(text, false);
       if (!err) this.convertedFrom = null;
       return err;
     }
-    // Gramps-Datei → gleicher Name als .ged; umkodierte GEDCOM → „-utf8.ged“
+    // Gramps-Datei → gleicher Name als .ged; GEDCOM 7 → „-stemmly.ged“; umkodierte GEDCOM → „-utf8.ged“
     const isGed = /\.ged$/i.test(this.fileName);
     const base = this.fileName.replace(/\.(ged|gramps)$/i, "");
-    const newPath = await desktop.pickSaveGedcom(isGed ? `${base}-utf8.ged` : `${base}.ged`);
+    const newPath = await desktop.pickSaveGedcom(!isGed ? `${base}.ged` : gedcom7 ? `${base}-stemmly.ged` : `${base}-utf8.ged`);
     if (!newPath) return i18n.t.stateMessages.saveCancelled;
     try {
       this.localStamp = await desktop.saveGedcom(newPath, text, null, true);

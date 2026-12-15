@@ -121,6 +121,8 @@ export const de = {
     vendorTagsKept: (list: string) => `Herstellerangaben bleiben erhalten: ${list}`,
     convertedGramps: (from: string) => `· Aus ${from} nach GEDCOM umgewandelt (ohne Medienobjekte)`,
     convertedEncoding: (from: string) => `· Zeichenkodierung ${from} wurde nach UTF-8 umgewandelt`,
+    convertedGedcom7: (from: string) =>
+      `· Aus ${from} nach GEDCOM 5.5.1 umgewandelt; Angaben ohne Gegenstück bleiben als Herstellerangaben erhalten`,
     convertedSavedAsNew: " (beim Speichern als neue Datei, das Original bleibt erhalten)",
     privacyBanner: (count: number) =>
       `Datenschutz: ${count === 1 ? "Eine lebende Person ist" : `${count} lebende Personen sind`} für dich anonymisiert ` +

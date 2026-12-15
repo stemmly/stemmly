@@ -241,6 +241,8 @@ export class GedcomModel {
   readonly repositories = new Map<string, GedcomNode>();
   /** Gemeinsame Notiz-Datensätze (`0 @N1@ NOTE …`). */
   readonly notes = new Map<string, GedcomNode>();
+  /** Medien-Datensätze (`0 @O1@ OBJE`), auf die Personen verweisen können. */
+  readonly mediaRecords = new Map<string, GedcomNode>();
 
   constructor(file: GedcomFile) {
     this.file = file;
@@ -251,6 +253,7 @@ export class GedcomModel {
       else if (r.tag === "SOUR") this.sources.set(r.xref, r);
       else if (r.tag === "REPO") this.repositories.set(r.xref, r);
       else if (r.tag === "NOTE") this.notes.set(r.xref, r);
+      else if (r.tag === "OBJE") this.mediaRecords.set(r.xref, r);
     }
   }
 
@@ -422,6 +425,13 @@ export const CUSTOM_EVENT_LABELS_EN: Record<keyof typeof CUSTOM_EVENT_LABELS_DE,
 };
 
 /**
+ * Herstellerangaben mit Datum, die keine Ereignisse sind: aus GEDCOM 7
+ * übernommen `_CREA` (angelegt am) und `_NO` (hat nachweislich nicht
+ * stattgefunden, z. B. „nie verheiratet“).
+ */
+const NOT_CUSTOM_EVENTS = new Set(["_CREA", "_NO"]);
+
+/**
  * Eigene Ereignisse anderer Programme, z. B. `_MILT` (Militärdienst) aus
  * Ancestry: Kennzeichen mit Unterstrich, die wie ein Ereignis aufgebaut sind
  * (mit Datum oder Ort) oder deren Bedeutung bekannt ist. Sie bleiben beim
@@ -431,7 +441,7 @@ export const CUSTOM_EVENT_LABELS_EN: Record<keyof typeof CUSTOM_EVENT_LABELS_DE,
 export function customEventsOf(node: GedcomNode): EventInfo[] {
   const labels = localized({ de: CUSTOM_EVENT_LABELS_DE, en: CUSTOM_EVENT_LABELS_EN });
   return node.children
-    .filter((c) => /^_[A-Z0-9]+$/i.test(c.tag) && (labels[c.tag] !== undefined || child(c, "DATE") !== undefined || child(c, "PLAC") !== undefined))
+    .filter((c) => /^_[A-Z0-9]+$/i.test(c.tag) && !NOT_CUSTOM_EVENTS.has(c.tag) && (labels[c.tag] !== undefined || child(c, "DATE") !== undefined || child(c, "PLAC") !== undefined))
     .map((c) => ({ ...eventFromNode(c), label: labels[c.tag] ?? c.tag }))
     .sort((a, b) => a.sortKey - b.sortKey);
 }
@@ -462,20 +472,32 @@ export function lifespanOf(indi: GedcomNode): string {
   return "";
 }
 
-export function mediaOf(node: GedcomNode): MediaInfo[] {
+/**
+ * Fotos und andere Medien eines Knotens: eingebettet (`1 OBJE` / `2 FILE …`)
+ * oder, mit `model`, als Verweis auf einen Medien-Datensatz (`1 OBJE @O1@`,
+ * so schreiben es GEDCOM 7 und viele Programme). `node` ist immer die
+ * Angabe an der Person, damit Hauptfoto und Entfernen dort ansetzen.
+ */
+export function mediaOf(node: GedcomNode, model?: GedcomModel): MediaInfo[] {
   return childrenOf(node, "OBJE")
-    .map((o) => ({
-      node: o,
-      url: childValue(o, "FILE") ?? "",
-      form: childValue(o, "FORM"),
-      title: childValue(o, "TITL"),
-      primary: childValue(o, "_PRIM") === "Y",
-    }))
+    .map((o) => {
+      const record = o.value?.startsWith("@") ? model?.mediaRecords.get(o.value) : undefined;
+      const holder = record ?? o;
+      const file = child(holder, "FILE");
+      return {
+        node: o,
+        url: file?.value === undefined ? "" : decodeValue(file.value),
+        // 5.5: FORM neben FILE; 5.5.1 und GEDCOM 7: FORM unter FILE
+        form: childValue(holder, "FORM") ?? (file && childValue(file, "FORM")),
+        title: childValue(o, "TITL") ?? childValue(holder, "TITL") ?? (file && childValue(file, "TITL")),
+        primary: childValue(o, "_PRIM") === "Y" || (!!record && childValue(record, "_PRIM") === "Y"),
+      };
+    })
     .filter((m) => m.url !== "");
 }
 
-export function primaryPhotoOf(indi: GedcomNode): MediaInfo | undefined {
-  const media = mediaOf(indi);
+export function primaryPhotoOf(indi: GedcomNode, model?: GedcomModel): MediaInfo | undefined {
+  const media = mediaOf(indi, model);
   return media.find((m) => m.primary) ?? media[0];
 }
 

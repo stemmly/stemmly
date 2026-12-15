@@ -164,4 +164,25 @@ describe("edit: Medien", () => {
     setPrimaryMedia(anna, zweites);
     expect(mediaOf(anna).map((m) => m.primary)).toEqual([false, true]);
   });
+
+  it("Verweise auf Medien-Datensätze (5.5.1, GEDCOM 7) werden aufgelöst", () => {
+    const model = new GedcomModel(
+      parseGedcom(
+        [
+          "0 HEAD", "0 @I1@ INDI", "1 OBJE @O1@", "1 OBJE @O2@", "2 _PRIM Y", "1 OBJE @FEHLT@",
+          "0 @O1@ OBJE", "1 FILE medien/a@@b.jpg", "2 FORM jpg", "2 TITL Taufe",
+          "0 @O2@ OBJE", "1 FILE medien/c.png", "2 FORM png", "1 TITL Hochzeit", "0 TRLR", "",
+        ].join("\n"),
+      ),
+    );
+    const indi = model.individuals.get("@I1@")!;
+    expect(mediaOf(indi)).toEqual([]); // ohne Modell nur eingebettete
+    const media = mediaOf(indi, model);
+    expect(media.map((m) => [m.url, m.form, m.title, m.primary])).toEqual([
+      ["medien/a@b.jpg", "jpg", "Taufe", false],
+      ["medien/c.png", "png", "Hochzeit", true],
+    ]);
+    expect(media[0].node).toBe(childrenOf(indi, "OBJE")[0]);
+    expect(primaryPhotoOf(indi, model)!.url).toBe("medien/c.png");
+  });
 });
