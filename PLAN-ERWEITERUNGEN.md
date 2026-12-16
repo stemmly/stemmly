@@ -198,25 +198,66 @@ Umgesetzt (16.12.2026): `timeline.ts` und `history-events.ts` in
 - Offen für später: Zeitleiste einer ganzen Familie, eigene Einträge im
   Weltgeschehen, Region feiner als Land (z. B. Bundesland).
 
-## 4. Personen auf Gruppenfotos markieren · M–L — ☐ offen
+## 4. Personen auf Gruppenfotos markieren · M–L — ✅ erledigt (Gesichtserkennung optional später)
 
 Ziel: Auf einem Foto Bereiche ziehen und jeweils einer Person zuordnen. Der
 Ausschnitt dient als Porträt der Person; auf dem Foto lassen sich die Namen
 einblenden.
 
-- [ ] Speicherform festlegen: Ausschnitt am `OBJE` der Person, in 5.5.1 als
+- [x] Speicherform festlegen: Ausschnitt am `OBJE` der Person, in 5.5.1 als
       Hersteller-Tag, das GEDCOM 7 `CROP` (TOP/LEFT/HEIGHT/WIDTH) nachbildet
       (der GEDCOM-7-Import schreibt bereits `_CROP` mit diesen Unterangaben),
       damit Aufgabe 2 es verlustfrei umwandeln kann; prüfen, welche Tags andere
       Programme (MyHeritage, Gramps) dafür schreiben
-- [ ] Gleiches Foto bei mehreren Personen erkennen (gleiche Datei im
+- [x] Gleiches Foto bei mehreren Personen erkennen (gleiche Datei im
       `medien`-Ordner) und gemeinsam anzeigen
-- [ ] Editor: Rahmen ziehen, verschieben, Person wählen (`PersonPicker`),
+- [x] Editor: Rahmen ziehen, verschieben, Person wählen (`PersonPicker`),
       Tastaturbedienung
-- [ ] Porträt aus dem Ausschnitt in Stammbaum, Ahnentafel, Personenliste und
-      Familien-Webseite verwenden
-- [ ] Änderungspakete: Markierungen werden mitgeschickt und einzeln angenommen
+- [x] Porträt aus dem Ausschnitt in Stammbaum, Ahnentafel, Personenliste und
+      ~~Familien-Webseite~~ verwenden — als Schalter „Fotos“ (Entscheidung
+      16.12.2026); Familien-Webseite vorerst ohne Fotos (Dateigröße der
+      einzelnen HTML-Datei)
+- [x] Änderungspakete: Markierungen werden mitgeschickt und einzeln angenommen
 - [ ] Optional später: Gesichter vorschlagen (nur lokal, ohne Online-Dienst)
+
+Umgesetzt (16.12.2026):
+
+- **Speicherform:** `_CROP` mit `TOP`, `LEFT`, `HEIGHT`, `WIDTH` in Pixeln des
+  Originals am `OBJE` der Person (`crop.ts`). Gelesen werden auch `CROP` und
+  MyHeritages `_POSITION x1 y1 x2 y2` am Originalfoto (`_PARENTPHOTO`; der
+  dazugehörige Ausschnitt liegt bei MyHeritage zusätzlich als eigene Bilddatei
+  mit `_CUTOUT`/`_PERSONALPHOTO` vor). Beim Setzen ersetzt `_CROP` ein
+  vorhandenes `_POSITION`. Der GEDCOM-7-Export lässt `_CROP` am Verweis stehen
+  und macht `CROP` daraus, der Import den Rückweg (Test). Gramps speichert
+  Bereiche nur im eigenen XML (`<region>` in Prozent), nicht in GEDCOM.
+- **Gleiche Fotos** (`photo-tags.ts`): Schlüssel ist der normalisierte
+  Dateipfad, so fallen eingebettete `OBJE` und Medien-Datensätze zusammen.
+  Familienfotos (z. B. Hochzeitsbild am `FAM`) gehören dazu; Partner und
+  Kinder der Familie werden zum Markieren vorgeschlagen. Markieren hängt das
+  Foto an die Person (Verweis auf vorhandenen Medien-Datensatz bzw. eingebettet
+  mit Titel und Dateityp); wer noch kein Foto hat, bekommt es als Porträt.
+- **Editor** (`PhotoTagger.svelte`), Einstieg über jedes Foto im
+  Personenpanel inkl. Familienfotos: Rahmen ziehen → „Wer ist das?“ (auch neue
+  Person anlegen), verschieben, Ecken ziehen, Pfeiltasten (Alt = Größe,
+  Umschalt = große Schritte, Entf = Markierung entfernen), „Neue Markierung“
+  ohne Maus, Namen ein-/ausblenden, „Als Porträt verwenden“, „Vom Foto
+  nehmen“. Kleine Fotos werden zum Markieren vergrößert.
+- **Porträt:** `CroppedImg.svelte` zeigt den Ausschnitt, auf das Seitenverhältnis
+  des Rahmens erweitert (`fitCrop`), im Personenpanel und in der Liste des Editors.
+- **Austausch:** neues Foto samt Markierung wie bisher; gibt es das Foto beim
+  Empfänger schon, wird die Markierung ein eigener Vorschlag („Markierung auf
+  dem Foto“), bei anderer eigener Markierung als Abweichung (Vorbelegung: eigene
+  behalten). Abweichungen bis 2 Pixel gelten als gleich.
+- Tests: `photo-tags.test.ts` (18), drei Austausch-Tests, `npm run smoke:photo-tags`.
+
+- **Porträts in Diagrammen** (Entscheidung 16.12.2026: als Option): Schalter
+  „Fotos“ in Stammbaum, Ahnentafel und Personenliste, gemeinsame Einstellung je
+  Gerät (`chartPortraits`, Standard aus). Rundes Porträt links auf der Karte,
+  ohne Foto die Initialen; Kartengröße bleibt gleich. `portraits.svelte.ts`
+  lädt jedes Foto einmal, schneidet den Ausschnitt quadratisch zu (128 px) und
+  hält ihn als Daten-URL vor – flüssig bei großen Bäumen, und SVG/PDF enthalten
+  die Bilder (Smoke-Test prüft das PDF). Fächer ohne Porträts (kein Platz),
+  Familien-Webseite vorerst ohne Fotos.
 
 ## 5. Familienchronik als Buch · L — ☐ offen
 
@@ -333,6 +374,6 @@ Prompts und Antwortformate wie A, gleiche Werkzeuge wie B).
 - [ ] 1 Suchlinks zu den Archiven (umgesetzt; Homepage/Hilfe mit dem Release)
 - [ ] 2 GEDCOM 7 und GEDZIP (Lesen und Schreiben erledigt; offen: Homepage und Hilfe mit dem Release)
 - [ ] 3 Zeitleiste (umgesetzt; Homepage mit dem Release)
-- [ ] 4 Personen auf Gruppenfotos markieren
+- [x] 4 Personen auf Gruppenfotos markieren (Gesichtserkennung optional später)
 - [ ] 5 Familienchronik als Buch
 - [ ] 6 KI-Unterstützung (nach dem Release): 6A „Für KI kopieren“ · 6B MCP-Server/Desktop-Erweiterung · 6C eingebauter Assistent mit eigenem Schlüssel

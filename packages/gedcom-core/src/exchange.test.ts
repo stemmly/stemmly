@@ -24,6 +24,8 @@ import {
 import { branchOf, buildExchange, draftExchange, exchangeFileName, personsChangedSince, withCloseRelatives } from "./exchange-create";
 import { matchPersons, resolveMatch, type PersonMatch } from "./exchange-match";
 import { applyImport, planImport, requiredMedia, type Decision, type ImportPlan, type ProposalItem } from "./exchange-import";
+import { tagPerson } from "./photo-tags";
+import { primaryPhotoOf } from "./model";
 
 const JONAS = "@I500001@";
 const THOMAS = "@I500002@";
@@ -614,5 +616,51 @@ describe("Übernehmen", () => {
     expect((matches as PersonMatch[])[0].kind).toBe("ask");
     const result = applyImport(copy(local), incoming, matches, plan, { provenance: null });
     expect(result.model.individuals.size).toBe(2);
+  });
+});
+
+describe("Markierungen auf Fotos", () => {
+  const KARL_PHOTO = "medien/musterfamilie/wegener-karl-1925.png";
+
+  async function send(mark: (sender: GedcomModel) => void, prepareLocal: (local: GedcomModel) => void = () => {}) {
+    const sender = sample();
+    const local = copy(sender);
+    prepareLocal(local);
+    mark(sender);
+    const draft = draftExchange(sender, { ...ALL, persons: new Set([KARL]) });
+    const { pkg } = await buildExchange(draft, ENVELOPE, async () => PNG);
+    return { local, ...(await receive(local, pkg.gedcom, pkg.manifest)) };
+  }
+
+  it("neue Markierung auf einem vorhandenen Foto wird vorgeschlagen und übernommen", async () => {
+    const crop = { left: 30, top: 20, width: 60, height: 60 };
+    const { local, incoming, matches, plan } = await send((m) => tagPerson(m, KARL_PHOTO, KARL, crop));
+    const item = find(plan, "Karl Wegener", "_CROP");
+    expect(item).toMatchObject({ label: "Markierung auf dem Foto", conflict: false, decision: "accept", kind: "media" });
+    expect(itemsOf(plan, "Karl Wegener").filter((i) => i.tag === "OBJE")).toEqual([]);
+    const result = applyImport(copy(local), incoming, matches, plan, { provenance: null });
+    expect(primaryPhotoOf(result.model.individual(KARL)!, result.model)?.crop).toEqual(crop);
+    expect(validate(result.model)).toEqual([]);
+  });
+
+  it("andere eigene Markierung: Abweichung, Vorbelegung behält die eigene", async () => {
+    const { local, incoming, matches, plan } = await send(
+      (m) => tagPerson(m, KARL_PHOTO, KARL, { left: 30, top: 20, width: 60, height: 60 }),
+      (m) => tagPerson(m, KARL_PHOTO, KARL, { left: 0, top: 0, width: 40, height: 40 }),
+    );
+    const item = find(plan, "Karl Wegener", "_CROP");
+    expect(item).toMatchObject({ conflict: true, decision: "reject", mine: "an anderer Stelle markiert" });
+    const kept = applyImport(copy(local), incoming, matches, plan, { provenance: null });
+    expect(primaryPhotoOf(kept.model.individual(KARL)!, kept.model)?.crop).toEqual({ left: 0, top: 0, width: 40, height: 40 });
+    const taken = applyImport(copy(local), incoming, matches, plan, { decisions: { [item.id]: "accept" }, provenance: null });
+    expect(primaryPhotoOf(taken.model.individual(KARL)!, taken.model)?.crop).toEqual({ left: 30, top: 20, width: 60, height: 60 });
+  });
+
+  it("gleiche Markierung (auf wenige Pixel) schlägt nichts vor", async () => {
+    const { plan } = await send(
+      (m) => tagPerson(m, KARL_PHOTO, KARL, { left: 30, top: 20, width: 60, height: 60 }),
+      (m) => tagPerson(m, KARL_PHOTO, KARL, { left: 31, top: 21, width: 59, height: 60 }),
+    );
+    expect(itemsOf(plan, "Karl Wegener").some((i) => i.tag === "_CROP")).toBe(false);
   });
 });

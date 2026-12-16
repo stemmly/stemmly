@@ -26,6 +26,8 @@ export interface Prefs {
   timelineRelatives: boolean;
   /** Zeitleiste: geschichtliche Ereignisse zeigen. */
   timelineHistory: boolean;
+  /** Porträts in Stammbaum, Ahnentafel und Personenliste. */
+  chartPortraits: boolean;
 }
 
 export type Theme = "system" | "light" | "dark";
@@ -44,6 +46,7 @@ const DEFAULTS: Prefs = {
   hiddenSearchTargets: [],
   timelineRelatives: true,
   timelineHistory: false,
+  chartPortraits: false,
 };
 
 function load(): Prefs {

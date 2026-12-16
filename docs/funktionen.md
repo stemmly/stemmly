@@ -59,6 +59,23 @@ Kurzfassung und Einstieg: [README](../README.md).
   Fotos hochladen (Upload nach `medien/`, relative `FILE`-Pfade), entfernen und
   als Hauptfoto (★ → `_PRIM Y`) markieren. In der Desktop-App liegen Fotos im
   Ordner `medien/` neben der .ged-Datei.
+- **Personen auf Fotos markieren**: Ein Klick auf ein Foto im Detailpanel
+  (Porträt, weitere Fotos, Fotos einer Familie wie das Hochzeitsbild) öffnet
+  den Markier-Editor: Rahmen um ein Gesicht ziehen und die Person wählen,
+  Rahmen verschieben und in der Größe ändern (Maus oder Pfeiltasten, mit Alt
+  die Größe), Namen auf dem Foto ein- und ausblenden. Partner und Kinder einer
+  Familie mit diesem Foto werden vorgeschlagen. Dasselbe Foto bei mehreren
+  Personen wird erkannt (gleiche Datei oder gleicher Medien-Datensatz). Der
+  Ausschnitt dient als Porträt im Detailpanel. Gespeichert wird er als `_CROP`
+  (TOP/LEFT/HEIGHT/WIDTH in Pixeln wie GEDCOM 7 `CROP`) am Foto der Person;
+  beim Export nach GEDCOM 7 wird daraus `CROP`. Ausschnitte von MyHeritage
+  (`_POSITION`) werden gelesen. Markierungen reisen in Änderungspaketen mit und
+  lassen sich einzeln annehmen.
+- **Porträts in Diagrammen und Liste**: Schalter „Fotos“ in Stammbaum,
+  Ahnentafel und Personenliste (gemerkt je Gerät, Standard aus). Gezeigt wird
+  das Hauptfoto rund, auf den Ausschnitt zugeschnitten; ohne Foto die
+  Initialen. Die Bilder werden einmal geladen und klein zwischengespeichert
+  (`portraits.svelte.ts`), daher sind sie auch in SVG-Export und PDF enthalten.
 - **Freigabe mit Rollen**: Eigentümer können Bäume per E-Mail für andere
   registrierte Nutzer freigeben — `editor` (lesen + speichern) oder `viewer`
   (nur lesen). Geteilte Bäume erscheinen in „Meine Stammbäume" mit Rollenbadge;

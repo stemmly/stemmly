@@ -32,6 +32,8 @@
   } from "@stemmly/gedcom-core";
   import type { GedcomNode } from "@stemmly/gedcom-core";
   import MediaImg from "./MediaImg.svelte";
+  import CroppedImg from "./CroppedImg.svelte";
+  import PhotoTagger from "./PhotoTagger.svelte";
   import NameText from "./NameText.svelte";
   import PersonTags from "./PersonTags.svelte";
   import PersonTasks from "./PersonTasks.svelte";
@@ -113,6 +115,9 @@
     app.view = "tree";
   }
 
+  /** Geöffnetes Foto im Markier-Editor (FILE-Wert). */
+  let taggerUrl = $state<string | null>(null);
+
   let pickMerge = $state(false);
   let mergeWith = $state<string | null>(null);
 
@@ -159,7 +164,9 @@
   <aside aria-label={i18n.t.personDetail.panelLabel(name?.full ?? "")}>
     <div class="head">
       {#if primaryPhoto}
-        <MediaImg class="photo" src={primaryPhoto.url} alt="" />
+        <button class="photo-btn" onclick={() => (taggerUrl = primaryPhoto.url)} title={i18n.t.personDetail.openPhoto(primaryPhoto.title ?? "")} aria-label={i18n.t.personDetail.openPhoto(primaryPhoto.title ?? "")}>
+          <CroppedImg class="photo" src={primaryPhoto.url} crop={primaryPhoto.crop} />
+        </button>
       {/if}
       <div class="titles">
         <h2>
@@ -281,6 +288,16 @@
       {@const spouse = model.spouseIn(fam, person)}
       {@const famEvents = familyEvents.get(fam.xref!) ?? []}
       <h3>{i18n.t.personDetail.family(spouse ? nameOf(spouse).full : undefined)}</h3>
+      {@const famPhotos = mediaOf(fam, model)}
+      {#if famPhotos.length > 0}
+        <div class="fam-photos">
+          {#each famPhotos as m, i (i)}
+            <button class="gallery-item" onclick={() => (taggerUrl = m.url)} title={i18n.t.personDetail.openPhoto(m.title ?? "")} aria-label={i18n.t.personDetail.openPhoto(m.title ?? "")}>
+              <MediaImg src={m.url} alt={m.title ?? ""} />
+            </button>
+          {/each}
+        </div>
+      {/if}
       {#each famEvents as ev (ev.node)}
         <div class="fam-event" title={ev.date && gregorianEquivalent(ev.date) ? i18n.t.personDetail.gregorian(gregorianEquivalent(ev.date)!) : undefined}>
           <span class="fam-event-label">{ev.label}{ev.detail ? ` (${ev.detail})` : ""}</span>
@@ -373,7 +390,9 @@
       <h3>{i18n.t.common.photos}</h3>
       <div class="gallery">
         {#each media as m, i (i)}
-          <MediaImg src={m.url} alt={m.title ?? ""} title={m.title} />
+          <button class="gallery-item" onclick={() => (taggerUrl = m.url)} title={i18n.t.personDetail.openPhoto(m.title ?? "")} aria-label={i18n.t.personDetail.openPhoto(m.title ?? "")}>
+            <MediaImg src={m.url} alt={m.title ?? ""} />
+          </button>
         {/each}
       </div>
     {/if}
@@ -390,6 +409,9 @@
     }}
     oncancel={() => (pickMerge = false)}
   />
+{/if}
+{#if taggerUrl}
+  <PhotoTagger url={taggerUrl} focusXref={person?.xref ?? undefined} onclose={() => (taggerUrl = null)} />
 {/if}
 {#if mergeWith && person}
   <MergeDialog a={person.xref!} b={mergeWith} onClose={() => (mergeWith = null)} />
@@ -432,13 +454,25 @@
     font-size: var(--fs-md);
   }
 
-  aside :global(img.photo) {
+  .photo-btn {
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    border-radius: 50%;
+    line-height: 0;
+  }
+
+  aside :global(.photo) {
     width: 4rem;
     height: 4rem;
     flex-shrink: 0;
-    object-fit: cover;
     border-radius: 50%;
     border: 2px solid var(--border);
+  }
+
+  .photo-btn:hover :global(.photo) {
+    border-color: var(--accent);
   }
 
   .sex {
@@ -677,12 +711,38 @@
     gap: 0.5rem;
   }
 
+  .fam-photos {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .fam-photos :global(img) {
+    width: 4.5rem;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--r-md);
+    border: 1px solid var(--border);
+  }
+
+  .gallery-item {
+    padding: 0;
+    border: none;
+    background: none;
+    line-height: 0;
+    border-radius: var(--r-md);
+  }
+
   .gallery :global(img) {
     width: 100%;
     aspect-ratio: 1;
     object-fit: cover;
     border-radius: var(--r-md);
     border: 1px solid var(--border);
+  }
+
+  .gallery-item:hover :global(img) {
+    border-color: var(--accent);
   }
 
   .issues {

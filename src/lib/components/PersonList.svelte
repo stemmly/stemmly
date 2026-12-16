@@ -10,6 +10,8 @@
   import { normalize } from "../util";
   import { i18n } from "../i18n.svelte";
   import EmptyState from "./ui/EmptyState.svelte";
+  import PortraitToggle from "./PortraitToggle.svelte";
+  import { initialsOf, personPortrait } from "../portraits.svelte";
   import ArrowUp from "@lucide/svelte/icons/arrow-up";
   import ArrowDown from "@lucide/svelte/icons/arrow-down";
   import SearchX from "@lucide/svelte/icons/search-x";
@@ -134,6 +136,7 @@
   <div class="bar">
     <input type="search" placeholder={i18n.t.common.filterPlaceholder} aria-label={i18n.t.personList.searchLabel} bind:value={filter} />
     <FilterSelect bind:value={filters.activeId} />
+    <PortraitToggle />
     <span class="muted count" aria-live="polite">{i18n.t.personList.countOf(visible.length, rows.length)}</span>
   </div>
   {#if visible.length === 0 && rows.length > 0}
@@ -162,6 +165,11 @@
               onkeydown={(e) => onRowKey(e, r.xref)}
             >
               <td title={r.others.length ? `${r.name} (${r.others.join("; ")})` : r.name}>
+                {#if prefs.value.chartPortraits && app.model}
+                  {@const indi = app.model.individual(r.xref)}
+                  {@const href = indi ? personPortrait(app.model, indi) : null}
+                  {#if href}<img class="portrait" src={href} alt="" />{:else}<span class="portrait initials" aria-hidden="true">{indi ? initialsOf(indi) : ""}</span>{/if}
+                {/if}
                 <span class="name"><NameText name={r.person} /></span>
                 {#each tags.of(r.xref) as t (t.id)}<span class="tagdot" style="background:{t.color}" title={t.name}></span>{/each}
                 {#if r.others.length}<span class="other-names">({r.others.join("; ")})</span>{/if}
@@ -190,6 +198,26 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 0.5rem 0.75rem;
+  }
+
+  .portrait {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 0.5rem;
+    object-fit: cover;
+    border: 1px solid var(--border);
+  }
+
+  .portrait.initials {
+    background: var(--panel-2);
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    font-weight: 600;
   }
 
   .bar input[type="search"] {

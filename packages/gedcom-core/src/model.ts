@@ -16,6 +16,7 @@ import { dateSortKey, formatDate, parseGedcomDate, yearOf, type GedcomDate } fro
 import { fullText } from "./notes";
 import { parseNameNode, type PersonName } from "./names";
 import { localized } from "./i18n";
+import { cropOf, type Crop } from "./crop";
 export type { PersonName } from "./names";
 
 export const EVENT_LABELS_DE: Record<string, string> = {
@@ -219,6 +220,8 @@ export interface MediaInfo {
   form?: string;
   title?: string;
   primary: boolean;
+  /** Ausschnitt, auf dem die Person zu sehen ist (Gruppenfoto). */
+  crop?: Crop;
 }
 
 export interface CitationInfo {
@@ -491,6 +494,7 @@ export function mediaOf(node: GedcomNode, model?: GedcomModel): MediaInfo[] {
         form: childValue(holder, "FORM") ?? (file && childValue(file, "FORM")),
         title: childValue(o, "TITL") ?? childValue(holder, "TITL") ?? (file && childValue(file, "TITL")),
         primary: childValue(o, "_PRIM") === "Y" || (!!record && childValue(record, "_PRIM") === "Y"),
+        crop: cropOf(o),
       };
     })
     .filter((m) => m.url !== "");

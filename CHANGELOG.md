@@ -13,6 +13,18 @@ Update unverändert.
 
 ### Neu
 
+- **Personen auf Fotos markieren:** Klick auf ein Foto im Personenpanel –
+  auch auf ein Familienfoto wie das Hochzeitsbild – und einen Rahmen um ein
+  Gesicht ziehen, dann die Person wählen. Partner und Kinder der Familie
+  schlägt Stemmly gleich vor. Die Namen lassen sich auf dem Foto einblenden,
+  und der Ausschnitt dient als Porträt der Person. Rahmen lassen sich mit der
+  Maus oder den Pfeiltasten verschieben und in der Größe ändern. Markierungen
+  kommen beim Austausch in der Familie mit; du entscheidest einzeln, ob du
+  sie übernimmst. Ausschnitte aus MyHeritage werden erkannt.
+- **Porträts in Stammbaum, Ahnentafel und Personenliste:** Mit dem neuen
+  Schalter „Fotos“ erscheint bei jeder Person ihr Porträt – bei markierten
+  Gruppenfotos der passende Ausschnitt, ohne Foto die Initialen. Die Porträts
+  sind auch im Ausdruck, im PDF und im SVG-Export enthalten.
 - **Zeitleiste:** Das Leben einer Person als Zeitstrahl, mit ihrem Alter bei
   jedem Ereignis. Auf Wunsch erscheinen auch Geburt, Heirat und Tod von
   Eltern, Geschwistern, Partnern und Kindern sowie das Weltgeschehen der

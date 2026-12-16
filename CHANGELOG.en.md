@@ -12,6 +12,17 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ### New
 
+- **Tag people in photos:** click a photo in the person panel – also a family
+  photo such as the wedding picture – and draw a frame around a face, then
+  choose the person. Stemmly suggests the partners and children of the
+  family right away. Names can be shown on the photo, and the cut-out serves
+  as the person's portrait. Frames can be moved and resized with the mouse
+  or the arrow keys. Tags travel with the family exchange; you decide one by
+  one whether to accept them. Cut-outs from MyHeritage are recognised.
+- **Portraits in the family tree, pedigree and person list:** with the new
+  “Photos” switch, every person shows their portrait – for tagged group
+  photos the matching cut-out, without a photo their initials. Portraits are
+  included when printing and in PDF and SVG exports.
 - **Timeline:** a person's life as a timeline, with their age at every
   event. If you like, it also shows the births, marriages and deaths of
   parents, siblings, partners and children, and world events of the time –

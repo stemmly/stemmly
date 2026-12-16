@@ -38,6 +38,7 @@ import { localized } from "./i18n";
 import { uidsOf } from "./uid";
 import { parseStoryText, replaceStoryImages, storyImages, storyPlainText } from "./stories";
 import { setNodeText } from "./edit";
+import { cropOf, setCrop, type Crop } from "./crop";
 import type { ExchangeManifest } from "./exchange-package";
 import type { PersonMatch } from "./exchange-match";
 
@@ -60,6 +61,8 @@ type Action =
   | { op: "event"; mode: "enrich" | "conflict"; mine: number }
   /** Zitat an ein vorhandenes Ereignis hängen. */
   | { op: "cite"; target: number; from: GedcomNode }
+  /** Markierung (Ausschnitt) auf einem Foto, das es auf beiden Seiten gibt. */
+  | { op: "crop"; target: number }
   /** Verknüpfung Kind–Eltern bzw. Partner; bei Ablehnung wird sie im Paket gelöst. */
   | { op: "child"; family: GedcomNode; person: GedcomNode }
   | { op: "spouse"; family: GedcomNode; person: GedcomNode };
@@ -130,6 +133,8 @@ const T = () =>
       note: "Notiz",
       story: "Geschichte",
       photo: "Foto",
+      photoTag: "Markierung auf dem Foto",
+      otherTag: "an anderer Stelle markiert",
       source: "Quelle",
       sourceFor: (what: string) => `Quelle zu ${what}`,
       parents: "Eltern",
@@ -152,6 +157,8 @@ const T = () =>
       note: "Note",
       story: "Story",
       photo: "Photo",
+      photoTag: "Tag in the photo",
+      otherTag: "tagged elsewhere",
       source: "Source",
       sourceFor: (what: string) => `Source for ${what.toLowerCase()}`,
       parents: "Parents",
@@ -170,6 +177,10 @@ const T = () =>
   });
 
 // --- Vergleichshilfen --------------------------------------------------------
+
+/** Gleiche Markierung, auf wenige Pixel genau (Rundung beim Ziehen). */
+const sameCrop = (a: Crop, b: Crop) =>
+  Math.abs(a.left - b.left) <= 2 && Math.abs(a.top - b.top) <= 2 && Math.abs(a.width - b.width) <= 2 && Math.abs(a.height - b.height) <= 2;
 
 const norm = (s: string | undefined) => normalizePlaceText((s ?? "").replace(/[/"„“”.,;:()]/g, " "));
 const isPointer = (v: string | undefined) => !!v && /^@[^@#][^@]*@$/.test(v.trim());
@@ -496,19 +507,40 @@ function planRecord(ctx: PlanContext, groupId: string, L: GedcomNode, I: GedcomN
   }
 
   // Fotos: nur, wenn die Datei im Paket liegt
-  const myMedia = new Set(
-    childrenOf(L, "OBJE")
-      .map((o) => mediaFile(ctx.local, o))
-      .filter((m): m is { path: string; title: string } => !!m)
-      .map((m) => baseName(m.path)),
-  );
+  const myMedia = new Map<string, GedcomNode>();
+  for (const o of childrenOf(L, "OBJE")) {
+    const m = mediaFile(ctx.local, o);
+    if (m && !myMedia.has(baseName(m.path))) myMedia.set(baseName(m.path), o);
+  }
   for (const o of childrenOf(I, "OBJE")) {
     const m = mediaFile(ctx.incoming, o);
     if (!m) continue;
     const file = ctx.mediaByPath.get(m.path);
+    const mine = myMedia.get(baseName(m.path));
+    // Foto gibt es schon: höchstens die Markierung der Person darauf ist neu
+    const theirCrop = cropOf(o);
+    if (mine && theirCrop) {
+      const myCrop = cropOf(mine);
+      if (!myCrop || !sameCrop(myCrop, theirCrop)) {
+        out.push(
+          item(ctx, groupId, {
+            kind: "media",
+            tag: "_CROP",
+            label: T().photoTag,
+            theirs: m.title || (m.path.split(/[\\/]/).pop() ?? m.path),
+            mine: myCrop ? T().otherTag : undefined,
+            conflict: !!myCrop,
+            mediaFiles: file ? [file] : [],
+            nodes: [o],
+            action: { op: "crop", target: L.children.indexOf(mine) },
+          }),
+        );
+      }
+      continue;
+    }
     // Verweise auf Internetadressen kommen nicht mit: Beim Ansehen würde sonst ein fremder Server abgefragt
-    if (!file || myMedia.has(baseName(m.path))) continue;
-    myMedia.add(baseName(m.path));
+    if (!file || mine) continue;
+    myMedia.set(baseName(m.path), o);
     out.push(
       item(ctx, groupId, {
         kind: "media",
@@ -1040,7 +1072,7 @@ export function applyImport(local: GedcomModel, incoming: GedcomModel, matches: 
   for (const { group, item: i } of todo) {
     const L = ownRecord(group);
     if (i.action.op === "event") targets.set(i, L?.children[i.action.mine]);
-    else if (i.action.op === "cite") targets.set(i, L?.children[i.action.target]);
+    else if (i.action.op === "cite" || i.action.op === "crop") targets.set(i, L?.children[i.action.target]);
   }
   const changed = new Set<string>();
   for (const { group, item: i, decision, record } of todo) {
@@ -1097,6 +1129,12 @@ export function applyImport(local: GedcomModel, incoming: GedcomModel, matches: 
         }
         cite(mine);
       }
+    } else if (a.op === "crop") {
+      const target = targets.get(i);
+      const crop = cropOf(i.nodes[0]);
+      if (!target || !crop) continue;
+      setCrop(target, crop);
+      changed.add(L.xref!);
     } else if (a.op === "cite") {
       const target = targets.get(i);
       for (const n of i.nodes) {

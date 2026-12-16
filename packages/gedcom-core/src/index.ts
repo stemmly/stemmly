@@ -50,3 +50,5 @@ export * from "./gedcom7-export";
 export * from "./gedzip";
 export * from "./history-events";
 export * from "./timeline";
+export * from "./crop";
+export * from "./photo-tags";

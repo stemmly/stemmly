@@ -14,6 +14,9 @@
   import { lifespanOf, nameOf, sexOf, parentsHeadings } from "@stemmly/gedcom-core";
   import { CARD_H, CARD_W, layoutTree } from "../tree-layout";
   import { truncate } from "../util";
+  import { prefs } from "../prefs.svelte";
+  import CardPortrait from "./CardPortrait.svelte";
+  import PortraitToggle from "./PortraitToggle.svelte";
   import { i18n } from "../i18n.svelte";
 
   let svgEl: SVGSVGElement;
@@ -105,6 +108,7 @@
     <ChartSwitch />
     {@render stepper(i18n.t.treeView.ancestors, upDepth, 1, 10, (v) => (upDepth = v))}
     {@render stepper(i18n.t.treeView.descendants, downDepth, 0, 10, (v) => (downDepth = v))}
+    <PortraitToggle />
     <button onclick={center}><LocateFixed size={15} />{i18n.t.treeView.center}</button>
     <Menu label={i18n.t.charts.output} items={outputItems} triggerClass="" align="start">
       {#snippet trigger()}<Printer size={15} />{i18n.t.charts.output}{/snippet}
@@ -134,8 +138,15 @@
           >
             <title>{name.full} {lifespanOf(card.person)}</title>
             <rect width={CARD_W} height={CARD_H} rx="8" />
-            <text class="name" x={CARD_W / 2} y="24">{truncate(name.full, 24)}</text>
-            <text class="years" x={CARD_W / 2} y="44">{lifespanOf(card.person)}</text>
+            {#if prefs.value.chartPortraits}
+              <!-- Porträt links, Text in der Mitte des übrigen Platzes -->
+              <CardPortrait person={card.person} cx={30} cy={CARD_H / 2} r={20} />
+              <text class="name" x={(56 + CARD_W) / 2} y="24">{truncate(name.full, 17)}</text>
+              <text class="years" x={(56 + CARD_W) / 2} y="44">{lifespanOf(card.person)}</text>
+            {:else}
+              <text class="name" x={CARD_W / 2} y="24">{truncate(name.full, 24)}</text>
+              <text class="years" x={CARD_W / 2} y="44">{lifespanOf(card.person)}</text>
+            {/if}
             {#if card.moreUp}
               <g
                 class="more"

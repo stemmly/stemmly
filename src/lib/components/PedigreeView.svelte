@@ -1,5 +1,8 @@
 <script lang="ts">
   import ChartSwitch from "./ChartSwitch.svelte";
+  import { prefs } from "../prefs.svelte";
+  import CardPortrait from "./CardPortrait.svelte";
+  import PortraitToggle from "./PortraitToggle.svelte";
   import { hierarchy, tree } from "d3-hierarchy";
   import { onMount, untrack } from "svelte";
   import { ChartZoom } from "../chart-zoom.svelte";
@@ -137,6 +140,7 @@
         <Plus size={14} />
       </button>
     </span>
+    <PortraitToggle />
     <button onclick={center}><LocateFixed size={15} />{i18n.t.treeView.center}</button>
     <Menu label={i18n.t.charts.output} items={outputItems} triggerClass="" align="start">
       {#snippet trigger()}<Printer size={15} />{i18n.t.charts.output}{/snippet}
@@ -165,8 +169,14 @@
         >
           <title>{nameOf(n.person).full} {lifespanOf(n.person)}</title>
           <rect width={W} height={H} rx="7" />
-          <text class="name" x={W / 2} y="20">{truncate(nameOf(n.person).full, 25)}</text>
-          <text class="years" x={W / 2} y="38">{lifespanOf(n.person)}</text>
+          {#if prefs.value.chartPortraits}
+            <CardPortrait person={n.person} cx={25} cy={H / 2} r={17} />
+            <text class="name" x={(46 + W) / 2} y="20">{truncate(nameOf(n.person).full, 18)}</text>
+            <text class="years" x={(46 + W) / 2} y="38">{lifespanOf(n.person)}</text>
+          {:else}
+            <text class="name" x={W / 2} y="20">{truncate(nameOf(n.person).full, 25)}</text>
+            <text class="years" x={W / 2} y="38">{lifespanOf(n.person)}</text>
+          {/if}
           {#if n.multiParents}
             <g
               class="switch"
