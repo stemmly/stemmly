@@ -13,6 +13,13 @@ Update unverändert.
 
 ### Neu
 
+- **Familienchronik als Buch:** Aus den Vorfahren oder Nachkommen einer
+  Person entsteht ein druckfertiges Buch als PDF – mit Titelseite,
+  Inhaltsverzeichnis, Ahnentafel, einem Kapitel je Generation mit Porträts,
+  Lebensdaten, Familien, Geschichten und Fotos, dazu Zeitleiste,
+  Quellenverzeichnis sowie Namens- und Ortsregister mit Seitenzahlen. Du
+  wählst, was hinein soll, ob lebende Personen geschützt werden, A4 oder A5
+  und ob das Buch doppelseitig gebunden wird. Zu finden unter „Berichte“.
 - **Personen auf Fotos markieren:** Klick auf ein Foto im Personenpanel –
   auch auf ein Familienfoto wie das Hochzeitsbild – und einen Rahmen um ein
   Gesicht ziehen, dann die Person wählen. Partner und Kinder der Familie

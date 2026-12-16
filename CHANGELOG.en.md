@@ -12,6 +12,13 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ### New
 
+- **Family chronicle as a book:** the ancestors or descendants of a person
+  become a print-ready book as PDF – with title page, table of contents,
+  pedigree chart, one chapter per generation with portraits, life events,
+  families, stories and photos, plus timeline, list of sources and indexes of
+  names and places with page numbers. You choose what goes in, whether living
+  people are protected, A4 or A5, and whether the book is bound double-sided.
+  Find it under “Reports”.
 - **Tag people in photos:** click a photo in the person panel – also a family
   photo such as the wedding picture – and draw a frame around a face, then
   choose the person. Stemmly suggests the partners and children of the

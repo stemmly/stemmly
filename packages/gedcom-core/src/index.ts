@@ -52,3 +52,4 @@ export * from "./history-events";
 export * from "./timeline";
 export * from "./crop";
 export * from "./photo-tags";
+export * from "./chronicle";

@@ -16,6 +16,7 @@ const ALLOWED = new Set([
   "MIT", "MIT-0", "ISC", "0BSD", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "Zlib", "Unlicense",
   "BlueOak-1.0.0", "Unicode-3.0", "Unicode-DFS-2016", "CC0-1.0", "BSL-1.0", "CDLA-Permissive-2.0",
   "MPL-2.0", // schwaches Copyleft auf Dateiebene: unverändert genutzt, Quelle öffentlich (crates.io/npm)
+  "OFL-1.1", // SIL Open Font License: Schriften dürfen mit jeder Software weitergegeben werden (Noto Serif in der Familienchronik)
 ]);
 /** Eigene Workspace-Pakete. */
 const OWN = /^(@stemmly\/|stemmly)/;
@@ -122,6 +123,8 @@ if (CHECK) {
     `All licenses are compatible with Apache-2.0. MPL-2.0 crates are used unmodified; their source code ` +
     `is available on crates.io.\n\n` +
     `Data: see \`NOTICE\` (GeoNames CC BY 4.0, Natural Earth public domain).\n\n` +
+    `Font: Noto Serif (SIL Open Font License 1.1) is embedded in family chronicle PDFs; the license text ships as ` +
+    `\`licenses/NotoSerif-OFL.txt\`.\n\n` +
     `Linux AppImage bundles system libraries such as WebKitGTK (LGPL-2.1), dynamically linked and replaceable.\n\n` +
     section("npm (frontend, server)", npm) +
     "\n" +

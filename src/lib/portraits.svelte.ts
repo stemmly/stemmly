@@ -5,9 +5,9 @@
  * SVG-/PDF-Export enthalten die Bilder ohne weiteres Nachladen.
  */
 import { SvelteMap } from "svelte/reactivity";
-import { fitCrop, nameOf, primaryPhotoOf, type Crop, type GedcomModel, type GedcomNode } from "@stemmly/gedcom-core";
+import { nameOf, primaryPhotoOf, type Crop, type GedcomModel, type GedcomNode } from "@stemmly/gedcom-core";
 import { app } from "./state.svelte";
-import { resolveMedia } from "./media";
+import { loadImageData } from "./image-data";
 
 /** Kantenlänge der zwischengespeicherten Bilder (Pixel; reicht für 2× Auflösung). */
 const SIZE = 128;
@@ -22,27 +22,9 @@ function keyOf(url: string, crop: Crop | undefined): string {
 }
 
 async function load(key: string, url: string, crop: Crop | undefined): Promise<void> {
-  try {
-    const href = await resolveMedia(url);
-    if (!href) throw new Error("no url");
-    const res = await fetch(href, { credentials: "include" });
-    if (!res.ok) throw new Error(String(res.status));
-    const bitmap = await createImageBitmap(await res.blob());
-    const full = { left: 0, top: 0, width: bitmap.width, height: bitmap.height };
-    const f = fitCrop(crop ?? full, bitmap.width, bitmap.height, 1);
-    const canvas = document.createElement("canvas");
-    canvas.width = SIZE;
-    canvas.height = SIZE;
-    const ctx = canvas.getContext("2d")!;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(bitmap, f.left, f.top, f.width, f.height, 0, 0, SIZE, SIZE);
-    bitmap.close();
-    cache.set(key, canvas.toDataURL("image/jpeg", 0.85));
-  } catch {
-    cache.set(key, null);
-  } finally {
-    loading.delete(key);
-  }
+  const img = await loadImageData(url, { crop, maxSize: SIZE, square: true });
+  cache.set(key, img?.dataUrl ?? null);
+  loading.delete(key);
 }
 
 /**

@@ -259,21 +259,56 @@ Umgesetzt (16.12.2026):
   die Bilder (Smoke-Test prüft das PDF). Fächer ohne Porträts (kein Platz),
   Familien-Webseite vorerst ohne Fotos.
 
-## 5. Familienchronik als Buch · L — ☐ offen
+## 5. Familienchronik als Buch · L — ✅ erledigt
 
 Ziel: Ein zusammenhängendes, druckfertiges PDF über eine Familie oder einen
 Stamm, z. B. als Geschenk oder für ein Familientreffen.
 
-- [ ] Aufbau wählen: Titelseite, Inhaltsverzeichnis, Kapitel je Generation
+- [x] Aufbau wählen: Titelseite, Inhaltsverzeichnis, Kapitel je Generation
       oder je Familie, Personen mit Porträt, Lebensdaten, Geschichten und
       Fotos, Ahnentafel/Fächer als Bildseite, Quellenverzeichnis,
       Namens- und Ortsregister mit Seitenzahlen
-- [ ] Auf `report-pdf.ts` und den vorhandenen Berichten aufbauen
-- [ ] Dialog: Ausgangsperson, Umfang (Vorfahren/Nachkommen, Generationen),
+- [x] Auf `report-pdf.ts` und den vorhandenen Berichten aufbauen
+- [x] Dialog: Ausgangsperson, Umfang (Vorfahren/Nachkommen, Generationen),
       Kapitel an- und abwählen, Seitenformat (A4, A5), Vorschau
-- [ ] Datenschutz: Lebende weglassen oder anonymisieren wie beim Weitergeben
-- [ ] Porträts aus Aufgabe 4, optional Zeitleiste aus Aufgabe 3 als Kapitel
-- [ ] Schriften einbetten, Druckränder für Bindung, Seitenzahlen
+- [x] Datenschutz: Lebende weglassen oder anonymisieren wie beim Weitergeben
+- [x] Porträts aus Aufgabe 4, optional Zeitleiste aus Aufgabe 3 als Kapitel
+- [x] Schriften einbetten, Druckränder für Bindung, Seitenzahlen
+
+Umgesetzt (16.12.2026):
+
+- **Inhalt** (`chronicle.ts`, 10 Unit-Tests): Kapitel je Generation – Vorfahren
+  nach Kekulé (mit Ahnenschwund-Verweis), Nachkommen nach d'Aboville (nach
+  Generation sortiert). Je Person: Porträt (Hauptfoto, Ausschnitt), Lebens-
+  ereignisse mit Quellenverweisen, Beruf, Eltern und Familien mit Kindern (mit
+  Nummer, wenn sie im Buch stehen), Geschichten der Person und der Familie,
+  Notizen, Fotos und Familienfotos. Dazu Quellenverzeichnis, Namens- und
+  Ortsregister, Ahnentafel (4 Generationen) und Zeitleiste der Ausgangsperson
+  mit Weltgeschehen. Baut auf `ancestorEntries`/`descendantEntries` aus
+  `reports.ts` auf; Kapitel „je Familie“ statt „je Generation“ nicht umgesetzt
+  (Generationen passen zu beiden Nummerierungen).
+- **Lebende:** anonymisieren (Standard), weglassen oder mit allen Angaben (nur
+  für die Familie, Hinweis im Impressum); über `privatize` wie beim
+  Weitergeben. Lebende Ausgangsperson mit „weglassen“ → Hinweis statt Buch.
+- **Satz** (`chronicle-pdf.ts`, jsPDF): Titelseite mit Porträt, Impressum mit
+  Hinweisen zu Nummerierung und Datenschutz, Inhaltsverzeichnis mit Seitenzahlen
+  und Links, Ahnentafel als Bildseite (gezeichnet, Vektor), Kapitelseiten,
+  Fotos im Raster mit Bildunterschrift, Zeitleiste als Tabelle, Register
+  zweispaltig. A4 oder A5; doppelseitig: Innenrand breiter, Seitenzahl außen,
+  Kolumnentitel (links Buchtitel, rechts Kapitel), Kapitel beginnen rechts.
+- **Schrift:** Noto Serif (OFL-1.1, Paket `@expo-google-fonts/noto-serif`,
+  nur Regular/Bold/Italic, beim Erzeugen nachgeladen) eingebettet; deckt
+  Sonderzeichen ab, die Helvetica in jsPDF nicht kann (ą, ł, ő …). Kein ∞ in der
+  Schrift → im Buch steht „Heirat“. Lizenzprüfung um OFL-1.1 ergänzt,
+  Lizenztext unter `public/licenses/NotoSerif-OFL.txt`.
+- **Fotos:** `image-data.ts` lädt jedes Foto einmal, schneidet Porträts
+  quadratisch zu und verkleinert Fotos (gemeinsam mit den Porträts aus Aufgabe 4).
+- **Vorschau:** Im Dialog Titel, Umfang (Personen, Kapitel, Fotos, Quellen),
+  Hinweis zu Lebenden und Inhaltsverzeichnis mit den ersten Personen je
+  Kapitel. Keine Seitenvorschau (die Desktop-App kann PDFs nicht einbetten).
+- Smoke-Test `npm run smoke:chronicle` (17 Prüfungen, PDF A4 und A5).
+- Offen für später: Fächer als Bildseite, eigene Einleitungstexte je Kapitel,
+  Kapitel je Familie.
 
 ## 6. KI-Unterstützung · L+ — ☐ offen (nach dem Release)
 
@@ -375,5 +410,5 @@ Prompts und Antwortformate wie A, gleiche Werkzeuge wie B).
 - [ ] 2 GEDCOM 7 und GEDZIP (Lesen und Schreiben erledigt; offen: Homepage und Hilfe mit dem Release)
 - [ ] 3 Zeitleiste (umgesetzt; Homepage mit dem Release)
 - [x] 4 Personen auf Gruppenfotos markieren (Gesichtserkennung optional später)
-- [ ] 5 Familienchronik als Buch
+- [x] 5 Familienchronik als Buch
 - [ ] 6 KI-Unterstützung (nach dem Release): 6A „Für KI kopieren“ · 6B MCP-Server/Desktop-Erweiterung · 6C eingebauter Assistent mit eigenem Schlüssel

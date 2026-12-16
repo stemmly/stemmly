@@ -27,6 +27,8 @@
   import Download from "@lucide/svelte/icons/download";
   import Printer from "@lucide/svelte/icons/printer";
   import ScrollText from "@lucide/svelte/icons/scroll-text";
+  import BookOpen from "@lucide/svelte/icons/book-open";
+  import { ui } from "../ui.svelte";
   import Dialog from "./ui/Dialog.svelte";
   import EmptyState from "./ui/EmptyState.svelte";
 
@@ -118,6 +120,7 @@
 </script>
 
 <Dialog title={t.title} onclose={onClose} size="xl">
+  <div class="top">
   <div class="kinds" role="radiogroup" aria-label={t.kindLabel}>
     {#each Object.entries(KIND_LABELS) as [k, label] (k)}
       <label class="kind" class:active={kind === k}>
@@ -125,6 +128,10 @@
         {label}
       </label>
     {/each}
+  </div>
+  <button class="chronicle" title={i18n.t.chronicleDialog.openTitle} data-action="chronicle" onclick={() => ui.open("chronicle")}>
+    <BookOpen size={16} />{i18n.t.chronicleDialog.open}
+  </button>
   </div>
 
   <div class="options">
@@ -231,6 +238,14 @@
 {/if}
 
 <style>
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: space-between;
+    align-items: center;
+  }
+
   /* Berichtsart: Segmente mit echten Radiofeldern (Pfeiltasten wechseln) */
   .kinds {
     align-self: flex-start;

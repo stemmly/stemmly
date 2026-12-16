@@ -131,6 +131,19 @@ Kurzfassung und Einstieg: [README](../README.md).
 - **Berichte**: Ahnenliste nach Kekulé (mit Ahnenschwund und Statistik),
   Nachkommenliste nach d'Aboville, Familienblatt — Vorschau und PDF mit
   Quellen als Fußnoten, Lebende optional anonymisiert.
+- **Familienchronik als Buch** (im Dialog „Berichte“ und in der
+  Befehlspalette): druckfertiges PDF über die Vorfahren oder Nachkommen einer
+  Person – Titelseite mit Porträt, Impressum, Inhaltsverzeichnis mit
+  Seitenzahlen und Links, Ahnentafel als Bildseite (4 Generationen, mit
+  Porträts), ein Kapitel je Generation (Nummern nach Kekulé bzw. d'Aboville,
+  Porträt aus dem Ausschnitt, Lebensdaten mit Quellenverweisen, Eltern,
+  Familien mit Kindern, Geschichten, Notizen, Fotos und Familienfotos),
+  Zeitleiste der Ausgangsperson mit Weltgeschehen, Quellenverzeichnis, Namens-
+  und Ortsregister (zweispaltig, mit Seitenzahlen). Lebende anonymisieren,
+  weglassen oder – nur für die Familie – mit allen Angaben. A4 oder A5; für
+  doppelseitigen Druck mit Bindung breiterer Innenrand, Seitenzahlen außen,
+  Kolumnentitel und Kapitelanfang rechts. Schrift Noto Serif (OFL) eingebettet;
+  Vorschau des Inhalts im Dialog. Kern: `chronicle.ts`, Satz: `chronicle-pdf.ts`.
 - **Datenschutz für Leser** (Server-Bäume): Leser ohne Freigabe „sieht
   Lebende“ erhalten Baum, Versionen und Fotos nur bereinigt (Modus pro Baum
   im Freigabe-Dialog).

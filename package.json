@@ -30,6 +30,7 @@
     "smoke:stories": "node scripts/smoke-stories.mjs",
     "smoke:timeline": "node scripts/smoke-timeline.mjs",
     "smoke:photo-tags": "node scripts/smoke-photo-tags.mjs",
+    "smoke:chronicle": "node scripts/smoke-chronicle.mjs",
     "smoke:integrity": "node scripts/smoke-integrity.mjs",
     "smoke:sources": "node scripts/smoke-sources.mjs",
     "smoke:duplicates": "node scripts/smoke-duplicates.mjs",
@@ -78,6 +79,7 @@
     "vitest": "^4.1.8"
   },
   "dependencies": {
+    "@expo-google-fonts/noto-serif": "^0.4.2",
     "@lucide/svelte": "^1.91.0",
     "@stemmly/gedcom-core": "*",
     "@tauri-apps/api": "^2.13.0",

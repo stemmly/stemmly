@@ -13,6 +13,7 @@ import { storiesTexts } from "./en/stories";
 import { migrationTexts } from "./en/migration";
 import { updateTexts } from "./en/update";
 import { demoTexts } from "./en/demo";
+import { chronicleTexts } from "./en/chronicle";
 
 export const en: Messages = {
   language: {
@@ -170,4 +171,5 @@ export const en: Messages = {
   ...migrationTexts,
   ...updateTexts,
   ...demoTexts,
+  ...chronicleTexts,
 };

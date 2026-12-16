@@ -19,6 +19,7 @@ import { storiesTexts } from "./de/stories";
 import { migrationTexts } from "./de/migration";
 import { updateTexts } from "./de/update";
 import { demoTexts } from "./de/demo";
+import { chronicleTexts } from "./de/chronicle";
 
 export const de = {
   language: {
@@ -177,6 +178,7 @@ export const de = {
   ...migrationTexts,
   ...updateTexts,
   ...demoTexts,
+  ...chronicleTexts,
 };
 
 export type Messages = typeof de;
