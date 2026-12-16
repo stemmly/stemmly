@@ -71,6 +71,15 @@
         "description": "Stemmly change package for sharing within the family",
         "mimeType": "application/x-stemmly",
         "role": "Viewer"
+      },
+      {
+        "ext": [
+          "gdz"
+        ],
+        "name": "GEDZIP file",
+        "description": "GEDCOM family tree with photos (GEDZIP)",
+        "mimeType": "application/vnd.familysearch.gedcom+zip",
+        "role": "Viewer"
       }
     ],
     "linux": {

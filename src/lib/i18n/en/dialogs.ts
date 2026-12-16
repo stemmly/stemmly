@@ -102,6 +102,25 @@ export const dialogs: typeof De = {
     more: "More options",
     alsoRemove: "Also remove",
     photoLinks: "Photo references",
+    format: "Format",
+    formatGedcom551: "GEDCOM 5.5.1 (.ged)",
+    formatGedcom551Hint: "Read by almost every program",
+    formatGedcom7: "GEDCOM 7 (.ged)",
+    formatGedcom7Hint: "The new standard; not every program reads it yet",
+    formatGedzip: "GEDZIP (.gdz)",
+    formatGedzipHint: "GEDCOM 7 and the photos together in one file",
+    suffixGedcom7: "-gedcom7",
+    gedcom7Done: (lost: string[]) =>
+      "The copy was saved in GEDCOM 7." + (lost.length ? ` Left out because GEDCOM 7 does not support it: ${lost.join(", ")}.` : ""),
+    gedzipDone: (photos: number, missing: number, lost: string[]) =>
+      `The GEDZIP file was saved ${photos === 0 ? "without photos" : `with ${n(photos, "photo", "photos")}`}.` +
+      (missing === 0 ? "" : ` ${n(missing, "file was missing or too large", "files were missing or too large")} and ${missing === 1 ? "is" : "are"} only referenced.`) +
+      (lost.length ? ` Left out because GEDCOM 7 does not support it: ${lost.join(", ")}.` : ""),
+    lost: {
+      submissions: (count: number) => n(count, "submission (SUBN)", "submissions (SUBN)"),
+      embeddedMedia: (count: number) => n(count, "image embedded in the file", "images embedded in the file"),
+      sex: (count: number) => `${n(count, "sex value", "sex values")} other than M, F, X, U`,
+    },
     websiteHeading: "Share as a website",
     websiteHint: "A single HTML file with a name index and search, for sharing or uploading — always without living people",
     website: "As website (HTML)…",

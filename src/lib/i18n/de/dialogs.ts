@@ -111,6 +111,28 @@ export const dialogs = {
     more: "Weitere Optionen",
     alsoRemove: "Zusätzlich entfernen",
     photoLinks: "Foto-Verweise",
+    format: "Format",
+    formatGedcom551: "GEDCOM 5.5.1 (.ged)",
+    formatGedcom551Hint: "Lesen fast alle Programme",
+    formatGedcom7: "GEDCOM 7 (.ged)",
+    formatGedcom7Hint: "Der neue Standard; noch nicht jedes Programm liest ihn",
+    formatGedzip: "GEDZIP (.gdz)",
+    formatGedzipHint: "GEDCOM 7 und die Fotos zusammen in einer Datei",
+    /** Anhängsel am Dateinamen einer Kopie in GEDCOM 7 (die Endung bleibt .ged). */
+    suffixGedcom7: "-gedcom7",
+    /** Hinweis nach dem Export nach GEDCOM 7 bzw. GEDZIP. */
+    gedcom7Done: (lost: string[]) =>
+      "Die Kopie wurde in GEDCOM 7 gespeichert." + (lost.length ? ` Nicht übernommen, weil GEDCOM 7 es nicht kennt: ${lost.join(", ")}.` : ""),
+    gedzipDone: (photos: number, missing: number, lost: string[]) =>
+      `Die GEDZIP-Datei wurde gespeichert, ${photos === 0 ? "ohne Fotos" : `mit ${n(photos, "Foto", "Fotos")}`}.` +
+      (missing === 0 ? "" : ` ${n(missing, "Datei fehlte oder war zu groß", "Dateien fehlten oder waren zu groß")} und ${missing === 1 ? "steht" : "stehen"} nur als Verweis darin.`) +
+      (lost.length ? ` Nicht übernommen, weil GEDCOM 7 es nicht kennt: ${lost.join(", ")}.` : ""),
+    /** Was beim Export nach GEDCOM 7 entfällt (`Gedcom7ExportLoss`). */
+    lost: {
+      submissions: (count: number) => n(count, "Einsendung (SUBN)", "Einsendungen (SUBN)"),
+      embeddedMedia: (count: number) => n(count, "in die Datei eingebettetes Bild", "in die Datei eingebettete Bilder"),
+      sex: (count: number) => `${n(count, "Geschlechtsangabe", "Geschlechtsangaben")} außer M, F, X, U`,
+    },
     websiteHeading: "Als Website weitergeben",
     websiteHint: "Eine HTML-Datei mit Namensindex und Suche zum Weitergeben oder Hochladen — immer ohne lebende Personen",
     website: "Als Website (HTML)…",

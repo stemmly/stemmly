@@ -1,10 +1,24 @@
 <script lang="ts">
   /** GEDCOM-Export zum Weitergeben: lebende Personen schützen, Inhalte reduzieren. */
   import { app } from "../state.svelte";
-  import { exportWebsite, GedcomModel, lifespanOf, livingPersons, nameOf, parseGedcom, privatize, subsetGedcom, type PrivacyOptions } from "@stemmly/gedcom-core";
+  import {
+    buildGedzip,
+    exportGedcom7,
+    exportWebsite,
+    GedcomModel,
+    lifespanOf,
+    livingPersons,
+    nameOf,
+    parseGedcom,
+    privatize,
+    subsetGedcom,
+    type Gedcom7ExportLoss,
+    type PrivacyOptions,
+  } from "@stemmly/gedcom-core";
   import { filters } from "../filters.svelte";
   import FilterSelect from "./FilterSelect.svelte";
-  import { message, saveTextFile } from "../platform";
+  import { message, saveBinaryFile, saveTextFile } from "../platform";
+  import { readMedia } from "../exchange.svelte";
   import { i18n } from "../i18n.svelte";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
@@ -18,6 +32,8 @@
   let { onclose }: { onclose: () => void } = $props();
 
   let living = $state<PrivacyOptions["living"]>("anonymize");
+  /** Dateiformat der Kopie: GEDCOM 5.5.1, GEDCOM 7 oder GEDZIP (GEDCOM 7 mit Fotos). */
+  let format = $state<"gedcom551" | "gedcom7" | "gedzip">("gedcom551");
   let removeNotes = $state(false);
   let removeMedia = $state(false);
   let removeSources = $state(false);
@@ -38,6 +54,11 @@
       .map((x) => app.model!.individual(x)!)
       .sort((a, b) => nameOf(a).full.localeCompare(nameOf(b).full, "de")),
   );
+
+  /** Was beim Export nach GEDCOM 7 entfiel, lesbar. */
+  function lostLabels(lost: Partial<Record<Gedcom7ExportLoss, number>>): string[] {
+    return (Object.entries(lost) as [Gedcom7ExportLoss, number][]).filter(([, c]) => c > 0).map(([k, c]) => t.lost[k](c));
+  }
 
   /** Statische Website: nur Verstorbene; Notizen/Quellen nach den Häkchen oben. */
   async function exportWebsiteFile() {
@@ -66,7 +87,16 @@
       const r = privatize(source, { living, removeNotes, removeMedia, removeSources, nowYear, livingSet });
       const base = (app.fileName || tc.defaultFileBase).replace(/\.ged$/i, "");
       const suffix = subset ? t.suffixSubset : living === "keep" && !removeNotes && !removeMedia && !removeSources ? t.suffixCopy : t.suffixShare;
-      await saveTextFile(`${base}${suffix}.ged`, r.text, "text/plain");
+      if (format === "gedcom7") {
+        const x = exportGedcom7(r.text);
+        if (await saveTextFile(`${base}${suffix}${t.suffixGedcom7}.ged`, x.gedcom, "text/plain")) app.notice = t.gedcom7Done(lostLabels(x.lost));
+      } else if (format === "gedzip") {
+        const z = await buildGedzip(r.text, readMedia);
+        const saved = await saveBinaryFile(`${base}${suffix}.gdz`, z.bytes, "application/vnd.familysearch.gedcom+zip", i18n.t.desktopDialogs.filterGedzip);
+        if (saved) app.notice = t.gedzipDone(z.media, z.skipped.length, lostLabels(z.export.lost));
+      } else {
+        await saveTextFile(`${base}${suffix}.ged`, r.text, "text/plain");
+      }
       onclose();
     } catch (e) {
       await message(t.failed(e instanceof Error ? e.message : String(e)));
@@ -117,6 +147,24 @@
       {#if subset}
         <p class="hint">{t.subsetInfo(subset.size, app.model?.individuals.size ?? 0)}</p>
       {/if}
+    </fieldset>
+  </section>
+
+  <section>
+    <fieldset>
+      <legend>{t.format}</legend>
+      <label class="choice">
+        <input type="radio" bind:group={format} value="gedcom551" />
+        <span>{t.formatGedcom551} <span class="hint">{t.formatGedcom551Hint}</span></span>
+      </label>
+      <label class="choice">
+        <input type="radio" bind:group={format} value="gedcom7" />
+        <span>{t.formatGedcom7} <span class="hint">{t.formatGedcom7Hint}</span></span>
+      </label>
+      <label class="choice">
+        <input type="radio" bind:group={format} value="gedzip" />
+        <span>{t.formatGedzip} <span class="hint">{t.formatGedzipHint}</span></span>
+      </label>
     </fieldset>
   </section>
 

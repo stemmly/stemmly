@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { zipSync } from "fflate";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { GedzipError, gedzipTreeName, isZip, readGedzip, replaceFilePaths } from "./gedzip";
+import { buildGedzip, GedzipError, gedzipTreeName, isZip, readGedzip, replaceFilePaths } from "./gedzip";
+import { unzipSync } from "fflate";
+import { isGedcom7 } from "./gedcom7";
 import { EXCHANGE_LIMITS } from "./exchange-package";
 import { TESTDATA_DIR } from "./test-files";
 
@@ -124,5 +126,64 @@ describe("FILE-Pfade umschreiben", () => {
   it("Name des neuen Stammbaums", () => {
     expect(gedzipTreeName("Familie Keller.gdz")).toBe("Familie Keller");
     expect(gedzipTreeName("export.GDZ")).toBe("export");
+  });
+});
+
+describe("GEDZIP schreiben", () => {
+  const tree = new TextDecoder().decode(
+    ged(
+      "0 HEAD",
+      "1 GEDC",
+      "2 VERS 5.5.1",
+      "2 FORM LINEAGE-LINKED",
+      "1 CHAR UTF-8",
+      "0 @I1@ INDI",
+      "1 NAME Anna /Keller/",
+      "1 OBJE",
+      "2 FILE medien/Anna Keller.png",
+      "3 FORM png",
+      "2 _PRIM Y",
+      "1 OBJE",
+      "2 FILE ../außerhalb/b.png",
+      "3 FORM png",
+      "1 OBJE",
+      "2 FILE medien/fehlt.png",
+      "3 FORM png",
+      "1 OBJE",
+      "2 FILE https://example.org/c.png",
+      "3 FORM png",
+    ),
+  );
+  const read = async (path: string) => (path === "medien/fehlt.png" ? null : PNG);
+
+  it("packt gedcom.ged (GEDCOM 7) und die Fotos", async () => {
+    const built = await buildGedzip(tree, read);
+    expect(built.media).toBe(2);
+    expect(built.skipped).toEqual(["medien/fehlt.png"]);
+    const files = unzipSync(built.bytes);
+    expect(Object.keys(files)).toEqual(["gedcom.ged", "media/0001-b.png", "medien/Anna Keller.png"]);
+    const text = new TextDecoder().decode(files["gedcom.ged"]);
+    expect(isGedcom7(text)).toBe(true);
+    expect(text).toContain("1 FILE medien/Anna%20Keller.png\n2 FORM image/png");
+    expect(text).toContain("1 FILE media/0001-b.png");
+    // fehlende Datei und Internetadresse bleiben Verweise
+    expect(text).toContain("1 FILE medien/fehlt.png");
+    expect(text).toContain("1 FILE https://example.org/c.png");
+  });
+
+  it("Stemmly liest die eigene GEDZIP-Datei wieder", async () => {
+    const back = readGedzip((await buildGedzip(tree, read)).bytes);
+    expect(back.convertedFrom).toBe("GEDCOM 7.0");
+    expect(back.media.map((m) => [m.path, m.entry])).toEqual([
+      ["medien/Anna Keller.png", "medien/Anna Keller.png"],
+      ["media/0001-b.png", "media/0001-b.png"],
+    ]);
+    expect(back.skipped).toEqual([{ path: "medien/fehlt.png", reason: "missing" }]);
+  });
+
+  it("zu große Dateien bleiben draußen", async () => {
+    const built = await buildGedzip(tree, read, { ...EXCHANGE_LIMITS, maxMediaBytes: 10 });
+    expect(built.media).toBe(0);
+    expect(built.skipped).toHaveLength(3);
   });
 });

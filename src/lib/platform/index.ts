@@ -19,30 +19,26 @@ export async function message(text: string): Promise<void> {
   else alert(text);
 }
 
-/** Textdatei ausgeben (Web: Download, Desktop: Speichern-Dialog). */
-export async function saveTextFile(name: string, text: string, mime = "text/plain"): Promise<void> {
-  if (IS_DESKTOP) {
-    await desktop.saveTextFile(name, text);
-    return;
-  }
+/** Textdatei ausgeben (Web: Download, Desktop: Speichern-Dialog); false = abgebrochen. */
+export async function saveTextFile(name: string, text: string, mime = "text/plain"): Promise<boolean> {
+  if (IS_DESKTOP) return desktop.saveTextFile(name, text);
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
   a.click();
   URL.revokeObjectURL(url);
+  return true;
 }
 
-/** Binärdatei ausgeben, z. B. PDF (Web: Download, Desktop: Speichern-Dialog). */
-export async function saveBinaryFile(name: string, bytes: Uint8Array, mime: string, filterName: string): Promise<void> {
-  if (IS_DESKTOP) {
-    await desktop.saveBinaryFile(name, bytes, filterName);
-    return;
-  }
+/** Binärdatei ausgeben, z. B. PDF (Web: Download, Desktop: Speichern-Dialog); false = abgebrochen. */
+export async function saveBinaryFile(name: string, bytes: Uint8Array, mime: string, filterName: string): Promise<boolean> {
+  if (IS_DESKTOP) return desktop.saveBinaryFile(name, bytes, filterName);
   const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: mime }));
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return true;
 }

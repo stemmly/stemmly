@@ -51,6 +51,7 @@
   <provides>
     <mediatype>application/x-gedcom</mediatype>
     <mediatype>application/x-stemmly</mediatype>
+    <mediatype>application/vnd.familysearch.gedcom+zip</mediatype>
   </provides>
   <supports>
     <control>pointing</control>

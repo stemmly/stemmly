@@ -11,13 +11,14 @@
  * PDF …) bleiben im Archiv; ihr Verweis bleibt stehen und wird im Bericht
  * genannt.
  */
-import { unzipSync, type Unzipped } from "fflate";
+import { unzipSync, zipSync, type Unzipped, type Zippable } from "fflate";
 import { decodeValue, parseGedcom, type GedcomNode } from "./parser";
 import { serializeGedcom } from "./serializer";
 import { encodeValue } from "./edit";
 import { decodeGedcomBytes, ENCODING_LABELS_DE } from "./encoding";
 import { gedcom7Label, importGedcom7, isGedcom7, type Gedcom7Change } from "./gedcom7";
-import { EXCHANGE_LIMITS, isAllowedMedia, type ExchangeLimits } from "./exchange-package";
+import { EXCHANGE_LIMITS, isAllowedMedia, mediaEntryName, type ExchangeLimits } from "./exchange-package";
+import { exportGedcom7, type Gedcom7Export } from "./gedcom7-export";
 
 export const GEDZIP_EXTENSION = "gdz";
 const TREE_FILE = "gedcom.ged";
@@ -186,4 +187,71 @@ export function replaceFilePaths(gedcom: string, mapping: Map<string, string>): 
 /** Name des neuen Stammbaums: wie die GEDZIP-Datei, mit der Endung `.ged`. */
 export function gedzipTreeName(fileName: string): string {
   return fileName.replace(/\.(gdz|zip)$/i, "").trim();
+}
+
+// --- GEDZIP schreiben ---
+
+export interface GedzipBuild {
+  /** Die `.gdz`-Datei. */
+  bytes: Uint8Array;
+  /** Bericht der Umwandlung nach GEDCOM 7. */
+  export: Gedcom7Export;
+  /** Anzahl der mitgepackten Dateien. */
+  media: number;
+  /** Dateien, die fehlen oder zu groß sind; ihr Verweis bleibt stehen. */
+  skipped: string[];
+}
+
+/** Eintrag im Archiv für einen Pfad: relative Pfade bleiben, sonst `media/0001-<Name>`. */
+function archiveEntry(path: string, index: number, used: Set<string>): string {
+  const rel = entryKey(path);
+  const safe = isArchivePath(path) && !rel.split("/").some((seg) => seg === ".." || seg === "") && rel !== TREE_FILE;
+  let entry = safe ? rel : mediaEntryName(index, path);
+  if (used.has(entry.toLowerCase())) entry = mediaEntryName(index, path);
+  used.add(entry.toLowerCase());
+  return entry;
+}
+
+/**
+ * Schreibt eine GEDZIP-Datei: der Stammbaum (GEDCOM 5.5.1) wird nach
+ * GEDCOM 7 umgewandelt und als `gedcom.ged` mit seinen Fotos gepackt.
+ * `readMedia` liefert die Bytes einer Datei (null, wenn sie fehlt).
+ * Internetadressen bleiben Verweise. Fotos sind schon komprimiert und
+ * werden nur gespeichert.
+ */
+export async function buildGedzip(
+  gedcom551: string,
+  readMedia: (path: string) => Promise<Uint8Array | null>,
+  limits: ExchangeLimits = EXCHANGE_LIMITS,
+): Promise<GedzipBuild> {
+  const paths = [...new Set(fileNodes(parseGedcom(gedcom551).records).map((n) => decodeValue(n.value!).trim()))]
+    .filter((p) => p && !/^[a-z][a-z0-9+.-]*:\/\//i.test(p))
+    .sort();
+  const zip: Zippable = {};
+  const mapping = new Map<string, string>();
+  const used = new Set<string>([TREE_FILE]);
+  const skipped: string[] = [];
+  let total = 0;
+  for (const path of paths) {
+    let bytes: Uint8Array | null = null;
+    try {
+      bytes = await readMedia(path);
+    } catch {
+      bytes = null;
+    }
+    if (!bytes || bytes.length > limits.maxMediaBytes || total + bytes.length > limits.maxPackageBytes || mapping.size + 2 > limits.maxEntries) {
+      skipped.push(path);
+      continue;
+    }
+    const entry = archiveEntry(path, mapping.size, used);
+    mapping.set(path, entry);
+    zip[entry] = [bytes, { level: 0 }];
+    total += bytes.length;
+  }
+  const exported = exportGedcom7(replaceFilePaths(gedcom551, mapping));
+  zip[TREE_FILE] = new TextEncoder().encode(exported.gedcom);
+  // gedcom.ged zuerst, dann die Medien
+  const ordered: Zippable = { [TREE_FILE]: zip[TREE_FILE] };
+  for (const [k, v] of Object.entries(zip)) if (k !== TREE_FILE) ordered[k] = v;
+  return { bytes: zipSync(ordered), export: exported, media: mapping.size, skipped };
 }

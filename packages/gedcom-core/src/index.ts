@@ -46,4 +46,5 @@ export * from "./exchange-match";
 export * from "./exchange-import";
 export * from "./web-search";
 export * from "./gedcom7";
+export * from "./gedcom7-export";
 export * from "./gedzip";

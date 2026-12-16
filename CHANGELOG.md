@@ -33,6 +33,13 @@ Update unverändert.
   wo die neue Datei liegen soll, die Fotos kommen in den Ordner „medien“
   daneben. Übernommen werden nur Bilder; andere Dateien wie Tonaufnahmen
   nennt der Hinweis danach. Die GEDZIP-Datei selbst bleibt unverändert.
+  Ein Doppelklick auf eine `.gdz`-Datei öffnet sie direkt in Stemmly.
+- **Als GEDCOM 7 oder GEDZIP weitergeben:** Bei „Kopie zum Weitergeben“
+  wählst du jetzt das Format: GEDCOM 5.5.1 wie bisher, GEDCOM 7 oder GEDZIP
+  (GEDCOM 7 mit allen Fotos in einer Datei). Der Schutz lebender Personen und
+  die übrigen Einstellungen gelten für alle Formate. Was GEDCOM 7 nicht mehr
+  kennt, nennt der Hinweis danach; Fotos, die fehlen, bleiben als Verweis in
+  der Datei.
 
 - **Ahnentafel und Fächer** lassen sich jetzt wie der Stammbaum mit Mausrad
   oder zwei Fingern zoomen und mit der Maus verschieben; „Zentrieren“ holt

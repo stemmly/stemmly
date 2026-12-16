@@ -2,13 +2,14 @@
 // Statistik und Jahrestage, Markierungen (auch als Filterregel), Aufgaben,
 // Suchlinks zu Archiven (PLAN-ERWEITERUNGEN 1),
 // Website-Export und Öffnen einer Gramps-Datei (.gramps, gzip), einer
-// GEDCOM-7-Datei und einer GEDZIP-Datei (PLAN-ERWEITERUNGEN 2).
+// GEDCOM-7-Datei und einer GEDZIP-Datei, Export nach GEDCOM 7 und als
+// GEDZIP (PLAN-ERWEITERUNGEN 2).
 //
 // Voraussetzung: `npm run dev:desktop-ui` läuft (Port 1420).
 // Optional: SHOTS=<ordner> speichert Screenshots, CHROMIUM_PATH=… eigener Browser.
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { zipSync } from "fflate";
+import { unzipSync, zipSync } from "fflate";
 import { chromium } from "playwright";
 import { installFakeTauri } from "./lib/fake-tauri.mjs";
 import { gotoView, action } from "./lib/ui.mjs";
@@ -208,6 +209,38 @@ check("GEDZIP: Hinweis", /neuer Stammbaum „brandt\.ged“ übernommen \(aus GE
 check("GEDZIP: Original unverändert", await g7.evaluate((p) => window.__fake.fs.get(p).length, GDZ_PATH) === gdz.length);
 await gotoView(g7, "Personen");
 check("GEDZIP: Personen übernommen", (await g7.locator("tbody tr").count()) === 4);
+
+// --- Kopie zum Weitergeben als GEDCOM 7 und als GEDZIP ---
+async function exportAs(format, target) {
+  await action(g7, "export").click();
+  const dlg = g7.getByRole("dialog", { name: "GEDCOM exportieren" });
+  await dlg.waitFor();
+  await dlg.getByLabel(format).check();
+  if (SHOTS) await dlg.screenshot({ path: `${SHOTS}/export-${target.split(".").pop()}.png` });
+  await g7.evaluate((p) => window.__fake.dialogQueue.push(p), target);
+  await dlg.getByRole("button", { name: "Exportieren…" }).click();
+  await dlg.waitFor({ state: "detached", timeout: 10000 });
+  await g7.waitForFunction((p) => window.__fake.fs.has(p), target, { timeout: 5000 });
+  return g7.evaluate((p) => {
+    const v = window.__fake.fs.get(p);
+    return v instanceof Uint8Array ? [...v] : v;
+  }, target);
+}
+const out7 = await exportAs(/GEDCOM 7 \(\.ged\)/, "/fake/ordner/brandt-gedcom7.ged");
+check(
+  "Export GEDCOM 7: Kopf, Rolle, gemeinsame Notiz",
+  /^0 HEAD\r?\n1 GEDC\r?\n2 VERS 7\.0/.test(out7) && /\d ROLE GODP/.test(out7) && /0 @N1@ SNOTE /.test(out7) && !/CONC|1 CHAR/.test(out7),
+  JSON.stringify(String(out7).split(/\r?\n/).slice(0, 4)),
+);
+check("Export GEDCOM 7: Hinweis", /in GEDCOM 7 gespeichert/.test(await g7.locator(".banner.notice").innerText()));
+const outZip = await exportAs(/GEDZIP \(\.gdz\)/, "/fake/ordner/brandt-weitergabe.gdz");
+const zipFiles = Array.isArray(outZip) ? unzipSync(Uint8Array.from(outZip)) : {};
+const zipTree = zipFiles["gedcom.ged"] ? new TextDecoder().decode(zipFiles["gedcom.ged"]) : "";
+check("Export GEDZIP: gedcom.ged in GEDCOM 7 mit Fotoverweis", /2 VERS 7\.0/.test(zipTree) && /1 FILE medien\/anna_keller\.png/.test(zipTree), Object.keys(zipFiles).join(", "));
+check("Export GEDZIP: Foto im Archiv", zipFiles["medien/anna_keller.png"]?.length === png.length);
+const zipNotice = await g7.locator(".banner.notice").innerText();
+check("Export GEDZIP: Hinweis", /GEDZIP-Datei wurde gespeichert, mit 1 Foto/.test(zipNotice), zipNotice);
+check("Export: geöffnete Datei bleibt unverändert", (await g7.locator(".dirty").count()) === 0);
 
 check("Keine Konsolenfehler", errors.length === 0, errors.join(" | "));
 await browser.close();

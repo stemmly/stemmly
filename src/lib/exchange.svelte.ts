@@ -420,8 +420,8 @@ function imageType(name: string): string {
   return types[ext] ?? "image/jpeg";
 }
 
-/** Liest ein Foto des offenen Stammbaums als Bytes (null, wenn es fehlt). */
-async function readMedia(path: string): Promise<Uint8Array | null> {
+/** Liest ein Foto des offenen Stammbaums als Bytes (null, wenn es fehlt); auch für GEDZIP. */
+export async function readMedia(path: string): Promise<Uint8Array | null> {
   const url = app.treeId
     ? api.mediaUrl(app.treeId, path)
     : IS_DESKTOP && app.localPath

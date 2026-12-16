@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Dateityp der Änderungspakete (.stemmly) für Linux-Desktops. -->
+<!-- Dateitypen der Änderungspakete (.stemmly) und GEDZIP-Dateien (.gdz) für Linux-Desktops. -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/x-stemmly">
     <comment>Stemmly change package</comment>
     <comment xml:lang="de">Stemmly-Änderungspaket</comment>
     <sub-class-of type="application/zip"/>
     <glob pattern="*.stemmly"/>
+  </mime-type>
+  <mime-type type="application/vnd.familysearch.gedcom+zip">
+    <comment>GEDZIP family tree with photos</comment>
+    <comment xml:lang="de">GEDZIP-Stammbaum mit Fotos</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.gdz"/>
   </mime-type>
 </mime-info>

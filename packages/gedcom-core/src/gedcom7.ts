@@ -109,6 +109,32 @@ const MEDIA_TYPES = new Set([
 ]);
 const CHILD_STATUS = new Set(["CHALLENGED", "DISPROVEN", "PROVEN"]);
 
+/** Mormonische Verordnungen (`STAT` mit eigenen Werten). */
+const LDS_TAGS = new Set(["BAPL", "CONL", "ENDL", "INIL", "SLGC", "SLGS"]);
+
+/** Typ-URI eines `EXID` aus `RIN`, `AFN`, `RFN` (Export nach GEDCOM 7). */
+const EXID_551 = /^https:\/\/gedcom\.io\/terms\/v7\/(RIN|AFN|RFN)(?:#(.*))?$/;
+
+/** Umschrift `TRAN` mit diesem Sprach-Tag → `ROMN`/`FONE` mit `TYPE` (gedcom.io/migrate). */
+const TRANSLITERATIONS_551: Record<string, [string, string]> = {
+  "ko-hang": ["FONE", "hangul"], "ja-hrkt": ["FONE", "kana"], "und-latn-pinyin": ["ROMN", "pinyin"],
+  "ja-latn": ["ROMN", "romaji"], "zh-latn-wadegile": ["ROMN", "wadegiles"],
+};
+
+/** Altersangaben, die 5.5.1 als Wort kennt (Export: `< 8y` + `PHRASE Child` …). */
+const AGE_WORDS = new Set(["CHILD", "INFANT", "STILLBORN"]);
+
+/** Doppeljahr „1648/9“ oder „1699/00“ → das spätere Jahr (1649 bzw. 1700). */
+export function resolveDualYear(year: string): string | undefined {
+  const m = /^(\d+)\/(\d+)$/.exec(year);
+  if (!m) return undefined;
+  const [, first, second] = m;
+  if (second.length >= first.length) return second;
+  let result = Number(first.slice(0, first.length - second.length) + second);
+  if (result <= Number(first)) result += 10 ** second.length;
+  return String(result);
+}
+
 /** Rollen in einem Quellenereignis, die 5.5.1 kennt (sonst `(Beschreibung)`). */
 const EVENT_ROLES_551 = new Set(["CHIL", "HUSB", "WIFE", "MOTH", "FATH", "SPOU"]);
 
@@ -211,15 +237,18 @@ export function convertAge7(value: string): string {
   return rest ? `${rest} ${total}d` : `${total}d`;
 }
 
+/** Prozent-Kodierung lesen; fehlerhafte Kodierung bleibt stehen. */
+function uriDecode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
 /** Dateiverweis (URI-Referenz in GEDCOM 7) → Pfad oder Internetadresse für 5.5.1. */
 export function convertFileRef7(value: string): string {
-  const decode = (s: string) => {
-    try {
-      return decodeURIComponent(s);
-    } catch {
-      return s;
-    }
-  };
+  const decode = uriDecode;
   const file = /^file:\/\/([^/]*)(\/.*)?$/i.exec(value);
   if (file) {
     const [, host, path = ""] = file;
@@ -333,8 +362,13 @@ class Converter {
   date(node: GedcomNode): void {
     const before = node.value ?? "";
     let value = convertDate7(before);
-    const phrase = node.children.some((c) => c.tag === "PHRASE");
-    if (phrase) {
+    const phrase = node.children.find((c) => c.tag === "PHRASE");
+    const dual = phrase && fullText(phrase).trim();
+    if (dual && /\d\/\d/.test(dual) && dual.split(/\s+/).map((t) => resolveDualYear(t) ?? t.toUpperCase()).join(" ") === value) {
+      // Doppeljahr aus 5.5.1 („30 JAN 1648/9“): das Original ist wieder das Datum
+      this.takePhrase(node);
+      value = dual;
+    } else if (phrase) {
       const words = value.split(" ");
       const plain = value !== "" && !words.some((w) => DATE_KEYWORDS.has(w));
       if (value === "" || plain) {
@@ -364,6 +398,11 @@ class Converter {
   eventRole(node: GedcomNode): void {
     const code = node.value?.trim() ?? "";
     if (EVENT_ROLES_551.has(code)) return;
+    if (code.startsWith("_") && !node.children.some((c) => c.tag === "PHRASE")) {
+      node.value = code.slice(1); // eigene Rolle wie PRIN
+      this.count("enumerations");
+      return;
+    }
     const text = this.takePhrase(node) ?? localized({ de: ROLE_LABELS_DE, en: ROLE_LABELS_EN })[code] ?? code.replace(/^_/, "");
     node.value = encodeValue(`(${text.replace(/[()]/g, "")})`);
     this.count("enumerations");
@@ -418,6 +457,8 @@ class Converter {
         node.children = node.children.filter((c) => c !== page);
       } else if (node.children.length === 0) {
         return false;
+      } else if (tag === "REPO") {
+        node.value = undefined; // Archiv ohne Datensatz gibt es auch in 5.5.1
       } else {
         node.value = undefined;
         node.tag = `_${tag}`;
@@ -438,6 +479,15 @@ class Converter {
         this.date(node);
         break;
       case "AGE": {
+        const phrase = node.children.find((c) => c.tag === "PHRASE");
+        const word = phrase && fullText(phrase).trim();
+        if (word && (AGE_WORDS.has(word.toUpperCase()) || !node.value?.trim())) {
+          // `< 8y` + „Child“ → CHILD; ohne Alter bleibt die Beschreibung
+          this.takePhrase(node);
+          node.value = encodeValue(AGE_WORDS.has(word.toUpperCase()) ? word.toUpperCase() : word);
+          this.count("ages");
+          break;
+        }
         const v = node.value ? convertAge7(node.value) : node.value;
         if (v !== node.value) {
           node.value = v;
@@ -453,7 +503,34 @@ class Converter {
         break;
       case "STAT":
         if (parentTag === "FAMC") this.enumeration(node, CHILD_STATUS);
+        else if (LDS_TAGS.has(parentTag) && node.value) {
+          node.value = node.value.replace("DNS_CAN", "DNS/CAN").replace("PRE_1970", "PRE-1970");
+        }
         break;
+      case "EXID": {
+        const type = node.children.length === 1 && node.children[0].tag === "TYPE" ? node.children[0].value?.trim() : undefined;
+        const m = type ? EXID_551.exec(type) : null;
+        if (m) {
+          // RIN, AFN, RFN aus 5.5.1 (Export nach GEDCOM 7)
+          const prefix = m[1] === "RFN" && m[2] ? `${uriDecode(m[2])}:` : "";
+          node.tag = m[1];
+          node.value = encodeValue(prefix + decodeValue(node.value ?? ""));
+          node.children = [];
+          return true;
+        }
+        break;
+      }
+      case "TRAN": {
+        const lang = node.children.find((c) => c.tag === "LANG");
+        const back = TRANSLITERATIONS_551[(lang?.value ?? "").trim().toLowerCase()];
+        if (back && (parentTag === "NAME" || parentTag === "PLAC")) {
+          node.tag = back[0];
+          node.children = node.children.map((c) => (c === lang ? { ...c, tag: "TYPE", value: back[1] } : c));
+          this.children(node);
+          return true;
+        }
+        break;
+      }
       case "MEDI":
         this.enumeration(node, MEDIA_TYPES);
         break;

@@ -75,7 +75,7 @@ Anschrift und E-Mail). Offen zu beobachten: Das Ancestry-Format ließ sich nicht
 direkt prüfen (Seite sperrt automatische Abrufe); im Browser einmal von Hand
 ausprobieren.
 
-## 2. GEDCOM 7 und GEDZIP · L — ◐ in Arbeit (Lesen von GEDCOM 7 und GEDZIP erledigt)
+## 2. GEDCOM 7 und GEDZIP · L — ◐ fast fertig (Lesen und Schreiben erledigt; Homepage/Hilfe mit dem Release)
 
 Ziel: GEDCOM-7-Dateien öffnen und Stammbäume als GEDCOM 7 oder als GEDZIP
 (Stammbaum und Fotos in einer Datei) weitergeben. Gespeichert wird weiter in
@@ -97,11 +97,28 @@ Ziel: GEDCOM-7-Dateien öffnen und Stammbäume als GEDCOM 7 oder als GEDZIP
 - [x] Nebenbei behoben: Fotos als Verweis auf einen Medien-Datensatz
       (`1 OBJE @O1@`, GEDCOM 7 und viele 5.5.1-Programme) zeigt Stemmly jetzt
       an (`mediaOf(node, model)`); `_CREA`/`_NO` gelten nicht als Ereignis
-- [ ] Umwandlung 5.5.1 → 7 für den Export, eigene Tags über `SCHMA` erklärt
-- [ ] Bericht nach Import/Export: was umgewandelt wurde und was verloren ginge
-      (wie beim Umzugsassistenten) — Import: Hinweis im Importbericht und im
-      Umzugsbericht ✅; die Zählung je Art (`Gedcom7Import.changes`) steht für
-      einen ausführlicheren Bericht bereit
+- [x] Umwandlung 5.5.1 → 7 für den Export (`gedcom7-export.ts`, 16.12.2026)
+      nach https://gedcom.io/migrate: `CONC` angefügt, `@` nur am Anfang
+      verdoppelt, `NOTE`-Datensätze/-Verweise → `SNOTE`, Kalender ohne
+      Escape, `B.C.` → `BCE`, Doppeljahr → späteres Jahr + `PHRASE`,
+      `INT …(…)`/`(…)` → Datum + `PHRASE`, ungültige Daten nur als `PHRASE`,
+      `CHILD`/`INFANT`/`STILLBORN` → `< 8y`/`< 1y`/`0y` + `PHRASE`,
+      Aufzählungen groß bzw. `OTHER` + `PHRASE`, `RELA` → `ROLE`, eigene
+      Rollen wie `PRIN` → `_PRIN`, `RIN`/`AFN`/`RFN` → `EXID` mit Typ-URI,
+      eingebettete Fotos und Quellen → Datensätze (gleiche nur einmal),
+      Pfade → URI, Endung → MIME, `TYPE` → `MEDI`, `ROMN`/`FONE` → `TRAN`,
+      Alias-Text → `NAME` mit `TYPE AKA`, Kennungen nach `@[A-Z0-9_]+@`,
+      Verweise ins Leere → `@VOID@`; entfällt: `SUBN`, `BLOB`, `CHAR`,
+      `HEAD.FILE`. Was der Import als `_UID`, `_EXID`, `_CROP` … aufbewahrt
+      hat, wird wieder Standard. `SCHMA`: Stemmly hat keine eigenen,
+      dokumentierten Tags; undokumentierte Erweiterungen (`_PRIM`,
+      `_RUFNAME` …) sind in GEDCOM 7 erlaubt und bleiben ohne `SCHMA`.
+      Der Import ist dafür ergänzt (`EXID` → `RIN`/`AFN`/`RFN`, Altersworte,
+      Doppeljahre, `_PRIN` → `PRIN`, `REPO @VOID@`, `TRAN` → `ROMN`/`FONE`)
+- [x] Bericht nach Import/Export: Import im Importbericht und im
+      Umzugsbericht; Export: Hinweis nennt, was GEDCOM 7 nicht kennt
+      (`Gedcom7Export.lost`), und bei GEDZIP fehlende Fotos. Die Zählung je
+      Art (`changes`) steht für einen ausführlicheren Bericht bereit
 - [x] GEDZIP lesen (15.12.2026, `gedzip.ts`, `src/lib/gedzip.ts`): `gedcom.ged`
       in der Wurzel (7 oder 5.5.1, jede Kodierung), Grenzen wie bei den
       Änderungspaketen, nur Bilder mit passendem Inhalt; Ton, Video, PDF und
@@ -110,17 +127,27 @@ Ziel: GEDCOM-7-Dateien öffnen und Stammbäume als GEDCOM 7 oder als GEDZIP
       (`import_media_bytes`), `read_package` liest auch `.gdz`, `.gdz` als
       Startdatei/„Öffnen mit“/Drag&Drop. Server: Baum anlegen, Fotos
       hochladen, Pfade per `PUT` eintragen (Schritt in `smoke:web`, gegen den
-      echten Server geprüft). Offen: Dateizuordnung `.gdz` in `tauri.conf.json` und
-      `packaging/linux/stemmly-mime.xml`
-- [ ] GEDZIP schreiben: aus „Kopie zum Weitergeben“ heraus, mit denselben
-      Filtern (Teil der Familie, Lebende anonymisieren, ohne Fotos …)
+      echten Server geprüft). Dateizuordnung `.gdz` (16.12.2026) in
+      `tauri.conf.json`, `packaging/linux/stemmly-mime.xml` und Metainfo,
+      MIME-Typ `application/vnd.familysearch.gedcom+zip` (IANA)
+- [x] GEDZIP schreiben (16.12.2026, `buildGedzip`): „Kopie zum Weitergeben“
+      hat die Formate GEDCOM 5.5.1, GEDCOM 7 und GEDZIP, mit denselben
+      Filtern. Fotos über dieselbe Lesefunktion wie die Änderungspakete
+      (Desktop, Server, Demo); relative Pfade bleiben, sonst
+      `media/0001-name`; Grenzen wie bei den Paketen, damit Stemmly die
+      eigene Datei wieder liest; fehlende Fotos bleiben als Verweis
 - [x] Testdaten: Die offiziellen Beispieldateien (gedcom.io/tools,
       Repository `FamilySearch/GEDCOM.io`) haben **keine Lizenz** und kommen
       nicht ins Repository; sie wurden lokal geprüft (alle 20 Dateien
       umgewandelt, `validate` ohne Befund). Eigene Testdatei:
       `testdata/gedcom7-beispiel.ged`, Tests in `gedcom7.test.ts`, Smoke-Test
       in `smoke:extras`
-- [ ] Round-Trip-Test 5.5.1 → 7 → 5.5.1 ohne Verlust bei der Musterfamilie
+- [x] Round-Trip-Test 5.5.1 → 7 → 5.5.1 ohne Verlust bei der Musterfamilie
+      (`gedcom7-export.test.ts`: alle Angaben je Datensatz, Fotos, Namen,
+      Beziehungen). Gegenrichtung 7 → 5.5.1 → 7 mit der eigenen Beispieldatei;
+      lokal auch mit den 20 offiziellen Dateien: Unterschiede nur, wo 5.5.1
+      nichts fassen kann (Wochen, Sprach-Regionen, `RESN`-Listen, HTML,
+      leere `@VOID@`, explizites `GREGORIAN`). Smoke-Test in `smoke:extras`
 - [ ] Homepage und Hilfe: GEDCOM-7-Punkt aus „noch nicht“ streichen,
       Funktion „Alte Dateien“ bzw. „Kopie zum Weitergeben“ ergänzen
 
@@ -184,7 +211,7 @@ Stamm, z. B. als Geschenk oder für ein Familientreffen.
 ## Gesamt-Checkliste (Kurzfassung)
 
 - [ ] 1 Suchlinks zu den Archiven (umgesetzt; Homepage/Hilfe mit dem Release)
-- [ ] 2 GEDCOM 7 und GEDZIP (Lesen von GEDCOM 7 und GEDZIP erledigt; Export offen)
+- [ ] 2 GEDCOM 7 und GEDZIP (Lesen und Schreiben erledigt; offen: Homepage und Hilfe mit dem Release)
 - [ ] 3 Zeitleiste
 - [ ] 4 Personen auf Gruppenfotos markieren
 - [ ] 5 Familienchronik als Buch

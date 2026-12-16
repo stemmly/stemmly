@@ -29,7 +29,13 @@ for bug fixes. Your family tree file stays as it is with every update.
   photos in one file) turns it into a new family tree: you choose where the
   new file goes, and the photos are placed in the “medien” folder next to it.
   Only images are imported; the notice afterwards names other files such as
-  sound recordings. The GEDZIP file itself stays unchanged.
+  sound recordings. The GEDZIP file itself stays unchanged. Double-clicking a
+  `.gdz` file opens it in Stemmly directly.
+- **Share as GEDCOM 7 or GEDZIP:** “Copy for sharing” now lets you pick the
+  format: GEDCOM 5.5.1 as before, GEDCOM 7, or GEDZIP (GEDCOM 7 with all
+  photos in one file). Protection of living people and the other settings
+  apply to every format. The notice afterwards names anything GEDCOM 7 no
+  longer supports; missing photos stay in the file as references.
 
 - **Pedigree chart and fan chart** can now be zoomed with the mouse wheel or
   two fingers and moved with the mouse, just like the family tree; “Center”
