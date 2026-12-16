@@ -30,3 +30,21 @@ export async function resolveMedia(path: string): Promise<string | null> {
   if (IS_DEMO) return demo.mediaUrl(path);
   return null;
 }
+
+/**
+ * Bytes eines Fotos (FILE-Wert), etwa zum Zuschneiden, für PDFs und Pakete;
+ * null, wenn es fehlt. Desktop: über den Befehl `read_media` – ein `fetch` auf
+ * `gedmedia:` lassen CSP und CORS der WebViews nicht zu. Server-Baum und
+ * Online-Demo: `fetch` auf die eigene Adresse (Anmelde-Cookie geht mit).
+ */
+export async function readMediaBytes(path: string): Promise<Uint8Array | null> {
+  try {
+    if (IS_DESKTOP && app.localPath && !/^https?:\/\//.test(path)) return await desktop.readMedia(path);
+    const url = await resolveMedia(path);
+    if (!url) return null;
+    const res = await fetch(url);
+    return res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
+  } catch {
+    return null;
+  }
+}

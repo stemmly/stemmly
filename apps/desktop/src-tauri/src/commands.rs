@@ -99,6 +99,20 @@ pub fn read_gedcom_raw(path: String, state: State<'_, AppState>) -> CmdResult<ta
     Ok(tauri::ipc::Response::new(bytes))
 }
 
+/// Liest ein Foto (relativer GEDCOM-FILE-Wert) aus dem Ordner der geöffneten
+/// Datei – wie das Protokoll `gedmedia:`, aber als Bytes für das Frontend
+/// (Porträts zuschneiden, Familienchronik, Änderungspakete, GEDZIP). Ein
+/// `fetch` auf `gedmedia:` scheitert an CSP und CORS der WebViews.
+#[tauri::command]
+pub fn read_media(rel: String, state: State<'_, AppState>) -> CmdResult<tauri::ipc::Response> {
+    let root = state.media_root.lock().unwrap().clone();
+    let path = root
+        .and_then(|r| files::resolve_inside(&r, &rel))
+        .ok_or_else(|| CmdError::new("io", "readFailed", "Datei nicht gefunden").with_detail("notFound"))?;
+    let bytes = fs::read(&path).map_err(|e| CmdError::io("readFailed", "Datei konnte nicht gelesen werden", e))?;
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
 /// Speichert atomar. Mit `expected_stamp` wird vorher geprüft, ob die Datei
 /// seit dem Öffnen/letzten Speichern extern geändert wurde (→ `conflict`).
 /// Mit `backup` wird der Stand auf der Platte vorher als `.bak` gesichert.

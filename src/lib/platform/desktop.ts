@@ -196,6 +196,9 @@ export const desktop = {
   },
 
   /** Speichert ein Bild aus einem Paket nach `<ged-ordner>/medien/`; liefert den relativen Pfad. */
+  /** Liest ein Foto des geöffneten Stammbaums als Bytes (relativer FILE-Wert). */
+  readMedia: async (relPath: string): Promise<Uint8Array> => new Uint8Array(await invoke<ArrayBuffer>("read_media", { rel: relPath })),
+
   importMediaBytes: (gedPath: string, name: string, bytes: Uint8Array) =>
     invoke<string>("import_media_bytes", bytes, {
       headers: { "x-ged-path": encodeURIComponent(gedPath), "x-name": encodeURIComponent(name) },

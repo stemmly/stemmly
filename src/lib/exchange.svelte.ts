@@ -47,7 +47,7 @@ import { APP_VERSION, openExternal } from "./links";
 import { IS_DEMO, IS_DESKTOP, saveBinaryFile } from "./platform";
 import { demo } from "./demo.svelte";
 import { desktop, errorText } from "./platform/desktop";
-import { invalidateMediaCache } from "./media";
+import { invalidateMediaCache, readMediaBytes } from "./media";
 import { openLocalPath } from "./local-file";
 
 export interface SendOptions extends ExchangeContentOptions {
@@ -422,16 +422,9 @@ function imageType(name: string): string {
 
 /** Liest ein Foto des offenen Stammbaums als Bytes (null, wenn es fehlt); auch für GEDZIP. */
 export async function readMedia(path: string): Promise<Uint8Array | null> {
-  const url = app.treeId
-    ? api.mediaUrl(app.treeId, path)
-    : IS_DESKTOP && app.localPath
-      ? desktop.mediaUrl(path, app.mediaVersion)
-      : IS_DEMO
-        ? demo.mediaUrl(path)
-        : null;
-  if (!url) return null;
-  const res = await fetch(url, { credentials: "include" });
-  return res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
+  // Internetadressen kommen nicht ins Paket (sonst würde ein fremder Server abgefragt)
+  if (/^https?:\/\//.test(path)) return null;
+  return readMediaBytes(path);
 }
 
 /** Speichert ein Foto aus einem Paket beim offenen Stammbaum; liefert den relativen Pfad. */

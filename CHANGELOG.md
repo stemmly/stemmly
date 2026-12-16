@@ -11,6 +11,14 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- **Porträts im Stammbaum:** Mit dem Schalter „Fotos“ zeigten Stammbaum,
+  Ahnentafel und Personenliste in der Desktop-App nur die Initialen statt der
+  Porträts. Aus demselben Grund fehlten Fotos in der Familienchronik, in
+  Änderungspaketen und in GEDZIP-Dateien. Stemmly liest die Fotos jetzt auf
+  einem Weg, den alle Systeme erlauben.
+
 ## [1.0.0-beta.2] – 2026-12-16
 
 ### Neu

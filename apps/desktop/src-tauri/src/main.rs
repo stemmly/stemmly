@@ -101,6 +101,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             commands::open_gedcom,
             commands::read_gedcom_raw,
+            commands::read_media,
             commands::save_gedcom,
             commands::file_stamp,
             commands::import_media,

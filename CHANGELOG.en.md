@@ -10,6 +10,14 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Portraits in the family tree:** with the “Photos” switch, the family
+  tree, pedigree and person list in the desktop app showed only initials
+  instead of portraits. For the same reason, photos were missing from the
+  family chronicle, change packages and GEDZIP files. Stemmly now reads
+  photos in a way that every system allows.
+
 ## [1.0.0-beta.2] – 2026-12-16
 
 ### New

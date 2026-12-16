@@ -4,7 +4,7 @@
  * Diagrammen (klein, quadratisch) und für die Familienchronik (PDF).
  */
 import { fitCrop, type Crop } from "@stemmly/gedcom-core";
-import { resolveMedia } from "./media";
+import { readMediaBytes } from "./media";
 
 export interface ImageData {
   dataUrl: string;
@@ -19,11 +19,9 @@ export interface ImageData {
  */
 export async function loadImageData(url: string, o: { crop?: Crop; maxSize: number; square?: boolean; quality?: number }): Promise<ImageData | null> {
   try {
-    const href = await resolveMedia(url);
-    if (!href) return null;
-    const res = await fetch(href, { credentials: "include" });
-    if (!res.ok) return null;
-    const bitmap = await createImageBitmap(await res.blob());
+    const bytes = await readMediaBytes(url);
+    if (!bytes) return null;
+    const bitmap = await createImageBitmap(new Blob([bytes as BlobPart]));
     const full = { left: 0, top: 0, width: bitmap.width, height: bitmap.height };
     const src = o.square ? fitCrop(o.crop ?? full, bitmap.width, bitmap.height, 1) : (o.crop ?? full);
     const scale = Math.min(1, o.maxSize / Math.max(src.width, src.height));

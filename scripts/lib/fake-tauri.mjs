@@ -87,6 +87,12 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
           }
           return { path: args.path, name: args.path.split("/").pop(), text, stamp: stampOf(args.path) };
         }
+        case "read_media": {
+          // wie der Rust-Befehl: Bytes aus dem Medienordner (hier über die Testroute)
+          const res = await fetch(`${location.origin}/__gedmedia/${encodeURIComponent(args.rel)}`, { headers: { "x-fake-ipc": "1" } });
+          if (!res.ok) return err("io", "Datei nicht gefunden", "readFailed", "notFound");
+          return res.arrayBuffer();
+        }
         case "read_gedcom_raw": {
           if (!fs.has(args.path)) return err("io", "Datei konnte nicht gelesen werden: Datei nicht gefunden", "readFailed", "notFound");
           const v = fs.get(args.path);
@@ -191,7 +197,11 @@ export async function serveMedia(page, gedFile) {
   const { dirname, resolve, sep } = await import("node:path");
   const base = dirname(gedFile);
   await page.route("**/__gedmedia/**", (route) => {
-    const rel = decodeURIComponent(new URL(route.request().url()).pathname.replace("/__gedmedia/", ""));
+    // Wie in der echten App: `fetch` auf gedmedia: scheitert an CSP und CORS, nur <img> und der
+    // Befehl `read_media` (oben) kommen durch – so fallen falsche Ladewege in den Tests auf.
+    const req = route.request();
+    if (req.resourceType() !== "image" && req.headers()["x-fake-ipc"] !== "1") return route.abort("accessdenied");
+    const rel = decodeURIComponent(new URL(req.url()).pathname.replace("/__gedmedia/", ""));
     const file = resolve(base, rel);
     if (!file.startsWith(base + sep) || !existsSync(file)) return route.fulfill({ status: 404, body: "" });
     return route.fulfill({ status: 200, body: readFileSync(file), contentType: file.endsWith(".png") ? "image/png" : "image/jpeg" });
