@@ -50,7 +50,7 @@
   let input: HTMLInputElement;
   let listEl = $state<HTMLDivElement>();
 
-  const VIEWS: ViewId[] = ["tree", "list", "pedigree", "fan", "map", "stories", "family", "research", "sources", "relation", "stats"];
+  const VIEWS: ViewId[] = ["tree", "list", "pedigree", "fan", "map", "stories", "family", "research", "sources", "relation", "timeline", "stats"];
 
   const commands = $derived.by(() => {
     const list: Command[] = [];

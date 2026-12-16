@@ -54,7 +54,7 @@ check("Beispiel wird über die App angelegt", (await fake(() => window.__fake.ca
 const navLabels = await page.locator("nav.main-nav button .label").allInnerTexts();
 check(
   "Seitenleiste: Hauptbereiche und Werkzeuge",
-  JSON.stringify(navLabels) === JSON.stringify(["Stammbaum", "Personen", "Karte", "Geschichten", "Familie", "Prüfen", "Quellen", "Verwandtschaft", "Statistik", "Berichte"]),
+  JSON.stringify(navLabels) === JSON.stringify(["Stammbaum", "Personen", "Karte", "Geschichten", "Familie", "Prüfen", "Quellen", "Verwandtschaft", "Zeitleiste", "Statistik", "Berichte"]),
   navLabels.join(", "),
 );
 const badge = await page.locator("nav.main-nav [data-view='research'] .badge [aria-hidden]").innerText();

@@ -48,3 +48,5 @@ export * from "./web-search";
 export * from "./gedcom7";
 export * from "./gedcom7-export";
 export * from "./gedzip";
+export * from "./history-events";
+export * from "./timeline";

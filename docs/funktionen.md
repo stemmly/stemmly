@@ -10,7 +10,7 @@ Kurzfassung und Einstieg: [README](../README.md).
   Großeltern in drei Schritten, dann Speicherort wählen. Es entsteht eine
   gewöhnliche GEDCOM-Datei; leere Felder werden ausgelassen
 - **Navigation**: Seitenleiste mit den Hauptbereichen Stammbaum, Personen,
-  Karte und den Werkzeugen Prüfen, Quellen, Verwandtschaft, Statistik,
+  Karte und den Werkzeugen Prüfen, Quellen, Verwandtschaft, Zeitleiste, Statistik,
   Berichte; einklappbar auf Symbole
 - **Befehlspalette** (Strg+K): Personen und Befehle in einem Feld suchen,
   mit Pfeiltasten und Eingabetaste bedienen
@@ -74,7 +74,16 @@ Kurzfassung und Einstieg: [README](../README.md).
   (Großonkel, Cousine 2. Grades, 1 Generation jünger, halbbürtig), angeheiratete
   Verwandte (Schwager, Schwiegervater, „Großvater der Ehefrau“) und sonst der
   kürzeste Weg als Kette; Diagramm über den gemeinsamen Vorfahren.
-- **Drucken / PDF**: Stammbaum, Ahnentafel und Fächer als Vektor-PDF in A4–A0
+- **Zeitleiste**: das Leben einer Person als Zeitstrahl mit ihrem Alter bei
+  jedem Ereignis; auf Wunsch Geburt, Heirat und Tod von Eltern, Geschwistern,
+  Partnern und Kindern sowie Weltgeschehen. Das Weltgeschehen ist eine eigene,
+  kleine Liste (Schwerpunkt Mitteleuropa und Nordamerika, auch Wichtiges für
+  die Forschung wie Kirchenbuchpflicht, Kalenderumstellung und Standesämter);
+  gezeigt wird, was in die Lebenszeit fällt und zu den Ländern der Wohnorte
+  passt – bei Auswanderern vor und nach der Auswanderung verschieden. Aufruf
+  über die Seitenleiste oder „Weitere Aktionen“ im Personenpanel; Drucken /
+  PDF und SVG-Export wie bei den Diagrammen.
+- **Drucken / PDF**: Stammbaum, Ahnentafel, Fächer und Zeitleiste als Vektor-PDF in A4–A0
   oder als Poster auf A4-Seiten mit Schnittmarken; Titel und Fußzeile.
 - **Datenschutz-Export**: GEDCOM-Kopie zum Weitergeben, lebende Personen
   anonymisiert oder entfernt (Erkennung auch ohne eigenes Geburtsdatum über

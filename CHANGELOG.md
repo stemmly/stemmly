@@ -13,6 +13,14 @@ Update unverändert.
 
 ### Neu
 
+- **Zeitleiste:** Das Leben einer Person als Zeitstrahl, mit ihrem Alter bei
+  jedem Ereignis. Auf Wunsch erscheinen auch Geburt, Heirat und Tod von
+  Eltern, Geschwistern, Partnern und Kindern sowie das Weltgeschehen der
+  Zeit – passend zu den Ländern, in denen die Person lebte. Bei
+  Ausgewanderten sind das vor der Auswanderung andere Ereignisse als danach.
+  Du findest die Zeitleiste in der Seitenleiste und bei jeder Person unter
+  „Weitere Aktionen“; sie lässt sich drucken, als PDF speichern oder als SVG
+  exportieren.
 - **Im Internet suchen:** Über den Globus-Knopf bei einer Person startest du
   eine fertig ausgefüllte Suche bei FamilySearch, GEDBAS, den
   Online-Ortsfamilienbüchern, Matricula, Archion und weiteren Angeboten. Die

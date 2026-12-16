@@ -22,6 +22,10 @@ export interface Prefs {
   updateCheck: boolean;
   /** Ausgeblendete Ziele für „Im Internet suchen“ (Kennungen aus `SEARCH_TARGETS`). */
   hiddenSearchTargets: string[];
+  /** Zeitleiste: Ereignisse der Angehörigen zeigen. */
+  timelineRelatives: boolean;
+  /** Zeitleiste: geschichtliche Ereignisse zeigen. */
+  timelineHistory: boolean;
 }
 
 export type Theme = "system" | "light" | "dark";
@@ -38,6 +42,8 @@ const DEFAULTS: Prefs = {
   sidebarCollapsed: false,
   updateCheck: true,
   hiddenSearchTargets: [],
+  timelineRelatives: true,
+  timelineHistory: false,
 };
 
 function load(): Prefs {

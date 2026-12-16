@@ -13,6 +13,7 @@
   import ClipboardCheck from "@lucide/svelte/icons/clipboard-check";
   import BookOpen from "@lucide/svelte/icons/book-open";
   import Waypoints from "@lucide/svelte/icons/waypoints";
+  import History from "@lucide/svelte/icons/history";
   import ChartColumn from "@lucide/svelte/icons/chart-column";
   import FileText from "@lucide/svelte/icons/file-text";
   import Settings from "@lucide/svelte/icons/settings";
@@ -39,6 +40,7 @@
     { id: "research", icon: ClipboardCheck },
     { id: "sources", icon: BookOpen },
     { id: "relation", icon: Waypoints },
+    { id: "timeline", icon: History },
     { id: "stats", icon: ChartColumn },
   ];
 

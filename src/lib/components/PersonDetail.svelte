@@ -42,6 +42,7 @@
   import Network from "@lucide/svelte/icons/network";
   import Ellipsis from "@lucide/svelte/icons/ellipsis";
   import Waypoints from "@lucide/svelte/icons/waypoints";
+  import History from "@lucide/svelte/icons/history";
   import Merge from "@lucide/svelte/icons/merge";
   import X from "@lucide/svelte/icons/x";
   import Star from "@lucide/svelte/icons/star";
@@ -118,6 +119,7 @@
   /** Seltene Aktionen hinter „Weitere Aktionen“. */
   const moreActions: MenuItem[] = $derived([
     { label: i18n.t.personDetail.relation, icon: Waypoints, onselect: () => person && app.showRelation(person.xref!) },
+    { label: i18n.t.personDetail.timeline, icon: History, onselect: () => person && app.showTimeline(person.xref!) },
     ...(app.canEdit ? [{ label: i18n.t.personDetail.merge, icon: Merge, onselect: () => (pickMerge = true) }] : []),
   ]);
 

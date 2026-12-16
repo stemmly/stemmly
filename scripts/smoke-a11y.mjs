@@ -24,7 +24,7 @@ const scan = async (where) => {
 };
 await page.goto(BASE);
 await page.locator(".filename").waitFor();
-for (const v of ["tree", "list", "pedigree", "fan", "relation", "map", "stories", "family", "sources", "research", "stats"]) { await gotoView(page, v); await scan("Ansicht " + v); }
+for (const v of ["tree", "list", "pedigree", "fan", "relation", "map", "stories", "family", "sources", "research", "stats", "timeline"]) { await gotoView(page, v); await scan("Ansicht " + v); }
 await gotoView(page, "list");
 await page.locator("tr", { hasText: "Jonas Wegener" }).first().click();
 await scan("Detailpanel");

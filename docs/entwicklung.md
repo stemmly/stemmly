@@ -88,6 +88,7 @@ npm run smoke:shell                  # Gerüst: Start, Assistent, Befehlspalette
 npm run smoke:a11y                   # alle Ansichten: Namen, Beschriftungen, Tastaturbedienung
 npm run smoke:exchange               # Austausch: Paket erstellen, öffnen, durchsehen, übernehmen
 npm run smoke:stories                # Geschichten schreiben, lesen, ändern, löschen
+npm run smoke:timeline               # Zeitleiste: Angehörige, Weltgeschehen, Personenwahl, Ausgabe
 npm run smoke:move                   # Umzugshilfe: MyHeritage, Ancestry, andere Kodierung
 npm run smoke:update                 # Updates: Hinweis, Laden, Neustart nach dem Speichern, Fehlerfälle
 npm run smoke:demo                   # Online-Demo der Homepage (vorher: npm run build:demo)

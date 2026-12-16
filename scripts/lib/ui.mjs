@@ -11,6 +11,7 @@ const VIEW_IDS = {
   Quellen: "sources",
   Prüfen: "research",
   Statistik: "stats",
+  Zeitleiste: "timeline",
 };
 
 /** Wechselt die Ansicht; `view` ist die deutsche Bezeichnung oder die Kennung (`tree`, `list` …). */

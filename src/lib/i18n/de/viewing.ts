@@ -17,6 +17,7 @@ export const viewing = {
     /** Beschriftung des Seitenpanels für Screenreader. */
     panelLabel: (name: string) => `Details zu ${name}`,
     relation: "Verwandtschaft…",
+    timeline: "Zeitleiste",
     merge: "Zusammenführen mit…",
     issues: "Prüfhinweise",
     /** Art eines Prüfhinweises (Symbol mit Text für Screenreader). */
@@ -74,6 +75,36 @@ export const viewing = {
   fanView: {
     printTitle: (name: string) => `Fächerdiagramm von ${name}`,
     fileName: "faecherdiagramm",
+  },
+  timelineView: {
+    person: "Person",
+    pickPerson: "Person wählen…",
+    change: "Andere Person…",
+    relatives: "Angehörige",
+    relativesTitle: "Geburt, Heirat und Tod von Eltern, Geschwistern, Partnern und Kindern",
+    history: "Weltgeschehen",
+    historyTitle: "Geschichtliche Ereignisse aus der Lebenszeit, passend zu den Wohnorten",
+    colDate: "Datum",
+    colEvent: "Ereignis",
+    colAge: "Alter",
+    age: (years: number, approx: boolean) => (approx ? `ca. ${years}` : String(years)),
+    undated: "Ohne Datum",
+    categories: {
+      war: "Krieg",
+      politics: "Politik",
+      society: "Gesellschaft",
+      disaster: "Not und Seuchen",
+      records: "Wichtig für die Forschung",
+    },
+    historyNote:
+      "Weltgeschehen: eine kleine, eigene Auswahl mit Schwerpunkt Mitteleuropa und Nordamerika – " +
+      "gezeigt wird, was in die Lebenszeit fällt und zu den Ländern der Wohnorte passt.",
+    emptyTitle: "Keine Person gewählt",
+    emptyText: "Wähle eine Person, um ihr Leben als Zeitleiste zu sehen.",
+    noEventsTitle: "Noch keine Ereignisse",
+    noEventsText: (name: string) => `Für ${name} ist noch kein Ereignis eingetragen.`,
+    printTitle: (name: string) => `Zeitleiste von ${name}`,
+    fileName: "zeitleiste",
   },
   relationView: {
     steps: { parent: "Elternteil", child: "Kind", spouse: "Partner" },

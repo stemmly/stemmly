@@ -78,6 +78,7 @@ export const de = {
     stats: "Statistik",
     family: "Familie",
     stories: "Geschichten",
+    timeline: "Zeitleiste",
   },
   app: {
     backDesktopTitle: "Datei schließen",

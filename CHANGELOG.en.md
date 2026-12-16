@@ -12,6 +12,13 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ### New
 
+- **Timeline:** a person's life as a timeline, with their age at every
+  event. If you like, it also shows the births, marriages and deaths of
+  parents, siblings, partners and children, and world events of the time –
+  matching the countries the person lived in. For emigrants, the events
+  before and after emigration differ. You find the timeline in the sidebar
+  and for every person under “More actions”; it can be printed, saved as PDF
+  or exported as SVG.
 - **Search online:** the globe button next to a person starts a ready-filled
   search on FamilySearch, Find a Grave, GEDBAS, Matricula, Archion and other
   sites. The search opens in your browser; Stemmly itself sends nothing.

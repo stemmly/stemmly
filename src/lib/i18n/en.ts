@@ -72,6 +72,7 @@ export const en: Messages = {
     stats: "Statistics",
     family: "Family",
     stories: "Stories",
+    timeline: "Timeline",
   },
   app: {
     backDesktopTitle: "Close file",

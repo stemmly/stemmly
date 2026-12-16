@@ -33,10 +33,12 @@ M (2–4 Tage), L (1–2 Wochen).
 | 3 | Zeitleiste | M | – (neue Funktion) |
 | 4 | Personen auf Gruppenfotos markieren | M–L | – (neue Funktion) |
 | 5 | Familienchronik als Buch | L | – (neue Funktion) |
+| 6 | KI-Unterstützung (drei Wege A, B, C) | L+ | – (neue Funktion) |
 
 Abhängigkeiten: 4 → 5 (Porträtausschnitte im Buch) · 3 → 5 (Zeitleiste als
 Kapitel im Buch, optional) · 2 und 4 teilen sich die Frage, wie Bildausschnitte
-gespeichert werden (GEDCOM 7 `CROP`).
+gespeichert werden (GEDCOM 7 `CROP`) · 6 baut auf dem Familien-Austausch
+(Änderungspakete, `exchange-*.ts`) und dem Datenschutz-Filter (`privacy.ts`) auf.
 
 ---
 
@@ -151,24 +153,50 @@ Ziel: GEDCOM-7-Dateien öffnen und Stammbäume als GEDCOM 7 oder als GEDZIP
 - [ ] Homepage und Hilfe: GEDCOM-7-Punkt aus „noch nicht“ streichen,
       Funktion „Alte Dateien“ bzw. „Kopie zum Weitergeben“ ergänzen
 
-## 3. Zeitleiste · M — ☐ offen
+## 3. Zeitleiste · M — ◐ umgesetzt, Homepage folgt mit dem Release
 
 Ziel: Das Leben einer Person (oder Familie) als Zeitstrahl zeigen, mit den
 Ereignissen der Angehörigen und auf Wunsch mit allgemeinen geschichtlichen
 Ereignissen derselben Zeit.
 
-- [ ] Ereignisse sammeln: eigene, Eltern, Geschwister, Partner, Kinder
+- [x] Ereignisse sammeln: eigene, Eltern, Geschwister, Partner, Kinder
       (Geburt, Heirat, Tod), ungenaue Daten richtig einordnen (Sortierung aus 1.2
       von `PLAN-VERBESSERUNGEN.md` nutzen)
-- [ ] Alter der Person bei jedem Ereignis anzeigen
-- [ ] Eigene Liste geschichtlicher Ereignisse (DE/EN), selbst geschrieben und
+- [x] Alter der Person bei jedem Ereignis anzeigen
+- [x] Eigene Liste geschichtlicher Ereignisse (DE/EN), selbst geschrieben und
       unter Apache 2.0; Schwerpunkt Mitteleuropa, mit Region, damit nur
       Passendes erscheint (z. B. Auswanderungswellen, Kriege, Epidemien,
       Gebietsänderungen)
-- [ ] Ansicht als eigener Reiter in der Personenansicht, Umschalter „mit
-      Weltgeschehen“
-- [ ] Export als PDF/SVG (vorhandene Export-Wege)
-- [ ] Datenschutz-Sicht beachten (Lebende in Freigaben anonymisiert)
+- [x] ~~Ansicht als eigener Reiter in der Personenansicht~~ → eigene Ansicht
+      „Zeitleiste“ (Seitenleiste, „Weitere Aktionen“ im Personenpanel), weil
+      das Panel für Zeitstrahl, Weltgeschehen und Ausgabe zu schmal ist;
+      Umschalter „Angehörige“ und „Weltgeschehen“ (gemerkt je Gerät)
+- [x] Export als PDF/SVG (vorhandene Export-Wege)
+- [x] Datenschutz-Sicht beachten (Lebende in Freigaben anonymisiert) — die
+      Zeitleiste zeigt nur das geladene Modell; bei Freigaben bereinigt der
+      Server lebende Personen vorher (`privacy-view.ts`), eigene Logik ist
+      nicht nötig
+- [ ] Homepage: Funktion „Zeitleiste“ in die Funktionsseite (DE/EN) und
+      „Diagramme“ um die Zeitleiste ergänzen – mit dem Release
+
+Umgesetzt (16.12.2026): `timeline.ts` und `history-events.ts` in
+`gedcom-core` (17 Unit-Tests), Ansicht `TimelineView.svelte`, Smoke-Test
+`npm run smoke:timeline`. Einzelheiten:
+
+- Ersatzdaten wie in `lifedates.ts`: Taufe statt Geburt, Bestattung statt Tod.
+  Angehörige nur innerhalb der Lebenszeit; ohne Tod höchstens 100 Jahre bzw.
+  bis heute. Ereignisse ohne Datum stehen am Ende unter „Ohne Datum“.
+- Alter in vollendeten Jahren, „ca.“, wenn ungenaue Daten das Ergebnis um ein
+  Jahr verschieben können; bei der eigenen Geburt kein Alter.
+- Weltgeschehen nach Wohnland zur jeweiligen Zeit (Länder aus `parsePlace`;
+  Bundesland allein = Deutschland): letzter bekannter Ort davor plus Orte im
+  Zeitraum, nach einer Auswanderung (`EMIG`, Ort = Abfahrtshafen) der nächste
+  Ort. Ohne Länderangaben die häufigsten Länder des Baums. Rund 90 Einträge
+  von 1517 bis 2022, Kategorien Krieg, Politik, Gesellschaft, Not und Seuchen,
+  „Wichtig für die Forschung“ (Kirchenbuchpflicht 1563, Kalender 1582/1700/1752,
+  Standesämter 1792/1798/1876).
+- Offen für später: Zeitleiste einer ganzen Familie, eigene Einträge im
+  Weltgeschehen, Region feiner als Land (z. B. Bundesland).
 
 ## 4. Personen auf Gruppenfotos markieren · M–L — ☐ offen
 
@@ -206,12 +234,105 @@ Stamm, z. B. als Geschenk oder für ein Familientreffen.
 - [ ] Porträts aus Aufgabe 4, optional Zeitleiste aus Aufgabe 3 als Kapitel
 - [ ] Schriften einbetten, Druckränder für Bindung, Seitenzahlen
 
+## 6. KI-Unterstützung · L+ — ☐ offen (nach dem Release)
+
+Ziel: Auch wer nicht mit einer Kommandozeile arbeitet, bekommt KI-Hilfe bei
+Recherche und Auswertung – Lesen alter Handschriften, Recherche-Hinweise,
+Erklären von Unstimmigkeiten, Entwürfe für Geschichten. Beschlossen am
+16.12.2026: **alle drei Wege A, B und C umsetzen**, nach dem Release.
+
+Grundsätze (gelten für A, B und C):
+
+- **Die KI schreibt nie direkt in den Stammbaum.** Ergebnisse kommen als
+  Änderungspaket und laufen durch dieselbe Vorschau wie ein Paket von
+  Verwandten (je Angabe annehmen/ablehnen, eine Strg+Z-Änderung).
+  Übernommene Angaben erhalten die Quelle „KI-Vorschlag (ungeprüft)“ mit
+  Datum, Anbieter/Modell und Verweis auf den Beleg (Bild, Transkription).
+- **Keine Angabe ohne Beleg.** Keine Funktion legt Personen oder Daten an,
+  die nicht aus einem vom Nutzer gelieferten Dokument oder einer genannten
+  Quelle stammen; Recherche-Hinweise nur mit Quellenangabe.
+- **Ausdrückliches Einschalten.** KI ist aus, bis der Nutzer sie einschaltet.
+  Vor dem ersten Senden: was übertragen wird, an wen, dass es das Gerät
+  verlässt. **Lebende Personen gehen standardmäßig nicht mit** (Filter aus
+  `privacy.ts`, wie beim Weitergeben).
+- **Kein eigener Dienst von Stemmly.** Kein Proxy, keine Abrechnung über das
+  Projekt; Nutzer verwenden ihr eigenes KI-Konto (siehe Leitlinien und
+  Produktausrichtung: kein gehosteter Dienst).
+- Nach jeder Übernahme laufen die vorhandenen Prüfungen (Integrität,
+  Plausibilität, Dubletten).
+
+### 6A. „Für KI kopieren“ · S–M
+
+Für Nutzer ohne API-Zugang, mit jedem Chatbot (auch Gratis-Konten).
+
+- [ ] Knopf in der Personenansicht (und für gespeicherte Filter): kopiert
+      Person, nahe Verwandte, Ereignisse, Quellen und Lücken als Markdown in
+      die Zwischenablage, Lebende ausgefiltert bzw. als Platzhalter
+- [ ] Vorgefertigte Aufgaben zur Auswahl (DE/EN): „Recherche-Plan“,
+      „Unstimmigkeiten erklären“, „Lebensgeschichte entwerfen“,
+      „Dokument transkribieren“ (Hinweis: Bild selbst im Chat anhängen)
+- [ ] Prompt bittet um eine Antwort in einem festen, einfügbaren Format
+      (JSON-Block); „KI-Antwort einfügen“ prüft das Format und macht daraus
+      ein Änderungspaket für die Vorschau
+- [ ] Hinweistext: was kopiert wird, dass es beim Einfügen in einen Chatbot
+      an dessen Anbieter geht
+
+### 6B. Stemmly als MCP-Server / Desktop-Erweiterung · M–L
+
+Für Nutzer von Claude Desktop oder anderen MCP-fähigen Programmen: Arbeit
+wie im CLI-Ablauf, mit dem eigenen Abo, ohne Schlüssel in Stemmly.
+
+- [ ] Lokaler MCP-Server in der Desktop-App (nur lokal erreichbar, nur
+      solange Stemmly läuft und der Nutzer ihn eingeschaltet hat)
+- [ ] Lese-Werkzeuge: `person_lesen`, `personen_suchen`, `familie_lesen`,
+      `quellen_lesen`, `luecken_auflisten` (Ahnenliste mit Belegstand),
+      `pruefung_ausfuehren`; Lebende nach Datenschutz-Einstellung
+- [ ] Schreib-Werkzeug nur als Vorschlag: `aenderungspaket_vorschlagen` –
+      legt ein Paket an, das in Stemmly zur Prüfung erscheint (keine
+      direkten Änderungen über MCP)
+- [ ] Medien: Bild aus dem `medien`-Ordner an die KI geben
+      (`medium_lesen`) für Transkription
+- [ ] Ein-Klick-Einrichtung als Desktop-Erweiterung (Paket für Claude
+      Desktop) plus Anleitung für andere Clients; Protokoll, welche Daten
+      abgefragt wurden
+- [ ] Hilfe-Seite: Einrichten, was die KI sehen kann, wie man es abschaltet
+
+### 6C. Eingebauter KI-Assistent mit eigenem Schlüssel · L
+
+Für Nutzer, die alles in Stemmly erledigen wollen.
+
+- [ ] Einstellungen: Anbieter wählen, eigenen API-Schlüssel hinterlegen
+      (Schlüsselbund des Betriebssystems über Tauri-Plugin, nie in Datei oder
+      GEDCOM); Anbieter-Abstraktion, zuerst Claude, optional später lokale
+      Modelle (Ollama) für Datenschutzbewusste
+- [ ] **Transkriptionshilfe** (zuerst umsetzen): Bild einer Urkunde oder
+      eines Kirchenbucheintrags → Abschrift, Übersetzung (Latein, Kurrent,
+      Sütterlin), vorgeschlagene Ereignisse mit Quellenzitat; Bild und Text
+      nebeneinander, unsichere Stellen markiert; Abschrift als Notiz/Quelle
+      speicherbar
+- [ ] **Recherche-Hinweise je Person:** Lücken, zuständige Pfarrei/Archiv,
+      Suchvorschläge (Suchlinks aus Aufgabe 1 nutzen); Websuche nur mit
+      Quellenangaben
+- [ ] **Unstimmigkeiten erklären:** Befunde aus `integrity.ts`/
+      `plausibility.ts`/`duplicates.ts` erläutern und nächste Schritte
+      vorschlagen
+- [ ] **Entwurf für „Geschichten“** aus belegten Fakten, als Entwurf
+      gekennzeichnet
+- [ ] Kostenanzeige vor dem Senden (geschätzt) und Verlauf der Anfragen;
+      Fehler wie fehlendes Guthaben verständlich erklären
+- [ ] Ergebnisse immer als Änderungspaket (siehe Grundsätze)
+
+Reihenfolge innerhalb von 6: A → B → C. A braucht nur das Paketformat, B
+die Werkzeuge über `gedcom-core`, C kann auf beiden aufbauen (gleiche
+Prompts und Antwortformate wie A, gleiche Werkzeuge wie B).
+
 ---
 
 ## Gesamt-Checkliste (Kurzfassung)
 
 - [ ] 1 Suchlinks zu den Archiven (umgesetzt; Homepage/Hilfe mit dem Release)
 - [ ] 2 GEDCOM 7 und GEDZIP (Lesen und Schreiben erledigt; offen: Homepage und Hilfe mit dem Release)
-- [ ] 3 Zeitleiste
+- [ ] 3 Zeitleiste (umgesetzt; Homepage mit dem Release)
 - [ ] 4 Personen auf Gruppenfotos markieren
 - [ ] 5 Familienchronik als Buch
+- [ ] 6 KI-Unterstützung (nach dem Release): 6A „Für KI kopieren“ · 6B MCP-Server/Desktop-Erweiterung · 6C eingebauter Assistent mit eigenem Schlüssel

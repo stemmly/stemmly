@@ -42,6 +42,7 @@
   import GeoView from "./lib/components/GeoView.svelte";
   import ExchangeView from "./lib/components/ExchangeView.svelte";
   import StoriesView from "./lib/components/StoriesView.svelte";
+  import TimelineView from "./lib/components/TimelineView.svelte";
   import StoryDialog from "./lib/components/StoryDialog.svelte";
   import MoveWizard from "./lib/components/MoveWizard.svelte";
   import ExchangeSendDialog from "./lib/components/ExchangeSendDialog.svelte";
@@ -309,6 +310,8 @@
               <ExchangeView />
             {:else if app.view === "stories"}
               <StoriesView />
+            {:else if app.view === "timeline"}
+              <TimelineView />
             {:else}
               <ResearchView />
             {/if}

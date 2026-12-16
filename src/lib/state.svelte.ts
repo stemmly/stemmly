@@ -22,7 +22,7 @@ import { treeSettings } from "./settings.svelte";
 import { addRecent } from "./platform/recent";
 import { i18n } from "./i18n.svelte";
 
-export type ViewId = "tree" | "list" | "pedigree" | "fan" | "relation" | "map" | "sources" | "research" | "stats" | "family" | "stories";
+export type ViewId = "tree" | "list" | "pedigree" | "fan" | "relation" | "map" | "sources" | "research" | "stats" | "family" | "stories" | "timeline";
 
 export const VIEW_LABELS: Record<ViewId, string> = {
   tree: "Stammbaum",
@@ -36,6 +36,7 @@ export const VIEW_LABELS: Record<ViewId, string> = {
   stats: "Statistik",
   family: "Familie",
   stories: "Geschichten",
+  timeline: "Zeitleiste",
 };
 
 const MAX_UNDO = 100;
@@ -221,6 +222,12 @@ class AppState {
     if (this.relationA === xref) this.relationA = this.focusXref !== xref ? this.focusXref : null;
     this.relationB = xref;
     this.view = "relation";
+  }
+
+  /** Öffnet die Zeitleiste mit `xref` als Hauptperson. */
+  showTimeline(xref: string) {
+    this.focusXref = xref;
+    this.view = "timeline";
   }
 
   /** Bezugsperson: die erste Person der Datei (bei MyHeritage der Baum-Eigentümer). */

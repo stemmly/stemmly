@@ -28,6 +28,7 @@
     "smoke:features": "node scripts/smoke-features.mjs",
     "smoke:dates": "node scripts/smoke-dates.mjs",
     "smoke:stories": "node scripts/smoke-stories.mjs",
+    "smoke:timeline": "node scripts/smoke-timeline.mjs",
     "smoke:integrity": "node scripts/smoke-integrity.mjs",
     "smoke:sources": "node scripts/smoke-sources.mjs",
     "smoke:duplicates": "node scripts/smoke-duplicates.mjs",
