@@ -60,7 +60,7 @@ check("Wieder einblenden", (await rows().count()) === 1);
 // Zusammenführen aus dem Detailpanel
 await nav("Personen");
 await page.locator("tr", { hasText: "Johann Georg Brenner" }).filter({ hasText: "1850" }).first().click();
-await page.locator("aside .menu > button").click();
+await page.locator("aside .head-actions .menu > button").click();
 await page.getByRole("menuitem", { name: "Zusammenführen mit…" }).click();
 await page.getByPlaceholder("Name suchen…").fill("Prenner");
 await page.locator(".dialog ul button").first().click();

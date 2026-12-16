@@ -309,7 +309,7 @@ for (const value of await ruleType.locator("option").evaluateAll((os) => os.map(
 await open();
 await view("list");
 await page.locator("tr", { hasText: "Jonas Wegener" }).first().click();
-await page.locator("aside .menu > button").click();
+await page.locator("aside .head-actions .menu > button").click();
 await scan(page, "Personendetail: Menü Weitere Aktionen");
 await page.getByRole("menuitem", { name: en.personDetail.relation }).click();
 await scan(page, "Verwandtschaft (A gewählt)");

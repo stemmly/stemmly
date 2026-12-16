@@ -94,7 +94,7 @@ await shot("prüfen-lücken");
 // --- 2. Verwandtschaft -----------------------------------------------------
 await page.getByRole("button", { name: "Personen", exact: true }).click();
 await page.locator("tr", { hasText: "Tim Seibert" }).first().click();
-await page.locator("aside .menu > button").click();
+await page.locator("aside .head-actions .menu > button").click();
 await page.getByRole("menuitem", { name: "Verwandtschaft…" }).click();
 await page.locator(".relation .result").waitFor({ timeout: 5000 });
 const result = await page.locator(".relation .result").innerText();

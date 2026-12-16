@@ -179,7 +179,7 @@ await step("dialog-filter", async () => {
 await openFile();
 await step("verwandtschaft", async () => {
   await person("Jonas Wegener");
-  await page.locator("aside .menu > button").click();
+  await page.locator("aside .head-actions .menu > button").click();
   await page.getByRole("menuitem", { name: t.personDetail.relation }).click();
 });
 await openFile();
