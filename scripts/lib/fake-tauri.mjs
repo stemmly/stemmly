@@ -109,6 +109,16 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
             usage: { input_tokens: 2345, output_tokens: 1200 },
           });
         }
+        // --- Zugang für KI-Programme (MCP): Antworten der App landen in __fake.mcpResponses ---
+        case "mcp_start":
+          window.__fake.mcpToken = args.token;
+          return 4711;
+        case "mcp_stop":
+          window.__fake.mcpToken = null;
+          return null;
+        case "mcp_respond":
+          (window.__fake.mcpResponses ??= {})[args.id] = args.body;
+          return null;
         case "read_media": {
           // wie der Rust-Befehl: Bytes aus dem Medienordner (hier über die Testroute)
           const res = await fetch(`${location.origin}/__gedmedia/${encodeURIComponent(args.rel)}`, { headers: { "x-fake-ipc": "1" } });

@@ -176,6 +176,56 @@ await review.waitFor({ state: "detached" });
 const saved2 = await saveFile();
 check("Wohnort übernommen, Zitat nennt das Modell", /1 RESI\r?\n2 DATE 1950/.test(saved2) && /NOTE Von einer KI vorgeschlagen \(Claude Opus 5\.5\)/.test(saved2));
 
+// --- Zugang für KI-Programme (MCP) ---
+await action(page, "settings").click();
+const mcpBox = page.locator("[data-setting='mcp']");
+await mcpBox.locator("[data-setting='mcp-enabled']").check();
+await mcpBox.getByRole("status").filter({ hasText: "Bereit" }).waitFor();
+check("MCP: eingeschaltet, Endpunkt mit zufälligem Token gestartet", /^[0-9a-f]{64}$/.test(await page.evaluate(() => window.__fake.mcpToken ?? "")));
+let mcpId = 100;
+async function mcpCall(message) {
+  const id = ++mcpId;
+  await page.evaluate(([id, body]) => window.__fake.emit("mcp-request", { id, body }), [id, JSON.stringify(message)]);
+  await page.waitForFunction((id) => window.__fake.mcpResponses?.[id] !== undefined, id);
+  const out = await page.evaluate((id) => window.__fake.mcpResponses[id], id);
+  return out ? JSON.parse(out) : null;
+}
+const init = await mcpCall({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", clientInfo: { name: "claude-ai", title: "Claude" } } });
+check("MCP: initialize mit Serverinfo", init?.result?.serverInfo?.name === "stemmly");
+check("MCP: Benachrichtigung ohne Antwort", (await mcpCall({ jsonrpc: "2.0", method: "notifications/initialized" })) === null);
+await mcpBox.getByRole("status").filter({ hasText: "verbunden mit Claude" }).waitFor();
+check("Einstellungen zeigen das verbundene Programm", true);
+const tools = await mcpCall({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+check("MCP: sechs Werkzeuge", tools?.result?.tools?.length === 6);
+const read = await mcpCall({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "read_person", arguments: { person: KARL } } });
+check("MCP: read_person liefert den Auszug", read?.result?.content?.[0]?.text?.includes("# Auszug: Karl Wegener"));
+const photo = await mcpCall({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "read_photo", arguments: { person: KARL } } });
+check("MCP: read_photo liefert ein Bild", photo?.result?.content?.[1]?.type === "image" && photo.result.content[1].data.length > 100);
+await mcpBox.locator("details summary").click();
+const logText = await mcpBox.locator("details").innerText();
+check("Protokoll der Abrufe", (await mcpBox.locator("details li").count()) >= 2 && /read_person\s*·\s*@I500004@/.test(logText), logText.replace(/\s+/g, " ").slice(0, 200));
+const n0 = await page.evaluate(() => window.__fake.calls.filter((c) => c.cmd === "write_binary_file").length);
+await page.evaluate(() => window.__fake.dialogQueue.push("/fake/ordner/stemmly.mcpb"));
+await mcpBox.locator("[data-action='mcp-bundle']").click();
+await page.waitForFunction((n) => window.__fake.calls.filter((c) => c.cmd === "write_binary_file").length > n, n0);
+const zipHead = await page.evaluate(() => {
+  const a = window.__fake.calls.filter((c) => c.cmd === "write_binary_file").at(-1).args;
+  const u8 = a instanceof Uint8Array ? a : new Uint8Array(a);
+  return String.fromCharCode(u8[0], u8[1]);
+});
+check("Erweiterung für Claude Desktop gespeichert (.mcpb, ZIP)", zipHead === "PK");
+await page.getByRole("dialog").getByRole("button", { name: "Schließen" }).first().click();
+const proposed = await mcpCall({
+  jsonrpc: "2.0", id: 5, method: "tools/call",
+  params: { name: "propose_changes", arguments: { person: KARL, proposals: [{ type: "task", text: "Melderegister Lich 1950 anfragen" }] } },
+});
+check("MCP: propose_changes öffnet die Vorschau", proposed?.result?.content?.[0]?.text?.startsWith("1 Vorschlag liegt in Stemmly zur Prüfung bereit"));
+await review.waitFor();
+check("Vorschau „Vorschläge der KI“ mit dem Vorschlag", (await review.locator("h1").innerText()) === "Vorschläge der KI" && (await review.innerText()).includes("Melderegister Lich 1950"));
+const busy = await mcpCall({ jsonrpc: "2.0", id: 6, method: "tools/call", params: { name: "propose_changes", arguments: { person: KARL, proposals: [{ type: "task", text: "x" }] } } });
+check("MCP: zweite Vorschau wird nicht über eine offene gelegt", busy?.result?.isError === true && busy.result.content[0].text.includes("bereits eine Vorschau offen"));
+await action(page, "exchange-close").click();
+
 // --- Lebende Person ---
 await openPerson("Jonas Wegener");
 await moreActions();

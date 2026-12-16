@@ -58,7 +58,7 @@ export const en: Messages = {
     principles: [
       {
         title: "Your data stays with you",
-        text: "Your family tree is a file on your computer. There is no user account, and Stemmly does not send it to us or to anyone else.",
+        text: "Your family tree is a file on your computer. There is no user account, and Stemmly does not send it to us – and to others only when you explicitly ask it to.",
       },
       {
         title: "An open format",
@@ -168,6 +168,7 @@ export const en: Messages = {
           { title: "Possible duplicates", text: "Similar-sounding names with matching dates are suggested and can be merged." },
           { title: "Clean up places", text: "Spot different spellings of the same place and make them consistent in one step." },
           { title: "Sources", text: "Archives, church records and certificates with call number, citation and reliability." },
+          { title: "Research with AI (optional)", text: "Research plan, reading help for old records, life story: through an AI chat of your choice, directly with your own Claude key, or from Claude Desktop. Living people stay protected, and you review every suggestion." },
           { title: "Search online", text: "One click opens a ready-filled search on FamilySearch, Find a Grave, Matricula, Archion, GEDBAS and other sites – in your browser. Stemmly itself sends nothing, and there are no search links for living people." },
         ],
       },
@@ -311,7 +312,7 @@ export const en: Messages = {
       { role: "Approver", who: "Nico Hilgert" },
     ],
     signingPrivacy:
-      "Privacy: Stemmly does not send your family tree to us or to anyone else. On its own, the app only connects to check for updates: it asks GitHub for the latest version, and that can be turned off.",
+      "Privacy: Stemmly does not send your family tree to us, and to others only when you explicitly ask it to (online search, AI assistance). On its own, the app only connects to check for updates: it asks GitHub for the latest version, and that can be turned off.",
     signingPrivacyLink: "Privacy policy",
     creditsTitle: "Thanks",
     creditsText:

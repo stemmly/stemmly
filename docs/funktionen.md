@@ -144,6 +144,24 @@ Kurzfassung und Einstieg: [README](../README.md).
   doppelseitigen Druck mit Bindung breiterer Innenrand, Seitenzahlen außen,
   Kolumnentitel und Kapitelanfang rechts. Schrift Noto Serif (OFL) eingebettet;
   Vorschau des Inhalts im Dialog. Kern: `chronicle.ts`, Satz: `chronicle-pdf.ts`.
+- **KI-Unterstützung** (Plan 6; aus, bis unter Einstellungen eingeschaltet):
+  „Mit KI recherchieren…“ bei einer Person – Aufgaben Rechercheplan,
+  Unstimmigkeiten erklären, Lebensgeschichte, Dokument transkribieren. Auszug
+  (`ai.ts`) mit Lebensdaten, GEDCOM-Daten, Quellen, Familie, Lücken und
+  Prüfhinweisen; Lebende anonymisiert, für lebende Personen kein Auszug.
+  Festes JSON-Antwortformat; Vorschläge (Ereignis mit Quelle, Notiz,
+  Geschichte, Aufgabe) öffnen sich als Änderungspaket in der Vorschau und
+  erhalten beim Übernehmen die Quelle „KI-Vorschlag (ungeprüft)“, Modell und
+  Datum am Zitat. Drei Wege: **6A** Text kopieren und Antwort einfügen;
+  **6C** Claude direkt (Desktop, eigener Anthropic-Schlüssel im
+  Schlüsselbund, Anfragen nur über den Rust-Befehl `ai_fetch` an
+  api.anthropic.com, offizielles SDK, Claude Opus 5.5 mit
+  `fallbacks: "default"`, Websuche beim Rechercheplan, Kostenschätzung über
+  count_tokens); **6B** MCP-Zugang für Claude Desktop und andere Programme
+  (lokaler Endpunkt nur auf 127.0.0.1 mit Token, Werkzeuge `search_people`,
+  `read_person`, `list_research_gaps`, `check_tree`, `read_photo`,
+  `propose_changes` in `mcp.ts`; Erweiterung `.mcpb` mit Node-Brücke aus
+  `mcp-bundle.ts`; Protokoll der Abrufe in den Einstellungen).
 - **Datenschutz für Leser** (Server-Bäume): Leser ohne Freigabe „sieht
   Lebende“ erhalten Baum, Versionen und Fotos nur bereinigt (Modus pro Baum
   im Freigabe-Dialog).

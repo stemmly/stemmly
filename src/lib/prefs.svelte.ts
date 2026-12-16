@@ -30,6 +30,8 @@ export interface Prefs {
   chartPortraits: boolean;
   /** KI-Unterstützung anzeigen (Plan 6; aus, bis der Nutzer sie einschaltet). */
   aiEnabled: boolean;
+  /** Zugriff für KI-Programme über MCP (nur Desktop, solange Stemmly läuft). */
+  mcpEnabled: boolean;
 }
 
 export type Theme = "system" | "light" | "dark";
@@ -50,6 +52,7 @@ const DEFAULTS: Prefs = {
   timelineHistory: false,
   chartPortraits: false,
   aiEnabled: false,
+  mcpEnabled: false,
 };
 
 function load(): Prefs {

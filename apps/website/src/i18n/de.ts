@@ -62,7 +62,7 @@ export const de = {
     principles: [
       {
         title: "Deine Daten bleiben bei dir",
-        text: "Dein Stammbaum ist eine Datei auf deinem Rechner. Es gibt kein Benutzerkonto, und Stemmly überträgt ihn weder an uns noch an Dritte.",
+        text: "Dein Stammbaum ist eine Datei auf deinem Rechner. Es gibt kein Benutzerkonto, und Stemmly überträgt ihn nicht an uns – an andere nur, wenn du es ausdrücklich veranlasst.",
       },
       {
         title: "Ein offenes Format",
@@ -172,6 +172,7 @@ export const de = {
           { title: "Mögliche Doppelte", text: "Ähnlich klingende Namen mit passenden Daten werden vorgeschlagen und lassen sich zusammenführen." },
           { title: "Orte bereinigen", text: "Verschiedene Schreibweisen desselben Ortes erkennen und in einem Schritt angleichen." },
           { title: "Quellen", text: "Archive, Kirchenbücher und Urkunden mit Signatur, Fundstelle und Vertrauensstufe." },
+          { title: "Mit KI recherchieren (wahlweise)", text: "Rechercheplan, Lesehilfe für alte Urkunden, Lebensgeschichte: über einen KI-Chat deiner Wahl, direkt mit eigenem Claude-Schlüssel oder aus Claude Desktop. Lebende bleiben geschützt, und jeder Vorschlag wird von dir geprüft." },
           { title: "Im Internet suchen", text: "Mit einem Klick eine fertig ausgefüllte Suche bei FamilySearch, Matricula, Archion, GEDBAS und weiteren Archiven – im Browser. Stemmly selbst schickt nichts ab, und für lebende Personen gibt es keine Suchlinks." },
         ],
       },
@@ -315,7 +316,7 @@ export const de = {
       { role: "Freigabe (Approver)", who: "Nico Hilgert" },
     ],
     signingPrivacy:
-      "Datenschutz: Stemmly überträgt deinen Stammbaum weder an uns noch an Dritte. Von sich aus nimmt die App nur für die Suche nach Updates Verbindung auf: Sie fragt bei GitHub nach der neuesten Version, und das lässt sich abschalten.",
+      "Datenschutz: Stemmly überträgt deinen Stammbaum nicht an uns, an andere nur auf deinen ausdrücklichen Wunsch (Internetsuche, KI-Unterstützung). Von sich aus nimmt die App nur für die Suche nach Updates Verbindung auf: Sie fragt bei GitHub nach der neuesten Version, und das lässt sich abschalten.",
     signingPrivacyLink: "Datenschutzerklärung",
     creditsTitle: "Dank",
     creditsText:

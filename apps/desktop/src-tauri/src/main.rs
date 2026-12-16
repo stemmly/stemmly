@@ -10,6 +10,7 @@
 
 mod ai;
 mod commands;
+mod mcp;
 mod files;
 mod media;
 mod update;
@@ -98,6 +99,7 @@ fn main() {
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(state)
+        .manage(mcp::McpState::default())
         .register_uri_scheme_protocol("gedmedia", media::protocol)
         .invoke_handler(tauri::generate_handler![
             commands::open_gedcom,
@@ -120,11 +122,18 @@ fn main() {
             ai::ai_key_set,
             ai::ai_key_delete,
             ai::ai_fetch,
+            mcp::mcp_start,
+            mcp::mcp_stop,
+            mcp::mcp_respond,
         ])
         .build(tauri::generate_context!())
         .expect("Fehler beim Starten von Stemmly");
 
     app.run(|_handle, _event| {
+        // Zugang für KI-Programme schließen und seine Zugangsdatei entfernen
+        if let tauri::RunEvent::Exit = &_event {
+            mcp::shutdown(_handle);
+        }
         // macOS liefert per Finder/Dock geöffnete Dateien als Ereignis.
         #[cfg(target_os = "macos")]
         if let tauri::RunEvent::Opened { urls } = &_event {

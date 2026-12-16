@@ -311,7 +311,7 @@ Umgesetzt (16.12.2026):
 - Offen für später: Fächer als Bildseite, eigene Einleitungstexte je Kapitel,
   Kapitel je Familie.
 
-## 6. KI-Unterstützung · L+ — ☐ offen (nach dem Release)
+## 6. KI-Unterstützung · L+ — ✅ umgesetzt (vorgezogen in 1.0.0-beta.3)
 
 Ziel: Auch wer nicht mit einer Kommandozeile arbeitet, bekommt KI-Hilfe bei
 Recherche und Auswertung – Lesen alter Handschriften, Recherche-Hinweise,
@@ -403,6 +403,34 @@ Reihenfolge innerhalb von 6: A → B → C. A braucht nur das Paketformat, B
 die Werkzeuge über `gedcom-core`, C kann auf beiden aufbauen (gleiche
 Prompts und Antwortformate wie A, gleiche Werkzeuge wie B).
 
+**Umgesetzt (16.12.2026, auf Wunsch vor 1.0 vorgezogen; Reihenfolge A → C → B):**
+
+- **6A** (`ai.ts`, `AiDialog.svelte`): Auszug mit GEDCOM-Daten, Quellen,
+  Familie, Lücken, Prüfhinweisen; Lebende anonymisiert, lebende Hauptperson
+  ausgeschlossen; vier Aufgaben; JSON-Block als Antwortformat
+  (`{"stemmly": 1, "person", "proposals"}`, erlaubte Ereignisse in
+  `AI_EVENT_TAGS`); Antwort wird zum Änderungspaket (`aiPackage`), Vorschau
+  „Vorschläge der KI“, Quelle „KI-Vorschlag (ungeprüft)“ mit Modell und Datum
+  am Zitat. Kein eigener „KI-Antwort einfügen“-Knopf je Filter – der Dialog gilt
+  der geöffneten Person.
+- **6C** (`ai-assistant.ts`, Rust `ai.rs`): Schlüssel im Schlüsselbund
+  (keyring 3, zbus), `ai_fetch` nur an `https://api.anthropic.com/v1/`,
+  offizielles TypeScript-SDK mit eigener `fetch`-Funktion; Claude Opus 5.5,
+  `fallbacks: "default"`, Effort high (Geschichte medium), Websuche beim
+  Rechercheplan, Kostenschätzung über `count_tokens`. Noch nicht: andere
+  Anbieter, lokale Modelle (Ollama), Verlauf der Anfragen.
+- **6B** (`mcp.ts`, `mcp-bundle.ts`, Rust `mcp.rs`): HTTP-Endpunkt nur auf
+  127.0.0.1, zufälliges Token, `Origin`/`Host` geprüft; Werkzeuge
+  `search_people`, `read_person`, `list_research_gaps`, `check_tree`,
+  `read_photo`, `propose_changes`; Erweiterung `.mcpb` (Manifest 0.3) mit
+  Node-Brücke, die ohne laufendes Stemmly `initialize`/`tools/list` selbst
+  beantwortet; Protokoll der Abrufe in den Einstellungen.
+- Datenschutzerklärung und Aussagen in App und Homepage ergänzt (Internetsuche,
+  KI-Unterstützung). Tests: `ai.test.ts`, `mcp.test.ts`, `mcp-bundle.test.ts`
+  (Brücke mit echtem Node), Rust-Tests für Adresse und Zugang, `smoke:ai`.
+- **Noch offen:** echter Test mit Claude Desktop und mit einem echten
+  API-Schlüssel (nur von Hand möglich).
+
 ---
 
 ## Gesamt-Checkliste (Kurzfassung)
@@ -412,4 +440,4 @@ Prompts und Antwortformate wie A, gleiche Werkzeuge wie B).
 - [x] 3 Zeitleiste
 - [x] 4 Personen auf Gruppenfotos markieren (Gesichtserkennung optional später)
 - [x] 5 Familienchronik als Buch
-- [ ] 6 KI-Unterstützung (nach dem Release): 6A „Für KI kopieren“ · 6B MCP-Server/Desktop-Erweiterung · 6C eingebauter Assistent mit eigenem Schlüssel
+- [x] 6 KI-Unterstützung (vorgezogen in 1.0.0-beta.3; echter Test mit Claude Desktop und eigenem Schlüssel offen)

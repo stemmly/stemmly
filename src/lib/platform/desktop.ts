@@ -282,6 +282,13 @@ export const desktop = {
   /** macOS: Datei per Finder/Dock geöffnet, während die App schon läuft. */
   onOpenFile: (handler: (path: string) => void) => listen<string>("open-file", (e) => handler(e.payload)),
 
+  // --- Zugang für KI-Programme (MCP, Plan 6B) ---
+  mcpStart: (token: string) => invoke<number>("mcp_start", { token }),
+  mcpStop: () => invoke<void>("mcp_stop"),
+  mcpRespond: (id: number, body: string) => invoke<void>("mcp_respond", { id, body }),
+  onMcpRequest: (handler: (req: { id: number; body: string }) => void) =>
+    listen<{ id: number; body: string }>("mcp-request", (e) => handler(e.payload)),
+
   // --- Updates ---
   /** Wie diese Installation an neue Versionen kommt (siehe `update.rs`). */
   updateMode: () => invoke<UpdateMode>("update_mode"),

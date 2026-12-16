@@ -10,6 +10,19 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+### New
+
+- **Research with AI (optional):** once switched on under “Settings → AI
+  assistance”, an AI helps with a person: with a research plan, explaining
+  inconsistencies, drafting a life story or reading an old record. Three
+  routes: copy the excerpt into an AI chat of your choice and paste the answer
+  back; ask Claude directly with your own Anthropic key (with a cost estimate
+  first, the key is kept in the keychain); or let Claude Desktop access the
+  open family tree through an extension. Living people are always anonymized.
+  Suggestions never go straight into your family tree: you review them one by
+  one like a package from your family, and accepted details get the source
+  “AI suggestion (unverified)”.
+
 ### Fixed
 
 - **Portraits in the family tree:** with the “Photos” switch, the family

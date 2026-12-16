@@ -17,6 +17,20 @@ export const aiTexts = {
     keySaved: "Der Schlüssel ist im Schlüsselbund gespeichert.",
     keyDeleted: "Der Schlüssel ist entfernt.",
   },
+  mcp: {
+    title: "Claude Desktop und andere KI-Programme (MCP)",
+    hint:
+      "Erlaubt Claude Desktop und anderen KI-Programmen auf diesem Rechner, den gerade geöffneten Stammbaum zu lesen und Änderungen vorzuschlagen – nur solange Stemmly läuft. Lebende Personen sind anonymisiert; Vorschläge erscheinen hier in der Vorschau und werden erst übernommen, wenn du zustimmst.",
+    enable: "Zugriff für KI-Programme erlauben",
+    running: (client: string | null) => (client ? `Bereit – verbunden mit ${client}.` : "Bereit – wartet auf ein KI-Programm."),
+    stopped: "Aus.",
+    bundle: "Erweiterung für Claude Desktop speichern…",
+    bundleHint: "Ein Doppelklick auf die gespeicherte Datei installiert die Erweiterung in Claude Desktop. Andere Programme starten die Brücke aus der Datei (ZIP) mit „node server/index.js“.",
+    bundleSaved: "Die Erweiterung ist gespeichert.",
+    log: "Zuletzt abgerufen",
+    logEmpty: "Noch keine Abrufe.",
+    reviewOpen: "In Stemmly ist bereits eine Vorschau offen. Der Nutzer muss sie erst abschließen.",
+  },
   aiDialog: {
     title: (name: string) => `Mit KI recherchieren: ${name}`,
     open: "Mit KI recherchieren…",

@@ -18,6 +18,20 @@ export const aiTexts: typeof De = {
     keySaved: "The key is saved in the keychain.",
     keyDeleted: "The key has been removed.",
   },
+  mcp: {
+    title: "Claude Desktop and other AI programs (MCP)",
+    hint:
+      "Lets Claude Desktop and other AI programs on this computer read the family tree that is currently open and suggest changes – only while Stemmly is running. Living people are anonymized; suggestions appear here in the review and are only imported when you agree.",
+    enable: "Allow access for AI programs",
+    running: (client) => (client ? `Ready – connected to ${client}.` : "Ready – waiting for an AI program."),
+    stopped: "Off.",
+    bundle: "Save extension for Claude Desktop…",
+    bundleHint: "Double-clicking the saved file installs the extension in Claude Desktop. Other programs run the bridge from the file (a ZIP) with “node server/index.js”.",
+    bundleSaved: "The extension has been saved.",
+    log: "Recent requests",
+    logEmpty: "No requests yet.",
+    reviewOpen: "A review is already open in Stemmly. The user needs to finish it first.",
+  },
   aiDialog: {
     title: (name) => `Research with AI: ${name}`,
     open: "Research with AI…",

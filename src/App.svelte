@@ -39,6 +39,8 @@
   import ReportDialog from "./lib/components/ReportDialog.svelte";
   import ChronicleDialog from "./lib/components/ChronicleDialog.svelte";
   import AiDialog from "./lib/components/AiDialog.svelte";
+  import { mcp } from "./lib/mcp.svelte";
+  import { prefs } from "./lib/prefs.svelte";
   import RelationView from "./lib/components/RelationView.svelte";
   import ExportDialog from "./lib/components/ExportDialog.svelte";
   import GeoView from "./lib/components/GeoView.svelte";
@@ -108,6 +110,13 @@
 
   $effect(() => {
     if (app.model) syncHashFromState();
+  });
+
+  // Desktop: Zugang für KI-Programme (MCP), solange eingeschaltet
+  $effect(() => {
+    if (!IS_DESKTOP) return;
+    if (prefs.value.aiEnabled && prefs.value.mcpEnabled) void mcp.start();
+    else void mcp.stop();
   });
 
   // Desktop: Fenstertitel mit Dateiname und Änderungsmarker.

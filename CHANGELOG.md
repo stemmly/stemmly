@@ -11,6 +11,20 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- **Mit KI recherchieren (wahlweise):** Nach dem Einschalten unter
+  „Einstellungen → KI-Unterstützung“ hilft eine KI bei einer Person: mit einem
+  Rechercheplan, beim Erklären von Unstimmigkeiten, beim Entwurf einer
+  Lebensgeschichte oder beim Lesen einer alten Urkunde. Drei Wege: den Auszug
+  in einen KI-Chat deiner Wahl kopieren und die Antwort wieder einfügen; mit
+  eigenem Anthropic-Schlüssel Claude direkt fragen (mit Kostenschätzung
+  vorab, der Schlüssel liegt im Schlüsselbund); oder Claude Desktop über eine
+  Erweiterung auf den geöffneten Stammbaum zugreifen lassen. Lebende Personen
+  sind immer anonymisiert. Vorschläge kommen nie direkt in den Stammbaum: Du
+  prüfst sie einzeln wie ein Paket aus der Familie, übernommene Angaben
+  erhalten die Quelle „KI-Vorschlag (ungeprüft)“.
+
 ### Behoben
 
 - **Porträts im Stammbaum:** Mit dem Schalter „Fotos“ zeigten Stammbaum,
