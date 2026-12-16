@@ -81,6 +81,8 @@ export const exchangeReceive = {
 
     // Fußleiste
     provenance: (sender: string) => `Herkunft vermerken (Quelle „Mitteilung von ${sender}“)`,
+    aiTitle: "Vorschläge der KI",
+    aiProvenance: "Übernommene Angaben erhalten die Quelle „KI-Vorschlag (ungeprüft)“. Bitte prüfe sie am Original.",
     selected: (selected: number, total: number) => `${selected} von ${total} ausgewählt`,
     apply: (count: number) => n(count, "Angabe übernehmen", "Angaben übernehmen"),
     applyIdle: "Angaben übernehmen",

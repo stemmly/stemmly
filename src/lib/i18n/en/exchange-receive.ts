@@ -75,6 +75,8 @@ export const exchangeReceive: typeof German = {
     emptyText: "You already have everything that is in it.",
 
     provenance: (sender: string) => `Note where it came from (source “Information from ${sender}”)`,
+    aiTitle: "Suggestions from the AI",
+    aiProvenance: "Accepted details get the source “AI suggestion (unverified)”. Please check them against the original.",
     selected: (selected: number, total: number) => `${selected} of ${total} selected`,
     apply: (count: number) => (count === 1 ? "Add 1 detail" : `Add ${count} details`),
     applyIdle: "Add details",

@@ -9,6 +9,7 @@
  * zu machen; gespeichert wird wie immer erst durch den Nutzer.
  */
 import {
+  aiProvenance,
   GedcomModel,
   ExchangeError,
   applyImport,
@@ -80,6 +81,8 @@ export interface IncomingPackage {
   alreadyReceived: boolean;
   /** Stand des eigenen Stammbaums, auf den sich Zuordnung und Vorschau beziehen. */
   base: GedcomModel;
+  /** Vorschläge einer KI (kein Paket von Verwandten): Quelle „KI-Vorschlag (ungeprüft)“, kein Kontakt. */
+  ai?: { modelName?: string };
 }
 
 export interface ImportSummary {
@@ -266,14 +269,7 @@ class ExchangeState {
     if (!app.model) return i18n.t.exchangeCommon.needTree;
     this.busy = true;
     try {
-      const pkg = await unpackExchange(bytes);
-      const model = new GedcomModel(parseGedcom(pkg.gedcom));
-      if (model.individuals.size === 0) return i18n.t.exchangeCommon.errors.empty;
-      this.close();
-      this.declined = [];
-      this.setIncoming(fileName, pkg, model, matchPersons(app.model, model, { placeholders: pkg.manifest.placeholders, notSame: this.settings.notSame }));
-      app.view = "family";
-      return null;
+      return this.openPackage(await unpackExchange(bytes), fileName);
     } catch (e) {
       return exchangeErrorText(e);
     } finally {
@@ -281,7 +277,19 @@ class ExchangeState {
     }
   }
 
-  private setIncoming(fileName: string, pkg: ExchangePackage, model: GedcomModel, matches: PersonMatch[]) {
+  /** Öffnet ein Paket zur Durchsicht (auch eines aus Vorschlägen einer KI). */
+  openPackage(pkg: ExchangePackage, fileName: string, ai?: { modelName?: string }): string | null {
+    if (!app.model) return i18n.t.exchangeCommon.needTree;
+    const model = new GedcomModel(parseGedcom(pkg.gedcom));
+    if (model.individuals.size === 0) return i18n.t.exchangeCommon.errors.empty;
+    this.close();
+    this.declined = [];
+    this.setIncoming(fileName, pkg, model, matchPersons(app.model, model, { placeholders: pkg.manifest.placeholders, notSame: this.settings.notSame }), ai);
+    app.view = "family";
+    return null;
+  }
+
+  private setIncoming(fileName: string, pkg: ExchangePackage, model: GedcomModel, matches: PersonMatch[], ai = this.incoming?.ai) {
     const base = app.model!;
     const open = matches.some((m) => m.kind === "ask");
     this.incoming = {
@@ -290,8 +298,9 @@ class ExchangeState {
       model,
       matches,
       plan: open ? null : planImport(base, model, matches, pkg.manifest),
-      alreadyReceived: this.settings.received.includes(pkg.manifest.id),
+      alreadyReceived: !ai && this.settings.received.includes(pkg.manifest.id),
       base,
+      ai,
     };
   }
 
@@ -368,7 +377,12 @@ class ExchangeState {
       const result = applyImport(work, fresh, cur.matches, plan, {
         decisions,
         mediaPaths,
-        provenance: this.settings.provenance ? { sender: cur.pkg.manifest.sender.name, created } : null,
+        // KI-Vorschläge tragen immer ihre Herkunft; Pakete von Verwandten nach Einstellung
+        provenance: cur.ai
+          ? { ...aiProvenance(cur.ai.modelName, created), created }
+          : this.settings.provenance
+            ? { sender: cur.pkg.manifest.sender.name, created }
+            : null,
       });
       // 3. Als eine Änderung in den offenen Stammbaum übernehmen
       if (result.accepted > 0) {
@@ -377,8 +391,13 @@ class ExchangeState {
         });
         invalidateMediaCache();
       }
-      // 4. Merken: Paket übernommen, Kontakt, „nicht dieselbe Person“
+      // 4. Merken: Paket übernommen, Kontakt, „nicht dieselbe Person“ (nicht bei KI-Vorschlägen)
       const sender = cur.pkg.manifest.sender;
+      if (cur.ai) {
+        const first = result.newPersons[0] ?? result.changedPersons[0];
+        this.close();
+        return { accepted: result.accepted, newPersons: result.newPersons.length, changedPersons: result.changedPersons.length, firstPerson: first, failedMedia };
+      }
       let next = noteExchange(this.settings, { name: sender.name, id: sender.id || undefined }, "received", new Date());
       next = {
         ...next,

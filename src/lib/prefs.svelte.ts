@@ -28,6 +28,8 @@ export interface Prefs {
   timelineHistory: boolean;
   /** Porträts in Stammbaum, Ahnentafel und Personenliste. */
   chartPortraits: boolean;
+  /** KI-Unterstützung anzeigen (Plan 6; aus, bis der Nutzer sie einschaltet). */
+  aiEnabled: boolean;
 }
 
 export type Theme = "system" | "light" | "dark";
@@ -47,6 +49,7 @@ const DEFAULTS: Prefs = {
   timelineRelatives: true,
   timelineHistory: false,
   chartPortraits: false,
+  aiEnabled: false,
 };
 
 function load(): Prefs {

@@ -38,6 +38,7 @@
   import StatsView from "./lib/components/StatsView.svelte";
   import ReportDialog from "./lib/components/ReportDialog.svelte";
   import ChronicleDialog from "./lib/components/ChronicleDialog.svelte";
+  import AiDialog from "./lib/components/AiDialog.svelte";
   import RelationView from "./lib/components/RelationView.svelte";
   import ExportDialog from "./lib/components/ExportDialog.svelte";
   import GeoView from "./lib/components/GeoView.svelte";
@@ -333,6 +334,8 @@
     <VersionsDialog onClose={() => ui.close()} />
   {:else if ui.dialog === "reports" && app.model}
     <ReportDialog onClose={() => ui.close()} />
+  {:else if ui.dialog === "ai" && app.model}
+    <AiDialog onclose={() => ui.close()} />
   {:else if ui.dialog === "chronicle" && app.model}
     <ChronicleDialog onclose={() => ui.close()} />
   {:else if ui.dialog === "export" && app.model}

@@ -196,7 +196,7 @@
           <div class="title">
             <span class="mark"><PackageOpen size={22} /></span>
             <div>
-              <h1 id="{uid}-title">{t.title(sender)}</h1>
+              <h1 id="{uid}-title">{incoming.ai ? t.aiTitle : t.title(sender)}</h1>
               {#if meta}<p class="meta">{meta}</p>{/if}
             </div>
           </div>
@@ -325,7 +325,9 @@
           <p class="error" role="alert"><OctagonX size={16} /><span>{error}</span></p>
         {/if}
         <div class="row">
-          {#if total > 0}
+          {#if total > 0 && incoming.ai}
+            <p class="ai-note"><Info size={16} /><span>{t.aiProvenance}</span></p>
+          {:else if total > 0}
             <label class="check">
               <input
                 type="checkbox"
@@ -652,5 +654,15 @@
     .body {
       padding: var(--sp-4) 0 var(--sp-5);
     }
+  }
+
+  .ai-note {
+    display: flex;
+    gap: 0.4rem;
+    align-items: flex-start;
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    max-width: 32rem;
   }
 </style>

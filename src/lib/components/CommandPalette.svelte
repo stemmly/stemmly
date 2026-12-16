@@ -13,6 +13,7 @@
   import Download from "@lucide/svelte/icons/download";
   import FileText from "@lucide/svelte/icons/file-text";
   import BookOpen from "@lucide/svelte/icons/book-open";
+  import Sparkles from "@lucide/svelte/icons/sparkles";
   import Clock from "@lucide/svelte/icons/clock";
   import Settings from "@lucide/svelte/icons/settings";
   import Info from "@lucide/svelte/icons/info";
@@ -85,6 +86,9 @@
       list.push({ id: "exchange-send", label: t.exchangeSend, icon: Send, run: () => ui.open("exchangeSend") });
       list.push({ id: "reports", label: t.reports, icon: FileText, run: () => ui.open("reports") });
       list.push({ id: "chronicle", label: i18n.t.chronicleDialog.open, icon: BookOpen, run: () => ui.open("chronicle") });
+      if (prefs.value.aiEnabled && (app.detailXref ?? app.focusXref)) {
+        list.push({ id: "ai", label: i18n.t.aiDialog.open, icon: Sparkles, run: () => ui.open("ai") });
+      }
       list.push({ id: "export", label: t.export, icon: Download, run: () => ui.open("export") });
       if (app.treeId) list.push({ id: "versions", label: t.versions, icon: Clock, run: () => ui.open("versions") });
     }

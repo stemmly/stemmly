@@ -794,7 +794,14 @@ export interface ImportOptions {
   /** Name im Paket → relativer Pfad der gespeicherten Datei im eigenen Stammbaum. */
   mediaPaths?: Record<string, string>;
   /** Herkunft vermerken: Quelle „Mitteilung von …“ an übernommenen Angaben; null = nicht. */
-  provenance?: { sender: string; created: Date } | null;
+  provenance?: {
+    sender: string;
+    created: Date;
+    /** Eigener Titel der Quelle (sonst „Mitteilung von <Absender>“), z. B. „KI-Vorschlag (ungeprüft)“. */
+    title?: string;
+    /** Text der Quelle (sonst der Hinweis auf den Austausch). */
+    note?: string;
+  } | null;
 }
 
 export interface ImportResult {
@@ -1057,9 +1064,10 @@ export function applyImport(local: GedcomModel, incoming: GedcomModel, matches: 
   const cite = (target: GedcomNode) => {
     if (!o.provenance) return;
     if (!sourceXref) {
-      const title = T().message(o.provenance.sender.trim() || T().unknownSender);
+      const title = o.provenance.title?.trim() || T().message(o.provenance.sender.trim() || T().unknownSender);
       const existing = [...model.sources.values()].find((s) => (childValue(s, "TITL") ?? "").trim() === title);
-      sourceXref = existing?.xref ?? createSource(model, { title, author: o.provenance.sender.trim(), text: T().messageNote }).xref!;
+      sourceXref =
+        existing?.xref ?? createSource(model, { title, author: o.provenance.sender.trim(), text: o.provenance.note ?? T().messageNote }).xref!;
     }
     if (childrenOf(target, "SOUR").some((c) => c.value === sourceXref)) return;
     addCitation(target, sourceXref, { date: gedcomDateTime(o.provenance.created).date });

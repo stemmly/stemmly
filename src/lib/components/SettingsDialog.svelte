@@ -110,6 +110,21 @@
     </div>
   </section>
 
+  <section>
+    <h3>{i18n.t.aiSettings.title}</h3>
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={prefs.value.aiEnabled}
+        data-setting="ai-enabled"
+        aria-describedby="set-ai-hint"
+        onchange={(e) => prefs.set("aiEnabled", e.currentTarget.checked)}
+      />
+      {i18n.t.aiSettings.enable}
+    </label>
+    <p class="hint" id="set-ai-hint">{i18n.t.aiSettings.hint}</p>
+  </section>
+
   {#if updater.supported}
     <section>
       <h3>{i18n.t.update.settingsTitle}</h3>

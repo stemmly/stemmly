@@ -31,6 +31,7 @@
     "smoke:timeline": "node scripts/smoke-timeline.mjs",
     "smoke:photo-tags": "node scripts/smoke-photo-tags.mjs",
     "smoke:chronicle": "node scripts/smoke-chronicle.mjs",
+    "smoke:ai": "node scripts/smoke-ai.mjs",
     "smoke:integrity": "node scripts/smoke-integrity.mjs",
     "smoke:sources": "node scripts/smoke-sources.mjs",
     "smoke:duplicates": "node scripts/smoke-duplicates.mjs",
