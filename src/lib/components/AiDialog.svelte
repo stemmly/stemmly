@@ -9,12 +9,17 @@
   import { app } from "../state.svelte";
   import { exchange } from "../exchange.svelte";
   import { i18n } from "../i18n.svelte";
+  import { IS_DESKTOP, ask } from "../platform";
+  import { desktop } from "../platform/desktop";
+  import { AI_MODEL_NAME, askClaude, estimateCost, formatDollars, type AiImage } from "../ai-assistant";
+  import { imageFileForAi } from "../image-data";
   import Dialog from "./ui/Dialog.svelte";
   import EmptyState from "./ui/EmptyState.svelte";
   import Copy from "@lucide/svelte/icons/copy";
   import Check from "@lucide/svelte/icons/check";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import ShieldCheck from "@lucide/svelte/icons/shield-check";
+  import Send from "@lucide/svelte/icons/send";
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -29,6 +34,44 @@
   let copied = $state(false);
   let error = $state<string | null>(null);
   let promptEl = $state<HTMLTextAreaElement>();
+
+  // --- Claude direkt fragen (Plan 6C, eigener Schlüssel, nur Desktop) ---
+  let keyStored = $state(false);
+  let working = $state(false);
+  let info = $state<string | null>(null);
+  let modelName = $state<string | undefined>(undefined);
+  let imageFile = $state<File | null>(null);
+  if (IS_DESKTOP) desktop.aiKeyStatus().then((s) => (keyStored = s), () => (keyStored = false));
+
+  async function askDirect() {
+    error = null;
+    info = null;
+    let image: AiImage | undefined;
+    if (task === "transcribe") {
+      if (!imageFile) {
+        error = t.imageMissing;
+        return;
+      }
+      image = (await imageFileForAi(imageFile)) ?? undefined;
+      if (!image) {
+        error = t.imageUnreadable;
+        return;
+      }
+    }
+    working = true;
+    try {
+      const est = await estimateCost(prompt, task, image);
+      if (!(await ask(t.askConfirm(AI_MODEL_NAME, est.inputTokens, formatDollars(est.dollars), task === "research")))) return;
+      const reply = await askClaude(prompt, task, image);
+      answer = reply.text;
+      modelName = reply.model === "claude-opus-5-5" ? AI_MODEL_NAME : reply.model;
+      info = t.answered(modelName, formatDollars(reply.dollars));
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e);
+    } finally {
+      working = false;
+    }
+  }
 
   const prompt = $derived.by(() => {
     void i18n.locale;
@@ -56,8 +99,8 @@
     if (!app.model || !xref) return;
     try {
       const parsed = parseAiAnswer(answer, xref);
-      const pkg = aiPackage(app.model, parsed, { now: new Date() });
-      const failed = exchange.openPackage(pkg, t.title(person ? nameOf(person).full : ""), {});
+      const pkg = aiPackage(app.model, parsed, { now: new Date(), modelName });
+      const failed = exchange.openPackage(pkg, t.title(person ? nameOf(person).full : ""), { modelName });
       if (failed) {
         error = failed;
         return;
@@ -97,9 +140,32 @@
       </div>
     </section>
 
+    {#if IS_DESKTOP}
+      <section class="step direct" data-ai-direct>
+        <h3>{t.direct}</h3>
+        {#if keyStored}
+          {#if task === "transcribe"}
+            <label class="field">
+              {t.image}
+              <input type="file" accept="image/*" onchange={(e) => (imageFile = e.currentTarget.files?.[0] ?? null)} />
+            </label>
+          {/if}
+          <div class="row">
+            <button onclick={askDirect} disabled={working} data-action="ai-ask">
+              <Send size={16} />{t.ask}
+            </button>
+            <p class="hint">{working ? t.working : t.directHint}</p>
+          </div>
+        {:else}
+          <p class="hint">{t.directNoKey}</p>
+        {/if}
+      </section>
+    {/if}
+
     <section class="step">
       <h3>{t.stepAnswer}</h3>
       <textarea bind:value={answer} placeholder={t.answerPlaceholder} aria-label={t.stepAnswer} rows="6" data-field="ai-answer"></textarea>
+      {#if info}<p class="info" role="status">{info}</p>{/if}
       {#if error}<p class="error" role="alert">{error}</p>{/if}
     </section>
   {/if}
@@ -187,6 +253,25 @@
     margin: 0;
     font-size: var(--fs-sm);
     color: var(--muted);
+  }
+
+  .info {
+    color: var(--accent-text);
+    font-size: var(--fs-sm);
+    margin: 0.5rem 0 0;
+  }
+
+  .direct {
+    border-top: 1px solid var(--border);
+    padding-top: 0.75rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: var(--fs-sm);
+    margin-bottom: 0.5rem;
   }
 
   .error {

@@ -4,6 +4,9 @@
   import { i18n } from "../i18n.svelte";
   import { FONT_SIZES, prefs, THEMES } from "../prefs.svelte";
   import { updater } from "../updater.svelte";
+  import { IS_DESKTOP } from "../platform";
+  import { desktop, errorText } from "../platform/desktop";
+  import { openExternal } from "../links";
   import Dialog from "./ui/Dialog.svelte";
 
   let { onclose }: { onclose: () => void } = $props();
@@ -15,6 +18,35 @@
     { title: t.webSearchPersons, items: targets.filter((x) => x.kind === "person") },
     { title: t.webSearchPlaces, items: targets.filter((x) => x.kind === "place") },
   ]);
+
+  // --- Eigener KI-Schlüssel (nur Desktop; der Schlüssel selbst kommt nie hierher zurück) ---
+  let keyStored = $state<boolean | null>(null);
+  let keyInput = $state("");
+  let keyMessage = $state<{ text: string; error: boolean } | null>(null);
+  $effect(() => {
+    if (IS_DESKTOP && prefs.value.aiEnabled && keyStored === null) {
+      desktop.aiKeyStatus().then((s) => (keyStored = s), () => (keyStored = false));
+    }
+  });
+  async function saveKey() {
+    try {
+      await desktop.aiKeySet(keyInput);
+      keyInput = "";
+      keyStored = true;
+      keyMessage = { text: i18n.t.aiSettings.keySaved, error: false };
+    } catch (e) {
+      keyMessage = { text: errorText(e), error: true };
+    }
+  }
+  async function deleteKey() {
+    try {
+      await desktop.aiKeyDelete();
+      keyStored = false;
+      keyMessage = { text: i18n.t.aiSettings.keyDeleted, error: false };
+    } catch (e) {
+      keyMessage = { text: errorText(e), error: true };
+    }
+  }
 
   function setTarget(id: string, shown: boolean) {
     const hidden = new Set(prefs.value.hiddenSearchTargets);
@@ -123,6 +155,27 @@
       {i18n.t.aiSettings.enable}
     </label>
     <p class="hint" id="set-ai-hint">{i18n.t.aiSettings.hint}</p>
+    {#if IS_DESKTOP && prefs.value.aiEnabled}
+      <div class="ai-key" data-setting="ai-key">
+        <h4>{i18n.t.aiSettings.keyTitle}</h4>
+        <p class="hint">{i18n.t.aiSettings.keyHint}</p>
+        <p class="key-status">{keyStored ? i18n.t.aiSettings.keyStored : i18n.t.aiSettings.keyNone}</p>
+        <div class="key-row">
+          <input
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="sk-ant-…"
+            aria-label={i18n.t.aiSettings.keyField}
+            bind:value={keyInput}
+          />
+          <button onclick={saveKey} disabled={!keyInput.trim()}>{i18n.t.aiSettings.keySave}</button>
+          {#if keyStored}<button onclick={deleteKey}>{i18n.t.aiSettings.keyDelete}</button>{/if}
+        </div>
+        {#if keyMessage}<p class="hint" class:error={keyMessage.error} role="status">{keyMessage.text}</p>{/if}
+        <button class="link" onclick={() => void openExternal("https://console.anthropic.com/settings/keys")}>{i18n.t.aiSettings.keyGet}</button>
+      </div>
+    {/if}
   </section>
 
   {#if updater.supported}
@@ -220,5 +273,38 @@
     margin: 0.25rem 0 0;
     color: var(--muted);
     font-size: var(--fs-sm);
+  }
+
+  .ai-key {
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+  }
+
+  .ai-key h4 {
+    margin: 0 0 0.25rem;
+    font-size: var(--fs-sm);
+  }
+
+  .key-status {
+    margin: 0.25rem 0;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .key-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .key-row input {
+    flex: 1;
+    min-width: 12rem;
+  }
+
+  .hint.error {
+    color: var(--danger-text);
   }
 </style>

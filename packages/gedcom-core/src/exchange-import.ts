@@ -801,6 +801,8 @@ export interface ImportOptions {
     title?: string;
     /** Text der Quelle (sonst der Hinweis auf den Austausch). */
     note?: string;
+    /** Notiz am einzelnen Zitat, z. B. das Modell, das den Vorschlag gemacht hat. */
+    citationNote?: string;
   } | null;
 }
 
@@ -1070,7 +1072,7 @@ export function applyImport(local: GedcomModel, incoming: GedcomModel, matches: 
         existing?.xref ?? createSource(model, { title, author: o.provenance.sender.trim(), text: o.provenance.note ?? T().messageNote }).xref!;
     }
     if (childrenOf(target, "SOUR").some((c) => c.value === sourceXref)) return;
-    addCitation(target, sourceXref, { date: gedcomDateTime(o.provenance.created).date });
+    addCitation(target, sourceXref, { date: gedcomDateTime(o.provenance.created).date, note: o.provenance.citationNote });
   };
 
   // 7. Angenommene Angaben in die eigenen Datensätze übertragen.

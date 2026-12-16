@@ -196,6 +196,16 @@ export const desktop = {
   },
 
   /** Speichert ein Bild aus einem Paket nach `<ged-ordner>/medien/`; liefert den relativen Pfad. */
+  // --- KI mit eigenem Schlüssel (Plan 6C); der Schlüssel bleibt im Rust-Teil ---
+  aiKeyStatus: () => invoke<boolean>("ai_key_status"),
+  aiKeySet: (key: string) => invoke<void>("ai_key_set", { key }),
+  aiKeyDelete: () => invoke<void>("ai_key_delete"),
+  /** Anfrage an api.anthropic.com über den Rust-Teil (setzt den Schlüssel ein). */
+  aiFetch: (url: string, method: string, headers: [string, string][], body: Uint8Array) =>
+    invoke<{ status: number; headers: [string, string][]; body: string }>("ai_fetch", body, {
+      headers: { "x-url": encodeURIComponent(url), "x-method": method, "x-headers": encodeURIComponent(JSON.stringify(headers)) },
+    }),
+
   /** Liest ein Foto des geöffneten Stammbaums als Bytes (relativer FILE-Wert). */
   readMedia: async (relPath: string): Promise<Uint8Array> => new Uint8Array(await invoke<ArrayBuffer>("read_media", { rel: relPath })),
 

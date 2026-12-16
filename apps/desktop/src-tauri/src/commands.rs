@@ -26,7 +26,7 @@ pub struct CmdError {
 }
 
 impl CmdError {
-    fn new(kind: &'static str, code: &'static str, message: impl Into<String>) -> Self {
+    pub(crate) fn new(kind: &'static str, code: &'static str, message: impl Into<String>) -> Self {
         Self { kind, code, message: message.into(), detail: None }
     }
     fn with_detail(mut self, detail: impl Into<String>) -> Self {
@@ -43,7 +43,7 @@ impl CmdError {
     }
 }
 
-type CmdResult<T> = Result<T, CmdError>;
+pub(crate) type CmdResult<T> = Result<T, CmdError>;
 
 /// Anzahl aufbewahrter Sicherungen (`.bak` und `.bak.1` … `.bak.4`).
 const BACKUP_KEEP: usize = 5;

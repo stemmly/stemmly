@@ -43,3 +43,26 @@ export async function loadImageData(url: string, o: { crop?: Crop; maxSize: numb
     return null;
   }
 }
+
+/**
+ * Bilddatei für eine KI vorbereiten: auf höchstens `maxSize` Pixel Kantenlänge
+ * verkleinern (spart Token, bleibt gut lesbar) und als JPEG in Base64 liefern.
+ */
+export async function imageFileForAi(file: Blob, maxSize = 2000): Promise<{ mediaType: "image/jpeg"; data: string } | null> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    return { mediaType: "image/jpeg", data: canvas.toDataURL("image/jpeg", 0.9).split(",")[1] };
+  } catch {
+    return null;
+  }
+}

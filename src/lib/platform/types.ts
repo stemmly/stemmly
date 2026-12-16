@@ -31,7 +31,7 @@ export interface PendingUpdate {
 
 /** Fehlerobjekt der Rust-Befehle (`CmdError`). */
 export interface CmdError {
-  kind: "io" | "conflict" | "encoding" | "invalid" | "http";
+  kind: "io" | "conflict" | "encoding" | "invalid" | "http" | "keyring" | "network";
   /** Deutsche Fassung als Rückfall. */
   message: string;
   /** Sprachunabhängiger Name der Meldung (Schlüssel in `cmdErrors`). */

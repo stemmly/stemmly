@@ -8,6 +8,7 @@
 // Unter Windows im Release kein zusätzliches Konsolenfenster.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod ai;
 mod commands;
 mod files;
 mod media;
@@ -115,6 +116,10 @@ fn main() {
             commands::read_package,
             commands::import_media_bytes,
             update::update_mode,
+            ai::ai_key_status,
+            ai::ai_key_set,
+            ai::ai_key_delete,
+            ai::ai_fetch,
         ])
         .build(tauri::generate_context!())
         .expect("Fehler beim Starten von Stemmly");

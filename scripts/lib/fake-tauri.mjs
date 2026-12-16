@@ -87,6 +87,28 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
           }
           return { path: args.path, name: args.path.split("/").pop(), text, stamp: stampOf(args.path) };
         }
+        // --- KI mit eigenem Schlüssel: Schlüssel nur als „hinterlegt ja/nein“, Anfragen mit fester Antwort ---
+        case "ai_key_status":
+          return !!window.__fake.aiKey;
+        case "ai_key_set":
+          if (!/^sk-ant-\S{12,}$/.test((args.key ?? "").trim())) return err("invalid", "Das sieht nicht wie ein Anthropic-API-Schlüssel aus.", "aiKeyInvalid");
+          window.__fake.aiKey = args.key.trim();
+          return null;
+        case "ai_key_delete":
+          window.__fake.aiKey = null;
+          return null;
+        case "ai_fetch": {
+          if (!window.__fake.aiKey) return err("invalid", "Es ist kein API-Schlüssel hinterlegt.", "aiKeyMissing");
+          const url = decodeURIComponent(options.headers?.["x-url"] ?? "");
+          const json = (o) => ({ status: 200, headers: [["content-type", "application/json"]], body: JSON.stringify(o) });
+          if (url.includes("/v1/messages/count_tokens")) return json({ input_tokens: 2345 });
+          const reply = window.__fake.aiReply ?? "Keine Vorschläge.\n\n```json\n{\"stemmly\": 1, \"proposals\": []}\n```";
+          return json({
+            id: "msg_fake", type: "message", role: "assistant", model: "claude-opus-5-5",
+            content: [{ type: "text", text: reply }], stop_reason: "end_turn", stop_sequence: null,
+            usage: { input_tokens: 2345, output_tokens: 1200 },
+          });
+        }
         case "read_media": {
           // wie der Rust-Befehl: Bytes aus dem Medienordner (hier über die Testroute)
           const res = await fetch(`${location.origin}/__gedmedia/${encodeURIComponent(args.rel)}`, { headers: { "x-fake-ipc": "1" } });

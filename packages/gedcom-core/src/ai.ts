@@ -465,8 +465,9 @@ export function aiPackage(model: GedcomModel, answer: AiAnswer, o: AiPackageOpti
 }
 
 /** Quelle, die übernommene KI-Vorschläge erhalten. */
-export function aiProvenance(modelName: string | undefined, now: Date): { sender: string; title: string; note: string } {
+export function aiProvenance(modelName: string | undefined, now: Date): { sender: string; title: string; note: string; citationNote?: string } {
   const t = T();
   const date = now.toLocaleDateString(getLocale() === "de" ? "de-DE" : "en-GB");
-  return { sender: t.sender, title: t.sourceTitle, note: t.sourceNote(modelName ?? "", date) };
+  // Die Quelle gibt es nur einmal; Modell und Tag stehen deshalb (auch) am einzelnen Zitat
+  return { sender: t.sender, title: t.sourceTitle, note: t.sourceNote("", date), citationNote: t.sourceNote(modelName ?? "", date) };
 }

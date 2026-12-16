@@ -130,6 +130,52 @@ check("Quelle „KI-Vorschlag (ungeprüft)“ angelegt und zitiert", !!srcAi && 
 check("Quelle der KI (Kirchenbuch) mit Transkription", /1 TITL Ev\. Kirchenbuch Lich, Konfirmationen/.test(saved) && karl.includes("TEXT Den 2ten April 1939"));
 check("Aufgabe übernommen", karl.includes("Aufgabe: Konfirmandenbuch Lich 1939 im Original ansehen"));
 
+// --- Claude direkt fragen (eigener Schlüssel) ---
+await action(page, "settings").click();
+const keyBox = page.locator("[data-setting='ai-key']");
+await keyBox.waitFor();
+check("Einstellungen: Schlüsselbereich, noch kein Schlüssel", (await keyBox.innerText()).includes("Kein Schlüssel hinterlegt"));
+await keyBox.getByLabel("API-Schlüssel").fill("falsch");
+await keyBox.getByRole("button", { name: "Schlüssel speichern" }).click();
+check("Ungültiger Schlüssel wird abgelehnt", (await keyBox.getByRole("status").innerText()).includes("sk-ant-"));
+await keyBox.getByLabel("API-Schlüssel").fill("sk-ant-test-0123456789abcdef");
+await keyBox.getByRole("button", { name: "Schlüssel speichern" }).click();
+check("Schlüssel gespeichert, Feld wieder leer", (await keyBox.innerText()).includes("Ein Schlüssel ist hinterlegt") && (await keyBox.getByLabel("API-Schlüssel").inputValue()) === "");
+await page.getByRole("dialog").getByRole("button", { name: "Schließen" }).first().click();
+
+await page.evaluate((karl) => {
+  window.__fake.aiReply =
+    "Laut Adressbuch wohnte Karl 1950 in Lich.\n\n```json\n" +
+    JSON.stringify({ stemmly: 1, person: karl, proposals: [{ type: "event", tag: "RESI", date: "1950", place: "Lich, Gießen, Hessen, Deutschland", source: { title: "Adressbuch Lich 1950", page: "S. 31" } }] }) +
+    "\n```";
+}, KARL);
+await openPerson("Karl Wegener");
+await moreActions();
+await page.getByRole("menuitem", { name: "Mit KI recherchieren…" }).click();
+const direct = page.locator("[data-ai-direct]");
+await direct.waitFor();
+const before = await page.evaluate(() => window.__fake.calls.filter((c) => c.cmd === "plugin:dialog|message").length);
+await direct.locator("[data-action='ai-ask']").click();
+await page.locator("[data-field='ai-answer']").evaluate((el) => new Promise((r) => { const t = setInterval(() => el.value && (clearInterval(t), r()), 50); }));
+const confirmText = await page.evaluate((n) => JSON.stringify(window.__fake.calls.filter((c) => c.cmd === "plugin:dialog|message").slice(n)), before);
+check("Vor dem Senden: Rückfrage mit Modell, Token und Kostenschätzung", confirmText.includes("Claude Opus 5.5") && confirmText.includes("2.345 Token") && /Geschätzte Kosten: ca\. [\d,]+/.test(confirmText) && confirmText.includes("Internet"));
+const requests = await page.evaluate(() =>
+  window.__fake.calls.filter((c) => c.cmd === "ai_fetch").map((c) => ({ url: decodeURIComponent(c.options.headers["x-url"]), headers: JSON.parse(decodeURIComponent(c.options.headers["x-headers"])), body: new TextDecoder().decode(c.args) })),
+);
+const msg = requests.find((r) => r.url.endsWith("/v1/messages") || r.url.includes("/v1/messages?"));
+const body = msg ? JSON.parse(msg.body) : {};
+const headerOf = (name) => msg?.headers.find(([k]) => k.toLowerCase() === name)?.[1] ?? "";
+check("Anfrage: Claude Opus 5.5, Ausweichmodell bei Ablehnung, Websuche beim Rechercheplan", body.model === "claude-opus-5-5" && body.fallbacks === "default" && headerOf("anthropic-beta").includes("server-side-fallback-2026-07-01") && body.tools?.[0]?.type === "web_search_20260318");
+// Das SDK schickt nur den Platzhalter (je nach Version in x-api-key oder authorization); der Rust-Teil verwirft beide und setzt den echten Schlüssel ein
+check("Der echte Schlüssel erscheint nie in der Webansicht", !JSON.stringify(requests).includes("0123456789abcdef") && `${headerOf("x-api-key")} ${headerOf("authorization")}`.includes("stemmly-keychain"));
+check("Antwort steht im Antwortfeld, Hinweis mit Modell und Kosten", (await page.locator("[data-field='ai-answer']").inputValue()).includes("Adressbuch Lich") && (await page.getByRole("dialog").getByRole("status").innerText()).includes("Claude Opus 5.5"));
+await page.locator("[data-action='ai-review']").click();
+await review.waitFor();
+await action(page, "exchange-apply").click();
+await review.waitFor({ state: "detached" });
+const saved2 = await saveFile();
+check("Wohnort übernommen, Zitat nennt das Modell", /1 RESI\r?\n2 DATE 1950/.test(saved2) && /NOTE Von einer KI vorgeschlagen \(Claude Opus 5\.5\)/.test(saved2));
+
 // --- Lebende Person ---
 await openPerson("Jonas Wegener");
 await moreActions();

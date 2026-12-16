@@ -18,7 +18,8 @@
         { "url": "https://www.findagrave.com/*" }, { "url": "https://gedbas.genealogy.net/*" },
         { "url": "https://meta.genealogy.net/*" }, { "url": "https://grabsteine.genealogy.net/*" },
         { "url": "https://des.genealogy.net/*" }, { "url": "https://data.matricula-online.eu/*" },
-        { "url": "https://www.archion.de/*" }, { "url": "https://gov.genealogy.net/*" }]
+        { "url": "https://www.archion.de/*" }, { "url": "https://gov.genealogy.net/*" },
+        { "url": "https://console.anthropic.com/*" }]
     },
     "opener:allow-reveal-item-in-dir",
     "updater:allow-check",
