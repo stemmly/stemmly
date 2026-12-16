@@ -10,6 +10,8 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+## [1.0.0-beta.3] – 2026-12-16
+
 ### New
 
 - **Research with AI (optional):** once switched on under “Settings → AI
@@ -30,6 +32,15 @@ for bug fixes. Your family tree file stays as it is with every update.
   instead of portraits. For the same reason, photos were missing from the
   family chronicle, change packages and GEDZIP files. Stemmly now reads
   photos in a way that every system allows.
+
+### Good to know
+
+- **Third preview version for trying out.** If you installed an earlier
+  preview, please download this version from the release page and install
+  it over the old one.
+- **AI assistance** is switched off until you turn it on under “Settings”.
+  On Linux, your own API key needs a system keychain (for example GNOME
+  Keyring or KWallet).
 
 ## [1.0.0-beta.2] – 2026-12-16
 

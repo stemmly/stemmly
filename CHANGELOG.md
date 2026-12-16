@@ -11,6 +11,8 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+## [1.0.0-beta.3] – 2026-12-16
+
 ### Neu
 
 - **Mit KI recherchieren (wahlweise):** Nach dem Einschalten unter
@@ -32,6 +34,15 @@ Update unverändert.
   Porträts. Aus demselben Grund fehlten Fotos in der Familienchronik, in
   Änderungspaketen und in GEDZIP-Dateien. Stemmly liest die Fotos jetzt auf
   einem Weg, den alle Systeme erlauben.
+
+### Gut zu wissen
+
+- **Dritte Vorabversion zum Ausprobieren.** Wer eine frühere Vorabversion
+  installiert hat, lädt diese Version bitte von der Release-Seite herunter
+  und installiert sie darüber.
+- Die **KI-Unterstützung** ist ausgeschaltet, bis du sie unter
+  „Einstellungen“ einschaltest. Unter Linux braucht der eigene API-Schlüssel
+  einen Schlüsselbund des Systems (zum Beispiel GNOME Keyring oder KWallet).
 
 ## [1.0.0-beta.2] – 2026-12-16
 
