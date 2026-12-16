@@ -42,7 +42,7 @@ gespeichert werden (GEDCOM 7 `CROP`) · 6 baut auf dem Familien-Austausch
 
 ---
 
-## 1. Suchlinks zu den Archiven · S–M — ◐ umgesetzt, Homepage folgt mit dem Release
+## 1. Suchlinks zu den Archiven · S–M — ✅ erledigt (Homepage im Quelltext, online mit dem Release)
 
 Ziel: Bei einer Person mit einem Klick in passenden Online-Archiven und
 Datenbanken suchen. Stemmly baut nur die Adresse zusammen und öffnet sie im
@@ -65,10 +65,10 @@ App heraus.
 - [x] Desktop: Rechner in `capabilities/default.json` freigegeben, Test
       `src/lib/web-search-hosts.test.ts` hält beides gleich
 - [x] Smoke-Test in `smoke:extras`, CHANGELOG (DE/EN)
-- [ ] **Mit dem nächsten Release:** Homepage-Punkt „Kein automatischer
-      Abgleich …“ umformulieren („… aber Suchlinks zu Archiven“), Funktion in
-      der Gruppe „Prüfen und aufräumen“ ergänzen, Hilfeseite „Im Internet
-      suchen“ (DE/EN)
+- [x] Homepage-Punkt „Kein automatischer Abgleich …“ umformuliert („… wohl
+      aber fertige Suchen bei Archiven mit einem Klick“), Funktion „Im Internet
+      suchen“ in der Gruppe „Prüfen und aufräumen“, Hilfeseite
+      `search-online.md` (DE/EN) – 16.12.2026, online mit dem nächsten Release
 - [ ] Optional später: Suchlink an einer Forschungsaufgabe und in der
       Ortsliste (Ort → Matricula/Archion/GOV)
 
@@ -77,7 +77,7 @@ Anschrift und E-Mail). Offen zu beobachten: Das Ancestry-Format ließ sich nicht
 direkt prüfen (Seite sperrt automatische Abrufe); im Browser einmal von Hand
 ausprobieren.
 
-## 2. GEDCOM 7 und GEDZIP · L — ◐ fast fertig (Lesen und Schreiben erledigt; Homepage/Hilfe mit dem Release)
+## 2. GEDCOM 7 und GEDZIP · L — ✅ erledigt (Homepage im Quelltext, online mit dem Release)
 
 Ziel: GEDCOM-7-Dateien öffnen und Stammbäume als GEDCOM 7 oder als GEDZIP
 (Stammbaum und Fotos in einer Datei) weitergeben. Gespeichert wird weiter in
@@ -150,10 +150,11 @@ Ziel: GEDCOM-7-Dateien öffnen und Stammbäume als GEDCOM 7 oder als GEDZIP
       lokal auch mit den 20 offiziellen Dateien: Unterschiede nur, wo 5.5.1
       nichts fassen kann (Wochen, Sprach-Regionen, `RESN`-Listen, HTML,
       leere `@VOID@`, explizites `GREGORIAN`). Smoke-Test in `smoke:extras`
-- [ ] Homepage und Hilfe: GEDCOM-7-Punkt aus „noch nicht“ streichen,
-      Funktion „Alte Dateien“ bzw. „Kopie zum Weitergeben“ ergänzen
+- [x] Homepage und Hilfe: GEDCOM-7-Punkt aus „noch nicht“ gestrichen,
+      „Alte und neue Dateien“ und „Kopie zum Weitergeben“ ergänzt, Hilfe „Eine
+      Kopie weitergeben“ (Format) und „Erste Schritte“ (Öffnen) – 16.12.2026
 
-## 3. Zeitleiste · M — ◐ umgesetzt, Homepage folgt mit dem Release
+## 3. Zeitleiste · M — ✅ erledigt (Homepage im Quelltext, online mit dem Release)
 
 Ziel: Das Leben einer Person (oder Familie) als Zeitstrahl zeigen, mit den
 Ereignissen der Angehörigen und auf Wunsch mit allgemeinen geschichtlichen
@@ -176,8 +177,8 @@ Ereignissen derselben Zeit.
       Zeitleiste zeigt nur das geladene Modell; bei Freigaben bereinigt der
       Server lebende Personen vorher (`privacy-view.ts`), eigene Logik ist
       nicht nötig
-- [ ] Homepage: Funktion „Zeitleiste“ in die Funktionsseite (DE/EN) und
-      „Diagramme“ um die Zeitleiste ergänzen – mit dem Release
+- [x] Homepage: Funktion „Zeitleiste“ in der Funktionsseite (DE/EN),
+      „Diagramme“ um die Zeitleiste ergänzt, Hilfe „Schaubilder drucken“ – 16.12.2026
 
 Umgesetzt (16.12.2026): `timeline.ts` und `history-events.ts` in
 `gedcom-core` (17 Unit-Tests), Ansicht `TimelineView.svelte`, Smoke-Test
@@ -406,9 +407,9 @@ Prompts und Antwortformate wie A, gleiche Werkzeuge wie B).
 
 ## Gesamt-Checkliste (Kurzfassung)
 
-- [ ] 1 Suchlinks zu den Archiven (umgesetzt; Homepage/Hilfe mit dem Release)
-- [ ] 2 GEDCOM 7 und GEDZIP (Lesen und Schreiben erledigt; offen: Homepage und Hilfe mit dem Release)
-- [ ] 3 Zeitleiste (umgesetzt; Homepage mit dem Release)
+- [x] 1 Suchlinks zu den Archiven
+- [x] 2 GEDCOM 7 und GEDZIP
+- [x] 3 Zeitleiste
 - [x] 4 Personen auf Gruppenfotos markieren (Gesichtserkennung optional später)
 - [x] 5 Familienchronik als Buch
 - [ ] 6 KI-Unterstützung (nach dem Release): 6A „Für KI kopieren“ · 6B MCP-Server/Desktop-Erweiterung · 6C eingebauter Assistent mit eigenem Schlüssel

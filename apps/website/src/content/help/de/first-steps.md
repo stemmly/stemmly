@@ -11,7 +11,7 @@ In wenigen Minuten hast du deinen ersten Stammbaum vor dir. Danach weißt du, wi
 Nach dem Start begrüßt dich Stemmly mit drei Wegen:
 
 - **Neuen Stammbaum beginnen** – Der Assistent „Fang bei dir an“ fragt nach dir, deinen Eltern und deinen Großeltern. Trag ein, was du gerade weißt. Leere Felder lässt du einfach aus. Im letzten Schritt legst du mit **Speicherort wählen und anlegen** fest, wo dein Stammbaum liegen soll.
-- **Datei öffnen** – Du hast schon eine GEDCOM- oder Gramps-Datei, zum Beispiel aus einem anderen Programm? Dann öffne sie hier. Du kannst die Datei auch einfach ins Fenster ziehen.
+- **Datei öffnen** – Du hast schon eine GEDCOM- oder Gramps-Datei, zum Beispiel aus einem anderen Programm? Dann öffne sie hier. Auch das neue GEDCOM 7 und GEDZIP-Dateien (.gdz) mit Fotos gehen; Stemmly speichert sie als neue Datei, das Original bleibt unverändert. Du kannst die Datei auch einfach ins Fenster ziehen.
 - **Beispiel-Familie ansehen** – Eine erfundene Familie mit 264 Personen. Hier kannst du alles ausprobieren, ohne etwas kaputt zu machen.
 
 Darunter findest du die Umzugshilfe **Umzug von MyHeritage, Ancestry oder einem anderen Programm** und später die Liste **Zuletzt geöffnet**.

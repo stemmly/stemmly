@@ -73,7 +73,7 @@ try {
   const paths = [...sitemap.matchAll(/<loc>https:\/\/stemmly\.app([^<]*)<\/loc>/g)].map((m) => m[1]).sort();
   const dePaths = paths.filter((p) => !p.startsWith("/en/"));
   const enPaths = paths.filter((p) => p.startsWith("/en/"));
-  check("Sitemap nennt alle Seiten", paths.length === 30, `${paths.length} Seiten`);
+  check("Sitemap nennt alle Seiten", paths.length === 36, `${paths.length} Seiten`);
   check("Jede Seite gibt es auf Deutsch und Englisch", JSON.stringify(dePaths.map((p) => `/en${p}`)) === JSON.stringify(enPaths));
   check("Sitemap enthält weder Demo noch Fehlerseite noch Impressum", !paths.some((p) => /demo|404|imprint/.test(p)));
 

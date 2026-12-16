@@ -15,9 +15,13 @@ Du möchtest deinen Stammbaum weitergeben – an Verwandte, an ein anderes Progr
    - **Unverändert lassen**
 3. Wähle unter **Personen**, ob **Alle Personen** in die Kopie kommen oder nur die eines gespeicherten Filters.
 4. Unter **Weitere Optionen** kannst du zusätzlich **Notizen**, **Foto-Verweise** und **Quellen** entfernen.
-5. Klick auf **Exportieren…** und wähle, wo die Kopie liegen soll.
+5. Wähle das **Format**:
+   - **GEDCOM 5.5.1 (.ged)** – lesen fast alle Programme.
+   - **GEDCOM 7 (.ged)** – der neue Standard; noch nicht jedes Programm liest ihn.
+   - **GEDZIP (.gdz)** – GEDCOM 7 und die Fotos zusammen in einer Datei.
+6. Klick auf **Exportieren…** und wähle, wo die Kopie liegen soll.
 
-Deine geöffnete Datei bleibt dabei unverändert. Die Kopie ist eine GEDCOM-Datei, die auch andere Stammbaum-Programme lesen.
+Deine geöffnete Datei bleibt dabei unverändert. Die Kopie ist eine GEDCOM-Datei, die auch andere Stammbaum-Programme lesen. Was GEDCOM 7 nicht kennt, nennt Stemmly dir nach dem Export.
 
 > Stemmly erkennt lebende Personen auch ohne eigenes Geburtsdatum – über Eltern, Kinder, Partner und Heirat. Neben **Lebende Personen** steht, wie viele erkannt wurden. Ein Klick auf die Zahl zeigt dir die Liste. Sieh sie kurz durch, bevor du die Kopie weitergibst.
 
@@ -33,11 +37,11 @@ Unter **Weitere Optionen** findest du auch **Als Website (HTML)…**. Stemmly er
 4. Setz die Häkchen nach Wunsch: **Quellen als Fußnoten**, **Notizen**, **Geschichten** und **Lebende anonymisieren**.
 5. Sieh dir die Vorschau an und klick auf **PDF speichern**.
 
-Die PDF-Datei kannst du drucken oder verschicken.
+Die PDF-Datei kannst du drucken oder verschicken. Ein ganzes Buch mit Inhaltsverzeichnis, Porträts und Registern erstellst du über **Familienchronik als Buch…** im selben Fenster – mehr dazu unter [Familienchronik als Buch](/help/family-chronicle).
 
 ## Schaubilder drucken
 
-Stammbaum, Ahnentafel und Fächer lassen sich als PDF ausgeben – auch groß.
+Stammbaum, Ahnentafel, Fächer und Zeitleiste lassen sich als PDF ausgeben – auch groß. Die Zeitleiste findest du in der Seitenleiste unter **Zeitleiste**; sie hat ebenfalls den Knopf **Drucken & Export**.
 
 1. Öffne den Bereich **Stammbaum** und wähle die Darstellung: **Stammbaum**, **Ahnentafel** oder **Fächer**.
 2. Klick auf **Drucken & Export** und dann auf **Drucken / PDF…**.

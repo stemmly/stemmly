@@ -15,9 +15,13 @@ Would you like to pass on your family tree – to relatives, to another program 
    - **Leave unchanged**
 3. Under **People**, choose whether **All people** go into the copy or only those from a saved filter.
 4. Under **More options** you can also remove **Notes**, **Photo references** and **Sources**.
-5. Click **Export…** and choose where to put the copy.
+5. Choose the **Format**:
+   - **GEDCOM 5.5.1 (.ged)** – read by almost all programs.
+   - **GEDCOM 7 (.ged)** – the new standard; not every program reads it yet.
+   - **GEDZIP (.gdz)** – GEDCOM 7 and the photos together in one file.
+6. Click **Export…** and choose where to put the copy.
 
-Your open file remains unchanged. The copy is a GEDCOM file that other family tree programs can read as well.
+Your open file remains unchanged. The copy is a GEDCOM file that other family tree programs can read as well. Anything GEDCOM 7 does not know, Stemmly lists for you after the export.
 
 > Stemmly detects living people even without a date of birth of their own – from parents, children, partners and marriage. Next to **Living people** you can see how many were detected. Click the number to see the list. Look through it briefly before you pass the copy on.
 
@@ -33,11 +37,11 @@ Under **More options** you will also find **As website (HTML)…**. Stemmly crea
 4. Tick what you want: **Sources as footnotes**, **Notes**, **Stories** and **Anonymize living people**.
 5. Look at the preview and click **Save PDF**.
 
-You can print the PDF file or send it to someone.
+You can print the PDF file or send it to someone. A whole book with table of contents, portraits and indexes is created with **Family chronicle as a book…** in the same window – see [Family chronicle as a book](/en/help/family-chronicle).
 
 ## Printing charts
 
-The family tree, pedigree and fan chart can be saved as PDF – large formats included.
+The family tree, pedigree, fan chart and timeline can be saved as PDF – large formats included. You find the timeline in the sidebar under **Timeline**; it has the **Print & export** button too.
 
 1. Open the **Family tree** section and choose the layout: **Family tree**, **Pedigree** or **Fan chart**.
 2. Click **Print & export** and then **Print / PDF…**.

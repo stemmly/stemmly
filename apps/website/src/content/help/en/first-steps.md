@@ -11,7 +11,7 @@ In a few minutes you will have your first family tree in front of you. After tha
 When Stemmly starts, it offers you three ways in:
 
 - **Start a new family tree** – The “Begin with yourself” wizard asks about you, your parents and your grandparents. Enter what you know right now and simply leave the other fields empty. In the last step, **Choose location and create** lets you decide where your family tree is stored.
-- **Open a file** – Do you already have a GEDCOM or Gramps file, for example from another program? Open it here. You can also simply drag the file into the window.
+- **Open a file** – Do you already have a GEDCOM or Gramps file, for example from another program? Open it here. The new GEDCOM 7 and GEDZIP files (.gdz) with photos work too; Stemmly saves them as a new file and leaves the original unchanged. You can also simply drag the file into the window.
 - **Explore the sample family** – A fictional family of 264 people. Try things out here without breaking anything.
 
 Below these you will find the moving assistant, **Moving from MyHeritage, Ancestry or another program**, and later the **Recently opened** list.

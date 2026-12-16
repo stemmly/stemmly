@@ -137,6 +137,7 @@ export const en: Messages = {
           { title: "Pedigree and fan chart", text: "The pedigree shows up to eight generations, the fan chart up to seven – also as PDF or SVG for printing." },
           { title: "Map", text: "Places of birth, marriage and death on a map, filtered by period and type of event." },
           { title: "Relationship", text: "“How is Karl related to Mia?” – Stemmly names the relationship and shows the path." },
+          { title: "Timeline", text: "A person's life as a timeline with their age at every event – if you like, with parents, siblings and children and with the world events of the time." },
           { title: "Statistics and anniversaries", text: "Life expectancy, common names and places, “on this day … years ago” and the birthdays of the coming days." },
         ],
       },
@@ -146,6 +147,7 @@ export const en: Messages = {
           { title: "People, events, families", text: "Birth, baptism, marriage, occupation, residence and much more – with place, date and source." },
           { title: "Dates the way you write them", text: "“3 April 1984”, “about 1880”, “between 1850 and 1860”: Stemmly understands them and stores them in the standard form." },
           { title: "Photos", text: "Pictures are kept in a folder next to your file. Stemmly copies them there and shows them with the person." },
+          { title: "Tag people in photos", text: "Draw a frame around a face and choose the person. Names can be shown on the photo, and the cut-out becomes the portrait – in the family tree too, if you like." },
           { title: "Stories", text: "Longer texts with headings and pictures, about people and families." },
           { title: "Undo and backups", text: "Every step can be undone. Before the first save of a session, Stemmly makes a backup copy and keeps the last five." },
         ],
@@ -155,7 +157,7 @@ export const en: Messages = {
         items: [
           { title: "Change packages", text: "A file with your findings and photos. The recipient sees every suggestion and accepts or declines it." },
           { title: "Protecting living people", text: "When you share, living people can be anonymized or removed completely if you wish." },
-          { title: "Copy for sharing", text: "An export as a GEDCOM file – if you like, only part of the family and without notes, photos or sources." },
+          { title: "Copy for sharing", text: "An export as a GEDCOM file – also in the new GEDCOM 7 or as GEDZIP with all photos; if you like, only part of the family and without notes, photos or sources." },
           { title: "Family website", text: "A single HTML file with a name index and search, with deceased people only." },
         ],
       },
@@ -166,20 +168,22 @@ export const en: Messages = {
           { title: "Possible duplicates", text: "Similar-sounding names with matching dates are suggested and can be merged." },
           { title: "Clean up places", text: "Spot different spellings of the same place and make them consistent in one step." },
           { title: "Sources", text: "Archives, church records and certificates with call number, citation and reliability." },
+          { title: "Search online", text: "One click opens a ready-filled search on FamilySearch, Find a Grave, Matricula, Archion, GEDBAS and other sites – in your browser. Stemmly itself sends nothing, and there are no search links for living people." },
         ],
       },
       {
         title: "Reports and printouts",
         items: [
           { title: "Ancestor list, descendant list, family group sheet", text: "As PDF, with stories and sources if you like." },
-          { title: "Charts", text: "Family tree, pedigree and fan chart as vector PDF from A4 to A0." },
+          { title: "Family chronicle as a book", text: "A print-ready book about ancestors or descendants – with table of contents, pedigree chart, portraits, stories, photos and indexes, in A4 or A5." },
+          { title: "Charts", text: "Family tree, pedigree, fan chart and timeline as vector PDF from A4 to A0." },
         ],
       },
       {
         title: "Technology and privacy",
         items: [
           { title: "Lossless saving", text: "Unchanged entries stay the same, character for character. Details that Stemmly does not know are kept." },
-          { title: "Old files", text: "Files in older character encodings (ANSEL, ANSI, UTF-16) and Gramps files can be opened as well." },
+          { title: "Old and new files", text: "Files in older character encodings (ANSEL, ANSI, UTF-16), Gramps files and the new GEDCOM 7 including GEDZIP can be opened as well." },
           { title: "No internet needed", text: "Stemmly does not need a connection. On its own, the program only asks GitHub about updates – and that can be turned off." },
           { title: "Updates", text: "Stemmly tells you about new versions and installs them itself if you want. Every update is signed." },
         ],
@@ -189,9 +193,8 @@ export const en: Messages = {
     notYetLead: "So that you know where you stand:",
     notYet: [
       "No app for phones or tablets.",
-      "No automatic matching with online archives or other people’s family trees.",
+      "No automatic matching with online archives or other people’s family trees – but ready-made archive searches with one click.",
       "No simultaneous editing over the internet in the desktop app. Instead, there is sharing by change package – and, for experienced users, a server you can run yourself.",
-      "The newer GEDCOM 7 format cannot be read or written yet. Stemmly works with GEDCOM 5.5.1, the widely used version.",
     ],
   },
   download: {

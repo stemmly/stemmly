@@ -141,6 +141,7 @@ export const de = {
           { title: "Ahnentafel und Fächerdiagramm", text: "Die Ahnentafel zeigt bis zu acht Generationen, der Fächer bis zu sieben – auch als PDF oder SVG zum Drucken." },
           { title: "Karte", text: "Geburts-, Heirats- und Sterbeorte auf einer Karte, gefiltert nach Zeitraum und Art des Ereignisses." },
           { title: "Verwandtschaft", text: "„Wie ist Karl mit Mia verwandt?“ – Stemmly nennt die Bezeichnung und zeigt den Weg." },
+          { title: "Zeitleiste", text: "Das Leben einer Person als Zeitstrahl mit ihrem Alter bei jedem Ereignis – auf Wunsch mit Eltern, Geschwistern und Kindern und mit dem Weltgeschehen der Zeit." },
           { title: "Statistik und Jahrestage", text: "Lebenserwartung, häufige Namen und Orte, „heute vor … Jahren“ und die Geburtstage der nächsten Tage." },
         ],
       },
@@ -150,6 +151,7 @@ export const de = {
           { title: "Personen, Ereignisse, Familien", text: "Geburt, Taufe, Heirat, Beruf, Wohnort und vieles mehr – mit Ort, Datum und Quelle." },
           { title: "Datum, wie du es schreibst", text: "„3. April 1984“, „um 1880“, „zwischen 1850 und 1860“: Stemmly versteht es und speichert es normgerecht." },
           { title: "Fotos", text: "Bilder liegen in einem Ordner neben deiner Datei. Stemmly kopiert sie dorthin und zeigt sie bei der Person." },
+          { title: "Personen auf Fotos markieren", text: "Einen Rahmen um ein Gesicht ziehen und die Person wählen. Die Namen lassen sich einblenden, und der Ausschnitt wird zum Porträt – auf Wunsch auch im Stammbaum." },
           { title: "Geschichten", text: "Längere Texte mit Überschriften und Bildern, zu Personen und Familien." },
           { title: "Rückgängig und Sicherungen", text: "Jeder Schritt lässt sich zurücknehmen. Vor dem ersten Speichern einer Sitzung legt Stemmly eine Sicherungskopie an und hebt die letzten fünf auf." },
         ],
@@ -159,7 +161,7 @@ export const de = {
         items: [
           { title: "Änderungspakete", text: "Eine Datei mit deinen Funden und Fotos. Die Empfängerin oder der Empfänger sieht jeden Vorschlag und nimmt an oder lehnt ab." },
           { title: "Schutz lebender Personen", text: "Beim Weitergeben werden lebende Personen auf Wunsch anonymisiert oder ganz entfernt." },
-          { title: "Kopie zum Weitergeben", text: "Ein Export als GEDCOM-Datei, auf Wunsch nur ein Teil der Familie und ohne Notizen, Fotos oder Quellen." },
+          { title: "Kopie zum Weitergeben", text: "Ein Export als GEDCOM-Datei – auch im neuen GEDCOM 7 oder als GEDZIP mit allen Fotos, auf Wunsch nur ein Teil der Familie und ohne Notizen, Fotos oder Quellen." },
           { title: "Familien-Webseite", text: "Eine einzige HTML-Datei mit Namensregister und Suche, nur mit Verstorbenen." },
         ],
       },
@@ -170,20 +172,22 @@ export const de = {
           { title: "Mögliche Doppelte", text: "Ähnlich klingende Namen mit passenden Daten werden vorgeschlagen und lassen sich zusammenführen." },
           { title: "Orte bereinigen", text: "Verschiedene Schreibweisen desselben Ortes erkennen und in einem Schritt angleichen." },
           { title: "Quellen", text: "Archive, Kirchenbücher und Urkunden mit Signatur, Fundstelle und Vertrauensstufe." },
+          { title: "Im Internet suchen", text: "Mit einem Klick eine fertig ausgefüllte Suche bei FamilySearch, Matricula, Archion, GEDBAS und weiteren Archiven – im Browser. Stemmly selbst schickt nichts ab, und für lebende Personen gibt es keine Suchlinks." },
         ],
       },
       {
         title: "Berichte und Ausdrucke",
         items: [
           { title: "Ahnenliste, Nachkommenliste, Familienblatt", text: "Als PDF, auf Wunsch mit Geschichten und Quellen." },
-          { title: "Diagramme", text: "Stammbaum, Ahnentafel und Fächer als Vektor-PDF von A4 bis A0." },
+          { title: "Familienchronik als Buch", text: "Ein druckfertiges Buch über Vorfahren oder Nachkommen – mit Inhaltsverzeichnis, Ahnentafel, Porträts, Geschichten, Fotos und Registern, in A4 oder A5." },
+          { title: "Diagramme", text: "Stammbaum, Ahnentafel, Fächer und Zeitleiste als Vektor-PDF von A4 bis A0." },
         ],
       },
       {
         title: "Technik und Datenschutz",
         items: [
           { title: "Verlustfreies Speichern", text: "Unveränderte Einträge bleiben Zeichen für Zeichen gleich. Angaben, die Stemmly nicht kennt, bleiben erhalten." },
-          { title: "Alte Dateien", text: "Auch Dateien in älteren Zeichenkodierungen (ANSEL, ANSI, UTF-16) und Gramps-Dateien lassen sich öffnen." },
+          { title: "Alte und neue Dateien", text: "Auch Dateien in älteren Zeichenkodierungen (ANSEL, ANSI, UTF-16), Gramps-Dateien und das neue GEDCOM 7 samt GEDZIP lassen sich öffnen." },
           { title: "Ohne Internet", text: "Stemmly braucht keine Verbindung. Von sich aus fragt das Programm nur bei GitHub nach Updates – und das lässt sich abschalten." },
           { title: "Updates", text: "Stemmly meldet neue Versionen und spielt sie auf Wunsch selbst ein. Jedes Update ist signiert." },
         ],
@@ -193,9 +197,8 @@ export const de = {
     notYetLead: "Damit du weißt, woran du bist:",
     notYet: [
       "Keine App für Telefon oder Tablet.",
-      "Kein automatischer Abgleich mit Online-Archiven oder fremden Stammbäumen.",
+      "Kein automatischer Abgleich mit Online-Archiven oder fremden Stammbäumen – wohl aber fertige Suchen bei Archiven mit einem Klick.",
       "Kein gleichzeitiges Bearbeiten über das Internet in der Desktop-App. Dafür gibt es den Austausch per Änderungspaket – und für Geübte einen Server zum Selbstbetreiben.",
-      "Das neuere Format GEDCOM 7 wird noch nicht gelesen oder geschrieben. Stemmly arbeitet mit GEDCOM 5.5.1, dem verbreiteten Stand.",
     ],
   },
   download: {
