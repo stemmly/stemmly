@@ -420,8 +420,8 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
   signiert) und Windows bauen; Update-Liste mit allen acht Einträgen, drei
   Signaturen passen zum Schlüssel der App, Prüfsummen stimmen
 - ✅ Den Schlüssel (`~/.tauri/stemmly-updater.key`) an einem zweiten Ort gesichert (14.12.2026)
-- ☐ Die macOS- und Windows-Pakete auf echten Geräten ausprobieren (bisher
-  nur gebaut, nie gestartet)
+- ✅ Die macOS- und Windows-Pakete auf echten Geräten ausprobiert
+  (`1.0.0-beta.2`, 16.12.2026)
 - ☐ Ein echtes Update von Version zu Version durchspielen (bisher nur mit
   nachgebildeter Schnittstelle getestet); geht erst, wenn `releases/latest`
   öffentlich erreichbar ist
@@ -439,6 +439,12 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
   `1.0.0~beta.1`
 - ✅ Herkunftsnachweis der Pakete (GitHub Artifact Attestations): bei
   `1.0.0-beta.1` mit `gh attestation verify` geprüft (14.12.2026)
+- ✅ Vorabversion `1.0.0-beta.2` veröffentlicht (16.12.2026, Pre-release):
+  Suchlinks, GEDCOM 7/GEDZIP, Zeitleiste, Fotos markieren, Familienchronik.
+  macOS-Job musste einmal neu gestartet werden (GitHub hatte keinen freien
+  macOS-Rechner, „not acquired by Runner“ – bei Bedarf `gh run rerun <id> --failed`).
+  Pakete von Nico auf echten Geräten getestet. Entscheidung: 1.0.0 folgt ohne
+  Code-Signatur, SignPath wird nachgerüstet
 
 ## Phase 6 — Homepage (stemmly.app) — ✅ online seit 14.12.2026
 
