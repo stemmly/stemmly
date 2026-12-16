@@ -11,6 +11,8 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+## [1.0.0-beta.2] – 2026-12-16
+
 ### Neu
 
 - **Familienchronik als Buch:** Aus den Vorfahren oder Nachkommen einer
@@ -67,7 +69,6 @@ Update unverändert.
   die übrigen Einstellungen gelten für alle Formate. Was GEDCOM 7 nicht mehr
   kennt, nennt der Hinweis danach; Fotos, die fehlen, bleiben als Verweis in
   der Datei.
-
 - **Ahnentafel und Fächer** lassen sich jetzt wie der Stammbaum mit Mausrad
   oder zwei Fingern zoomen und mit der Maus verschieben; „Zentrieren“ holt
   alles wieder ins Bild.
@@ -85,6 +86,20 @@ Update unverändert.
 - **Karte:** Bei schmalem Fenster oder offenem Personen-Panel bleibt die
   Filterleiste übersichtlich, und der Hinweis oben links verdeckt die
   Knöpfe „Hauptgebiet | Alle Orte“ nicht mehr.
+
+### Gut zu wissen
+
+- **Zweite Vorabversion zum Ausprobieren.** Vorabversionen bietet Stemmly
+  nicht als Update an: Wer 1.0.0-beta.1 installiert hat, lädt diese Version
+  bitte von der Release-Seite herunter und installiert sie darüber. Bitte
+  arbeite weiter mit einer Kopie deiner Datei und melde, was dir auffällt.
+- Windows und macOS warnen beim ersten Öffnen weiterhin, weil die Pakete noch
+  nicht bei Microsoft und Apple registriert sind; die
+  [Anleitung zur Installation](https://stemmly.app/help/install/) zeigt, wie
+  es weitergeht.
+- **Im Internet suchen** schickt Name, Lebensjahre und Orte erst dann an
+  einen Anbieter, wenn du ihn anklickst – vorher verlässt nichts deinen
+  Rechner.
 
 ## [1.0.0-beta.1] – 2026-12-14
 

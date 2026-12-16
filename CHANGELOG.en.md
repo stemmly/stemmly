@@ -10,6 +10,8 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+## [1.0.0-beta.2] – 2026-12-16
+
 ### New
 
 - **Family chronicle as a book:** the ancestors or descendants of a person
@@ -61,7 +63,6 @@ for bug fixes. Your family tree file stays as it is with every update.
   photos in one file). Protection of living people and the other settings
   apply to every format. The notice afterwards names anything GEDCOM 7 no
   longer supports; missing photos stay in the file as references.
-
 - **Pedigree chart and fan chart** can now be zoomed with the mouse wheel or
   two fingers and moved with the mouse, just like the family tree; “Center”
   brings everything back into view.
@@ -79,6 +80,19 @@ for bug fixes. Your family tree file stays as it is with every update.
 - **Map:** in a narrow window or with the person panel open, the filter bar
   stays tidy, and the note at the top left no longer covers the “Main area |
   All places” buttons.
+
+### Good to know
+
+- **Second preview version for trying out.** Stemmly does not offer preview
+  versions as updates: if you installed 1.0.0-beta.1, please download this
+  version from the release page and install it over the old one. Please keep
+  working with a copy of your file and report anything you notice.
+- Windows and macOS still warn when you first open the app, because the
+  packages are not yet registered with Microsoft and Apple; the
+  [installation guide](https://stemmly.app/en/help/install/) shows how to
+  continue.
+- **Search online** sends name, years and places to a site only when you
+  click it – nothing leaves your computer before that.
 
 ## [1.0.0-beta.1] – 2026-12-14
 
