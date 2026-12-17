@@ -445,6 +445,11 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
   macOS-Rechner, „not acquired by Runner“ – bei Bedarf `gh run rerun <id> --failed`).
   Pakete von Nico auf echten Geräten getestet. Entscheidung: 1.0.0 folgt ohne
   Code-Signatur, SignPath wird nachgerüstet
+- ✅ Vorabversion `1.0.0-beta.3` veröffentlicht (17.12.2026, Pre-release):
+  Porträts/Fotos in der Desktop-App (Befehl `read_media` statt `fetch` auf
+  `gedmedia:`), KI-Unterstützung 6A/6B/6C. Alle drei Systeme im ersten Anlauf
+  gebaut. ☐ Gerätetest: Porträts, Fotos in der Chronik, KI über Chat, eigener
+  API-Schlüssel (Schlüsselbund), Claude Desktop mit der `.mcpb`-Erweiterung
 
 ## Phase 6 — Homepage (stemmly.app) — ✅ online seit 14.12.2026
 
