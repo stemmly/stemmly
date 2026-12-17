@@ -70,7 +70,7 @@ export const de = {
       },
       {
         title: "Frei und offen",
-        text: "Stemmly ist kostenlos und bleibt es. Der Quellcode ist öffentlich, jede und jeder kann nachsehen, was das Programm tut.",
+        text: "Stemmly ist kostenlos und bleibt es – ohne Werbung und ohne Tracking. Der Quellcode ist öffentlich, jede und jeder kann nachsehen, was das Programm tut.",
       },
     ],
     highlightsTitle: "Was du mit Stemmly machen kannst",
@@ -88,6 +88,12 @@ export const de = {
         shot: "eine Person mit Foto, Ereignissen und Familie",
       },
       {
+        id: "research",
+        title: "Weiterkommen bei der Forschung",
+        text: "Stemmly zeigt, wo noch Angaben fehlen, sammelt deine Forschungsaufgaben und öffnet mit einem Klick fertig ausgefüllte Suchen bei Archiven wie Matricula oder FamilySearch. Wer mag, holt sich Hilfe von einer KI – Lebende bleiben dabei geschützt.",
+        shot: "die Lücken im Stammbaum der Beispiel-Familie, nach Art geordnet",
+      },
+      {
         id: "family",
         title: "Gemeinsam mit der Familie",
         text: "Schick deine Funde als Paket an Verwandte, zum Beispiel per E-Mail. Sie entscheiden Punkt für Punkt, was sie in ihren Stammbaum übernehmen. Lebende Personen lassen sich dabei schützen.",
@@ -98,6 +104,12 @@ export const de = {
         title: "Geschichten, nicht nur Daten",
         text: "Halte fest, was sonst verloren geht: Erinnerungen, Anekdoten, Briefe. Mit Bildern, zu einer Person oder zur ganzen Familie.",
         shot: "eine Geschichte mit Bild",
+      },
+      {
+        id: "chronicle",
+        title: "Eine Chronik zum Verschenken",
+        text: "Aus deinem Stammbaum wird ein druckfertiges Buch über Vorfahren oder Nachkommen – mit Ahnentafel, Porträts, Geschichten, Fotos und Registern.",
+        shot: "der Dialog „Familienchronik als Buch“ mit der Vorschau des Inhalts",
       },
       {
         id: "move",
@@ -115,15 +127,18 @@ export const de = {
           "Beispiel-Familie zum Ausprobieren",
           "Große Schrift und dunkle Darstellung auf Wunsch",
           "Verständliche Hinweise statt Fachbegriffe",
+          "Umzugshilfe von MyHeritage, Ancestry und anderen Programmen",
         ],
       },
       {
         title: "Wenn du schon lange forschst",
         items: [
           "Quellen mit Archiv, Signatur und Fundstelle",
+          "Lücken und Forschungsaufgaben für den ganzen Stammbaum",
           "Prüfen: Datenfehler, mögliche Doppelte, uneinheitliche Ortsnamen",
           "Ahnenliste nach Kekulé, Nachkommenliste und Familienblatt als PDF",
-          "Verlustfreies Speichern: Angaben anderer Programme bleiben erhalten",
+          "GEDCOM 7 und GEDZIP – und verlustfreies Speichern: Angaben anderer Programme bleiben erhalten",
+          "Erweiterte Einstellungen: Forschungsländer, eigene Suchziele, eigene Anweisungen für die KI",
         ],
       },
     ],
@@ -143,6 +158,7 @@ export const de = {
           { title: "Verwandtschaft", text: "„Wie ist Karl mit Mia verwandt?“ – Stemmly nennt die Bezeichnung und zeigt den Weg." },
           { title: "Zeitleiste", text: "Das Leben einer Person als Zeitstrahl mit ihrem Alter bei jedem Ereignis – auf Wunsch mit Eltern, Geschwistern und Kindern und mit dem Weltgeschehen der Zeit." },
           { title: "Statistik und Jahrestage", text: "Lebenserwartung, häufige Namen und Orte, „heute vor … Jahren“ und die Geburtstage der nächsten Tage." },
+          { title: "Personenliste mit Filtern", text: "Alle Personen als Tabelle. Gespeicherte Filter wählen aus, wen du sehen willst – nach Name, Zeitraum, Generation oder eigenen Markierungen wie „Linie Mutter“." },
         ],
       },
       {
@@ -166,14 +182,23 @@ export const de = {
         ],
       },
       {
+        title: "Recherchieren",
+        items: [
+          { title: "Lücken finden", text: "Wem fehlt noch die Geburt, wessen Eltern sind unbekannt? Stemmly listet die Lücken im ganzen Stammbaum, nach Art geordnet." },
+          { title: "Forschungsaufgaben", text: "Notiere bei einer Person, was noch zu tun ist. Stemmly sammelt alle offenen Aufgaben an einem Ort." },
+          { title: "Quellen", text: "Archive, Kirchenbücher und Urkunden mit Signatur, Fundstelle und Vertrauensstufe." },
+          { title: "Im Internet suchen", text: "Mit einem Klick eine fertig ausgefüllte Suche bei FamilySearch, Matricula, Archion, GEDBAS und weiteren Archiven – im Browser. Forschungsländer und eigene Suchziele stellst du selbst ein. Stemmly selbst schickt nichts ab, und für lebende Personen gibt es keine Suchlinks." },
+          { title: "Mit KI recherchieren (wahlweise)", text: "Rechercheplan, Lesehilfe für alte Urkunden, Entwurf einer Lebensgeschichte. Über einen Chat deiner Wahl, mit eigenem API-Schlüssel (z. B. für Claude) oder aus KI-Programmen wie Claude Desktop. Lebende bleiben geschützt, jeder Vorschlag wird von dir geprüft." },
+        ],
+      },
+      {
         title: "Prüfen und aufräumen",
         items: [
-          { title: "Unstimmigkeiten finden", text: "Ein Kind, das vor den Eltern geboren ist? Stemmly weist darauf hin und merkt sich, was du geprüft hast." },
+          { title: "Unstimmigkeiten finden", text: "Ein Kind, das vor den Eltern geboren ist? Stemmly weist darauf hin und merkt sich, was du geprüft hast. Prüfregeln und Grenzwerte lassen sich anpassen." },
+          { title: "Datenfehler beheben", text: "Unlesbare Datumsangaben und fehlerhafte Verbindungen zwischen Personen und Familien – mit einem Klick repariert, und jede Reparatur lässt sich zurücknehmen." },
           { title: "Mögliche Doppelte", text: "Ähnlich klingende Namen mit passenden Daten werden vorgeschlagen und lassen sich zusammenführen." },
           { title: "Orte bereinigen", text: "Verschiedene Schreibweisen desselben Ortes erkennen und in einem Schritt angleichen." },
-          { title: "Quellen", text: "Archive, Kirchenbücher und Urkunden mit Signatur, Fundstelle und Vertrauensstufe." },
-          { title: "Mit KI recherchieren (wahlweise)", text: "Rechercheplan, Lesehilfe für alte Urkunden, Lebensgeschichte: über einen KI-Chat deiner Wahl, direkt mit eigenem API-Schlüssel (etwa für Claude, aber auch OpenAI, Gemini, Mistral oder eine KI auf deinem Rechner) oder aus KI-Programmen wie Claude Desktop. Lebende bleiben geschützt, und jeder Vorschlag wird von dir geprüft." },
-          { title: "Im Internet suchen", text: "Mit einem Klick eine fertig ausgefüllte Suche bei FamilySearch, Matricula, Archion, GEDBAS und weiteren Archiven – im Browser. Forschungsländer und eigene Suchziele stellst du selbst ein. Stemmly selbst schickt nichts ab, und für lebende Personen gibt es keine Suchlinks." },
+          { title: "Änderungen nachvollziehen", text: "Welche Personen, Familien und Quellen sich zuletzt geändert haben – seit gestern, in den letzten Tagen oder im letzten Jahr." },
         ],
       },
       {
@@ -185,12 +210,22 @@ export const de = {
         ],
       },
       {
+        title: "Einstieg und Umzug",
+        items: [
+          { title: "Neuer Stammbaum in vier Schritten", text: "Ein Assistent fragt nach dir, deinen Eltern und Großeltern – danach steht der Anfang." },
+          { title: "Beispiel-Familie", text: "Eine erfundene Familie zum Ausprobieren, bevor du deine eigene einträgst." },
+          { title: "Umzugshilfe", text: "Von MyHeritage, Ancestry, Gramps oder einem anderen Programm: Anleitung zum Herunterladen, ein Umzugsbericht über Personen, Fotos und Besonderheiten, und Fotos von MyHeritage werden gesichert, bevor deren Links ablaufen." },
+        ],
+      },
+      {
         title: "Technik und Datenschutz",
         items: [
           { title: "Verlustfreies Speichern", text: "Unveränderte Einträge bleiben Zeichen für Zeichen gleich. Angaben, die Stemmly nicht kennt, bleiben erhalten." },
           { title: "Alte und neue Dateien", text: "Auch Dateien in älteren Zeichenkodierungen (ANSEL, ANSI, UTF-16), Gramps-Dateien und das neue GEDCOM 7 samt GEDZIP lassen sich öffnen." },
           { title: "Ohne Internet", text: "Stemmly braucht keine Verbindung. Von sich aus fragt das Programm nur bei GitHub nach Updates – und das lässt sich abschalten." },
           { title: "Updates", text: "Stemmly meldet neue Versionen und spielt sie auf Wunsch selbst ein. Jedes Update ist signiert." },
+          { title: "Erweiterte Einstellungen", text: "Für alle, die tiefer einsteigen: Forschungsländer, eigene Suchziele, eigene Anweisungen und Aufgaben für die KI – als Datei mit Familie oder Verein teilbar." },
+          { title: "Bequem zu bedienen", text: "Mit Maus oder Tastatur – die Suche nach Personen und Befehlen öffnet Strg+K (am Mac ⌘K). Große Schrift und dunkle Darstellung auf Wunsch." },
         ],
       },
     ],
@@ -327,12 +362,8 @@ export const de = {
   support: {
     title: "Stemmly unterstützen",
     lead: "Stemmly ist kostenlos und bleibt es. Wenn dir das Programm hilft, kannst du die Weiterentwicklung unterstützen.",
-    whatTitle: "Wofür das Geld verwendet wird",
-    what: [
-      "Entwicklerkonten bei Apple und Microsoft, damit die Installationspakete ohne Warnung starten",
-      "Domain und Betrieb dieser Seite",
-      "Zeit für neue Funktionen, Fehlerkorrekturen und Antworten auf Fragen",
-    ],
+    whatTitle: "Was deine Unterstützung bewirkt",
+    what: "Mit deiner Unterstützung kann Stemmly langfristig gepflegt und weiterentwickelt werden – unabhängig, ohne Werbung und ohne Abo. Und sie zeigt, dass das Programm gebraucht wird.",
     waysTitle: "So kannst du unterstützen",
     platforms: {
       githubSponsors: { name: "GitHub Sponsors", text: "Einmalig oder monatlich, direkt über GitHub." },

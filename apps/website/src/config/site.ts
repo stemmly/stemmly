@@ -37,7 +37,7 @@ const defaults = {
   support: {
     githubSponsors: "",
     liberapay: "",
-    kofi: "https://ko-fi.com/nico_h",
+    kofi: "https://ko-fi.com/stemmly",
   },
 
   /**

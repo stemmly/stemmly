@@ -8,7 +8,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { installFakeTauri, serveMedia } from "./lib/fake-tauri.mjs";
-import { gotoView } from "./lib/ui.mjs";
+import { action, gotoView } from "./lib/ui.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:1420";
 const GED = new URL("../testdata/musterfamilie.ged", import.meta.url).pathname;
@@ -103,6 +103,21 @@ for (const [locale, scheme] of ["de", "en"].flatMap((l) => [[l, "light"], [l, "d
   await page.locator("tr", { hasText: "Elisabeth" }).filter({ hasText: "Diehl" }).first().click();
   await page.waitForFunction(() => [...document.querySelectorAll("aside img")].some((i) => i.complete && i.naturalWidth > 0));
   await shot(page, "person");
+
+  // Familienchronik: Vorfahren von Karl Wegener, Dialog mit Vorschau des Inhalts
+  await page.locator("tr", { hasText: "Karl" }).filter({ hasText: "Wegener" }).first().click();
+  await action(page, "reports").click();
+  await page.getByRole("dialog").locator("[data-action='chronicle']").click();
+  await page.locator("section.preview h2").waitFor();
+  await shot(page, "chronicle", page.getByRole("dialog"));
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+
+  // Recherche: Lücken im ganzen Stammbaum
+  await gotoView(page, "research");
+  await page.locator("[role='tab'][data-tab='gaps']").click();
+  await page.waitForTimeout(300);
+  await shot(page, "research");
 
   await gotoView(page, "stories");
   await page.locator("[data-story]").first().click();

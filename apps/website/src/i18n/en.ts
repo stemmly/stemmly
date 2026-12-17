@@ -66,7 +66,7 @@ export const en: Messages = {
       },
       {
         title: "Free and open",
-        text: "Stemmly is free and will stay free. The source code is public, so anyone can see what the program does.",
+        text: "Stemmly is free and will stay free – without ads and without tracking. The source code is public, so anyone can see what the program does.",
       },
     ],
     highlightsTitle: "What you can do with Stemmly",
@@ -84,6 +84,12 @@ export const en: Messages = {
         shot: "a person with photo, events and family",
       },
       {
+        id: "research",
+        title: "Get further with your research",
+        text: "Stemmly shows where details are still missing, collects your research tasks and opens ready-filled searches on archives such as Matricula or FamilySearch with one click. If you like, an AI can help – living people stay protected.",
+        shot: "the gaps in the sample family's tree, grouped by kind",
+      },
+      {
         id: "family",
         title: "Together with your family",
         text: "Send your findings to relatives as a package, for example by email. They decide item by item what to add to their family tree. Living people can be protected when you do.",
@@ -94,6 +100,12 @@ export const en: Messages = {
         title: "Stories, not just dates",
         text: "Write down what would otherwise be lost: memories, anecdotes, letters. With pictures, about one person or the whole family.",
         shot: "a story with a picture",
+      },
+      {
+        id: "chronicle",
+        title: "A chronicle to give as a gift",
+        text: "Your family tree becomes a print-ready book about ancestors or descendants – with pedigree chart, portraits, stories, photos and indexes.",
+        shot: "the “Family chronicle as a book” dialog with a preview of the contents",
       },
       {
         id: "move",
@@ -111,15 +123,18 @@ export const en: Messages = {
           "Sample family to try things out",
           "Large text and dark appearance if you like",
           "Notices in plain language instead of technical terms",
+          "Moving help from MyHeritage, Ancestry and other programs",
         ],
       },
       {
         title: "If you have been researching for a long time",
         items: [
           "Sources with repository, call number and citation",
+          "Gaps and research tasks for the whole family tree",
           "Check: data errors, possible duplicates, inconsistent place names",
           "Ancestor list (Ahnentafel numbering), descendant list and family group sheet as PDF",
-          "Lossless saving: details from other programs are kept",
+          "GEDCOM 7 and GEDZIP – and lossless saving: details from other programs are kept",
+          "Advanced settings: research countries, your own search sites, your own instructions for the AI",
         ],
       },
     ],
@@ -139,6 +154,7 @@ export const en: Messages = {
           { title: "Relationship", text: "“How is Karl related to Mia?” – Stemmly names the relationship and shows the path." },
           { title: "Timeline", text: "A person's life as a timeline with their age at every event – if you like, with parents, siblings and children and with the world events of the time." },
           { title: "Statistics and anniversaries", text: "Life expectancy, common names and places, “on this day … years ago” and the birthdays of the coming days." },
+          { title: "List of people with filters", text: "Everyone in a table. Saved filters choose whom you want to see – by name, period, generation or your own tags such as “mother's line”." },
         ],
       },
       {
@@ -162,14 +178,23 @@ export const en: Messages = {
         ],
       },
       {
+        title: "Researching",
+        items: [
+          { title: "Find gaps", text: "Who is still missing a birth, whose parents are unknown? Stemmly lists the gaps in the whole family tree, grouped by kind." },
+          { title: "Research tasks", text: "Note with a person what still needs doing. Stemmly collects all open tasks in one place." },
+          { title: "Sources", text: "Archives, church records and certificates with call number, citation and reliability." },
+          { title: "Search online", text: "One click opens a ready-filled search on FamilySearch, Find a Grave, Matricula, Archion, GEDBAS and other sites – in your browser. You can choose research countries and add your own search sites. Stemmly itself sends nothing, and there are no search links for living people." },
+          { title: "Research with AI (optional)", text: "Research plan, reading help for old records, draft of a life story. Through a chat of your choice, with your own API key (for Claude, say) or from AI programs such as Claude Desktop. Living people stay protected, and you review every suggestion." },
+        ],
+      },
+      {
         title: "Checking and tidying up",
         items: [
-          { title: "Finding inconsistencies", text: "A child born before the parents? Stemmly points it out and remembers what you have reviewed." },
+          { title: "Finding inconsistencies", text: "A child born before the parents? Stemmly points it out and remembers what you have reviewed. Checking rules and limits can be adjusted." },
+          { title: "Fixing data errors", text: "Unreadable dates and broken links between people and families – repaired with one click, and every repair can be undone." },
           { title: "Possible duplicates", text: "Similar-sounding names with matching dates are suggested and can be merged." },
           { title: "Clean up places", text: "Spot different spellings of the same place and make them consistent in one step." },
-          { title: "Sources", text: "Archives, church records and certificates with call number, citation and reliability." },
-          { title: "Research with AI (optional)", text: "Research plan, reading help for old records, life story: through an AI chat of your choice, directly with your own API key (for example for Claude, but also OpenAI, Gemini, Mistral or an AI on your own computer), or from AI programs such as Claude Desktop. Living people stay protected, and you review every suggestion." },
-          { title: "Search online", text: "One click opens a ready-filled search on FamilySearch, Find a Grave, Matricula, Archion, GEDBAS and other sites – in your browser. You can choose research countries and add your own search sites. Stemmly itself sends nothing, and there are no search links for living people." },
+          { title: "Tracking changes", text: "Which people, families and sources changed recently – since yesterday, in the last few days or in the last year." },
         ],
       },
       {
@@ -181,12 +206,22 @@ export const en: Messages = {
         ],
       },
       {
+        title: "Getting started and moving",
+        items: [
+          { title: "New family tree in four steps", text: "A wizard asks about you, your parents and grandparents – and your tree has its beginning." },
+          { title: "Sample family", text: "A fictional family to try things out before you enter your own." },
+          { title: "Moving help", text: "From MyHeritage, Ancestry, Gramps or another program: instructions for downloading, a moving report on people, photos and special cases, and photos from MyHeritage are saved before their links expire." },
+        ],
+      },
+      {
         title: "Technology and privacy",
         items: [
           { title: "Lossless saving", text: "Unchanged entries stay the same, character for character. Details that Stemmly does not know are kept." },
           { title: "Old and new files", text: "Files in older character encodings (ANSEL, ANSI, UTF-16), Gramps files and the new GEDCOM 7 including GEDZIP can be opened as well." },
           { title: "No internet needed", text: "Stemmly does not need a connection. On its own, the program only asks GitHub about updates – and that can be turned off." },
           { title: "Updates", text: "Stemmly tells you about new versions and installs them itself if you want. Every update is signed." },
+          { title: "Advanced settings", text: "For those who want to go further: research countries, your own search sites, your own instructions and tasks for the AI – shareable as a file with family or a society." },
+          { title: "Easy to use", text: "With mouse or keyboard – Ctrl+K (⌘K on a Mac) opens the search for people and commands. Large text and dark appearance if you like." },
         ],
       },
     ],
@@ -323,12 +358,8 @@ export const en: Messages = {
   support: {
     title: "Support Stemmly",
     lead: "Stemmly is free and will stay free. If the program helps you, you can support its further development.",
-    whatTitle: "What the money is used for",
-    what: [
-      "Developer accounts with Apple and Microsoft, so that the installers start without a warning",
-      "The domain and the running of this site",
-      "Time for new features, fixes and answers to questions",
-    ],
+    whatTitle: "What your support does",
+    what: "Your support helps keep Stemmly maintained and developed for the long term – independent, without ads and without a subscription. And it shows that the program is needed.",
     waysTitle: "How you can support Stemmly",
     platforms: {
       githubSponsors: { name: "GitHub Sponsors", text: "One-off or monthly, directly through GitHub." },

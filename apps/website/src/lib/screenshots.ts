@@ -8,7 +8,7 @@ import type { Locale } from "../i18n";
 
 const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screenshots/*/*.png", { eager: true });
 
-export type ShotName = "tree" | "fan" | "person" | "exchange" | "story" | "move" | "map";
+export type ShotName = "tree" | "fan" | "person" | "research" | "exchange" | "story" | "chronicle" | "move" | "map";
 
 /** Bild für eine Sprache und ein Design; undefined, wenn es (noch) nicht erzeugt wurde. */
 export function screenshot(locale: Locale, name: ShotName, scheme: "light" | "dark" = "light"): ImageMetadata | undefined {

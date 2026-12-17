@@ -500,11 +500,11 @@ Workflow). Aufbau und Veröffentlichung: [`docs/homepage.md`](docs/homepage.md).
   geprüft (14.12.2026)
 - ☐ Impressum und Datenschutzerklärung selbst lesen, im Zweifel prüfen
   lassen (keine Rechtsberatung)
-- ✅ Unterstützen über Ko-fi (`ko-fi.com/nico_h`, 15.12.2026) in
+- ✅ Unterstützen über Ko-fi (`ko-fi.com/stemmly`, 15.12.2026; Name am 17.12.2026 von `nico_h` geändert) in
   `site.ts` eingetragen; die Datenschutzerklärung nennt nur eingerichtete
   Anbieter. Sichtbar wird es von selbst mit 1.0 (erstes reguläres Release
   baut die Seite neu). GitHub Sponsors und Liberapay vorerst nicht
-- ✅ Mit 1.0: `.github/FUNDING.yml` (`ko_fi: nico_h`) angelegt, damit auch
+- ✅ Mit 1.0: `.github/FUNDING.yml` (`ko_fi: stemmly`) angelegt, damit auch
   das Repository den „Sponsor“-Knopf zeigt (17.12.2026)
 - ✅ DNS für `stemmly.app` auf das Webhosting (14.12.2026)
 - ✅ Webhosting eingerichtet (14.12.2026, docs/homepage.md, „Veröffentlichen“):
