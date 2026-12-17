@@ -1,0 +1,116 @@
+---
+/** Ein Beitrag aus „Wissen“ (Markdown aus src/content/learn), am Ende der Weg zum Programm. */
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Shot from "../components/Shot.astro";
+import { demoHref, href, t, type Locale } from "../i18n";
+
+interface Props {
+  locale: Locale;
+  entry: CollectionEntry<"learn">;
+}
+const { locale, entry } = Astro.props;
+const m = t(locale);
+const { Content } = await render(entry);
+const others = (await getCollection("learn"))
+  .filter((a) => a.id.startsWith(`${locale}/`) && a.id !== entry.id)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<div class="wrap layout">
+  <article class="text">
+    <p class="back"><a href={href(locale, "learn")}>← {m.learn.back}</a></p>
+    <h1>{entry.data.title}</h1>
+    <p class="lead">{entry.data.summary}</p>
+    {
+      entry.data.shot && entry.data.shotAlt && (
+        <div class="picture">
+          <Shot locale={locale} name={entry.data.shot} alt={entry.data.shotAlt} eager sizes="(min-width: 60rem) 44rem, 92vw" />
+        </div>
+      )
+    }
+    <Content />
+    <div class="notice cta">
+      <h2>{m.learn.ctaTitle}</h2>
+      <p>{m.learn.ctaText}</p>
+      <div class="buttons">
+        <a class="button primary" href={href(locale, "download")} data-cta="download">{m.common.download}</a>
+        <a class="button" href={demoHref(locale)} data-cta="demo">{m.common.tryDemo}</a>
+      </div>
+    </div>
+  </article>
+  {
+    others.length > 0 && (
+      <aside aria-labelledby="more-articles">
+        <h2 id="more-articles">{m.learn.more}</h2>
+        <ul>
+          {others.map((a) => (
+            <li>
+              <a href={href(locale, `learn/${a.id.split("/")[1]}`)}>{a.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )
+  }
+</div>
+
+<style>
+  .layout {
+    display: grid;
+    gap: 3rem;
+    padding-block: clamp(2rem, 1.5rem + 2vw, 3.5rem) 1rem;
+  }
+  @media (min-width: 60rem) {
+    .layout {
+      grid-template-columns: minmax(0, 44rem) minmax(0, 1fr);
+      gap: 4rem;
+    }
+    aside {
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+    }
+  }
+  .back {
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+  }
+  h1 {
+    font-size: clamp(1.8rem, 1.4rem + 1.8vw, 2.4rem);
+  }
+  .picture {
+    margin-block: 1.75rem 2rem;
+  }
+  .cta {
+    margin-top: 2.5rem;
+  }
+  .cta h2 {
+    margin-top: 0;
+    font-size: 1.25rem;
+  }
+  aside {
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+  }
+  @media (min-width: 60rem) {
+    aside {
+      border-top: none;
+      border-left: 1px solid var(--border);
+      padding: 0 0 0 1.75rem;
+    }
+  }
+  aside h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  aside ul {
+    list-style: none;
+    padding: 0;
+    font-size: 0.95rem;
+  }
+  aside li + li {
+    margin-top: 0.55rem;
+  }
+</style>

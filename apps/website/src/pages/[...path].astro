@@ -10,6 +10,8 @@ import Features from "../views/Features.astro";
 import Download from "../views/Download.astro";
 import Help from "../views/Help.astro";
 import Guide from "../views/Guide.astro";
+import Learn from "../views/Learn.astro";
+import Article from "../views/Article.astro";
 import Project from "../views/Project.astro";
 import Support from "../views/Support.astro";
 import Imprint from "../views/legal/Imprint.astro";
@@ -22,10 +24,12 @@ interface Props {
   /** Pfad ohne Sprache. */
   path: string;
   entry?: CollectionEntry<"help">;
+  article?: CollectionEntry<"learn">;
 }
 
 export async function getStaticPaths() {
   const guides = await getCollection("help");
+  const articles = await getCollection("learn");
   const route = (locale: Locale, path: string) => [locale === DEFAULT_LOCALE ? "" : locale, path].filter(Boolean).join("/") || undefined;
   return LOCALES.flatMap((locale) => [
     ...PAGES.map((page) => ({ params: { path: route(locale, page) }, props: { locale, page, path: page } })),
@@ -35,29 +39,39 @@ export async function getStaticPaths() {
         const path = `help/${entry.id.split("/")[1]}`;
         return { params: { path: route(locale, path) }, props: { locale, page: "guide" as const, path, entry } };
       }),
+    ...articles
+      .filter((article) => article.id.startsWith(`${locale}/`))
+      .map((article) => {
+        const path = `learn/${article.id.split("/")[1]}`;
+        return { params: { path: route(locale, path) }, props: { locale, page: "article" as const, path, article } };
+      }),
   ]);
 }
 
-const { locale, page, path, entry } = Astro.props;
+const { locale, page, path, entry, article } = Astro.props;
 const m = t(locale);
 const titles: Record<PageId, string> = {
   "": m.meta.homeTitle,
   features: m.features.title,
   download: m.download.title,
   help: m.help.title,
+  learn: m.learn.title,
   project: m.project.title,
   support: m.support.title,
   imprint: m.legal.imprintTitle,
   privacy: m.legal.privacyTitle,
   guide: entry?.data.title ?? m.help.title,
+  article: article?.data.title ?? m.learn.title,
 };
 const descriptions: Partial<Record<PageId, string>> = {
   features: m.features.lead,
   download: m.download.lead,
   help: m.help.lead,
+  learn: m.learn.lead,
   project: m.project.lead,
   support: m.support.lead,
   guide: entry?.data.summary,
+  article: article?.data.summary,
 };
 ---
 
@@ -67,6 +81,8 @@ const descriptions: Partial<Record<PageId, string>> = {
   {page === "download" && <Download locale={locale} />}
   {page === "help" && <Help locale={locale} />}
   {page === "guide" && entry && <Guide locale={locale} entry={entry} />}
+  {page === "learn" && <Learn locale={locale} />}
+  {page === "article" && article && <Article locale={locale} entry={article} />}
   {page === "project" && <Project locale={locale} />}
   {page === "support" && <Support locale={locale} />}
   {page === "imprint" && <Imprint locale={locale} />}

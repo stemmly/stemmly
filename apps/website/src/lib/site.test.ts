@@ -48,6 +48,19 @@ describe("Betreiberangaben", () => {
   });
 });
 
+describe("Beiträge im Bereich „Wissen“: Beschreibung für Suchmaschinen", () => {
+  it("ist höchstens 160 Zeichen lang und nennt, worum es geht", () => {
+    for (const locale of LOCALES) {
+      const dir = new URL(`../content/learn/${locale}/`, import.meta.url);
+      for (const file of readdirSync(dir).filter((f) => f.endsWith(".md"))) {
+        const summary = /^summary: "(.+)"$/m.exec(readFileSync(new URL(file, dir), "utf8"))?.[1] ?? "";
+        expect(summary.length, `${locale}/${file}`).toBeGreaterThan(60);
+        expect(summary.length, `${locale}/${file}`).toBeLessThanOrEqual(160);
+      }
+    }
+  });
+});
+
 describe("Adressen", () => {
   it("Deutsch unter /, Englisch unter /en/, immer mit Schrägstrich", () => {
     expect(href("de")).toBe("/");
@@ -58,6 +71,7 @@ describe("Adressen", () => {
     expect(href("en", "project#code-signing")).toBe("/en/project/#code-signing");
     expect(demoHref("en")).toBe("/demo/?lang=en");
     expect(PAGES).toContain("support");
+    expect(href("en", "learn/open-gedcom-file")).toBe("/en/learn/open-gedcom-file/");
   });
 
   it("schreibt das Datum in der Sprache der Seite", () => {
@@ -66,8 +80,11 @@ describe("Adressen", () => {
   });
 });
 
-describe("Anleitungen", () => {
-  const dir = (locale: string) => new URL(`../content/help/${locale}/`, import.meta.url);
+describe.each([
+  { name: "Anleitungen", folder: "help", atLeast: 8 },
+  { name: "Beiträge im Bereich „Wissen“", folder: "learn", atLeast: 1 },
+])("$name", ({ folder, atLeast }) => {
+  const dir = (locale: string) => new URL(`../content/${folder}/${locale}/`, import.meta.url);
   const guides = (locale: string) =>
     readdirSync(dir(locale))
       .filter((f) => f.endsWith(".md"))
@@ -80,7 +97,7 @@ describe("Anleitungen", () => {
 
   it("gibt es in beiden Sprachen unter denselben Namen und in derselben Reihenfolge", () => {
     const [de, en] = LOCALES.map(guides);
-    expect(de.length).toBeGreaterThanOrEqual(8);
+    expect(de.length).toBeGreaterThanOrEqual(atLeast);
     expect(en.map((g) => g.file)).toEqual(de.map((g) => g.file));
     expect(en.map((g) => g.order)).toEqual(de.map((g) => g.order));
     for (const g of [...de, ...en]) expect(g.title, g.file).toBeTruthy();

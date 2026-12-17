@@ -35,6 +35,7 @@ apps/website/
    ├─ config/site.ts        Betreiberangaben, Wege zum Unterstützen, Stand der Signierung
    ├─ i18n/de.ts, en.ts     alle Texte der Seiten (Englisch hat den Typ des Deutschen)
    ├─ content/help/de|en/   Anleitungen als Markdown, gleiche Dateinamen in beiden Sprachen
+   ├─ content/learn/de|en/  Bereich „Wissen“ (/learn/): Beiträge zu Fragen, mit denen Menschen suchen
    ├─ views/                eine Datei je Seite; views/legal/ = Impressum, Datenschutz
    ├─ pages/[...path].astro verteilt alle Seiten in beiden Sprachen
    ├─ lib/release.ts        neueste Version für die Download-Seite (beim Bauen ermittelt)
@@ -44,6 +45,13 @@ apps/website/
 Neuer Text: in `de.ts` **und** `en.ts`. Neue Anleitung: je eine Markdown-Datei
 gleichen Namens in `content/help/de/` und `content/help/en/` (Kopf: `title`,
 `summary`, `order`); ein Test prüft den Gleichlauf.
+
+Neuer Beitrag im Bereich „Wissen“: genauso in `content/learn/de/` und
+`content/learn/en/`. `summary` ist zugleich die Beschreibung für Suchmaschinen
+(höchstens 160 Zeichen); wahlweise `shot` und `shotAlt` für ein Bildschirmfoto
+unter der Einleitung. Die Hilfe erklärt das Programm Schritt für Schritt,
+„Wissen“ beantwortet Fragen wie „Wie öffne ich eine GEDCOM-Datei?“. Am Ende
+jedes Beitrags stehen von selbst Download und Online-Demo.
 
 ## Vor der Veröffentlichung: Betreiberangaben
 

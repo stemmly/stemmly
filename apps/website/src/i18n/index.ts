@@ -11,8 +11,8 @@ export const t = (locale: Locale): Messages => CATALOGS[locale];
 export const otherLocale = (locale: Locale): Locale => (locale === "de" ? "en" : "de");
 
 /** Seiten, die es in beiden Sprachen unter demselben Namen gibt ("" = Startseite). */
-export const PAGES = ["", "features", "download", "help", "project", "support", "imprint", "privacy"] as const;
-export type PageId = (typeof PAGES)[number] | "guide";
+export const PAGES = ["", "features", "download", "help", "learn", "project", "support", "imprint", "privacy"] as const;
+export type PageId = (typeof PAGES)[number] | "guide" | "article";
 
 /** Adresse einer Seite in einer Sprache, immer mit Schrägstrich am Ende. */
 export function href(locale: Locale, path = ""): string {
