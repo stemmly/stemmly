@@ -1,9 +1,10 @@
-# Flatpak-Manifest für Flathub (Bau aus dem Quelltext, ohne Netz im Build).
+# Flatpak-Manifest (Bau aus dem Quelltext, ohne Netz im Build). Für den eigenen
+# Probebau; nicht bei Flathub eingereicht, Gründe in der README.
 # Ablauf und Hintergründe: packaging/flatpak/README.md
 #
 # Die Quellenlisten generated-sources.json (npm) und cargo-sources.json (Cargo)
 # erzeugt packaging/flatpak/generate-sources.sh aus package-lock.json bzw.
-# Cargo.lock; bei Flathub liegen sie neben diesem Manifest.
+# Cargo.lock; beim Bau liegen sie neben diesem Manifest.
 id: app.stemmly.Stemmly
 runtime: org.gnome.Platform
 runtime-version: '51'
@@ -52,10 +53,10 @@ modules:
       - install -Dm644 apps/desktop/src-tauri/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/app.stemmly.Stemmly.png
       - install -Dm644 apps/desktop/src-tauri/icons/icon.png /app/share/icons/hicolor/512x512/apps/app.stemmly.Stemmly.png
     sources:
-      # Für Flathub: Tag und Commit des Releases (build-local.sh ersetzt das durch den Arbeitsordner)
+      # Tag und Commit des Releases (build-local.sh ersetzt das durch den Arbeitsordner)
       - type: git
         url: https://github.com/stemmly/stemmly.git
-        tag: v1.0.0-beta.3
-        commit: aa9548681d8339413b96f8a874e075ffda188468
+        tag: v1.0.0
+        commit: 13f4d0ab32650c1523cd96bff86bde635ec1e463
       - generated-sources.json
       - cargo-sources.json

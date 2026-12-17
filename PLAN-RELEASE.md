@@ -430,14 +430,20 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
 - ☐ Windows: SignPath Foundation beantragen (setzt öffentliches Repository,
   ein veröffentlichtes Release und eine „Code signing policy“ auf der
   Homepage voraus); bis dahin SmartScreen-Warnung. Voraussetzungen erfüllt (14.12.2026); Antrag geplant um den 21.12.2026
-- ◐ Flathub einreichen: vorbereitet (17.12.2026) – Manifest mit Bau aus dem
+- ⏸ Flathub: zurückgestellt (17.12.2026, Gründe unten). Vorbereitet – Manifest mit Bau aus dem
   Quelltext, Desktop-Datei, Skripte für Quellenlisten und Probebau in
   `packaging/flatpak/` (Anleitung dort), Metainfo mit Bildschirmfotos,
   Markenfarben und Versionen (validiert), KI-Brücke findet den
   Flatpak-Datenordner. ✅ Probebau (17.12.2026, GNOME 51, Rust/Node 26.08):
   baut aus dem Quelltext ohne Netz, startet; braucht beim Bau rund 12 GB
   freien Platz (erster Versuch scheiterte an voller Platte).
-  ☐ Einreichen mit 1.0.0, ☐ Domain-Nachweis; optional winget, Homebrew
+  ✅ Manifest auf `v1.0.0`, Bau direkt aus dem Git-Tag geprüft (17.12.2026).
+  **Nicht eingereicht:** Flathub nimmt sehr junge Projekte in der Regel nicht
+  auf und lässt keine Manifeste zu, die mit KI-Unterstützung entstanden sind
+  (dieses ist es); KI-Anteile am Programm müssen offengelegt werden und
+  können zur Ablehnung führen. Neu bewerten frühestens im Sommer 2027, dann
+  mit von Hand geschriebenem Manifest und Pull Request
+  (`packaging/flatpak/README.md`). Optional: winget, Homebrew
 - ✅ Vorabversion `1.0.0-beta.1` veröffentlicht (14.12.2026, Pre-release):
   alle Paketformate gebaut und von Nico getestet; `.deb` trug zunächst
   `1.0.0-beta.1` und hätte als neuer als `1.0.0` gegolten → `collect` setzt
@@ -455,10 +461,9 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
   `gedmedia:`), KI-Unterstützung 6A/6B/6C. Alle drei Systeme im ersten Anlauf
   gebaut. Gerätetest durch Nico; danach KI für alle Anbieter und
   Experten-Einstellungen ergänzt
-- ◐ Version `1.0.0` (17.12.2026): erste fertige Version, ohne Code-Signatur
+- ✅ Version `1.0.0` veröffentlicht (17.12.2026): erste fertige Version, ohne Code-Signatur
   für macOS und Windows (SignPath folgt). Release-Notizen mit Einleitung,
-  Metainfo-Eintrag (stable), `FUNDING.yml`. ☐ Entwurf prüfen und
-  veröffentlichen, ☐ Flathub-Manifest auf `v1.0.0` umstellen und einreichen
+  Metainfo-Eintrag (stable), `FUNDING.yml`
 
 ## Phase 6 — Homepage (stemmly.app) — ✅ online seit 14.12.2026
 

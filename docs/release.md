@@ -175,16 +175,16 @@ einsammeln“.
 
 ## Linux-Paketquellen und weitere Kanäle
 
-- **Flathub:** vorbereitet sind die Kennung `app.stemmly.Stemmly` (Flathub
-  lehnt Kennungen ab, die auf `.desktop` enden), die Beschreibung
-  [`packaging/linux/app.stemmly.Stemmly.metainfo.xml`](../packaging/linux/app.stemmly.Stemmly.metainfo.xml)
-  und die Regel, dass die App im Flatpak nicht selbst nach Updates fragt.
-  Offen: Screenshots mit öffentlicher Adresse (Homepage), das Manifest im
-  Flathub-Repository mit Build aus dem Quelltext (`cargo-sources.json` und
-  `node-sources.json` über die flatpak-builder-tools) und der Nachweis der
-  Domain (`https://stemmly.app/.well-known/org.flathub.VerifiedApps.txt`).
-  Flathub nimmt nur Programme an, die vollständig aus dem Quelltext gebaut
-  werden – ein Flatpak aus dem fertigen `.deb` genügt nicht.
+- **Flathub:** zurückgestellt (17.12.2026). Vorbereitet sind die Kennung
+  `app.stemmly.Stemmly` (Flathub lehnt Kennungen ab, die auf `.desktop`
+  enden), die Beschreibung
+  [`packaging/linux/app.stemmly.Stemmly.metainfo.xml`](../packaging/linux/app.stemmly.Stemmly.metainfo.xml),
+  ein Manifest mit Bau aus dem Quelltext in
+  [`packaging/flatpak/`](../packaging/flatpak/README.md) und die Regel, dass
+  die App im Flatpak nicht selbst nach Updates fragt. Eingereicht wird
+  vorerst nicht: Flathub nimmt sehr junge Projekte in der Regel nicht auf und
+  lässt keine Manifeste zu, die mit KI-Unterstützung entstanden sind. Gründe
+  und Voraussetzungen für einen späteren Anlauf stehen in der README dort.
 - **winget** und **Homebrew Cask:** je ein Eintrag in den öffentlichen
   Verzeichnissen, der auf die Dateien eines Releases zeigt. Sinnvoll erst mit
   signierten Paketen.

@@ -182,7 +182,7 @@ veröffentlicht“ und nennen für Fehlermeldungen die E-Mail-Adresse. Beim
 
 - Bildschirmfotos im dunklen Design und ein kurzer Film auf der Startseite
 - Nachweis der Domain für Flathub
-  (`public/.well-known/org.flathub.VerifiedApps.txt`), Screenshots mit
-  öffentlicher Adresse in `packaging/linux/app.stemmly.Stemmly.metainfo.xml`
+  (`public/.well-known/org.flathub.VerifiedApps.txt`) – erst, falls Stemmly
+  dort eingereicht wird (zurückgestellt, siehe `packaging/flatpak/README.md`)
 - Eigene Dateien in der Online-Demo öffnen (bisher nur die Beispiel-Familie)
 - Astro 7, sobald Node ≥ 22.23 überall vorausgesetzt werden kann

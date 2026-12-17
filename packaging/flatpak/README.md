@@ -1,6 +1,7 @@
 # Flatpak / Flathub
 
-Stemmly als Flatpak, gebaut aus dem Quelltext – so verlangt es Flathub.
+Stemmly als Flatpak, gebaut aus dem Quelltext. Das Flatpak wird bisher nicht
+veröffentlicht; die Einreichung bei Flathub ist zurückgestellt (siehe unten).
 
 | Datei | Inhalt |
 |---|---|
@@ -32,7 +33,7 @@ speichern, Fotos im Stammbaum, KI-Schlüssel speichern (Schlüsselbund),
 Zugriff für KI-Programme (die Brücke findet `mcp.json` unter
 `~/.var/app/app.stemmly.Stemmly/data/…`), Updates: die App fragt nicht selbst.
 
-## Berechtigungen (für die Prüfung bei Flathub begründet)
+## Berechtigungen und ihre Begründung
 
 - `--share=network`: Suchlinks, Fotos aus dem Internet, KI-Unterstützung
   (api.anthropic.com) und der lokale Zugang für KI-Programme auf 127.0.0.1.
@@ -41,20 +42,43 @@ Zugriff für KI-Programme (die Brücke findet `mcp.json` unter
   der Dateiauswahl-Dialog (Portal) gibt nur die Datei frei, nicht den Ordner.
 - `--talk-name=org.freedesktop.secrets`: eigener API-Schlüssel im Schlüsselbund.
 
-## Bei Flathub einreichen
+## Bau aus dem Git-Tag
 
-1. Mit dem ersten regulären Release (1.0.0): im Manifest `tag` und `commit`
-   auf das Release setzen, in der Metainfo einen `<release>`-Eintrag ergänzen
-   und `runtime-version` auf die aktuelle GNOME-Laufzeit prüfen
-   (`flatpak remote-ls flathub --runtime | grep org.gnome.Platform`).
-2. Quellenlisten erzeugen (`generate-sources.sh`) und einmal lokal bauen.
-3. Nach der [Anleitung von Flathub](https://docs.flathub.org/docs/for-app-authors/submission)
-   das Repository `flathub/flathub` forken, Zweig vom Zweig `new-pr` anlegen,
-   Manifest, `generated-sources.json` und `cargo-sources.json` hinzufügen und
-   einen Pull Request „Add app.stemmly.Stemmly“ öffnen. Die Prüfer bauen und
-   melden sich im Pull Request.
-4. Nach der Aufnahme: Bei Flathub anmelden und die Domain bestätigen – die
-   angezeigte Zeichenfolge als `https://stemmly.app/.well-known/org.flathub.VerifiedApps.txt`
-   veröffentlichen (Datei in `apps/website/public/.well-known/`).
-5. Künftige Versionen: Pull Request im neuen Repository `flathub/app.stemmly.Stemmly`
-   mit neuem Tag, Commit und Quellenlisten.
+So prüfst du, ob ein veröffentlichtes Release sich ohne Netz aus dem
+Quelltext bauen lässt (im Manifest stehen `tag` und `commit` des Releases):
+
+```bash
+mkdir -p .flatpak-build/tag
+cp packaging/flatpak/app.stemmly.Stemmly.yml packaging/flatpak/*-sources.json .flatpak-build/tag/
+cd .flatpak-build/tag
+flatpak-builder --user --install-deps-from=flathub --install --force-clean --sandbox \
+  --state-dir=../state ../build app.stemmly.Stemmly.yml
+```
+
+Zuletzt geprüft mit `v1.0.0` (17.12.2026).
+
+## Flathub: zurückgestellt
+
+Stand 17.12.2026: Stemmly wird vorerst **nicht** bei Flathub eingereicht.
+Zwei Punkte der
+[Anforderungen von Flathub](https://docs.flathub.org/docs/for-app-authors/requirements)
+stehen dem entgegen:
+
+- **Alter des Projekts:** Flathub verlangt eine erkennbare
+  Entwicklungsgeschichte und echte Nutzung; Programme, die es erst seit Kurzem
+  gibt, werden in der Regel nicht aufgenommen.
+- **Richtlinie zu generativer KI:** Manifeste dürfen nicht mit KI erzeugt oder
+  mit KI-Unterstützung entstanden sein, Pull Request und Antworten an die
+  Prüfer ebenfalls nicht; KI-Anteile am Programm müssen offengelegt werden und
+  können zur Ablehnung führen. **Dieses Manifest ist mit einem KI-Assistenten
+  entstanden. Es dient dem eigenen Probebau und darf so nicht eingereicht
+  werden.**
+
+Neu bewertet wird das frühestens im Sommer 2027. Eine Einreichung bräuchte
+dann ein von Hand geschriebenes Manifest, einen selbst verfassten Pull Request
+gegen den Zweig `new-pr` von `flathub/flathub` und die Offenlegung der
+KI-Anteile. Danach käme der Nachweis der Domain
+(`https://stemmly.app/.well-known/org.flathub.VerifiedApps.txt`, Datei in
+`apps/website/public/.well-known/`).
+
+Bis dahin gibt es Stemmly für Linux als AppImage, `.deb` und `.rpm`.
