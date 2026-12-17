@@ -21,6 +21,7 @@ import { updateTexts } from "./de/update";
 import { demoTexts } from "./de/demo";
 import { chronicleTexts } from "./de/chronicle";
 import { aiTexts } from "./de/ai";
+import { advancedTexts } from "./de/advanced";
 
 export const de = {
   language: {
@@ -166,10 +167,13 @@ export const de = {
     packageTooLarge: "Das Paket ist zu groß.",
     sampleMissing: "Die Beispiel-Familie wurde in der Installation nicht gefunden.",
     sampleCopyFailed: "Die Beispiel-Familie konnte nicht angelegt werden",
-    aiKeyInvalid: "Das sieht nicht wie ein Anthropic-API-Schlüssel aus (er beginnt mit „sk-ant-“).",
+    aiKeyInvalid: "Das sieht nicht wie ein API-Schlüssel dieses Anbieters aus (bei Anthropic beginnt er mit „sk-ant-“, bei OpenAI mit „sk-“).",
     aiKeyMissing: "Es ist kein API-Schlüssel hinterlegt.",
-    aiUrlBlocked: "Nur Anfragen an api.anthropic.com sind erlaubt.",
-    aiNetwork: "Keine Verbindung zu Anthropic. Bitte die Internetverbindung prüfen.",
+    aiUrlBlocked: "Diese Adresse gehört nicht zum gewählten KI-Anbieter.",
+    aiUrlInvalid: "Die Adresse muss mit https:// beginnen (http:// nur für Dienste auf diesem Rechner).",
+    aiUrlDeclined: "Die Adresse wurde nicht bestätigt.",
+    aiProviderUnknown: "Unbekannter KI-Anbieter.",
+    aiNetwork: "Keine Verbindung zum KI-Anbieter. Bitte die Internetverbindung prüfen.",
     keyringFailed: "Der Schlüsselbund des Systems ist nicht erreichbar.",
   },
   ...editing,
@@ -186,6 +190,7 @@ export const de = {
   ...demoTexts,
   ...chronicleTexts,
   ...aiTexts,
+  ...advancedTexts,
 };
 
 export type Messages = typeof de;

@@ -39,6 +39,10 @@ export interface McpContext {
   readPhoto(url: string): Promise<McpPhoto | null>;
   /** Protokoll: welches Werkzeug mit welchem Ziel aufgerufen wurde. */
   log?(tool: string, detail: string): void;
+  /** Eigene Hinweise des Nutzers für die KI (Experten-Einstellungen). */
+  instructions?: string;
+  /** Abgeschaltete Werkzeuge (Experten-Einstellungen), z. B. `propose_changes` für reines Lesen. */
+  disabledTools?: string[];
 }
 
 type Json = Record<string, unknown>;
@@ -61,6 +65,7 @@ const TEXT_DE = {
     empty: "Kein gültiger Vorschlag. Erlaubt sind task, note, story und event (mit erlaubtem tag und Datum im GEDCOM-Format).",
   },
   unknownTool: (name: string) => `Unbekanntes Werkzeug: ${name}`,
+  disabledTool: (name: string) => `Das Werkzeug ${name} ist in Stemmly abgeschaltet.`,
 };
 
 const TEXT_EN: typeof TEXT_DE = {
@@ -81,6 +86,7 @@ const TEXT_EN: typeof TEXT_DE = {
     empty: "No valid suggestion. Allowed are task, note, story and event (with an allowed tag and a date in GEDCOM format).",
   },
   unknownTool: (name) => `Unknown tool: ${name}`,
+  disabledTool: (name) => `The tool ${name} is switched off in Stemmly.`,
 };
 
 const T = () => localized({ de: TEXT_DE, en: TEXT_EN });
@@ -262,15 +268,17 @@ export async function handleMcpMessage(message: unknown, ctx: McpContext): Promi
         capabilities: { tools: {} },
         serverInfo: { name: "stemmly", title: "Stemmly", version: ctx.appVersion },
         instructions:
-          "Stemmly is a family history program. Use search_people and read_person to look things up, and propose_changes to suggest additions – the user reviews every suggestion in Stemmly. Never invent people, dates or places; mark assumptions as such. Living people are anonymized for privacy.",
+          "Stemmly is a family history program. Use search_people and read_person to look things up, and propose_changes to suggest additions – the user reviews every suggestion in Stemmly. Never invent people, dates or places; mark assumptions as such. Living people are anonymized for privacy." +
+          (ctx.instructions?.trim() ? `\n\nAdditional notes from the user:\n${ctx.instructions.trim()}` : ""),
       });
     case "ping":
       return reply({});
     case "tools/list":
-      return reply({ tools: MCP_TOOLS as unknown as Json[] });
+      return reply({ tools: MCP_TOOLS.filter((t) => !ctx.disabledTools?.includes(t.name)) as unknown as Json[] });
     case "tools/call": {
       const name = typeof params.name === "string" ? params.name : "";
       const args = (params.arguments && typeof params.arguments === "object" ? params.arguments : {}) as Json;
+      if (ctx.disabledTools?.includes(name)) return reply({ content: [{ type: "text", text: T().disabledTool(name) }], isError: true });
       return reply(await callTool(name, args, ctx));
     }
     default:

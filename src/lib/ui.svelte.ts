@@ -13,8 +13,13 @@ export interface OpenStory {
   edit: boolean;
 }
 
+/** Bereiche des Einstellungsdialogs. */
+export type SettingsTab = "general" | "research" | "ai" | "advanced";
+
 class UiState {
   dialog = $state<ShellDialog | null>(null);
+  /** Bereich, mit dem sich die Einstellungen öffnen. */
+  settingsTab = $state<SettingsTab>("general");
   palette = $state(false);
   /** Geschichte im Lese-/Schreibdialog (null = keiner offen). */
   story = $state<OpenStory | null>(null);
@@ -27,7 +32,14 @@ class UiState {
 
   open(dialog: ShellDialog) {
     this.palette = false;
+    if (dialog === "settings") this.settingsTab = "general";
     this.dialog = dialog;
+  }
+
+  /** Öffnet die Einstellungen in einem bestimmten Bereich. */
+  openSettings(tab: SettingsTab) {
+    this.open("settings");
+    this.settingsTab = tab;
   }
 
   close() {

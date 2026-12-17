@@ -40,6 +40,8 @@
   import PersonPicker from "./PersonPicker.svelte";
   import MergeDialog from "./MergeDialog.svelte";
   import Menu, { type MenuItem } from "./ui/Menu.svelte";
+  import { searchTargetOptions } from "../expert-settings";
+  import { openSearchTarget } from "../links";
   import Pencil from "@lucide/svelte/icons/pencil";
   import Network from "@lucide/svelte/icons/network";
   import Ellipsis from "@lucide/svelte/icons/ellipsis";
@@ -139,17 +141,17 @@
   const webSearch: MenuItem[] = $derived.by(() => {
     if (!model || !person || isLiving) return [];
     const q = personSearchQuery(model, person);
-    const targets = orderedSearchTargets(i18n.locale, prefs.value.hiddenSearchTargets);
+    const targets = orderedSearchTargets(i18n.locale, prefs.value.hiddenSearchTargets, searchTargetOptions(prefs.value));
     const items: MenuItem[] = targets.map((t, i) => {
       const url = t.url(q);
       return {
         label: t.name,
         disabled: !url,
-        separator: i > 0 && t.kind !== targets[i - 1].kind,
-        onselect: () => url && void openExternal(url),
+        separator: i > 0 && (t.kind !== targets[i - 1].kind || !!t.custom !== !!targets[i - 1].custom),
+        onselect: () => url && void openSearchTarget(t, url),
       };
     });
-    items.push({ label: i18n.t.personDetail.webSearchSettings, icon: Settings, separator: items.length > 0, onselect: () => ui.open("settings") });
+    items.push({ label: i18n.t.personDetail.webSearchSettings, icon: Settings, separator: items.length > 0, onselect: () => ui.openSettings("research") });
     return items;
   });
 </script>
@@ -205,9 +207,9 @@
 
     <div class="actions">
       {#if app.canEdit}
-        <button class="primary" onclick={() => (app.editing = true)}><Pencil size={16} />{i18n.t.personDetail.edit}</button>
+        <button class="primary" onclick={() => (app.editing = true)} title={i18n.t.personDetail.edit}><Pencil size={16} /><span>{i18n.t.personDetail.edit}</span></button>
       {/if}
-      <button class:primary={!app.canEdit} onclick={showInTree}><Network size={16} />{i18n.t.personDetail.showInTree}</button>
+      <button class:primary={!app.canEdit} onclick={showInTree} title={i18n.t.personDetail.showInTree} aria-label={i18n.t.personDetail.showInTree}><Network size={16} /><span>{i18n.t.personDetail.showInTreeShort}</span></button>
       {#if webSearch.length > 0}
         <Menu label={i18n.t.personDetail.webSearch} items={webSearch} triggerClass="icon web-search">
           {#snippet trigger()}<Globe size={16} />{/snippet}
@@ -511,10 +513,22 @@
     margin-top: 0.75rem;
   }
 
+  /* Die Textknöpfe teilen sich den Platz und kürzen notfalls mit „…“;
+     der Globus-Knopf behält immer seine volle Breite. */
   .actions > button {
-    flex: 1 1 0;
+    flex: 1 1 auto;
+    min-width: 0;
     justify-content: center;
     white-space: nowrap;
+  }
+
+  .actions > button > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .actions > :global(.menu) {
+    flex: none;
   }
 
   /* Globus-Knopf „Im Internet suchen“ so hoch wie die Nachbarn */

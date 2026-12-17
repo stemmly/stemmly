@@ -9,6 +9,8 @@ export const viewing = {
     /** Spitzname hinter einem weiteren Namen. */
     nicknameInParens: (nickname: string) => `(„${nickname}“)`,
     showInTree: "Im Stammbaum zeigen",
+    /** Sichtbare Kurzform auf dem Knopf (schmale Seitenleiste); Tooltip und Screenreader nennen `showInTree`. */
+    showInTreeShort: "Im Stammbaum",
     edit: "Bearbeiten",
     moreActions: "Weitere Aktionen",
     /** Globus-Menü mit vorausgefüllten Suchen bei Archiven (Tooltip/Screenreader). */

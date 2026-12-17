@@ -34,6 +34,7 @@ M (2–4 Tage), L (1–2 Wochen).
 | 4 | Personen auf Gruppenfotos markieren | M–L | – (neue Funktion) |
 | 5 | Familienchronik als Buch | L | – (neue Funktion) |
 | 6 | KI-Unterstützung (drei Wege A, B, C) | L+ | – (neue Funktion) |
+| 7 | Experten-Einstellungen | M–L | – (neue Funktion) |
 
 Abhängigkeiten: 4 → 5 (Porträtausschnitte im Buch) · 3 → 5 (Zeitleiste als
 Kapitel im Buch, optional) · 2 und 4 teilen sich die Frage, wie Bildausschnitte
@@ -430,6 +431,45 @@ Prompts und Antwortformate wie A, gleiche Werkzeuge wie B).
   (Brücke mit echtem Node), Rust-Tests für Adresse und Zugang, `smoke:ai`.
 - **Noch offen:** echter Test mit Claude Desktop und mit einem echten
   API-Schlüssel (nur von Hand möglich).
+- **Nachtrag (17.12.2026):** „KI direkt fragen“ für alle Anbieter – Anthropic
+  (Claude, weiter Vorgabe und Beispiel), OpenAI, Google (Gemini), Mistral AI
+  und eigene Dienste mit OpenAI-kompatibler Schnittstelle (Ollama, LM Studio,
+  OpenRouter). Je Anbieter ein Schlüssel im Schlüsselbund; der Rust-Teil
+  schickt ihn nur an die Adresse des Anbieters, die Adresse eines eigenen
+  Dienstes bestätigt der Nutzer im Systemdialog. MCP: „Andere
+  MCP-Programme einrichten“ legt die Brücke ab und zeigt den Eintrag.
+
+---
+
+## 7. Experten-Einstellungen · M–L — ✅ umgesetzt (17.12.2026)
+
+**Ziel:** Wer tiefer einsteigt, passt Recherche und KI an die eigene Forschung
+an – ohne dass Einsteiger mehr Optionen sehen.
+
+- Einstellungen in Bereiche gegliedert (Allgemein · Recherche · KI ·
+  Erweitert); „Erweitert“ erscheint erst mit „Erweiterte Einstellungen
+  anzeigen“. Ausgeschaltet wirken die Werte nicht, bleiben aber erhalten.
+  Geänderte Werte sind markiert und einzeln zurücksetzbar.
+- **Recherche:** Forschungsländer (`countries` je Suchziel; Menü zeigt
+  passende und weltweite Ziele, eigene Wahl geht vor); eigene Suchziele mit
+  Adressvorlage und Platzhaltern (`{surname}`, `{birthYear}` …), Prüfung (nur
+  HTTPS, kein Platzhalter im Rechnernamen) und Beispiel. Geöffnet über den
+  Rust-Befehl `open_custom_url`, der einen neuen Rechner einmal bestätigen
+  lässt (`allowed-hosts.json`).
+- **KI:** eigene Hinweise (bei allen drei Wegen; bei der API als echter
+  Systemprompt, bei MCP in den Server-Anweisungen), eigene Aufgabentexte und
+  eigene Aufgaben (Verhalten wie eine eingebaute). Antwortformat und
+  Anonymisierung bleiben fest.
+- **Feineinstellungen für Claude:** Denkaufwand, Zahl der Internetsuchen,
+  Beschränkung auf die Seiten der Suchziele (`allowed_domains`),
+  Kostenwarnung. **MCP:** einzelne Werkzeuge abschaltbar (nur Lesen).
+- Export/Import als JSON (ohne Schlüssel), alles zurücksetzen.
+- Tests: `expert-settings.test.ts` (Kern und App), `smoke:advanced`;
+  Hilfeseite „Erweiterte Einstellungen“.
+- **Noch offen:** weitere eingebaute Suchziele je Land (z. B. Geneanet,
+  OpenArchieven, Geneteka, WikiTree). Ihre Adressformate ließen sich
+  automatisch nicht prüfen (Seiten sperren automatische Abrufe); erst nach
+  Prüfung im Browser aufnehmen.
 
 ---
 
@@ -441,3 +481,4 @@ Prompts und Antwortformate wie A, gleiche Werkzeuge wie B).
 - [x] 4 Personen auf Gruppenfotos markieren (Gesichtserkennung optional später)
 - [x] 5 Familienchronik als Buch
 - [x] 6 KI-Unterstützung (vorgezogen in 1.0.0-beta.3; echter Test mit Claude Desktop und eigenem Schlüssel offen)
+- [x] 7 Experten-Einstellungen (weitere eingebaute Suchziele je Land offen)

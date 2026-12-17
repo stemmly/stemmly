@@ -9,6 +9,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod ai;
+mod links;
 mod commands;
 mod mcp;
 mod files;
@@ -125,6 +126,8 @@ fn main() {
             mcp::mcp_start,
             mcp::mcp_stop,
             mcp::mcp_respond,
+            mcp::mcp_install_bridge,
+            links::open_custom_url,
         ])
         .build(tauri::generate_context!())
         .expect("Fehler beim Starten von Stemmly");

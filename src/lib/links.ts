@@ -2,6 +2,7 @@
 import { IS_DESKTOP } from "./platform";
 import { desktop } from "./platform/desktop";
 import { i18n } from "./i18n.svelte";
+import type { SearchTarget } from "@stemmly/gedcom-core";
 
 /** Homepage: Deutsch unter `/`, Englisch unter `/en/` (apps/website). */
 const WEBSITE = "https://stemmly.app/";
@@ -22,6 +23,21 @@ export const LICENSES_URL = "https://github.com/stemmly/stemmly/blob/main/THIRD-
 export const APP_VERSION: string = __APP_VERSION__;
 
 /** Öffnet eine Adresse außerhalb der App. Liefert false, wenn das nicht möglich war. */
+/**
+ * Öffnet eine Suche. Eigene Suchziele gehen in der Desktop-App über den
+ * Rust-Teil, der einen neuen Rechner erst nach Bestätigung öffnet; die
+ * eingebauten Ziele sind fest freigegeben.
+ */
+export async function openSearchTarget(target: SearchTarget, url: string): Promise<boolean> {
+  if (!target.custom || !IS_DESKTOP) return openExternal(url);
+  try {
+    await desktop.openCustomUrl(url, i18n.t.advanced.openHostConfirm);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function openExternal(url: string): Promise<boolean> {
   try {
     if (IS_DESKTOP) await desktop.openUrl(url);

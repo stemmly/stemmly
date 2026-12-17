@@ -44,6 +44,24 @@ export interface AiOptions {
   nowYear?: number;
 }
 
+/** Eigene Anpassungen der Anweisungen (Experten-Einstellungen). */
+export interface AiCustomization {
+  /** Zusätzliche Hinweise des Nutzers, an die festen Regeln angehängt. */
+  instructions?: string;
+  /** Eigener Aufgabentext statt des eingebauten; `{name}` steht für die Person. */
+  taskText?: string;
+}
+
+/** Eine eigene Aufgabe (Experten-Einstellungen): Name, Text und die eingebaute Aufgabe, deren Verhalten sie übernimmt. */
+export interface AiCustomTask {
+  id: string;
+  label: string;
+  /** Aufgabentext; `{name}` steht für die Person. */
+  text: string;
+  /** Verhalten wie diese Aufgabe (Internetsuche beim Rechercheplan, Bild beim Transkribieren). */
+  base: AiTask;
+}
+
 const TEXT_DE = {
   intro:
     "Du hilfst mir bei der Ahnenforschung. Unten steht ein Auszug aus meinem Stammbaum (erstellt mit dem Programm Stemmly). Lebende Personen sind darin anonymisiert.",
@@ -72,6 +90,7 @@ const TEXT_DE = {
   dates: "Datumsangaben im GEDCOM-Format, zum Beispiel 12 MAR 1850, ABT 1850, BEF 1900, BET 1850 AND 1855.",
   tags: "Erlaubte Ereignisse: BIRT Geburt, CHR Taufe, CONF Konfirmation, DEAT Tod, BURI Bestattung, OCCU Beruf (Bezeichnung in „detail“), RESI Wohnort, EMIG Auswanderung, IMMI Einwanderung, NATU Einbürgerung, CENS Volkszählung, EDUC Ausbildung, RELI Religion (in „detail“).",
   empty: 'Gibt es nichts zu übernehmen, schreibe "proposals": [].',
+  extraInstructions: "Zusätzliche Hinweise von mir:",
   excerpt: "Auszug",
   person: "Person",
   id: "Kennung",
@@ -131,6 +150,7 @@ const TEXT_EN: typeof TEXT_DE = {
   dates: "Dates in GEDCOM format, for example 12 MAR 1850, ABT 1850, BEF 1900, BET 1850 AND 1855.",
   tags: 'Allowed events: BIRT birth, CHR christening, CONF confirmation, DEAT death, BURI burial, OCCU occupation (name in "detail"), RESI residence, EMIG emigration, IMMI immigration, NATU naturalization, CENS census, EDUC education, RELI religion (in "detail").',
   empty: 'If there is nothing to import, write "proposals": [].',
+  extraInstructions: "Additional notes from me:",
   excerpt: "Excerpt",
   person: "Person",
   id: "ID",
@@ -255,19 +275,21 @@ export function aiContext(source: GedcomModel, xref: string, o: AiOptions = {}):
   return out.join("\n");
 }
 
-/** Vollständiger Text für eine KI: Aufgabe, Regeln, Antwortformat und Auszug. */
-export function aiPrompt(model: GedcomModel, xref: string, task: AiTask, o: AiOptions = {}): string | null {
-  const context = aiContext(model, xref, o);
-  if (!context) return null;
+/** Eingebauter Aufgabentext mit `{name}` als Platzhalter (Vorlage für eigene Texte). */
+export function aiTaskTemplate(task: AiTask): string {
+  return T().task[task]("{name}");
+}
+
+/** Feste Anweisungen (Systemprompt): Rolle, Regeln, eigene Hinweise und Antwortformat. */
+export function aiSystemPrompt(c: AiCustomization = {}): string {
   const t = T();
-  const name = nameOf(model.individual(xref)!).full;
-  const example = JSON.stringify({ stemmly: 1, person: xref, proposals: [] });
+  const example = JSON.stringify({ stemmly: 1, person: "@I1@", proposals: [] });
+  const extra = c.instructions?.trim();
   return [
     t.intro,
     "",
-    t.task[task](name),
-    "",
     ...t.rules.map((r) => `- ${r}`),
+    ...(extra ? ["", t.extraInstructions, extra] : []),
     "",
     t.format,
     "",
@@ -280,11 +302,30 @@ export function aiPrompt(model: GedcomModel, xref: string, task: AiTask, o: AiOp
     t.dates,
     t.tags,
     t.empty,
-    "",
-    "---",
-    "",
-    context,
   ].join("\n");
+}
+
+/**
+ * Anweisungen und Anfrage getrennt: `system` (Rolle, Regeln, Antwortformat)
+ * für den Systemprompt einer Schnittstelle, `user` (Aufgabe und Auszug) als
+ * Nachricht. `null` bei einer vermutlich lebenden Person.
+ */
+export function aiPromptParts(model: GedcomModel, xref: string, task: AiTask, o: AiOptions & AiCustomization = {}): { system: string; user: string } | null {
+  const context = aiContext(model, xref, o);
+  if (!context) return null;
+  const name = nameOf(model.individual(xref)!).full;
+  const custom = o.taskText?.trim();
+  const taskText = custom ? custom.replaceAll("{name}", name) : T().task[task](name);
+  return {
+    system: aiSystemPrompt(o).replace('"person":"@I1@"', `"person":"${xref}"`),
+    user: [taskText, "", "---", "", context].join("\n"),
+  };
+}
+
+/** Vollständiger Text für einen KI-Chat: Anweisungen, Aufgabe und Auszug. */
+export function aiPrompt(model: GedcomModel, xref: string, task: AiTask, o: AiOptions & AiCustomization = {}): string | null {
+  const parts = aiPromptParts(model, xref, task, o);
+  return parts ? `${parts.system}\n\n${parts.user}` : null;
 }
 
 // --- Antwort lesen ------------------------------------------------------------

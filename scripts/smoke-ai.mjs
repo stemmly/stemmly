@@ -62,6 +62,7 @@ await openPerson("Karl Wegener");
 check("Ohne Einschalten kein „Mit KI recherchieren“", !(await moreActions()).some((t) => t.includes("KI")));
 await page.keyboard.press("Escape");
 await action(page, "settings").click();
+await page.locator("[data-settings-tab='ai']").click();
 await page.locator("[data-setting='ai-enabled']").check();
 await page.getByRole("dialog").getByRole("button", { name: "Schließen" }).first().click();
 check("Einstellungen: KI-Unterstützung eingeschaltet", true);
@@ -132,6 +133,7 @@ check("Aufgabe übernommen", karl.includes("Aufgabe: Konfirmandenbuch Lich 1939 
 
 // --- Claude direkt fragen (eigener Schlüssel) ---
 await action(page, "settings").click();
+await page.locator("[data-settings-tab='ai']").click();
 const keyBox = page.locator("[data-setting='ai-key']");
 await keyBox.waitFor();
 check("Einstellungen: Schlüsselbereich, noch kein Schlüssel", (await keyBox.innerText()).includes("Kein Schlüssel hinterlegt"));
@@ -176,8 +178,63 @@ await review.waitFor({ state: "detached" });
 const saved2 = await saveFile();
 check("Wohnort übernommen, Zitat nennt das Modell", /1 RESI\r?\n2 DATE 1950/.test(saved2) && /NOTE Von einer KI vorgeschlagen \(Claude Opus 5\.5\)/.test(saved2));
 
+// --- Anderer Anbieter: eigener Dienst mit OpenAI-kompatibler Schnittstelle (z. B. Ollama) ---
+await action(page, "settings").click();
+await page.locator("[data-settings-tab='ai']").click();
+await keyBox.waitFor();
+await keyBox.locator("[data-setting='ai-provider']").selectOption("custom");
+check("Eigener Dienst: noch nicht eingerichtet, Hinweis auf Ollama", (await keyBox.innerText()).includes("Kein Schlüssel hinterlegt") && (await keyBox.innerText()).includes("localhost:11434"));
+await keyBox.locator("[data-field='ai-url']").fill("http://ki.example.org/v1");
+await keyBox.getByRole("button", { name: "Dienst einrichten" }).click();
+check("HTTP nur für Dienste auf diesem Rechner", (await keyBox.getByRole("status").first().innerText()).includes("https://"));
+await keyBox.locator("[data-field='ai-url']").fill("http://localhost:11434/v1/");
+await keyBox.getByRole("button", { name: "Dienst einrichten" }).click();
+await keyBox.getByText("Eingerichtet: http://localhost:11434/v1").waitFor();
+const confirms = await page.evaluate(() => window.__fake.aiConfirms ?? []);
+check("Adresse wird im Systemdialog bestätigt", confirms.length === 1 && confirms[0].includes("Auszüge aus deinem Stammbaum") && confirms[0].endsWith("http://localhost:11434/v1"));
+check("Ohne gewähltes Modell: Hinweis, nur Claude sucht im Internet", (await keyBox.innerText()).includes("nur Claude selbst im Internet") && (await keyBox.locator("[data-field='ai-model']").inputValue()) === "");
+await keyBox.locator("[data-action='ai-models']").click();
+await keyBox.getByText("2 Modelle gefunden.").waitFor();
+check("Modelle geladen (für die Auswahl)", (await keyBox.locator("datalist option").count()) === 2);
+await keyBox.locator("[data-field='ai-model']").fill("llama3.3");
+await keyBox.locator("[data-field='ai-model']").press("Tab");
+check("Modell gemerkt", await page.evaluate(() => JSON.parse(Object.entries(localStorage).find(([k]) => k.includes("prefs"))[1]).aiModels.custom === "llama3.3"));
+await page.getByRole("dialog").getByRole("button", { name: "Schließen" }).first().click();
+
+await openPerson("Karl Wegener");
+await moreActions();
+await page.getByRole("menuitem", { name: "Mit KI recherchieren…" }).click();
+await direct.waitFor();
+check("Dialog nennt Dienst und Modell", (await direct.innerText()).includes("localhost:11434, Modell llama3.3") && (await direct.locator("[data-action='ai-ask']").innerText()).includes("KI fragen"));
+const nCalls = await page.evaluate(() => window.__fake.calls.length);
+await page.locator("[data-field='ai-answer']").fill("");
+await direct.locator("[data-action='ai-ask']").click();
+await page.locator("[data-field='ai-answer']").evaluate((el) => new Promise((r) => { const t = setInterval(() => el.value && (clearInterval(t), r()), 50); }));
+const newCalls = await page.evaluate((n) => window.__fake.calls.slice(n).map((c) => ({ cmd: c.cmd, options: c.options, args: c.args instanceof Uint8Array ? new TextDecoder().decode(c.args) : c.args })), nCalls);
+const confirm2 = JSON.stringify(newCalls.filter((c) => c.cmd === "plugin:dialog|message"));
+check("Rückfrage ohne Kostenschätzung und ohne Internetsuche", confirm2.includes("localhost:11434, Modell llama3.3: ca.") && confirm2.includes("Tarif") && !confirm2.includes("Internet"));
+const chat = newCalls.find((c) => c.cmd === "ai_fetch");
+const chatUrl = decodeURIComponent(chat?.options.headers["x-url"] ?? "");
+const chatBody = chat ? JSON.parse(chat.args) : {};
+check("Anfrage an /chat/completions des eigenen Dienstes", chat?.options.headers["x-provider"] === "custom" && chatUrl === "http://localhost:11434/v1/chat/completions" && chatBody.model === "llama3.3" && typeof chatBody.messages?.[0]?.content === "string");
+check("Antwort mit Modell und Token", (await page.getByRole("dialog").getByRole("status").innerText()).includes("llama3.3 (2.800 Token)"));
+await page.evaluate(() => (window.__fake.aiStatus = 401));
+await page.locator("[data-field='ai-answer']").fill("");
+await direct.locator("[data-action='ai-ask']").click();
+await page.getByRole("dialog").getByRole("alert").waitFor();
+check("Abgelehnter Schlüssel: verständliche Meldung", (await page.getByRole("dialog").getByRole("alert").innerText()).includes("localhost:11434 hat den API-Schlüssel abgelehnt"));
+await page.evaluate(() => (window.__fake.aiStatus = 0));
+await page.getByRole("dialog").getByRole("button", { name: "Abbrechen" }).click();
+await action(page, "settings").click();
+await page.locator("[data-settings-tab='ai']").click();
+await keyBox.locator("[data-setting='ai-provider']").selectOption("anthropic");
+await keyBox.getByText("Ein Schlüssel ist hinterlegt.").waitFor();
+check("Zurück zu Claude: dessen Schlüssel und Modell sind noch da", (await keyBox.locator("[data-field='ai-model']").inputValue()) === "claude-opus-5-5");
+await page.getByRole("dialog").getByRole("button", { name: "Schließen" }).first().click();
+
 // --- Zugang für KI-Programme (MCP) ---
 await action(page, "settings").click();
+await page.locator("[data-settings-tab='ai']").click();
 const mcpBox = page.locator("[data-setting='mcp']");
 await mcpBox.locator("[data-setting='mcp-enabled']").check();
 await mcpBox.getByRole("status").filter({ hasText: "Bereit" }).waitFor();
@@ -214,6 +271,9 @@ const zipHead = await page.evaluate(() => {
   return String.fromCharCode(u8[0], u8[1]);
 });
 check("Erweiterung für Claude Desktop gespeichert (.mcpb, ZIP)", zipHead === "PK");
+await mcpBox.locator("[data-action='mcp-other']").click();
+const entry = JSON.parse(await mcpBox.locator("[data-field='mcp-entry']").innerText());
+check("Andere MCP-Programme: Brücke abgelegt, Eintrag mit Pfad", entry.mcpServers.stemmly.command === "node" && entry.mcpServers.stemmly.args[0].endsWith("mcp-bridge.js") && (await page.evaluate(() => window.__fake.mcpBridge ?? "")).startsWith("#!/usr/bin/env node"));
 await page.getByRole("dialog").getByRole("button", { name: "Schließen" }).first().click();
 const proposed = await mcpCall({
   jsonrpc: "2.0", id: 5, method: "tools/call",

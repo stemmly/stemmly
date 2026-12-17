@@ -87,28 +87,59 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
           }
           return { path: args.path, name: args.path.split("/").pop(), text, stamp: stampOf(args.path) };
         }
-        // --- KI mit eigenem Schlüssel: Schlüssel nur als „hinterlegt ja/nein“, Anfragen mit fester Antwort ---
-        case "ai_key_status":
-          return !!window.__fake.aiKey;
-        case "ai_key_set":
-          if (!/^sk-ant-\S{12,}$/.test((args.key ?? "").trim())) return err("invalid", "Das sieht nicht wie ein Anthropic-API-Schlüssel aus.", "aiKeyInvalid");
-          window.__fake.aiKey = args.key.trim();
+        // --- KI mit eigenem Schlüssel: je Anbieter nur „hinterlegt ja/nein“ (beim eigenen Dienst mit Adresse) ---
+        case "ai_key_status": {
+          const k = (window.__fake.aiKeys ??= {})[args.provider];
+          return { stored: !!k, url: k?.url ?? null };
+        }
+        case "ai_key_set": {
+          const key = (args.key ?? "").trim();
+          const ok = { anthropic: /^sk-ant-\S{12,}$/, openai: /^sk-\S{17,}$/, google: /^\S{20,}$/, mistral: /^\S{20,}$/, custom: /^\S*$/ }[args.provider];
+          if (!ok?.test(key) || (args.provider !== "custom" && !key)) return err("invalid", "Das sieht nicht wie ein API-Schlüssel dieses Anbieters aus.", "aiKeyInvalid");
+          let url;
+          if (args.provider === "custom") {
+            url = (args.url ?? "").trim().replace(/\/+$/, "");
+            if (!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)[:/])/.test(url)) return err("invalid", "Ungültige Adresse", "aiUrlInvalid");
+            // wie der Systemdialog im Rust-Teil: Frage festhalten, Antwort aus __fake.aiConfirm (Vorgabe: ja)
+            (window.__fake.aiConfirms ??= []).push(`${args.confirm}\n\n${url}`);
+            if (window.__fake.aiConfirm === false) return err("cancelled", "Die Adresse wurde nicht bestätigt.", "aiUrlDeclined");
+          }
+          (window.__fake.aiKeys ??= {})[args.provider] = { key, url };
           return null;
+        }
         case "ai_key_delete":
-          window.__fake.aiKey = null;
+          delete (window.__fake.aiKeys ??= {})[args.provider];
           return null;
         case "ai_fetch": {
-          if (!window.__fake.aiKey) return err("invalid", "Es ist kein API-Schlüssel hinterlegt.", "aiKeyMissing");
+          const provider = options.headers?.["x-provider"] ?? "anthropic";
+          const stored = (window.__fake.aiKeys ??= {})[provider];
+          if (!stored) return err("invalid", "Es ist kein API-Schlüssel hinterlegt.", "aiKeyMissing");
           const url = decodeURIComponent(options.headers?.["x-url"] ?? "");
-          const json = (o) => ({ status: 200, headers: [["content-type", "application/json"]], body: JSON.stringify(o) });
-          if (url.includes("/v1/messages/count_tokens")) return json({ input_tokens: 2345 });
+          const base = { anthropic: "https://api.anthropic.com/v1/", openai: "https://api.openai.com/v1/", google: "https://generativelanguage.googleapis.com/v1beta/openai/", mistral: "https://api.mistral.ai/v1/" }[provider] ?? `${stored.url}/`;
+          if (!url.startsWith(base)) return err("invalid", "Diese Adresse gehört nicht zum gewählten KI-Anbieter.", "aiUrlBlocked");
+          const json = (o, status = 200) => ({ status, headers: [["content-type", "application/json"]], body: JSON.stringify(o) });
           const reply = window.__fake.aiReply ?? "Keine Vorschläge.\n\n```json\n{\"stemmly\": 1, \"proposals\": []}\n```";
+          if (provider !== "anthropic") {
+            if (window.__fake.aiStatus) return json({ error: { message: "Incorrect API key provided" } }, window.__fake.aiStatus);
+            if (url.endsWith("/models")) return json({ object: "list", data: [{ id: "llama3.3" }, { id: "qwen3" }] });
+            const req = JSON.parse(new TextDecoder().decode(args));
+            return json({
+              id: "chatcmpl-fake", object: "chat.completion", model: req.model,
+              choices: [{ index: 0, finish_reason: "stop", message: { role: "assistant", content: reply } }],
+              usage: { prompt_tokens: 2000, completion_tokens: 800, total_tokens: 2800 },
+            });
+          }
+          if (url.includes("/v1/messages/count_tokens")) return json({ input_tokens: 2345 });
+          if (/\/v1\/models(\?|$)/.test(url)) return json({ data: [{ id: "claude-opus-5-5", type: "model", display_name: "Claude Opus 5.5", created_at: "2026-01-01T00:00:00Z" }], has_more: false, first_id: "claude-opus-5-5", last_id: "claude-opus-5-5" });
           return json({
             id: "msg_fake", type: "message", role: "assistant", model: "claude-opus-5-5",
             content: [{ type: "text", text: reply }], stop_reason: "end_turn", stop_sequence: null,
             usage: { input_tokens: 2345, output_tokens: 1200 },
           });
         }
+        case "mcp_install_bridge":
+          window.__fake.mcpBridge = args.script;
+          return "/fake/appdata/app.stemmly.Stemmly/mcp-bridge.js";
         // --- Zugang für KI-Programme (MCP): Antworten der App landen in __fake.mcpResponses ---
         case "mcp_start":
           window.__fake.mcpToken = args.token;
@@ -183,6 +214,18 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
         case "plugin:opener|open_url":
           window.__fake.opened.push(args.url);
           return null;
+        case "open_custom_url": {
+          // wie der Rust-Teil: nur HTTPS; ein neuer Rechner wird einmal bestätigt (Frage in __fake.hostConfirms)
+          const u = new URL(args.url);
+          if (u.protocol !== "https:") return err("invalid", "Nur HTTPS-Adressen lassen sich öffnen.", "urlInvalid");
+          const hosts = (window.__fake.allowedHosts ??= []);
+          if (!hosts.includes(u.host)) {
+            (window.__fake.hostConfirms ??= []).push(`${args.confirm}\n\n${u.host}`);
+            hosts.push(u.host);
+          }
+          window.__fake.opened.push(args.url);
+          return null;
+        }
         case "update_mode":
           return window.__fake.update?.mode ?? "none";
         case "plugin:updater|check": {

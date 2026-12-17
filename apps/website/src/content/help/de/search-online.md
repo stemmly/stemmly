@@ -25,9 +25,11 @@ Manche Angebote verlangen eine Anmeldung oder kosten etwas. Das erkennst du auf 
 
 ## Angebote ein- und ausblenden
 
-1. Klick im Globus-Menü auf **Suchziele einstellen…** – oder öffne unten in der Seitenleiste **Einstellungen**.
+1. Klick im Globus-Menü auf **Suchziele einstellen…** – oder öffne unten in der Seitenleiste **Einstellungen** und dort den Bereich **Recherche**.
 2. Unter **Im Internet suchen** setzt oder entfernst du die Häkchen.
 
 Die Auswahl gilt für dieses Gerät und für alle Stammbäume.
+
+Forschst du vor allem in bestimmten Ländern oder kennst du eine Seite, die hier fehlt? In den [erweiterten Einstellungen](/help/advanced-settings) wählst du Forschungsländer und legst eigene Suchziele an.
 
 Wie geht es weiter? Neue Funde lassen sich als [Geschichte](/help/stories) festhalten oder mit den Verwandten [austauschen](/help/share-with-family).

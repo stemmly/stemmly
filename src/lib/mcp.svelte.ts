@@ -12,6 +12,8 @@ import { APP_VERSION } from "./links";
 import { desktop, errorText } from "./platform/desktop";
 import { readMediaBytes } from "./media";
 import { imageFileForAi } from "./image-data";
+import { prefs } from "./prefs.svelte";
+import { expertValues } from "./expert-settings";
 
 export interface McpLogEntry {
   time: Date;
@@ -63,9 +65,12 @@ class McpServer {
   }
 
   private context(): McpContext {
+    const expert = expertValues(prefs.value);
     return {
       model: app.model,
       appVersion: APP_VERSION,
+      instructions: expert.aiInstructions,
+      disabledTools: expert.mcpDisabledTools,
       openProposals: (pkg) => {
         if (exchange.incoming) return i18n.t.mcp.reviewOpen;
         const person = app.model?.individual([...pkg.gedcom.matchAll(/^0 (@[^@]+@) INDI/gm)][0]?.[1]);

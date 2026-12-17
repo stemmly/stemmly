@@ -5,13 +5,15 @@
    * Antwort wieder einfügen. Die Vorschläge öffnen sich in der Paket-Vorschau
    * und werden einzeln übernommen – nie direkt in den Stammbaum.
    */
-  import { AI_TASKS, AiAnswerError, aiAllowed, aiPackage, aiPrompt, nameOf, parseAiAnswer, type AiTask } from "@stemmly/gedcom-core";
+  import { AiAnswerError, aiAllowed, aiPackage, aiPromptParts, nameOf, orderedSearchTargets, parseAiAnswer } from "@stemmly/gedcom-core";
+  import { prefs } from "../prefs.svelte";
+  import { aiCustomizationFor, aiEffortFor, aiTaskChoices, expertValues, searchDomains, searchTargetOptions, type AiTaskId } from "../expert-settings";
   import { app } from "../state.svelte";
   import { exchange } from "../exchange.svelte";
   import { i18n } from "../i18n.svelte";
   import { IS_DESKTOP, ask } from "../platform";
-  import { desktop } from "../platform/desktop";
-  import { AI_MODEL_NAME, askClaude, estimateCost, formatDollars, type AiImage } from "../ai-assistant";
+  import { askAi, estimateCost, formatDollars, loadAiConfig, type AiConfig, type AiImage } from "../ai-assistant";
+  import { modelDisplayName } from "../ai-providers";
   import { imageFileForAi } from "../image-data";
   import Dialog from "./ui/Dialog.svelte";
   import EmptyState from "./ui/EmptyState.svelte";
@@ -29,22 +31,33 @@
   const person = $derived(xref ? app.model?.individual(xref) : undefined);
   const allowed = $derived(!!app.model && !!xref && aiAllowed(app.model, xref));
 
-  let task = $state<AiTask>("research");
+  const choices = $derived(aiTaskChoices(prefs.value));
+  let taskId = $state<AiTaskId>("research");
+  const choice = $derived(choices.find((c) => c.id === taskId) ?? choices[0]);
+  /** Verhalten wie diese eingebaute Aufgabe (Internetsuche, Bild, Aufwand). */
+  const task = $derived(choice.base);
   let answer = $state("");
   let copied = $state(false);
   let error = $state<string | null>(null);
   let promptEl = $state<HTMLTextAreaElement>();
 
-  // --- Claude direkt fragen (Plan 6C, eigener Schlüssel, nur Desktop) ---
+  // --- KI direkt fragen (Plan 6C, eigener Schlüssel, nur Desktop) ---
   let keyStored = $state(false);
+  let config = $state<AiConfig | null>(null);
   let working = $state(false);
   let info = $state<string | null>(null);
   let modelName = $state<string | undefined>(undefined);
   let imageFile = $state<File | null>(null);
-  if (IS_DESKTOP) desktop.aiKeyStatus().then((s) => (keyStored = s), () => (keyStored = false));
+  if (IS_DESKTOP)
+    loadAiConfig().then(
+      (r) => ((keyStored = r.keyStored), (config = r.config)),
+      () => (keyStored = false),
+    );
 
   async function askDirect() {
     error = null;
+    if (!config) return;
+    const cfg = config;
     info = null;
     let image: AiImage | undefined;
     if (task === "transcribe") {
@@ -60,12 +73,29 @@
     }
     working = true;
     try {
-      const est = await estimateCost(prompt, task, image);
-      if (!(await ask(t.askConfirm(AI_MODEL_NAME, est.inputTokens, formatDollars(est.dollars), task === "research")))) return;
-      const reply = await askClaude(prompt, task, image);
+      if (!parts) return;
+      const e = expertValues(prefs.value);
+      const domains = e.aiWebSearchRestrict
+        ? searchDomains(orderedSearchTargets(i18n.locale, prefs.value.hiddenSearchTargets, searchTargetOptions(prefs.value)))
+        : [];
+      const options = { effort: aiEffortFor(prefs.value, task), webSearches: e.aiWebSearches, domains };
+      const est = await estimateCost(cfg, parts, task, image);
+      const confirmText = t.askConfirm({
+        provider: cfg.name,
+        model: modelDisplayName(cfg.model),
+        tokens: est.inputTokens,
+        counted: est.counted,
+        cost: est.dollars === null ? null : formatDollars(est.dollars),
+        web: task === "research" && cfg.webSearch && options.webSearches > 0,
+        webSearches: options.webSearches,
+        domains: domains.length,
+      });
+      const warn = e.aiCostWarning > 0 && est.dollars !== null && est.dollars > e.aiCostWarning ? `${t.costWarning(formatDollars(e.aiCostWarning))}\n\n` : "";
+      if (!(await ask(warn + confirmText))) return;
+      const reply = await askAi(cfg, parts, task, options, image);
       answer = reply.text;
-      modelName = reply.model === "claude-opus-5-5" ? AI_MODEL_NAME : reply.model;
-      info = t.answered(modelName, formatDollars(reply.dollars));
+      modelName = modelDisplayName(reply.model);
+      info = t.answered(modelName, reply.dollars === null ? null : formatDollars(reply.dollars), reply.tokens);
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
     } finally {
@@ -73,13 +103,16 @@
     }
   }
 
-  const prompt = $derived.by(() => {
+  /** Anweisungen und Anfrage (mit eigenen Hinweisen und Aufgabentexten aus den Experten-Einstellungen). */
+  const parts = $derived.by(() => {
     void i18n.locale;
-    return app.model && xref && allowed ? (aiPrompt(app.model, xref, task) ?? "") : "";
+    return app.model && xref && allowed ? aiPromptParts(app.model, xref, task, aiCustomizationFor(prefs.value, choice)) : null;
   });
+  /** Text zum Kopieren in einen Chat: beides zusammen. */
+  const prompt = $derived(parts ? `${parts.system}\n\n${parts.user}` : "");
 
   $effect(() => {
-    void task;
+    void taskId;
     copied = false;
   });
 
@@ -118,12 +151,12 @@
   {:else}
     <fieldset class="tasks">
       <legend>{t.stepTask}</legend>
-      {#each AI_TASKS as id (id)}
-        <label class="task" class:active={task === id}>
-          <input type="radio" name="ai-task" value={id} bind:group={task} />
+      {#each choices as c (c.id)}
+        <label class="task" class:active={taskId === c.id} data-task={c.id}>
+          <input type="radio" name="ai-task" value={c.id} bind:group={taskId} />
           <span>
-            <strong>{t.tasks[id].label}</strong>
-            <span class="muted">{t.tasks[id].hint}</span>
+            <strong>{c.custom ? c.custom.label : t.tasks[c.base].label}</strong>
+            <span class="muted">{c.custom ? t.customTaskHint(t.tasks[c.base].label) : t.tasks[c.base].hint}</span>
           </span>
         </label>
       {/each}
@@ -143,7 +176,9 @@
     {#if IS_DESKTOP}
       <section class="step direct" data-ai-direct>
         <h3>{t.direct}</h3>
-        {#if keyStored}
+        {#if keyStored && config && !config.model}
+          <p class="hint">{t.directNoModel}</p>
+        {:else if keyStored && config}
           {#if task === "transcribe"}
             <label class="field">
               {t.image}
@@ -152,9 +187,9 @@
           {/if}
           <div class="row">
             <button onclick={askDirect} disabled={working} data-action="ai-ask">
-              <Send size={16} />{t.ask}
+              <Send size={16} />{t.ask(config.short)}
             </button>
-            <p class="hint">{working ? t.working : t.directHint}</p>
+            <p class="hint">{working ? t.working : t.directHint(config.name, modelDisplayName(config.model))}</p>
           </div>
         {:else}
           <p class="hint">{t.directNoKey}</p>

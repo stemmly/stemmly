@@ -10,6 +10,33 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+### New
+
+- **Ask an AI directly – with the provider of your choice:** besides Claude by
+  Anthropic, you can now choose OpenAI, Google (Gemini), Mistral AI or any
+  service with an OpenAI-compatible API, such as OpenRouter or an AI on your
+  own computer (Ollama, LM Studio) – then the data does not leave your
+  computer. You choose the model in the settings; each provider has its own
+  key in the keychain.
+- **AI programs other than Claude Desktop:** “Set up other MCP programs” shows
+  the entry that lets any program with MCP support access the open family
+  tree.
+- **Advanced settings:** if you want to go further, switch them on under
+  “Settings → General”. You can then choose research countries (the globe
+  menu only shows matching archives) and add your own search sites with a
+  search address. For the AI there are your own notes, adapted task texts and
+  your own tasks – for all three ways. For Claude you can set the thinking
+  effort, the number of web searches, a restriction to the search sites and a
+  cost warning; for AI programs you can switch off individual tools (read
+  only, say). Everything can be shared as a file, without API keys.
+
+### Improved
+
+- Settings are grouped into sections: General, Research, AI and – when
+  switched on – Advanced.
+- In a person's details, the globe button “Search online” fits fully into its
+  row again; the button next to it is now simply called “In tree”.
+
 ## [1.0.0-beta.3] – 2026-12-16
 
 ### New

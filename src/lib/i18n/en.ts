@@ -15,6 +15,7 @@ import { updateTexts } from "./en/update";
 import { demoTexts } from "./en/demo";
 import { chronicleTexts } from "./en/chronicle";
 import { aiTexts } from "./en/ai";
+import { advancedTexts } from "./en/advanced";
 
 export const en: Messages = {
   language: {
@@ -159,10 +160,13 @@ export const en: Messages = {
     packageTooLarge: "The package is too large.",
     sampleMissing: "The sample family was not found in the installation.",
     sampleCopyFailed: "Could not set up the sample family",
-    aiKeyInvalid: "This does not look like an Anthropic API key (it starts with “sk-ant-”).",
+    aiKeyInvalid: "This does not look like an API key for this provider (Anthropic keys start with “sk-ant-”, OpenAI keys with “sk-”).",
     aiKeyMissing: "No API key is stored.",
-    aiUrlBlocked: "Only requests to api.anthropic.com are allowed.",
-    aiNetwork: "No connection to Anthropic. Please check your internet connection.",
+    aiUrlBlocked: "This address does not belong to the selected AI provider.",
+    aiUrlInvalid: "The address must start with https:// (http:// only for services on this computer).",
+    aiUrlDeclined: "The address was not confirmed.",
+    aiProviderUnknown: "Unknown AI provider.",
+    aiNetwork: "No connection to the AI provider. Please check your internet connection.",
     keyringFailed: "The system keychain cannot be reached.",
   },
   ...editing,
@@ -179,4 +183,5 @@ export const en: Messages = {
   ...demoTexts,
   ...chronicleTexts,
   ...aiTexts,
+  ...advancedTexts,
 };

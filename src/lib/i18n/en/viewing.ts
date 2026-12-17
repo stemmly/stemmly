@@ -24,6 +24,7 @@ export const viewing: typeof De = {
     otherName: "other name",
     nicknameInParens: (nickname) => `(“${nickname}”)`,
     showInTree: "Show in family tree",
+    showInTreeShort: "In tree",
     edit: "Edit",
     moreActions: "More actions",
     webSearch: "Search online",

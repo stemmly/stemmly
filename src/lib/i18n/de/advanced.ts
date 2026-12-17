@@ -1,0 +1,123 @@
+/** Einstellungen in Bereichen und Experten-Einstellungen (Forschungsländer, eigene Suchziele, KI-Anweisungen, Feineinstellungen). */
+export const advancedTexts = {
+  settingsTabs: {
+    label: "Bereiche der Einstellungen",
+    general: "Allgemein",
+    research: "Recherche",
+    ai: "KI",
+    advanced: "Erweitert",
+  },
+  advanced: {
+    enable: "Erweiterte Einstellungen anzeigen",
+    enableHint:
+      "Zeigt den Bereich „Erweitert“: Forschungsländer und eigene Suchziele, eigene Anweisungen für die KI und Feineinstellungen. Ausgeschaltet verhält sich Stemmly wie ohne sie; deine Werte bleiben erhalten.",
+    changed: "geändert",
+    reset: "Zurücksetzen",
+
+    researchTitle: "Recherche im Internet",
+    countries: "Forschungsländer",
+    countriesHint:
+      "Unter „Im Internet suchen“ stehen dann nur die Angebote für diese Länder und die weltweiten, die passenden zuerst. Ohne Auswahl erscheinen alle. Einzelne Angebote schaltest du unter „Recherche“ trotzdem ein oder aus.",
+    countryAdd: "Land hinzufügen …",
+    countryRemove: (name: string) => `${name} entfernen`,
+    countriesNone: "Keine Auswahl – alle Angebote.",
+    customTargets: "Eigene Suchziele",
+    customTargetsHint:
+      "Für Seiten, die Stemmly nicht kennt. Tipp: Such dort einmal nach einem Namen, kopiere die Adresse der Ergebnisseite und ersetze den Namen durch {surname}. Beim ersten Öffnen fragt Stemmly, ob Suchen an diese Seite gehen dürfen.",
+    targetName: "Name",
+    targetUrl: "Suchadresse",
+    targetKind: "Art",
+    kindPerson: "Personensuche",
+    kindPlace: "Ortssuche",
+    targetAdd: "Suchziel hinzufügen",
+    targetRemove: "Entfernen",
+    targetNew: "Mein Archiv",
+    targetExample: (url: string) => `Beispiel mit Karl Wegener: ${url}`,
+    targetNoExample: "Mit der Beispielperson ergibt sich keine Suche.",
+    placeholders: "Platzhalter",
+    placeholderList: {
+      given: "alle Vornamen",
+      firstGiven: "Rufname bzw. erster Vorname",
+      surname: "Nachname",
+      birthYear: "Geburtsjahr",
+      birthFrom: "Geburtsjahr, frühestens",
+      birthTo: "Geburtsjahr, spätestens",
+      deathYear: "Sterbejahr",
+      deathFrom: "Sterbejahr, frühestens",
+      deathTo: "Sterbejahr, spätestens",
+      birthPlace: "Geburtsort (vollständig)",
+      deathPlace: "Sterbeort (vollständig)",
+      place: "Ort für Kirchenbücher (vollständig)",
+      placeName: "nur der Ortsname",
+    } as Record<string, string>,
+    templateErrors: {
+      notHttps: "Die Adresse muss mit https:// beginnen.",
+      invalid: "Das ist keine gültige Adresse.",
+      unknownPlaceholder: "Unbekannter Platzhalter – erlaubt sind die unten genannten.",
+      noPlaceholder: "Die Adresse braucht mindestens einen Platzhalter, etwa {surname}.",
+      placeholderInHost: "Platzhalter dürfen nicht im Namen der Seite stehen, nur dahinter.",
+    },
+    openHostConfirm:
+      "Stemmly soll Suchen bei dieser Seite im Browser öffnen. Dabei gehen Name, Lebensjahre und Orte der Person an die Seite. Einverstanden?",
+
+    aiTitle: "Anweisungen für die KI",
+    instructions: "Eigene Hinweise",
+    instructionsHint:
+      "Stehen in jeder Anfrage nach den festen Regeln – beim Kopieren in einen Chat, beim direkten Fragen und für KI-Programme (MCP).",
+    instructionsPlaceholder: "Zum Beispiel: Ich forsche vor allem in Oberhessen; bevorzuge die Archive in Darmstadt und Marburg.",
+    taskTexts: "Aufgabentexte",
+    taskTextsHint:
+      "Ersetzt den eingebauten Text einer Aufgabe; {name} steht für die Person. Das Antwortformat und der Schutz lebender Personen bleiben unverändert.",
+    customTasks: "Eigene Aufgaben",
+    customTasksHint:
+      "Erscheinen im Dialog „Mit KI recherchieren“ nach den eingebauten. „Verhält sich wie“ legt fest, ob die KI im Internet suchen darf (Rechercheplan) oder ein Bild bekommt (Dokument transkribieren).",
+    taskLabel: "Name",
+    taskText: "Aufgabentext",
+    taskBase: "Verhält sich wie",
+    taskAdd: "Aufgabe hinzufügen",
+    taskRemove: "Entfernen",
+    taskNewLabel: "Auswanderung prüfen",
+    taskNewText:
+      "Prüfe, ob {name} ausgewandert sein könnte: Welche Hinweise gibt der Auszug, welche Passagierlisten und Auswanderungsakten kommen in Frage, und wo liegen sie? Schlage die Schritte als Aufgaben vor.",
+
+    fineTitle: "Feineinstellungen für Claude",
+    fineHint: "Gelten beim direkten Fragen mit einem Schlüssel von Anthropic.",
+    effort: "Denkaufwand",
+    efforts: {
+      auto: "Automatisch (je nach Aufgabe)",
+      low: "Gering – schnell und günstig",
+      medium: "Mittel",
+      high: "Hoch",
+      xhigh: "Sehr hoch – gründlich, teurer",
+    },
+    webSearches: "Internetsuchen beim Rechercheplan, höchstens",
+    webSearchesHint: "0 schaltet die Internetsuche ab.",
+    webSearchRestrict: "Nur auf den Seiten der Suchziele suchen",
+    webSearchRestrictHint: "Claude sucht dann nur auf den Seiten, die unter „Im Internet suchen“ eingeschaltet sind, eigene Suchziele eingeschlossen.",
+    costWarning: "Warnen ab geschätzten Kosten von (US-Dollar)",
+    costWarningHint: "0 = nie warnen.",
+
+    mcpTitle: "Werkzeuge für KI-Programme (MCP)",
+    mcpHint: "Abgeschaltete Werkzeuge sieht das KI-Programm nicht. Ohne „Änderungen vorschlagen“ kann es nur lesen.",
+    mcpTools: {
+      search_people: "Personen suchen",
+      read_person: "Person lesen (Auszug)",
+      list_research_gaps: "Lücken auflisten",
+      check_tree: "Prüfhinweise abrufen",
+      read_photo: "Fotos lesen",
+      propose_changes: "Änderungen vorschlagen",
+    } as Record<string, string>,
+
+    profileTitle: "Einstellungen teilen",
+    profileHint:
+      "Speichert Forschungsländer, Suchziele, KI-Anweisungen, Anbieter, Modelle und Feineinstellungen in einer Datei – etwa für Familie oder Verein. API-Schlüssel sind nie darin.",
+    export: "Exportieren …",
+    import: "Importieren …",
+    exported: "Die Einstellungen sind gespeichert.",
+    imported: "Die Einstellungen sind übernommen.",
+    importInvalid: "Das ist keine Datei mit Stemmly-Einstellungen.",
+    importNewer: "Die Datei stammt aus einer neueren Stemmly-Version. Bitte Stemmly aktualisieren.",
+    resetAll: "Alle erweiterten Einstellungen zurücksetzen",
+    resetAllConfirm: "Alle erweiterten Einstellungen auf die Vorgaben zurücksetzen? Eigene Suchziele, Hinweise und Aufgaben werden dabei gelöscht.",
+  },
+};

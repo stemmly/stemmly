@@ -1,4 +1,6 @@
 import { storageKey, store } from "./storage";
+import type { AiProviderId } from "./ai-providers";
+import type { AiCustomTask, AiTask, CustomSearchTargetDef } from "@stemmly/gedcom-core";
 /**
  * Persönliche Anzeige-Einstellungen (pro Gerät/Browser, nicht pro Baum):
  * gelten für alle Bäume und auch für Leser, die keine Baum-Einstellungen
@@ -32,7 +34,40 @@ export interface Prefs {
   aiEnabled: boolean;
   /** Zugriff für KI-Programme über MCP (nur Desktop, solange Stemmly läuft). */
   mcpEnabled: boolean;
+  /** Anbieter für „KI direkt fragen“ (eigener Schlüssel, nur Desktop). */
+  aiProvider: AiProviderId;
+  /** Gewähltes Modell je Anbieter (leer: Vorgabe des Anbieters). */
+  aiModels: Partial<Record<AiProviderId, string>>;
+
+  // --- Experten-Einstellungen: wirken nur, solange `advancedSettings` an ist ---
+  /** Bereich „Erweitert“ in den Einstellungen zeigen und seine Werte anwenden. */
+  advancedSettings: boolean;
+  /** Forschungsländer (ISO-Kürzel); leer = alle Suchziele. */
+  researchCountries: string[];
+  /** Suchziele, die trotz Länderwahl im Menü stehen sollen. */
+  shownSearchTargets: string[];
+  /** Eigene Suchziele mit Adressvorlage. */
+  customSearchTargets: CustomSearchTargetDef[];
+  /** Eigene Hinweise an die KI (bei allen drei Wegen). */
+  aiInstructions: string;
+  /** Eigene Texte für die eingebauten Aufgaben. */
+  aiTaskTexts: Partial<Record<AiTask, string>>;
+  /** Eigene Aufgaben im Dialog „Mit KI recherchieren“. */
+  aiCustomTasks: AiCustomTask[];
+  /** Denkaufwand bei Claude; „auto“ = je nach Aufgabe. */
+  aiEffort: AiEffort;
+  /** Höchstzahl der Internetsuchen beim Rechercheplan (Claude); 0 = keine. */
+  aiWebSearches: number;
+  /** Internetsuche auf die Seiten der Suchziele beschränken. */
+  aiWebSearchRestrict: boolean;
+  /** Warnung, wenn eine Anfrage voraussichtlich mehr kostet (US-Dollar); 0 = aus. */
+  aiCostWarning: number;
+  /** Abgeschaltete Werkzeuge für KI-Programme (MCP). */
+  mcpDisabledTools: string[];
 }
+
+export type AiEffort = "auto" | "low" | "medium" | "high" | "xhigh";
+export const AI_EFFORTS: AiEffort[] = ["auto", "low", "medium", "high", "xhigh"];
 
 export type Theme = "system" | "light" | "dark";
 export type FontSize = "small" | "normal" | "large" | "xlarge";
@@ -53,7 +88,24 @@ const DEFAULTS: Prefs = {
   chartPortraits: false,
   aiEnabled: false,
   mcpEnabled: false,
+  aiProvider: "anthropic",
+  aiModels: {},
+  advancedSettings: false,
+  researchCountries: [],
+  shownSearchTargets: [],
+  customSearchTargets: [],
+  aiInstructions: "",
+  aiTaskTexts: {},
+  aiCustomTasks: [],
+  aiEffort: "auto",
+  aiWebSearches: 5,
+  aiWebSearchRestrict: false,
+  aiCostWarning: 0,
+  mcpDisabledTools: [],
 };
+
+/** Vorgaben (für „Zurücksetzen“ und den Vergleich „geändert“). */
+export const PREF_DEFAULTS: Readonly<Prefs> = DEFAULTS;
 
 function load(): Prefs {
   try {

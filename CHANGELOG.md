@@ -11,6 +11,35 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- **KI direkt fragen – mit dem Anbieter deiner Wahl:** Neben Claude von
+  Anthropic stehen jetzt auch OpenAI, Google (Gemini), Mistral AI und jeder
+  Dienst mit OpenAI-kompatibler Schnittstelle zur Wahl, etwa OpenRouter oder
+  eine KI auf deinem eigenen Rechner (Ollama, LM Studio) – dann verlassen die
+  Angaben den Rechner nicht. Das Modell wählst du in den Einstellungen; für
+  jeden Anbieter liegt ein eigener Schlüssel im Schlüsselbund.
+- **KI-Programme außer Claude Desktop:** Unter „Andere MCP-Programme
+  einrichten“ zeigt Stemmly den Eintrag, mit dem jedes Programm mit
+  MCP-Unterstützung auf den geöffneten Stammbaum zugreifen kann.
+- **Erweiterte Einstellungen:** Wer tiefer einsteigen will, schaltet sie unter
+  „Einstellungen → Allgemein“ ein. Dann lassen sich Forschungsländer wählen
+  (das Globus-Menü zeigt nur passende Archive) und eigene Suchziele mit einer
+  Suchadresse anlegen. Für die KI gibt es eigene Hinweise, angepasste
+  Aufgabentexte und eigene Aufgaben – für alle drei Wege. Bei Claude lassen
+  sich Denkaufwand, Zahl der Internetsuchen, eine Beschränkung auf die Seiten
+  der Suchziele und eine Kostenwarnung einstellen, für KI-Programme einzelne
+  Werkzeuge abschalten (etwa nur Lesen). Alles lässt sich als Datei teilen,
+  ohne API-Schlüssel.
+
+### Verbessert
+
+- Die Einstellungen sind in Bereiche gegliedert: Allgemein, Recherche, KI und
+  – wenn eingeschaltet – Erweitert.
+- In der Detailansicht einer Person passt der Globus-Knopf „Im Internet
+  suchen“ wieder vollständig in die Zeile; der Knopf daneben heißt kurz „Im
+  Stammbaum“.
+
 ## [1.0.0-beta.3] – 2026-12-16
 
 ### Neu

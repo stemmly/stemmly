@@ -19,7 +19,9 @@
         { "url": "https://meta.genealogy.net/*" }, { "url": "https://grabsteine.genealogy.net/*" },
         { "url": "https://des.genealogy.net/*" }, { "url": "https://data.matricula-online.eu/*" },
         { "url": "https://www.archion.de/*" }, { "url": "https://gov.genealogy.net/*" },
-        { "url": "https://console.anthropic.com/*" }]
+        { "url": "https://console.anthropic.com/*" },
+        { "url": "https://platform.openai.com/*" }, { "url": "https://aistudio.google.com/*" },
+        { "url": "https://console.mistral.ai/*" }]
     },
     "opener:allow-reveal-item-in-dir",
     "updater:allow-check",

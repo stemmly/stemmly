@@ -218,6 +218,21 @@ pub fn mcp_start(token: String, app: AppHandle, state: State<'_, McpState>) -> C
     Ok(port)
 }
 
+/// Legt die Brücke für andere MCP-Programme (ohne MCP-Bundle) als
+/// `<App-Daten>/mcp-bridge.js` ab und liefert den Pfad für deren Einstellungen.
+#[tauri::command]
+pub fn mcp_install_bridge(script: String, app: AppHandle) -> CmdResult<String> {
+    if !script.starts_with("#!/usr/bin/env node") || script.len() > 512 * 1024 {
+        return Err(CmdError::new("invalid", "mcpFailed", "Ungültige Brücke."));
+    }
+    let dir = app.path().app_data_dir().map_err(|e| CmdError::new("io", "mcpFailed", e.to_string()))?;
+    std::fs::create_dir_all(&dir).map_err(|e| CmdError::new("io", "mcpFailed", e.to_string()))?;
+    let path = dir.join("mcp-bridge.js");
+    let tmp = dir.join("mcp-bridge.js.tmp");
+    std::fs::write(&tmp, script).and_then(|_| std::fs::rename(&tmp, &path)).map_err(|e| CmdError::new("io", "mcpFailed", e.to_string()))?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
 /// Beendet den Endpunkt und entfernt `mcp.json`.
 #[tauri::command]
 pub fn mcp_stop(state: State<'_, McpState>) {

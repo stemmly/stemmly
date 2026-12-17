@@ -123,6 +123,8 @@ export const desktop = {
 
   /** Öffnet eine Internetadresse im Browser des Systems. */
   openUrl: (url: string) => openUrl(url),
+  /** Öffnet die Adresse eines eigenen Suchziels; einen neuen Rechner bestätigt der Nutzer im Systemdialog (`confirm`: Fragetext). */
+  openCustomUrl: (url: string, confirm: string) => invoke<void>("open_custom_url", { url, confirm }),
 
   /** Speichern-Dialog für einen neuen Stammbaum; null bei Abbruch. */
   pickNewGedcom: async (suggestedName: string): Promise<string | null> => {
@@ -196,14 +198,16 @@ export const desktop = {
   },
 
   /** Speichert ein Bild aus einem Paket nach `<ged-ordner>/medien/`; liefert den relativen Pfad. */
-  // --- KI mit eigenem Schlüssel (Plan 6C); der Schlüssel bleibt im Rust-Teil ---
-  aiKeyStatus: () => invoke<boolean>("ai_key_status"),
-  aiKeySet: (key: string) => invoke<void>("ai_key_set", { key }),
-  aiKeyDelete: () => invoke<void>("ai_key_delete"),
-  /** Anfrage an api.anthropic.com über den Rust-Teil (setzt den Schlüssel ein). */
-  aiFetch: (url: string, method: string, headers: [string, string][], body: Uint8Array) =>
+  // --- KI mit eigenem Schlüssel (Plan 6C); die Schlüssel bleiben im Rust-Teil ---
+  /** Ist für den Anbieter ein Schlüssel hinterlegt? Beim eigenen Dienst auch dessen Adresse. */
+  aiKeyStatus: (provider: string) => invoke<{ stored: boolean; url: string | null }>("ai_key_status", { provider }),
+  /** Speichert den Schlüssel; beim eigenen Dienst mit Adresse, die ein Systemdialog bestätigen lässt (`confirm`: Fragetext). */
+  aiKeySet: (provider: string, key: string, url?: string, confirm?: string) => invoke<void>("ai_key_set", { provider, key, url, confirm }),
+  aiKeyDelete: (provider: string) => invoke<void>("ai_key_delete", { provider }),
+  /** Anfrage an den KI-Anbieter über den Rust-Teil (setzt den Schlüssel ein, nur dessen Adresse). */
+  aiFetch: (provider: string, url: string, method: string, headers: [string, string][], body: Uint8Array) =>
     invoke<{ status: number; headers: [string, string][]; body: string }>("ai_fetch", body, {
-      headers: { "x-url": encodeURIComponent(url), "x-method": method, "x-headers": encodeURIComponent(JSON.stringify(headers)) },
+      headers: { "x-provider": provider, "x-url": encodeURIComponent(url), "x-method": method, "x-headers": encodeURIComponent(JSON.stringify(headers)) },
     }),
 
   /** Liest ein Foto des geöffneten Stammbaums als Bytes (relativer FILE-Wert). */
@@ -286,6 +290,8 @@ export const desktop = {
   mcpStart: (token: string) => invoke<number>("mcp_start", { token }),
   mcpStop: () => invoke<void>("mcp_stop"),
   mcpRespond: (id: number, body: string) => invoke<void>("mcp_respond", { id, body }),
+  /** Legt die Brücke für andere MCP-Programme in den App-Daten ab; liefert den Pfad. */
+  mcpInstallBridge: (script: string) => invoke<string>("mcp_install_bridge", { script }),
   onMcpRequest: (handler: (req: { id: number; body: string }) => void) =>
     listen<{ id: number; body: string }>("mcp-request", (e) => handler(e.payload)),
 

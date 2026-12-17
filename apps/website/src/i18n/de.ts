@@ -172,8 +172,8 @@ export const de = {
           { title: "Mögliche Doppelte", text: "Ähnlich klingende Namen mit passenden Daten werden vorgeschlagen und lassen sich zusammenführen." },
           { title: "Orte bereinigen", text: "Verschiedene Schreibweisen desselben Ortes erkennen und in einem Schritt angleichen." },
           { title: "Quellen", text: "Archive, Kirchenbücher und Urkunden mit Signatur, Fundstelle und Vertrauensstufe." },
-          { title: "Mit KI recherchieren (wahlweise)", text: "Rechercheplan, Lesehilfe für alte Urkunden, Lebensgeschichte: über einen KI-Chat deiner Wahl, direkt mit eigenem Claude-Schlüssel oder aus Claude Desktop. Lebende bleiben geschützt, und jeder Vorschlag wird von dir geprüft." },
-          { title: "Im Internet suchen", text: "Mit einem Klick eine fertig ausgefüllte Suche bei FamilySearch, Matricula, Archion, GEDBAS und weiteren Archiven – im Browser. Stemmly selbst schickt nichts ab, und für lebende Personen gibt es keine Suchlinks." },
+          { title: "Mit KI recherchieren (wahlweise)", text: "Rechercheplan, Lesehilfe für alte Urkunden, Lebensgeschichte: über einen KI-Chat deiner Wahl, direkt mit eigenem API-Schlüssel (etwa für Claude, aber auch OpenAI, Gemini, Mistral oder eine KI auf deinem Rechner) oder aus KI-Programmen wie Claude Desktop. Lebende bleiben geschützt, und jeder Vorschlag wird von dir geprüft." },
+          { title: "Im Internet suchen", text: "Mit einem Klick eine fertig ausgefüllte Suche bei FamilySearch, Matricula, Archion, GEDBAS und weiteren Archiven – im Browser. Forschungsländer und eigene Suchziele stellst du selbst ein. Stemmly selbst schickt nichts ab, und für lebende Personen gibt es keine Suchlinks." },
         ],
       },
       {

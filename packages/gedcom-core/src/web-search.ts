@@ -118,6 +118,13 @@ export interface SearchTarget {
   kind: "person" | "place";
   /** Schwerpunkt: deutschsprachiger Raum oder weltweit (Reihenfolge im Menü). */
   region: "de" | "intl";
+  /**
+   * Länder, deren Quellen das Angebot abdeckt (ISO-3166-Kürzel), `*` für
+   * weltweit. Mit gewählten Forschungsländern zeigt das Menü nur passende Ziele.
+   */
+  countries: string[];
+  /** Vom Nutzer angelegt (Experten-Einstellungen). */
+  custom?: boolean;
   /** Adresse der vorausgefüllten Suche; undefined, wenn Angaben fehlen. */
   url(q: PersonSearchQuery): string | undefined;
 }
@@ -169,6 +176,7 @@ export const SEARCH_TARGETS: SearchTarget[] = [
     host: "www.familysearch.org",
     kind: "person",
     region: "intl",
+    countries: ["*"],
     url: (q) =>
       q.surname
         ? `https://www.familysearch.org/search/record/results?${query({
@@ -189,6 +197,7 @@ export const SEARCH_TARGETS: SearchTarget[] = [
     host: "www.ancestry.com",
     kind: "person",
     region: "intl",
+    countries: ["*"],
     url: (q) => {
       if (!q.surname) return undefined;
       const lifeEvent = (y?: SearchYear, place?: string) =>
@@ -206,6 +215,7 @@ export const SEARCH_TARGETS: SearchTarget[] = [
     host: "www.findagrave.com",
     kind: "person",
     region: "intl",
+    countries: ["*"],
     url: (q) => {
       if (!q.surname) return undefined;
       // ± Jahre: erlaubt sind 1, 3, 5, 10, 25
@@ -230,6 +240,7 @@ export const SEARCH_TARGETS: SearchTarget[] = [
     host: "gedbas.genealogy.net",
     kind: "person",
     region: "de",
+    countries: ["DE", "AT", "CH"],
     url: (q) =>
       q.surname
         ? `https://gedbas.genealogy.net/search/simple?${query({
@@ -247,6 +258,7 @@ export const SEARCH_TARGETS: SearchTarget[] = [
     host: "meta.genealogy.net",
     kind: "person",
     region: "de",
+    countries: ["DE"],
     // Metasuche von genealogy.net, beschränkt auf die Online-OFBs (partner3)
     url: (q) =>
       q.surname
@@ -261,6 +273,7 @@ export const SEARCH_TARGETS: SearchTarget[] = [
     host: "grabsteine.genealogy.net",
     kind: "person",
     region: "de",
+    countries: ["DE"],
     url: (q) => {
       if (!q.surname) return undefined;
       const nachname = latin1(q.surname);
@@ -277,6 +290,7 @@ export const SEARCH_TARGETS: SearchTarget[] = [
     host: "des.genealogy.net",
     kind: "person",
     region: "de",
+    countries: ["DE"],
     // Alle vier Felder müssen vorhanden sein, auch leer — sonst zeigt die Seite nichts.
     url: (q) =>
       q.surname && maybeWw1(q)
@@ -294,6 +308,7 @@ export const SEARCH_TARGETS: SearchTarget[] = [
     host: "data.matricula-online.eu",
     kind: "place",
     region: "de",
+    countries: ["AT", "DE", "PL", "SI", "LU"],
     url: (q) => {
       const place = searchPlaceName(q.place);
       if (!place) return undefined;
@@ -311,6 +326,7 @@ export const SEARCH_TARGETS: SearchTarget[] = [
     host: "www.archion.de",
     kind: "place",
     region: "de",
+    countries: ["DE"],
     url: (q) => {
       const place = searchPlaceName(q.place);
       if (!place) return undefined;
@@ -326,6 +342,7 @@ export const SEARCH_TARGETS: SearchTarget[] = [
     host: "gov.genealogy.net",
     kind: "place",
     region: "de",
+    countries: ["DE", "AT", "CH", "PL", "CZ"],
     url: (q) => {
       const place = searchPlaceName(q.place);
       return place ? `https://gov.genealogy.net/search/name?${query({ name: place })}` : undefined;
@@ -333,15 +350,147 @@ export const SEARCH_TARGETS: SearchTarget[] = [
   },
 ];
 
+/** Länder zur Auswahl als Forschungsländer (ISO-3166-Kürzel; Namen über `Intl.DisplayNames`). */
+export const RESEARCH_COUNTRIES = [
+  "DE", "AT", "CH", "LU", "LI", "PL", "CZ", "SK", "HU", "SI", "HR", "RO", "RU", "UA", "NL", "BE", "FR", "IT",
+  "DK", "SE", "NO", "FI", "GB", "IE", "US", "CA", "AU", "BR", "AR",
+];
+
+/** Länder, die ohne eigene Wahl vorn stehen (nach Sprache der Oberfläche). */
+function defaultCountries(locale: string): string[] {
+  return locale === "de" ? ["DE", "AT", "CH"] : [];
+}
+
+export interface SearchTargetOptions {
+  /** Ausgeblendete Ziele (eigene Wahl). */
+  hidden?: Iterable<string>;
+  /** Eingeblendete Ziele, auch wenn sie nicht zu den Forschungsländern passen. */
+  shown?: Iterable<string>;
+  /** Forschungsländer; leer = alle Ziele zeigen, Reihenfolge nach Sprache. */
+  countries?: string[];
+  /** Eigene Suchziele (hinten angehängt, siehe `customSearchTarget`). */
+  custom?: SearchTarget[];
+}
+
+/** Passt das Ziel zu den Ländern (weltweite Ziele passen immer)? */
+function matchesCountries(t: SearchTarget, countries: string[]): boolean {
+  return t.countries.includes("*") || t.countries.some((c) => countries.includes(c));
+}
+
+/** Ist das Ziel zu sehen? Eigene Wahl vor Forschungsländern; ohne Länderwahl alle. */
+export function searchTargetVisible(t: SearchTarget, o: SearchTargetOptions = {}): boolean {
+  if (new Set(o.hidden ?? []).has(t.id)) return false;
+  if (new Set(o.shown ?? []).has(t.id) || t.custom) return true;
+  return !o.countries?.length || matchesCountries(t, o.countries);
+}
+
 /**
- * Ziele in der Reihenfolge fürs Menü: erst Personen-, dann Ortssuchen; bei
- * Deutsch die deutschsprachigen Angebote zuerst, sonst die weltweiten.
+ * Ziele in der Reihenfolge fürs Menü: erst Personen-, dann Ortssuchen; die
+ * Angebote der Forschungsländer (ohne Wahl: bei Deutsch die
+ * deutschsprachigen) vor den weltweiten, eigene Ziele zuletzt. Mit
+ * `all: true` auch die ausgeblendeten (für die Einstellungen).
  */
-export function orderedSearchTargets(locale: string, hidden: Iterable<string> = []): SearchTarget[] {
-  const skip = new Set(hidden);
-  const regionRank = (t: SearchTarget) => (t.region === (locale === "de" ? "de" : "intl") ? 0 : 1);
-  return SEARCH_TARGETS.map((t, i) => ({ t, i }))
-    .filter(({ t }) => !skip.has(t.id))
-    .sort((a, b) => Number(a.t.kind === "place") - Number(b.t.kind === "place") || regionRank(a.t) - regionRank(b.t) || a.i - b.i)
+export function orderedSearchTargets(locale: string, hidden: Iterable<string> = [], o: Omit<SearchTargetOptions, "hidden"> & { all?: boolean } = {}): SearchTarget[] {
+  const opts: SearchTargetOptions = { ...o, hidden: [...hidden] };
+  const front = o.countries?.length ? o.countries : defaultCountries(locale);
+  const rank = (t: SearchTarget) =>
+    t.custom ? 3 : front.length ? (t.countries.some((c) => front.includes(c)) ? 0 : t.countries.includes("*") ? 1 : 2) : t.region === "intl" ? 0 : 1;
+  return [...SEARCH_TARGETS, ...(o.custom ?? [])]
+    .map((t, i) => ({ t, i }))
+    .filter(({ t }) => o.all || searchTargetVisible(t, opts))
+    .sort((a, b) => Number(a.t.kind === "place") - Number(b.t.kind === "place") || rank(a.t) - rank(b.t) || a.i - b.i)
     .map(({ t }) => t);
+}
+
+// --- Eigene Suchziele (Experten-Einstellungen) --------------------------------
+
+/** Ein eigenes Suchziel, wie es in den Einstellungen gespeichert wird. */
+export interface CustomSearchTargetDef {
+  /** Feste Kennung (ohne Präfix). */
+  id: string;
+  name: string;
+  /** Adressvorlage mit Platzhaltern wie `{surname}`, z. B. `https://example.org/suche?name={surname}`. */
+  url: string;
+  kind: "person" | "place";
+}
+
+/** Platzhalter für Adressvorlagen und ihr Wert aus den Suchangaben. */
+export const SEARCH_PLACEHOLDERS: Record<string, (q: PersonSearchQuery) => string | number | undefined> = {
+  given: (q) => q.given,
+  firstGiven: (q) => q.firstGiven,
+  surname: (q) => q.surname,
+  birthYear: (q) => q.birth?.year,
+  birthFrom: (q) => q.birth?.from,
+  birthTo: (q) => q.birth?.to,
+  deathYear: (q) => q.death?.year,
+  deathFrom: (q) => q.death?.from,
+  deathTo: (q) => q.death?.to,
+  birthPlace: (q) => q.birthPlace,
+  deathPlace: (q) => q.deathPlace,
+  place: (q) => q.place,
+  /** Nur der Ortsname (erster Teil der Ortsangabe, ohne Zusätze in Klammern). */
+  placeName: (q) => searchPlaceName(q.place),
+};
+
+const PLACEHOLDER = /\{([A-Za-z]+)\}/g;
+
+export type SearchTemplateError = "notHttps" | "invalid" | "unknownPlaceholder" | "noPlaceholder" | "placeholderInHost";
+
+/** Prüft eine Adressvorlage; `null` = in Ordnung. */
+export function searchTemplateError(template: string): SearchTemplateError | null {
+  const t = template.trim();
+  if (!/^https:\/\//i.test(t)) return "notHttps";
+  const names = [...t.matchAll(PLACEHOLDER)].map((m) => m[1]);
+  if (names.some((n) => !(n in SEARCH_PLACEHOLDERS))) return "unknownPlaceholder";
+  if (!names.length) return "noPlaceholder";
+  let u: URL;
+  try {
+    u = new URL(t.replace(PLACEHOLDER, "x"));
+  } catch {
+    return "invalid";
+  }
+  // Der Rechner muss fest sein, sonst ließe sich die Adresse aus den Daten umlenken
+  const hostPart = t.slice(8).split(/[/?#]/)[0];
+  if (/\{[A-Za-z]+\}/.test(hostPart)) return "placeholderInHost";
+  return u.hostname ? null : "invalid";
+}
+
+/** Rechner einer Adressvorlage (für Anzeige und Freigabe). */
+export function searchTemplateHost(template: string): string {
+  try {
+    return new URL(template.trim().replace(PLACEHOLDER, "x")).host;
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Füllt eine Adressvorlage. Werte werden kodiert; fehlt ein Wert, bleibt die
+ * Stelle leer. `undefined`, wenn die Vorlage ungültig ist oder keiner der
+ * benutzten Platzhalter einen Wert hat.
+ */
+export function expandSearchTemplate(template: string, q: PersonSearchQuery): string | undefined {
+  if (searchTemplateError(template)) return undefined;
+  let any = false;
+  const url = template.trim().replace(PLACEHOLDER, (_, name: string) => {
+    const v = SEARCH_PLACEHOLDERS[name](q);
+    if (v === undefined || v === "") return "";
+    any = true;
+    return encodeURIComponent(String(v));
+  });
+  return any ? url : undefined;
+}
+
+/** Suchziel aus einer eigenen Definition (Kennung mit Präfix `custom:`). */
+export function customSearchTarget(def: CustomSearchTargetDef): SearchTarget {
+  return {
+    id: `custom:${def.id}`,
+    name: def.name.trim() || searchTemplateHost(def.url),
+    host: searchTemplateHost(def.url),
+    kind: def.kind,
+    region: "intl",
+    countries: ["*"],
+    custom: true,
+    url: (q) => expandSearchTemplate(def.url, q),
+  };
 }
