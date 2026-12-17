@@ -129,6 +129,12 @@ Dateien, die es nicht mehr gibt (außer `.well-known/` für Let's Encrypt).
 Danach prüft er einige Adressen der echten Seite. Fehlen die Zugangsdaten,
 baut er nur.
 
+Schlägt das Hochladen fehl, sagt die Fehlermeldung, woran es lag: „nicht
+erreichbar“ (der Rechner von GitHub kam nicht zum Webhosting durch – meist
+vorübergehend, dann den Lauf mit `gh run rerun <id> --failed` wiederholen,
+so geschehen am 17.12.2026) oder „Anmeldung abgelehnt“ (Passwort im Secret
+prüfen). Bis zu einem erfolgreichen Lauf bleibt die alte Fassung online.
+
 Einmalig eingerichtet (Stand 14.12.2026, siehe `PLAN-RELEASE.md`):
 
 1. **DNS** (netcup CCP → Domains → stemmly.app → CloudDNS): Vorlage des

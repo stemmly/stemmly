@@ -82,13 +82,24 @@ jobs:
           sudo apt-get install -y -qq lftp >/dev/null
           # Erst die Anmeldung allein prüfen, damit ein Fehler eindeutig ist.
           # Das Passwort geht über die Standardeingabe an curl (Konfiguration
-          # mit maskierten \ und "), nicht über die Kommandozeile.
+          # mit maskierten \ und "), nicht über die Kommandozeile. Ist der
+          # Server kurz nicht erreichbar, versucht curl es noch zweimal.
           pw=${LFTP_PASSWORD//\\/\\\\}; pw=${pw//\"/\\\"}
-          if ! printf 'user = "%s:%s"\n' "$FTP_USER" "$pw" |
-               curl -sS --ssl-reqd -K - -o /dev/null "ftp://$FTP_HOST/httpdocs/"; then
-            echo "::error::Anmeldung als $FTP_USER bei $FTP_HOST abgelehnt – Passwort im Secret WEBSITE_FTP_PASSWORD prüfen."
-            exit 1
-          fi
+          code=0
+          printf 'user = "%s:%s"\n' "$FTP_USER" "$pw" |
+            curl -sS --ssl-reqd --connect-timeout 30 --retry 2 --retry-delay 15 -K - -o /dev/null "ftp://$FTP_HOST/httpdocs/" || code=$?
+          case "$code" in
+            0) ;;
+            67)
+              echo "::error::Anmeldung als $FTP_USER bei $FTP_HOST abgelehnt – Passwort im Secret WEBSITE_FTP_PASSWORD prüfen."
+              exit 1 ;;
+            5|6|7|28)
+              echo "::error::$FTP_HOST ist von hier nicht erreichbar (curl $code). Meist vorübergehend – den Lauf erneut starten: gh run rerun <id> --failed"
+              exit 1 ;;
+            *)
+              echo "::error::Verbindung zu $FTP_HOST fehlgeschlagen (curl $code, Meldung oben): Verschlüsselung, Zertifikat oder Ordner httpdocs/ prüfen."
+              exit 1 ;;
+          esac
           # Nur verschlüsselt (TLS mit geprüftem Zertifikat). --delete entfernt
           # Dateien, die es nicht mehr gibt; .well-known/ (Let's Encrypt) bleibt.
           lftp --env-password -u "$FTP_USER" "$FTP_HOST" <<'EOF'
