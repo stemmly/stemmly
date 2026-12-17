@@ -1,9 +1,10 @@
 # Umsetzungsplan: Erweiterungen nach 1.0
 
 Grundlage: die Liste „Was Stemmly (noch) nicht kann“ auf der Homepage
-(`apps/website/src/i18n/de.ts`, `features.notYet`) und die Ideensammlung vom
-15.12.2026. Die Reihenfolge unten ist festgelegt; eine Aufgabe beginnt erst,
-wenn die vorige erledigt oder bewusst zurückgestellt ist.
+(`apps/website/src/i18n/de.ts`, `features.notYet`) und die Ideensammlungen vom
+15.12.2026 (1–7, erledigt) und vom 17.12.2026 (8–16). Die Reihenfolge unten ist
+die geplante; eine Aufgabe beginnt erst, wenn die vorige erledigt oder bewusst
+zurückgestellt ist.
 
 Legende: ☐ offen · ◐ in Arbeit · ✅ erledigt — Aufwand: S (≤ 1 Tag),
 M (2–4 Tage), L (1–2 Wochen).
@@ -35,11 +36,23 @@ M (2–4 Tage), L (1–2 Wochen).
 | 5 | Familienchronik als Buch | L | – (neue Funktion) |
 | 6 | KI-Unterstützung (drei Wege A, B, C) | L+ | – (neue Funktion) |
 | 7 | Experten-Einstellungen | M–L | – (neue Funktion) |
+| 8 | Hinweis auf ein mögliches Duplikat beim Anlegen | S | – (neue Funktion) |
+| 9 | Stammbaum einer Verwandten abgleichen (GEDCOM-Datei) | M–L | – (erweitert den Austausch) |
+| 10 | Urkunde erfassen | L | – (neue Funktion) |
+| 11 | Weitere Umzugshilfen (zuerst Ahnenblatt) | M je Programm | – (erweitert die Umzugshilfe) |
+| 12 | Datumsrechner | S | – (neue Funktion) |
+| 13 | Geburtstags- und Gedenkkalender | S–M | – (neue Funktion) |
+| 14 | Schreibweisen vereinheitlichen, Suchen und Ersetzen | M | – (neue Funktion) |
+| 15 | Fotos prüfen und Foto-Übersicht | M | – (neue Funktion) |
+| 16 | Kleinere Ergänzungen | je S–M | – |
 
 Abhängigkeiten: 4 → 5 (Porträtausschnitte im Buch) · 3 → 5 (Zeitleiste als
 Kapitel im Buch, optional) · 2 und 4 teilen sich die Frage, wie Bildausschnitte
 gespeichert werden (GEDCOM 7 `CROP`) · 6 baut auf dem Familien-Austausch
-(Änderungspakete, `exchange-*.ts`) und dem Datenschutz-Filter (`privacy.ts`) auf.
+(Änderungspakete, `exchange-*.ts`) und dem Datenschutz-Filter (`privacy.ts`) auf ·
+8 nutzt die Duplikatsuche (`duplicates.ts`) · 9 und 10 nutzen Zuordnung und
+Vorschau des Austauschs (`exchange-match.ts`, `exchange-import.ts`) · 10 baut
+auf der KI-Transkription aus 6 auf, funktioniert aber auch ohne KI.
 
 ---
 
@@ -473,6 +486,170 @@ an – ohne dass Einsteiger mehr Optionen sehen.
 
 ---
 
+## 8. Hinweis auf ein mögliches Duplikat beim Anlegen · S — ☐
+
+**Ziel:** Wer eine Person anlegt, die es vermutlich schon gibt, erfährt es
+sofort – nicht erst später im Reiter „Duplikate“.
+
+- [ ] Beim Anlegen (Editor: Elternteil, Partner, Kind, neue Person) die neue
+      Person gegen den Bestand prüfen; Bewertung wie in `duplicates.ts`
+      (Kölner Phonetik, Lebensdaten, Orte), Schwelle bewusst hoch
+- [ ] Hinweis statt Sperre: „Karl Wegener, * 1925, gibt es schon“ mit
+      **Ansehen**, **Diese Person verknüpfen** und **Trotzdem anlegen**
+- [ ] Mit wenigen Angaben (nur Vorname) kein Hinweis; als „kein Duplikat“
+      markierte Paare bleiben still
+- [ ] Tests im Kern, Smoke-Test im Editor, CHANGELOG, Hilfe „Erste Schritte“
+
+---
+
+## 9. Stammbaum einer Verwandten abgleichen · M–L — ☐
+
+**Ziel:** Der Austausch in der Familie funktioniert auch, wenn die Verwandten
+ein anderes Programm nutzen: Eine gewöhnliche GEDCOM-Datei lässt sich wie ein
+Änderungspaket öffnen. Gleiche Personen werden erkannt; Neues und Abweichendes
+nimmt man einzeln an.
+
+- [ ] Im Bereich „Familie“: **Stammbaum-Datei abgleichen…** (`.ged`, GEDCOM 7,
+      `.gdz`, Gramps) neben „Paket öffnen“
+- [ ] Zuordnung ohne gemeinsame Kennungen: `exchange-match.ts` auf Dateien ohne
+      `_UID` erweitern (Name, Lebensdaten, Eltern, Partner); unsichere Treffer
+      zeigt die Vorschau als Frage („Dieselbe Person?“)
+- [ ] Umfang wählen, bevor die Vorschau rechnet: alles, nur Verwandte einer
+      Person, nur Personen, die es schon gibt (Ergänzungen)
+- [ ] Vorschau und Übernahme wie beim Paket (je Angabe, ein rückgängig
+      machbarer Schritt, Quelle „Mitteilung von …“); Fotos nur, wenn sie neben
+      der Datei liegen bzw. im GEDZIP stecken
+- [ ] Große Dateien: Vorschau seitenweise, Fortschritt, Abbruch
+- [ ] Lebende Personen der fremden Datei werden übernommen wie geliefert –
+      Hinweis in der Vorschau, dass man sie nicht ungefragt weitergibt
+- [ ] Tests mit zwei Fassungen der Musterfamilie, Smoke-Test, CHANGELOG, Hilfe
+      „Funde mit der Familie teilen“, `docs/austausch.md`
+
+Nicht Teil davon: zwei Dateien ohne Rückfrage zu einer zusammenkippen.
+
+---
+
+## 10. Urkunde erfassen · L — ☐
+
+**Ziel:** Aus einem Scan oder Foto einer Urkunde (Geburt/Taufe, Heirat,
+Tod/Bestattung) entstehen in einem geführten Ablauf alle Einträge: die
+beteiligten Personen, das Ereignis, die Quelle mit Fundstelle und
+Transkription und das Bild.
+
+- [ ] Ablauf in vier Schritten: Bild wählen und Ausschnitt festlegen ·
+      Art der Urkunde, Datum, Ort, Fundstelle (Archiv, Buch, Seite, Nummer) ·
+      Beteiligte mit Rolle (Kind, Eltern, Brautleute, Verstorbene, Paten,
+      Zeugen) · Vorschau
+- [ ] Jede beteiligte Person einer vorhandenen zuordnen oder neu anlegen;
+      Vorschläge aus der Duplikatsuche (wie in 8)
+- [ ] Ergebnis als Änderungspaket in der bekannten Vorschau: Ereignis mit
+      Quellenzitat, Paten und Zeugen als `ASSO`, Bild als Foto an Quelle und
+      Ereignis, alles in einem rückgängig machbaren Schritt
+- [ ] Wahlweise: Transkription und Vorbelegung der Felder durch die KI (aus 6),
+      klar als Vorschlag gekennzeichnet; ohne KI füllt man das Formular selbst
+- [ ] Mehrere Urkunden derselben Quelle nacheinander erfassen, ohne die
+      Fundstelle jedes Mal neu einzugeben
+- [ ] Tests im Kern (Paket aus Formular), Smoke-Test, CHANGELOG, Hilfeseite
+      „Urkunde erfassen“, Funktionsseite der Homepage
+
+---
+
+## 11. Weitere Umzugshilfen · M je Programm — ☐
+
+**Ziel:** Die Umzugshilfe führt auch von anderen verbreiteten Programmen zu
+Stemmly, zuerst von Ahnenblatt.
+
+- [ ] Je Programm: echte Beispieldatei beschaffen (erfundene Daten), Export
+      beschreiben, Besonderheiten der Datei behandeln (eigene Tags,
+      Zeichensatz, Fotopfade), Eintrag in der Umzugshilfe, Hilfeseite (DE/EN)
+- [ ] Reihenfolge: Ahnenblatt · Family Tree Maker · Legacy und RootsMagic ·
+      Heredis und Geneanet
+- [ ] Menünamen an der echten Oberfläche prüfen (lassen), bevor die Anleitung
+      erscheint
+- [ ] Jede Anleitung bekommt einen Beitrag im Bereich „Wissen“ der Homepage
+
+---
+
+## 12. Datumsrechner · S — ☐
+
+**Ziel:** Aus einer Altersangabe wird ein Datum: „gestorben am 3.3.1850 im
+Alter von 67 Jahren“ ergibt „errechnet 1783“.
+
+- [ ] Im Datumsfeld der Geburt: **Aus Alter berechnen…** – Ereignis mit Datum
+      und Alter (Jahre, wahlweise Monate und Tage) eingeben, Ergebnis als
+      `CAL` („errechnet“) bzw. als Zeitraum, wenn nur Jahre bekannt sind
+- [ ] Das Alter am Ereignis selbst festhalten (`AGE`), damit die Rechnung
+      nachvollziehbar bleibt
+- [ ] Kalender beachten (julianisch, französisch, jüdisch aus `calendar.ts`)
+- [ ] Tests in `date-input.test.ts`, CHANGELOG, Hilfe
+
+---
+
+## 13. Geburtstags- und Gedenkkalender · S–M — ☐
+
+**Ziel:** Die Jahrestage der Familie zum Aufhängen und fürs Telefon.
+
+- [ ] Kalender als PDF (ein Monat je Seite, A4 quer): Geburtstage Lebender,
+      wahlweise Geburts-, Hochzeits- und Todestage Verstorbener mit Jahreszahl
+- [ ] Kalenderdatei (`.ics`) mit jährlich wiederkehrenden Terminen
+- [ ] Auswahl: ganze Datei, Verwandte einer Person oder ein Personenfilter
+- [ ] Datenschutz: Lebende nur auf ausdrücklichen Wunsch, Hinweis vor der
+      Ausgabe („nur für die Familie“)
+- [ ] Tests, Smoke-Test, CHANGELOG, Hilfe
+
+---
+
+## 14. Schreibweisen vereinheitlichen, Suchen und Ersetzen · M — ☐
+
+**Ziel:** Was für Orte schon geht, geht auch für Berufe, Titel und andere
+wiederkehrende Angaben.
+
+- [ ] Unter „Prüfen“ ein Reiter „Schreibweisen“: Werte je Art (Beruf, Titel,
+      Konfession, Todesursache) mit Häufigkeit; ähnliche zusammenfassen
+      („Ackerer“, „Ackersmann“), mehrere auf einmal umbenennen
+- [ ] Suchen und Ersetzen im ganzen Baum: Vorschau aller Fundstellen, Auswahl
+      je Treffer, ein rückgängig machbarer Schritt
+- [ ] Nur der Wert ändert sich, der übrige Datensatz bleibt Zeichen für Zeichen
+      gleich (Round-Trip-Test)
+- [ ] Tests, Smoke-Test, CHANGELOG, Hilfe
+
+---
+
+## 15. Fotos prüfen und Foto-Übersicht · M — ☐
+
+**Ziel:** Alle Fotos auf einen Blick – und sehen, was fehlt oder übrig ist.
+
+- [ ] Bereich „Fotos“: alle Bilder des Stammbaums als Übersicht, gefiltert
+      nach Person, Familie, Ereignis; Klick führt zur Person
+- [ ] Liste „Datei fehlt“ (Verweis ohne Datei) mit **Datei suchen…**, und
+      „nicht verwendet“ (Datei im Ordner `medien`, kein Verweis) mit
+      **Einer Person zuordnen…**
+- [ ] Verweise auf Adressen im Internet kenntlich machen; **Jetzt sichern**
+      lädt sie in den Ordner `medien` (wie in der Umzugshilfe)
+- [ ] Nichts wird ohne Rückfrage gelöscht
+- [ ] Tests, Smoke-Test, CHANGELOG, Hilfe
+
+---
+
+## 16. Kleinere Ergänzungen · je S–M — ☐
+
+- [ ] **Nicht verbundene Gruppen:** unter „Datenfehler“ Personen und Familien
+      zeigen, die keine Verbindung zum größten Teil des Baums haben – typisch
+      nach einem Import
+- [ ] **Hauptperson festlegen:** eine Person als Ausgangspunkt des Stammbaums
+      (Start der Ansichten, Vorgabe in Berichten); ihre Ahnennummern nach
+      Kekulé erscheinen im Detailpanel und wahlweise in den Diagrammen
+- [ ] **Übersetzen ohne Programmierkenntnisse:** ein Weg, auf dem Freiwillige
+      weitere Sprachen beisteuern können (Format der Kataloge, Anleitung,
+      Prüfung auf Vollständigkeit)
+
+Bewusst nicht vorgesehen: ein Abgleich mit den Stammbäumen anderer Nutzer über
+das Internet (widerspricht der ersten Leitlinie; 9 löst den Wunsch mit einer
+Datei), ein Editor für rohe GEDCOM-Zeilen und Erweiterungen durch
+Zusatzprogramme.
+
+---
+
 ## Gesamt-Checkliste (Kurzfassung)
 
 - [x] 1 Suchlinks zu den Archiven
@@ -482,3 +659,12 @@ an – ohne dass Einsteiger mehr Optionen sehen.
 - [x] 5 Familienchronik als Buch
 - [x] 6 KI-Unterstützung (vorgezogen in 1.0.0-beta.3; echter Test mit Claude Desktop und eigenem Schlüssel offen)
 - [x] 7 Experten-Einstellungen (weitere eingebaute Suchziele je Land offen)
+- [ ] 8 Hinweis auf ein mögliches Duplikat beim Anlegen
+- [ ] 9 Stammbaum einer Verwandten abgleichen
+- [ ] 10 Urkunde erfassen
+- [ ] 11 Weitere Umzugshilfen (zuerst Ahnenblatt)
+- [ ] 12 Datumsrechner
+- [ ] 13 Geburtstags- und Gedenkkalender
+- [ ] 14 Schreibweisen vereinheitlichen, Suchen und Ersetzen
+- [ ] 15 Fotos prüfen und Foto-Übersicht
+- [ ] 16 Kleinere Ergänzungen
