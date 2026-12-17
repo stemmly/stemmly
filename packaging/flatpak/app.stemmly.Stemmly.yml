@@ -1,0 +1,61 @@
+# Flatpak-Manifest für Flathub (Bau aus dem Quelltext, ohne Netz im Build).
+# Ablauf und Hintergründe: packaging/flatpak/README.md
+#
+# Die Quellenlisten generated-sources.json (npm) und cargo-sources.json (Cargo)
+# erzeugt packaging/flatpak/generate-sources.sh aus package-lock.json bzw.
+# Cargo.lock; bei Flathub liegen sie neben diesem Manifest.
+id: app.stemmly.Stemmly
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.node22
+command: stemmly
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Updates werden von Flatpak geholt; Netz braucht die App für Suchlinks,
+  # Fotos aus dem Internet, die KI-Unterstützung (api.anthropic.com) und den
+  # lokalen Zugang für KI-Programme auf 127.0.0.1
+  - --share=network
+  # Fotos liegen im Ordner „medien“ neben der .ged-Datei; der Dateiauswahl-
+  # Dialog gibt nur die Datei selbst frei, nicht den Ordner daneben
+  - --filesystem=home
+  # Eigener KI-Schlüssel im Schlüsselbund (Secret Service)
+  - --talk-name=org.freedesktop.secrets
+modules:
+  - name: stemmly
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/node22/bin:/usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_HOME: /run/build/stemmly/cargo
+        CARGO_NET_OFFLINE: 'true'
+        XDG_CACHE_HOME: /run/build/stemmly/flatpak-node/cache
+        npm_config_cache: /run/build/stemmly/flatpak-node/npm-cache
+        npm_config_offline: 'true'
+    build-commands:
+      # Nur Pakete aus den Quellenlisten, keine Installationsskripte (die würden ins Netz wollen)
+      - npm ci --offline --ignore-scripts --no-audit --no-fund
+      - npm run build:desktop-ui
+      - cargo build --release --offline --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --features tauri/custom-protocol
+      - install -Dm755 apps/desktop/src-tauri/target/release/stemmly-desktop /app/bin/stemmly
+      - install -Dm644 packaging/flatpak/app.stemmly.Stemmly.desktop /app/share/applications/app.stemmly.Stemmly.desktop
+      - install -Dm644 packaging/linux/app.stemmly.Stemmly.metainfo.xml /app/share/metainfo/app.stemmly.Stemmly.metainfo.xml
+      - install -Dm644 packaging/linux/stemmly-mime.xml /app/share/mime/packages/app.stemmly.Stemmly.xml
+      - install -Dm644 apps/desktop/src-tauri/icons/32x32.png /app/share/icons/hicolor/32x32/apps/app.stemmly.Stemmly.png
+      - install -Dm644 apps/desktop/src-tauri/icons/64x64.png /app/share/icons/hicolor/64x64/apps/app.stemmly.Stemmly.png
+      - install -Dm644 apps/desktop/src-tauri/icons/128x128.png /app/share/icons/hicolor/128x128/apps/app.stemmly.Stemmly.png
+      - install -Dm644 apps/desktop/src-tauri/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/app.stemmly.Stemmly.png
+      - install -Dm644 apps/desktop/src-tauri/icons/icon.png /app/share/icons/hicolor/512x512/apps/app.stemmly.Stemmly.png
+    sources:
+      # Für Flathub: Tag und Commit des Releases (build-local.sh ersetzt das durch den Arbeitsordner)
+      - type: git
+        url: https://github.com/stemmly/stemmly.git
+        tag: v1.0.0-beta.3
+        commit: aa9548681d8339413b96f8a874e075ffda188468
+      - generated-sources.json
+      - cargo-sources.json

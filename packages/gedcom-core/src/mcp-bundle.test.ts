@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,9 +9,14 @@ import { mcpBridgeScript, mcpBundle } from "./mcp-bundle";
 import { MCP_TOOLS } from "./mcp";
 
 /** Startet die Brücke, schickt Zeilen und sammelt die Antwortzeilen. */
-function runBridge(script: string, config: string, lines: string[], expected: number): Promise<unknown[]> {
+function runBridge(script: string, config: string | { home: string }, lines: string[], expected: number): Promise<unknown[]> {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [script], { env: { ...process.env, STEMMLY_MCP_CONFIG: config } });
+    const env: NodeJS.ProcessEnv = { ...process.env };
+    delete env.STEMMLY_MCP_CONFIG;
+    delete env.XDG_DATA_HOME;
+    if (typeof config === "string") env.STEMMLY_MCP_CONFIG = config;
+    else env.STEMMLY_HOME = config.home;
+    const child = spawn(process.execPath, [script], { env });
     const out: unknown[] = [];
     let buf = "";
     child.stdout.on("data", (d: Buffer) => {
@@ -96,6 +101,15 @@ describe("Erweiterung für Claude Desktop (.mcpb)", () => {
       ]);
       expect(seen.every((s) => s.auth === `Bearer ${"a".repeat(64)}`)).toBe(true);
       expect(seen.map((s) => JSON.parse(s.body).method)).toEqual(["initialize", "notifications/initialized", "tools/list"]);
+    });
+
+    it.runIf(process.platform === "linux")("findet die Zugangsdatei auch im Datenordner des Flatpaks", async () => {
+      const home = join(dir, "home");
+      const flatpakDir = join(home, ".var", "app", "app.stemmly.Stemmly", "data", "app.stemmly.Stemmly");
+      mkdirSync(flatpakDir, { recursive: true });
+      writeFileSync(join(flatpakDir, "mcp.json"), JSON.stringify({ port, token: "a".repeat(64) }));
+      const out = await runBridge(join(dir, "index.js"), { home }, [JSON.stringify({ jsonrpc: "2.0", id: 9, method: "ping" })], 1);
+      expect(out).toEqual([{ jsonrpc: "2.0", id: 9, result: { echo: "ping" } }]);
     });
 
     it("Stemmly nicht geöffnet: initialize und tools/list selbst, Werkzeuge melden es", async () => {

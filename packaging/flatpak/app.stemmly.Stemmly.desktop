@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Stemmly
+GenericName=Family Tree
+GenericName[de]=Stammbaum
+Comment=Your family tree, in a file that belongs to you
+Comment[de]=Dein Familienstammbaum, in einer Datei, die dir gehört
+Exec=stemmly %f
+Icon=app.stemmly.Stemmly
+Terminal=false
+Categories=Education;Humanities;
+Keywords=genealogy;family tree;GEDCOM;Ahnenforschung;Stammbaum;
+MimeType=application/x-gedcom;application/x-stemmly;application/vnd.familysearch.gedcom+zip;
+StartupWMClass=stemmly

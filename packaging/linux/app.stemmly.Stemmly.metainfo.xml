@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Beschreibung für Linux-Softwarekataloge (AppStream), Voraussetzung für Flathub.
      Prüfen: appstreamcli validate packaging/linux/app.stemmly.Stemmly.metainfo.xml
-     Vor der Einreichung ergänzen: <screenshots> mit öffentlichen Adressen und
-     <releases> (siehe docs/release.md). -->
+     <releases>: bei jedem Release einen Eintrag oben anfügen (Vorabversionen mit
+     „~“ und type="development"), siehe docs/release.md und packaging/flatpak/README.md. -->
 <component type="desktop-application">
   <id>app.stemmly.Stemmly</id>
   <name>Stemmly</name>
@@ -27,6 +27,10 @@
       <li xml:lang="de">Geschichten zu Personen und Familien, Berichte als PDF</li>
       <li>Moving assistant for trees from MyHeritage, Ancestry, Gramps and other programs</li>
       <li xml:lang="de">Umzugshilfe für Stammbäume von MyHeritage, Ancestry, Gramps und anderen Programmen</li>
+      <li>Timeline, tagging people in group photos, and a family chronicle as a print-ready book</li>
+      <li xml:lang="de">Zeitleiste, Personen auf Gruppenfotos markieren und eine Familienchronik als druckfertiges Buch</li>
+      <li>Optional AI assistance for research plans and reading old records – living people stay protected, every suggestion is reviewed</li>
+      <li xml:lang="de">Wahlweise KI-Unterstützung für Recherchepläne und das Lesen alter Urkunden – Lebende bleiben geschützt, jeder Vorschlag wird geprüft</li>
       <li>Lossless saving: information the program does not know stays in the file</li>
       <li xml:lang="de">Verlustfreies Speichern: Angaben, die das Programm nicht kennt, bleiben erhalten</li>
     </ul>
@@ -38,7 +42,7 @@
   <url type="donation">https://stemmly.app/support</url>
   <categories>
     <category>Education</category>
-    <category>Utility</category>
+    <category>Humanities</category>
   </categories>
   <keywords>
     <keyword>genealogy</keyword>
@@ -61,4 +65,41 @@
     <display_length compare="ge">900</display_length>
   </requires>
   <content_rating type="oars-1.1"/>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Family tree</caption>
+      <image>https://raw.githubusercontent.com/stemmly/stemmly/main/apps/website/src/assets/screenshots/en/tree.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Editing a person</caption>
+      <image>https://raw.githubusercontent.com/stemmly/stemmly/main/apps/website/src/assets/screenshots/en/person.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Map of the places people lived</caption>
+      <image>https://raw.githubusercontent.com/stemmly/stemmly/main/apps/website/src/assets/screenshots/en/map.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Reviewing a change package from a relative</caption>
+      <image>https://raw.githubusercontent.com/stemmly/stemmly/main/apps/website/src/assets/screenshots/en/exchange.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Stories about people and families</caption>
+      <image>https://raw.githubusercontent.com/stemmly/stemmly/main/apps/website/src/assets/screenshots/en/story.png</image>
+    </screenshot>
+  </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#e3efe8</color>
+    <color type="primary" scheme_preference="dark">#223a2e</color>
+  </branding>
+  <releases>
+    <release version="1.0.0~beta.3" date="2026-12-17" type="development">
+      <url type="details">https://github.com/stemmly/stemmly/releases/tag/v1.0.0-beta.3</url>
+    </release>
+    <release version="1.0.0~beta.2" date="2026-12-16" type="development">
+      <url type="details">https://github.com/stemmly/stemmly/releases/tag/v1.0.0-beta.2</url>
+    </release>
+    <release version="1.0.0~beta.1" date="2026-12-14" type="development">
+      <url type="details">https://github.com/stemmly/stemmly/releases/tag/v1.0.0-beta.1</url>
+    </release>
+  </releases>
 </component>

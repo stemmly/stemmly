@@ -430,9 +430,12 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
 - ☐ Windows: SignPath Foundation beantragen (setzt öffentliches Repository,
   ein veröffentlichtes Release und eine „Code signing policy“ auf der
   Homepage voraus); bis dahin SmartScreen-Warnung. Voraussetzungen erfüllt (14.12.2026); Antrag geplant um den 21.12.2026
-- ☐ Flathub einreichen (Metainfo liegt in `packaging/linux/`; es fehlen
-  Screenshots, Manifest mit Build aus dem Quelltext, Domain-Nachweis);
-  optional winget, Homebrew
+- ◐ Flathub einreichen: vorbereitet (17.12.2026) – Manifest mit Bau aus dem
+  Quelltext, Desktop-Datei, Skripte für Quellenlisten und Probebau in
+  `packaging/flatpak/` (Anleitung dort), Metainfo mit Bildschirmfotos,
+  Markenfarben und Versionen (validiert), KI-Brücke findet den
+  Flatpak-Datenordner. ☐ Probebau (braucht `flatpak`/`flatpak-builder`),
+  ☐ Einreichen mit 1.0.0, ☐ Domain-Nachweis; optional winget, Homebrew
 - ✅ Vorabversion `1.0.0-beta.1` veröffentlicht (14.12.2026, Pre-release):
   alle Paketformate gebaut und von Nico getestet; `.deb` trug zunächst
   `1.0.0-beta.1` und hätte als neuer als `1.0.0` gegolten → `collect` setzt

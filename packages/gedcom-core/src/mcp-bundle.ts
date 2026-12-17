@@ -37,12 +37,32 @@ const NOT_RUNNING =
   "Stemmly ist nicht geöffnet, oder der Zugriff für KI-Programme ist ausgeschaltet (Stemmly → Einstellungen → KI-Unterstützung). " +
   "/ Stemmly is not open, or access for AI programs is switched off (Stemmly → Settings → AI assistance).";
 
+/** Mögliche Orte der Zugangsdatei; unter Linux auch der Datenordner des Flatpaks. */
+function configCandidates() {
+  if (process.env.STEMMLY_MCP_CONFIG) return [process.env.STEMMLY_MCP_CONFIG];
+  const home = process.env.STEMMLY_HOME || os.homedir();
+  if (process.platform === "win32") return [path.join(process.env.APPDATA || path.join(home, "AppData", "Roaming"), ID, "mcp.json")];
+  if (process.platform === "darwin") return [path.join(home, "Library", "Application Support", ID, "mcp.json")];
+  return [
+    path.join(process.env.XDG_DATA_HOME || path.join(home, ".local", "share"), ID, "mcp.json"),
+    path.join(home, ".var", "app", ID, "data", ID, "mcp.json"),
+  ];
+}
+
+/** Die zuletzt geschriebene Zugangsdatei (die laufende App). */
 function configPath() {
-  if (process.env.STEMMLY_MCP_CONFIG) return process.env.STEMMLY_MCP_CONFIG;
-  const home = os.homedir();
-  if (process.platform === "win32") return path.join(process.env.APPDATA || path.join(home, "AppData", "Roaming"), ID, "mcp.json");
-  if (process.platform === "darwin") return path.join(home, "Library", "Application Support", ID, "mcp.json");
-  return path.join(process.env.XDG_DATA_HOME || path.join(home, ".local", "share"), ID, "mcp.json");
+  let best = null;
+  let bestTime = -1;
+  for (const p of configCandidates()) {
+    try {
+      const t = fs.statSync(p).mtimeMs;
+      if (t > bestTime) {
+        best = p;
+        bestTime = t;
+      }
+    } catch {}
+  }
+  return best || configCandidates()[0];
 }
 
 function send(obj) {

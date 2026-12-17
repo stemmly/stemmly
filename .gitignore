@@ -47,3 +47,8 @@ apps/desktop/src-tauri/gen/schemas
 # Bildschirmfotos des UI-Audits (lokal, npm run ui:screenshots)
 ui-audit/
 dist-demo
+
+# Flatpak: erzeugte Quellenlisten und Probebau (packaging/flatpak/README.md)
+packaging/flatpak/generated-sources.json
+packaging/flatpak/cargo-sources.json
+.flatpak-build/
