@@ -3,3 +3,6 @@ contact_links:
   - name: Sicherheitslücke melden / Report a security vulnerability
     url: https://github.com/stemmly/stemmly/security/advisories/new
     about: Bitte nicht öffentlich melden. / Please do not report publicly.
+  - name: Fragen und Ideen / Questions and ideas
+    url: https://github.com/stemmly/stemmly/discussions
+    about: Fragen zur Bedienung und Ideen besprechen wir in den Discussions. / For questions about using Stemmly and for ideas, please use Discussions.

@@ -189,6 +189,23 @@ einsammeln“.
   Verzeichnissen, der auf die Dateien eines Releases zeigt. Sinnvoll erst mit
   signierten Paketen.
 
+## Zahlen
+
+Die Homepage zählt keine Besucher. Wie Stemmly ankommt, zeigen die
+öffentlichen Angaben von GitHub:
+
+```bash
+npm run stats                                  # Sterne, Downloads je System, Issues, Discussions
+npm run stats -- --append zahlen.md --note "…" # zusätzlich eine Zeile an eine Tabelle anhängen
+```
+
+Gezählt werden die Pakete, die Menschen installieren (Installer, `.dmg`,
+AppImage, `.deb`, `.rpm`) über alle Versionen. Den Windows-Installer und das
+AppImage lädt auch das eingebaute Update, ihre Zahl enthält also Updates.
+`latest.json` holt die App bei jeder Suche nach Updates; diese Abfragen stehen
+getrennt. Die Zahl der Discussions gibt es nur mit Anmeldung (`GH_TOKEN` oder
+`gh auth login`).
+
 ## Checkliste für ein Release
 
 1. `main` ist grün (CI), Smokes der betroffenen Bereiche laufen.

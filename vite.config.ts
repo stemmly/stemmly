@@ -2,6 +2,7 @@ import { cpSync, createReadStream, existsSync, readFileSync, statSync } from 'no
 import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
+import { configDefaults } from 'vitest/config'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 
 const desktopModule = fileURLToPath(new URL('./src/lib/platform/desktop.ts', import.meta.url))
@@ -75,6 +76,9 @@ export default defineConfig(({ mode }) => {
     plugins: desktop ? [svelte()] : demo ? [svelte(), stubDesktopPlatform(), demoSample()] : [svelte(), stubDesktopPlatform()],
     define: { __APP_VERSION__: JSON.stringify(appVersion) },
     clearScreen: !desktop,
+    // Der Flatpak-Bauordner (packaging/flatpak) enthält einen Link auf /run:
+    // ohne die Ausnahme sucht Vitest dort endlos nach Tests
+    test: { exclude: [...configDefaults.exclude, '.flatpak-build/**'] },
     build: desktop ? { outDir: 'dist-desktop', emptyOutDir: true } : demo ? { outDir: 'dist-demo', emptyOutDir: true } : undefined,
     server: desktop
       ? { port: 1420, strictPort: true }
