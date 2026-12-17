@@ -9,10 +9,23 @@ GEDCOM files from MyHeritage, Ancestry, Gramps and other programs, shows
 family tree, pedigree, fan chart and map, and helps with your research — no
 account, no cloud. Your data stays on your computer.
 
-> **Status:** in development, no release yet.
-> Roadmap to 1.0 (German): [`PLAN-RELEASE.md`](PLAN-RELEASE.md).
-> The app is available in German and English; the language follows your
-> system and can be switched in the settings.
+**[Download](https://stemmly.app/en/download/)** ·
+[Try it in your browser](https://stemmly.app/demo/?lang=en) ·
+[Website](https://stemmly.app/en/) ·
+[Help](https://stemmly.app/en/help/)
+
+![The sample family's tree in Stemmly: ancestors and descendants of Jonas Wegener](apps/website/src/assets/screenshots/en/tree.png)
+
+<p>
+  <img src="apps/website/src/assets/screenshots/en/person.png" width="49%" alt="The person list with one person's details: events, parents and family">
+  <img src="apps/website/src/assets/screenshots/en/map.png" width="49%" alt="The family's places on the map">
+</p>
+
+> **Version 1.0 is here** – for Windows, macOS and Linux, in German and
+> English (the language follows your system and can be switched in the
+> settings). What changes from version to version is listed in
+> [`CHANGELOG.en.md`](CHANGELOG.en.md); what comes next (in German) in
+> [`PLAN-ERWEITERUNGEN.md`](PLAN-ERWEITERUNGEN.md).
 
 ## What Stemmly does
 
@@ -21,25 +34,31 @@ account, no cloud. Your data stays on your computer.
   appearance, adjustable text size, full keyboard use (command palette
   with Ctrl+K)
 - **View:** interactive family tree (ancestors and descendants), pedigree
-  chart, fan chart, person list, family places on a map, statistics and
-  anniversaries
+  chart, fan chart, person list, family places on a map, timeline,
+  statistics and anniversaries
 - **Tell:** write down stories and memories about people and families, with
-  photos — they appear in reports and travel with the family exchange
+  photos — they appear in reports and travel with the family exchange; tag
+  people in group photos
 - **Move:** a moving assistant brings you over from MyHeritage, Ancestry
   or Gramps and saves your photos while the links still work
 - **Edit:** people, names, events, relationships, photos, notes and sources;
   undo and redo
 - **Research:** find inconsistent dates and research gaps, merge duplicates,
   clean up places and locate them with an offline gazetteer, calculate
-  relationships, filters, tasks and tags
-- **Output:** PDF and posters, ancestor list (Ahnentafel numbering),
-  descendant list, family group sheet, website export
+  relationships, filters, tasks and tags; search archives and databases
+  online with one click; optional help from an AI of your choice (including
+  one running on your own computer) — living people stay protected, and you
+  review every suggestion yourself
+- **Output:** PDF and posters, a family chronicle as a print-ready book,
+  ancestor list (Ahnentafel numbering), descendant list, family group sheet,
+  website export
 - **Share:** send your findings to relatives as a file — they see every
   piece of information on its own and decide what to add
   ([how the exchange works, in German](docs/austausch.md)); export with
   living people anonymized
 - **Lossless:** Stemmly only changes what you change. Unknown data from other
-  programs is preserved; backups before every overwrite
+  programs is preserved; backups before every overwrite. Also opens
+  GEDCOM 7 and GEDZIP files and exports copies in these formats
 
 ## Your data
 
@@ -51,10 +70,10 @@ account, no cloud. Your data stays on your computer.
 
 ## Installation
 
-The installers are available under
-[Releases](https://github.com/stemmly/stemmly/releases) (the first version is
-still to come; until then you can build the app yourself:
-[`apps/desktop/README.md`](apps/desktop/README.md)).
+The easiest way is the [download page](https://stemmly.app/en/download/) – it
+detects your system. All installers are also available under
+[Releases](https://github.com/stemmly/stemmly/releases); a step-by-step guide
+is in the [help](https://stemmly.app/en/help/install/).
 
 | System | File | Note |
 |---|---|---|

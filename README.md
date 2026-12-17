@@ -9,8 +9,23 @@ Stemmly ist ein freies Stammbaum-Programm für Windows, macOS und Linux. Es
 Programmen, zeigt Stammbaum, Ahnentafel, Fächer und Karte und hilft beim
 Forschen — ohne Konto und ohne Cloud. Deine Daten bleiben auf deinem Rechner.
 
-> **Status:** in Entwicklung, noch keine veröffentlichte Version.
-> Fahrplan bis 1.0: [`PLAN-RELEASE.md`](PLAN-RELEASE.md).
+**[Herunterladen](https://stemmly.app/download/)** ·
+[Im Browser ausprobieren](https://stemmly.app/demo/?lang=de) ·
+[Homepage](https://stemmly.app) ·
+[Hilfe](https://stemmly.app/help/)
+
+![Der Stammbaum der Beispiel-Familie in Stemmly: Vorfahren und Nachkommen von Jonas Wegener](apps/website/src/assets/screenshots/de/tree.png)
+
+<p>
+  <img src="apps/website/src/assets/screenshots/de/person.png" width="49%" alt="Die Personenliste mit der Detailansicht einer Person: Ereignisse, Eltern und Familie">
+  <img src="apps/website/src/assets/screenshots/de/map.png" width="49%" alt="Die Orte der Familie auf der Karte">
+</p>
+
+> **Version 1.0 ist da** – für Windows, macOS und Linux, auf Deutsch und
+> Englisch (die Sprache folgt dem System und lässt sich in den Einstellungen
+> umstellen). Was sich von Version zu Version ändert, steht im
+> [`CHANGELOG.md`](CHANGELOG.md); was als Nächstes kommt, in
+> [`PLAN-ERWEITERUNGEN.md`](PLAN-ERWEITERUNGEN.md).
 
 ## Was Stemmly kann
 
@@ -20,10 +35,10 @@ Forschen — ohne Konto und ohne Cloud. Deine Daten bleiben auf deinem Rechner.
   per Tastatur (Befehlspalette mit Strg+K)
 - **Ansehen:** interaktiver Stammbaum (Vorfahren und Nachkommen),
   Ahnentafel, Fächerdiagramm, Personenliste, Familienorte auf der Karte,
-  Statistik und Jahrestage
+  Zeitleiste, Statistik und Jahrestage
 - **Erzählen:** Geschichten und Erinnerungen zu Personen und Familien
   festhalten, mit Fotos — sie stehen in Berichten und gehen beim Austausch
-  mit
+  mit; Personen auf Gruppenfotos markieren
 - **Umziehen:** eine Umzugshilfe führt von MyHeritage, Ancestry oder Gramps
   herüber und sichert die Fotos, solange die Links noch gelten
 - **Bearbeiten:** Personen, Namen, Ereignisse, Beziehungen, Fotos, Notizen
@@ -32,15 +47,19 @@ Forschen — ohne Konto und ohne Cloud. Deine Daten bleiben auf deinem Rechner.
 - **Forschen:** Unstimmigkeiten in Lebensdaten und Forschungslücken finden,
   Duplikate zusammenführen, Orte bereinigen und mit einem Offline-
   Ortsverzeichnis verorten, Verwandtschaft berechnen („Cousine 2. Grades“),
-  Filter, Aufgaben und Markierungen
-- **Ausgeben:** PDF und Poster, Ahnenliste nach Kekulé, Nachkommenliste,
-  Familienblatt, Website-Export
+  Filter, Aufgaben und Markierungen; mit einem Klick in Archiven und
+  Datenbanken im Internet suchen; wahlweise Hilfe von einer KI deiner Wahl
+  (auch auf dem eigenen Rechner) — Lebende bleiben geschützt, jeden Vorschlag
+  prüfst du selbst
+- **Ausgeben:** PDF und Poster, Familienchronik als druckfertiges Buch,
+  Ahnenliste nach Kekulé, Nachkommenliste, Familienblatt, Website-Export
 - **Weitergeben:** Funde als Datei an Verwandte schicken — sie sehen jede
   Angabe einzeln und entscheiden, was sie übernehmen
   ([so funktioniert der Austausch](docs/austausch.md)); Export mit
   anonymisierten Lebenden
 - **Verlustfrei:** Stemmly ändert nur, was du änderst. Unbekannte Angaben
-  anderer Programme bleiben erhalten; Sicherungen vor jedem Überschreiben
+  anderer Programme bleiben erhalten; Sicherungen vor jedem Überschreiben.
+  Öffnet auch GEDCOM 7 und GEDZIP und gibt Kopien in diesen Formaten weiter
 
 Alle Funktionen im Detail: [`docs/funktionen.md`](docs/funktionen.md).
 
@@ -55,10 +74,11 @@ Alle Funktionen im Detail: [`docs/funktionen.md`](docs/funktionen.md).
 
 ## Installation
 
-Die Installationspakete liegen unter
-[Releases](https://github.com/stemmly/stemmly/releases) (die erste Version
-folgt; bis dahin lässt sich die App selbst bauen:
-[`apps/desktop/README.md`](apps/desktop/README.md)).
+Am einfachsten über die [Download-Seite](https://stemmly.app/download/) – sie
+erkennt dein System. Alle Pakete liegen auch unter
+[Releases](https://github.com/stemmly/stemmly/releases); eine Anleitung
+Schritt für Schritt gibt es in der
+[Hilfe](https://stemmly.app/help/install/).
 
 | System | Datei | Hinweis |
 |---|---|---|
