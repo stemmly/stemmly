@@ -23,7 +23,7 @@ flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/fl
 
 ```bash
 packaging/flatpak/generate-sources.sh   # nach jeder Änderung an package-lock.json oder Cargo.lock
-packaging/flatpak/build-local.sh        # lädt beim ersten Mal Laufzeit und SDK (rund 2 GB)
+packaging/flatpak/build-local.sh        # lädt beim ersten Mal Laufzeit und SDK (rund 6 GB), braucht ~12 GB frei
 flatpak run app.stemmly.Stemmly
 ```
 

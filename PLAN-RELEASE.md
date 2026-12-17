@@ -434,7 +434,9 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
   Quelltext, Desktop-Datei, Skripte für Quellenlisten und Probebau in
   `packaging/flatpak/` (Anleitung dort), Metainfo mit Bildschirmfotos,
   Markenfarben und Versionen (validiert), KI-Brücke findet den
-  Flatpak-Datenordner. ☐ Probebau (braucht `flatpak`/`flatpak-builder`),
+  Flatpak-Datenordner. ✅ Probebau (17.12.2026, GNOME 51, Rust/Node 26.08):
+  baut aus dem Quelltext ohne Netz, startet; braucht beim Bau rund 12 GB
+  freien Platz (erster Versuch scheiterte an voller Platte).
   ☐ Einreichen mit 1.0.0, ☐ Domain-Nachweis; optional winget, Homebrew
 - ✅ Vorabversion `1.0.0-beta.1` veröffentlicht (14.12.2026, Pre-release):
   alle Paketformate gebaut und von Nico getestet; `.deb` trug zunächst
