@@ -2,8 +2,8 @@
 # Erzeugt die Offline-Quellenlisten für den Flatpak-Bau:
 #   generated-sources.json  aus package-lock.json (flatpak-node-generator)
 #   cargo-sources.json      aus apps/desktop/src-tauri/Cargo.lock (flatpak-cargo-generator)
-# Braucht Python 3 mit aiohttp und toml (Debian/Ubuntu: python3-aiohttp python3-toml)
-# und pipx; die Werkzeuge kommen aus github.com/flatpak/flatpak-builder-tools.
+# Braucht Python 3 (mit venv) und pipx; die Werkzeuge kommen aus
+# github.com/flatpak/flatpak-builder-tools, ihre Python-Pakete in eine eigene Umgebung.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
@@ -17,6 +17,11 @@ fi
 pipx run --spec "$tools/node" flatpak-node-generator npm "$root/package-lock.json" -o "$here/generated-sources.json"
 
 # Cargo: alle Crates aus Cargo.lock, vendored unter $CARGO_HOME
-python3 "$tools/cargo/flatpak-cargo-generator.py" "$root/apps/desktop/src-tauri/Cargo.lock" -o "$here/cargo-sources.json"
+venv="$tools/.venv"
+if [ ! -x "$venv/bin/python" ]; then
+  python3 -m venv "$venv"
+  "$venv/bin/pip" install --quiet aiohttp tomlkit
+fi
+"$venv/bin/python" "$tools/cargo/flatpak-cargo-generator.py" "$root/apps/desktop/src-tauri/Cargo.lock" -o "$here/cargo-sources.json"
 
 echo "Fertig: $here/generated-sources.json, $here/cargo-sources.json"

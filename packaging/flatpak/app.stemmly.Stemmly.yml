@@ -6,7 +6,7 @@
 # Cargo.lock; bei Flathub liegen sie neben diesem Manifest.
 id: app.stemmly.Stemmly
 runtime: org.gnome.Platform
-runtime-version: '49'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
