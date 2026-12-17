@@ -10,6 +10,17 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+## [1.0.0] – 2026-12-17
+
+The first stable version of Stemmly: your family tree, people and photos in a
+GEDCOM file that belongs to you – no account, no cloud. It includes everything
+from the three pre-releases; for an overview of all features, see
+https://stemmly.app/en/features/. If you already use a pre-release, you will
+be offered this version as an update (please reinstall the `.deb` and `.rpm`
+packages by hand).
+
+New since 1.0.0-beta.3:
+
 ### New
 
 - **Ask an AI directly – with the provider of your choice:** besides Claude by

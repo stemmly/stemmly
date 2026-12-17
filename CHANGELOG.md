@@ -11,6 +11,17 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+## [1.0.0] – 2026-12-17
+
+Die erste fertige Version von Stemmly: Stammbaum, Personen und Fotos in einer
+GEDCOM-Datei, die dir gehört – ohne Konto und ohne Cloud. Sie enthält alles
+aus den drei Vorabversionen; einen Überblick über alle Funktionen gibt es
+unter https://stemmly.app/features/. Wer schon eine Vorabversion nutzt,
+bekommt diese Version als Update angeboten (die `.deb`- und `.rpm`-Pakete
+bitte von Hand neu installieren).
+
+Gegenüber 1.0.0-beta.3 ist neu:
+
 ### Neu
 
 - **KI direkt fragen – mit dem Anbieter deiner Wahl:** Neben Claude von

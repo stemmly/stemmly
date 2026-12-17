@@ -92,6 +92,13 @@
     <color type="primary" scheme_preference="dark">#223a2e</color>
   </branding>
   <releases>
+    <release version="1.0.0" date="2026-12-17" type="stable">
+      <description>
+        <p>The first stable version of Stemmly. New since the last pre-release: ask an AI directly with the provider of your choice (Claude, OpenAI, Gemini, Mistral or an AI on your own computer), advanced settings with research countries, your own search sites and your own AI instructions, and settings grouped into sections.</p>
+        <p xml:lang="de">Die erste fertige Version von Stemmly. Neu seit der letzten Vorabversion: KI direkt fragen mit dem Anbieter deiner Wahl (Claude, OpenAI, Gemini, Mistral oder eine KI auf dem eigenen Rechner), erweiterte Einstellungen mit Forschungsländern, eigenen Suchzielen und eigenen KI-Anweisungen sowie Einstellungen in Bereichen.</p>
+      </description>
+      <url type="details">https://github.com/stemmly/stemmly/releases/tag/v1.0.0</url>
+    </release>
     <release version="1.0.0~beta.3" date="2026-12-17" type="development">
       <url type="details">https://github.com/stemmly/stemmly/releases/tag/v1.0.0-beta.3</url>
     </release>

@@ -453,8 +453,12 @@ Entwicklerkonten erledigen lässt, ist umgesetzt. Ablauf und Hintergründe:
 - ✅ Vorabversion `1.0.0-beta.3` veröffentlicht (17.12.2026, Pre-release):
   Porträts/Fotos in der Desktop-App (Befehl `read_media` statt `fetch` auf
   `gedmedia:`), KI-Unterstützung 6A/6B/6C. Alle drei Systeme im ersten Anlauf
-  gebaut. ☐ Gerätetest: Porträts, Fotos in der Chronik, KI über Chat, eigener
-  API-Schlüssel (Schlüsselbund), Claude Desktop mit der `.mcpb`-Erweiterung
+  gebaut. Gerätetest durch Nico; danach KI für alle Anbieter und
+  Experten-Einstellungen ergänzt
+- ◐ Version `1.0.0` (17.12.2026): erste fertige Version, ohne Code-Signatur
+  für macOS und Windows (SignPath folgt). Release-Notizen mit Einleitung,
+  Metainfo-Eintrag (stable), `FUNDING.yml`. ☐ Entwurf prüfen und
+  veröffentlichen, ☐ Flathub-Manifest auf `v1.0.0` umstellen und einreichen
 
 ## Phase 6 — Homepage (stemmly.app) — ✅ online seit 14.12.2026
 
@@ -500,8 +504,8 @@ Workflow). Aufbau und Veröffentlichung: [`docs/homepage.md`](docs/homepage.md).
   `site.ts` eingetragen; die Datenschutzerklärung nennt nur eingerichtete
   Anbieter. Sichtbar wird es von selbst mit 1.0 (erstes reguläres Release
   baut die Seite neu). GitHub Sponsors und Liberapay vorerst nicht
-- ☐ Mit 1.0: `.github/FUNDING.yml` (`ko_fi: nico_h`) anlegen, damit auch
-  das Repository den „Sponsor“-Knopf zeigt (vorher bewusst nicht)
+- ✅ Mit 1.0: `.github/FUNDING.yml` (`ko_fi: nico_h`) angelegt, damit auch
+  das Repository den „Sponsor“-Knopf zeigt (17.12.2026)
 - ✅ DNS für `stemmly.app` auf das Webhosting (14.12.2026)
 - ✅ Webhosting eingerichtet (14.12.2026, docs/homepage.md, „Veröffentlichen“):
   Let's-Encrypt-Zertifikat, HTTPS-Umleitung, Webstatistik aus, Protokolle
