@@ -94,6 +94,22 @@ you want (Windows, macOS, AppImage). To do this, the app asks GitHub for the
 latest version on startup – you can turn this off in the settings. What has
 changed is listed in [`CHANGELOG.en.md`](CHANGELOG.en.md).
 
+## How Stemmly is made
+
+Stemmly is a **vibe-coding project**: the program code, tests, documentation and
+website texts are written by [Claude Code](https://claude.com/product/claude-code),
+an AI assistant from Anthropic. I, Nico Hilgert, decide what Stemmly should do,
+approve every change before it is published, and use the program myself for my
+family history research.
+
+To keep the result reliable, several hundred tests run automatically on every
+change, for example for reading and writing GEDCOM files; before a release,
+browser tests of the user interface are added. If you still find a bug, please
+report it. Contributions are welcome, with or without AI.
+
+This is separate from the AI feature *in* Stemmly: it stays switched off until
+you turn it on yourself, and it only works with a provider of your choice.
+
 ## Contributing
 
 Bug reports, ideas, translations and code are welcome — see

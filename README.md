@@ -100,6 +100,23 @@ ein (Windows, macOS, AppImage). Dafür fragt die App beim Start bei GitHub
 nach der neuesten Version – abschaltbar in den Einstellungen. Was sich
 geändert hat, steht in [`CHANGELOG.md`](CHANGELOG.md).
 
+## Wie Stemmly entsteht
+
+Stemmly ist ein **Vibe-Coding-Projekt**: Programmcode, Tests, Dokumentation und
+die Texte der Homepage schreibt [Claude Code](https://claude.com/product/claude-code),
+ein KI-Assistent von Anthropic. Ich, Nico Hilgert, lege fest, was Stemmly können
+soll, entscheide über jede Änderung, bevor sie veröffentlicht wird, und nutze
+das Programm selbst für meine Familienforschung.
+
+Damit verlässlich bleibt, was dabei herauskommt, laufen bei jeder Änderung
+automatisch mehrere hundert Tests, etwa zum Lesen und Schreiben von
+GEDCOM-Dateien; vor einer Veröffentlichung kommen Browser-Tests der Oberfläche
+dazu. Findest du trotzdem einen Fehler, melde ihn bitte. Beiträge sind
+willkommen, mit oder ohne KI.
+
+Das ist etwas anderes als die KI-Funktion *in* Stemmly: Die ist ausgeschaltet,
+bis du sie selbst einschaltest, und läuft nur mit einem Anbieter deiner Wahl.
+
 ## Mitmachen
 
 Fehlerberichte, Ideen, Übersetzungen und Code sind willkommen — siehe
