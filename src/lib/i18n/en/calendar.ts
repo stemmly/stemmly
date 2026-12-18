@@ -1,0 +1,43 @@
+import type { calendarTexts as German } from "../de/calendar";
+import { n } from "../plural";
+
+export const calendarTexts: typeof German = {
+  calendarDialog: {
+    open: "Birthday and memorial calendar…",
+    openShort: "Calendar…",
+    title: "Birthday and memorial calendar",
+    intro: "Your family’s anniversaries – as a calendar to hang on the wall (PDF, one month per page) or as a calendar file for your phone (.ics).",
+    people: "People",
+    all: "Everyone in the tree",
+    relatives: "Relatives of",
+    relativesHint: "blood relatives with their spouses",
+    byFilter: "Saved filter",
+    chooseFilter: "– Choose a filter –",
+    otherPerson: "Other person…",
+    pickPerson: "Choose a person",
+    content: "Content",
+    living: "Birthdays and wedding anniversaries of living people",
+    familyOnly: "For the family only: birthdays of living people do not belong on the internet. Only pass the calendar on to relatives.",
+    memorial: "Memorial days of deceased people",
+    births: "Birthdays",
+    marriages: "Wedding anniversaries",
+    deaths: "Anniversaries of death",
+    calendarTitle: "Title",
+    defaultTitle: (name: string) => `Family calendar ${name}`.trim(),
+    preview: "Preview",
+    count: (total: number, living: number) =>
+      `${n(total, "date", "dates")}${living > 0 ? `, ${living} of them for living people` : ""}`,
+    next: "The next dates:",
+    none: "No dates – only events with an exact day count.",
+    savePdf: "Save PDF…",
+    saveIcs: "Calendar file (.ics)…",
+    filterIcs: "Calendar file",
+    donePdf: "Calendar saved.",
+    doneIcs: (count: number) => `Calendar file with ${n(count, "date", "dates")} saved. Open it with your calendar app to add the dates.`,
+    failed: (msg: string) => `The calendar could not be saved: ${msg}`,
+    and: " and ",
+    more: (count: number) => `… and ${count} more`,
+    legend: "Black: birthday   ·   * birthday (deceased)   ·   oo wedding anniversary   ·   † anniversary of death",
+    familyOnlyFooter: "For the family only",
+  },
+};

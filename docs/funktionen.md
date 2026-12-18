@@ -201,6 +201,13 @@ Kurzfassung und Einstieg: [README](../README.md).
   Reiter „Änderungen“ unter „Prüfen“
 - **Statistik & Jahrestage**: Lebenserwartung, häufigste Namen und Orte,
   Rekorde; „heute vor … Jahren“ und Geburtstage der nächsten Tage
+- **Geburtstags- und Gedenkkalender** („Berichte“ → „Kalender…“, Statistik →
+  „Jahrestage“, Befehlspalette): Jahrestage mit genauem Tag für alle, die
+  Verwandten einer Person samt Ehepartnern oder einen Filter; Geburts- und
+  Hochzeitstage Lebender nur mit Häkchen (Hinweis „nur für die Familie“).
+  Ausgabe als immerwährender PDF-Kalender (A4 quer, ein Monat je Seite) oder
+  als `.ics` mit `RRULE:FREQ=YEARLY` ab dem laufenden Jahr, 29. Februar am
+  letzten Februartag (`family-calendar.ts`, `calendar-pdf.ts`)
 - **Aufgaben & Markierungen**: Forschungsaufgaben je Person (als GEDCOM-Notiz),
   farbige Markierungen (z. B. „Forschung offen“)
 - **Website-Export**: eine HTML-Datei mit Namensindex und Suche, nur Verstorbene

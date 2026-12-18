@@ -28,6 +28,7 @@
   import Printer from "@lucide/svelte/icons/printer";
   import ScrollText from "@lucide/svelte/icons/scroll-text";
   import BookOpen from "@lucide/svelte/icons/book-open";
+  import CalendarDays from "@lucide/svelte/icons/calendar-days";
   import { ui } from "../ui.svelte";
   import Dialog from "./ui/Dialog.svelte";
   import EmptyState from "./ui/EmptyState.svelte";
@@ -129,9 +130,14 @@
       </label>
     {/each}
   </div>
-  <button class="chronicle" title={i18n.t.chronicleDialog.openTitle} data-action="chronicle" onclick={() => ui.open("chronicle")}>
-    <BookOpen size={16} />{i18n.t.chronicleDialog.open}
-  </button>
+  <span class="extra">
+    <button class="chronicle" title={i18n.t.calendarDialog.title} data-action="calendar" onclick={() => ui.open("calendar")}>
+      <CalendarDays size={16} />{i18n.t.calendarDialog.openShort}
+    </button>
+    <button class="chronicle" title={i18n.t.chronicleDialog.openTitle} data-action="chronicle" onclick={() => ui.open("chronicle")}>
+      <BookOpen size={16} />{i18n.t.chronicleDialog.open}
+    </button>
+  </span>
   </div>
 
   <div class="options">
@@ -238,6 +244,12 @@
 {/if}
 
 <style>
+  .extra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
   .top {
     display: flex;
     flex-wrap: wrap;

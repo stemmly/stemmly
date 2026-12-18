@@ -41,6 +41,17 @@ Unter **Weitere Optionen** findest du auch **Als Website (HTML)…**. Stemmly er
 
 Die PDF-Datei kannst du drucken oder verschicken. Ein ganzes Buch mit Inhaltsverzeichnis, Porträts und Registern erstellst du über **Familienchronik als Buch…** im selben Fenster – mehr dazu unter [Familienchronik als Buch](/help/family-chronicle).
 
+## Geburtstags- und Gedenkkalender
+
+Die Jahrestage deiner Familie zum Aufhängen und fürs Telefon: Klick unter **Berichte** auf **Kalender…** (oder in der **Statistik** unter **Jahrestage**).
+
+1. Wähle die **Personen**: alle im Stammbaum, die Verwandten einer Person samt Ehepartnern oder einen gespeicherten Filter.
+2. Wähle den **Inhalt**: Geburts-, Hochzeits- und Todestage Verstorbener sind vorgewählt. Geburts- und Hochzeitstage **lebender** Personen kommen nur hinein, wenn du das Häkchen setzt – gib einen solchen Kalender nur an Verwandte weiter.
+3. Die **Vorschau** zeigt, wie viele Termine es sind, und die nächsten davon.
+4. **PDF speichern…** erzeugt einen immerwährenden Kalender: zwölf Seiten im Querformat, eine je Monat. **Kalenderdatei (.ics)…** erzeugt eine Datei mit jährlich wiederkehrenden Terminen; öffne sie mit dem Kalender auf deinem Telefon oder Computer.
+
+Es zählen nur Ereignisse mit genauem Tag. Daten im julianischen oder einem anderen Kalender rechnet Stemmly ins Gregorianische um.
+
 ## Schaubilder drucken
 
 Stammbaum, Ahnentafel, Fächer und Zeitleiste lassen sich als PDF ausgeben – auch groß. Die Zeitleiste findest du in der Seitenleiste unter **Zeitleiste**; sie hat ebenfalls den Knopf **Drucken & Export**.

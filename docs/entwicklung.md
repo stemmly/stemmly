@@ -92,6 +92,7 @@ npm run smoke:stories                # Geschichten schreiben, lesen, ändern, l�
 npm run smoke:timeline               # Zeitleiste: Angehörige, Weltgeschehen, Personenwahl, Ausgabe
 npm run smoke:photo-tags             # Fotos: Personen markieren, Porträts in Diagrammen, Liste und PDF
 npm run smoke:chronicle              # Familienchronik: Dialog, Vorschau, Lebende, PDF A4/A5 (PDF_OUT=… speichert sie)
+npm run smoke:calendar               # Geburtstags- und Gedenkkalender: Auswahl, Lebende, .ics, PDF
 npm run smoke:ai                     # KI-Unterstützung: kopieren/einfügen, Claude direkt (nachgebildet), MCP, Vorschau
 npm run smoke:move                   # Umzugshilfe: MyHeritage, Ancestry, andere Kodierung
 npm run smoke:update                 # Updates: Hinweis, Laden, Neustart nach dem Speichern, Fehlerfälle

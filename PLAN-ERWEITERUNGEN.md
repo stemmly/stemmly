@@ -604,17 +604,22 @@ Alter von 67 Jahren“ ergibt „errechnet 1783“.
 
 ---
 
-## 13. Geburtstags- und Gedenkkalender · S–M — ☐
+## 13. Geburtstags- und Gedenkkalender · S–M — ✅ erledigt (18.12.2026)
 
 **Ziel:** Die Jahrestage der Familie zum Aufhängen und fürs Telefon.
 
-- [ ] Kalender als PDF (ein Monat je Seite, A4 quer): Geburtstage Lebender,
+- [x] Kalender als PDF (ein Monat je Seite, A4 quer): Geburtstage Lebender,
       wahlweise Geburts-, Hochzeits- und Todestage Verstorbener mit Jahreszahl
-- [ ] Kalenderdatei (`.ics`) mit jährlich wiederkehrenden Terminen
-- [ ] Auswahl: ganze Datei, Verwandte einer Person oder ein Personenfilter
-- [ ] Datenschutz: Lebende nur auf ausdrücklichen Wunsch, Hinweis vor der
+      — immerwährend (ohne Wochentage), Einträge je Tag fortlaufend, Überlauf
+      als „… und N weitere“; geschiedene Ehen erscheinen nicht
+- [x] Kalenderdatei (`.ics`) mit jährlich wiederkehrenden Terminen (ab dem
+      laufenden Jahr, 29. Februar am letzten Februartag, feste UIDs)
+- [x] Auswahl: ganze Datei, Verwandte einer Person (samt Ehepartnern) oder ein
+      Personenfilter
+- [x] Datenschutz: Lebende nur auf ausdrücklichen Wunsch, Hinweis vor der
       Ausgabe („nur für die Familie“)
-- [ ] Tests, Smoke-Test, CHANGELOG, Hilfe
+- [x] Tests (`family-calendar.test.ts`), Smoke-Test (`smoke-calendar.mjs`),
+      CHANGELOG, Hilfe „Eine Kopie weitergeben und drucken“
 
 ---
 
@@ -724,7 +729,7 @@ Programme nicht lesen.
 - [ ] 10 Urkunde erfassen
 - [ ] 11 Weitere Umzugshilfen (zuerst Ahnenblatt)
 - [x] 12 Datumsrechner
-- [ ] 13 Geburtstags- und Gedenkkalender
+- [x] 13 Geburtstags- und Gedenkkalender
 - [ ] 14 Schreibweisen vereinheitlichen, Suchen und Ersetzen
 - [ ] 15 Fotos prüfen und Foto-Übersicht
 - [ ] 16 Kleinere Ergänzungen

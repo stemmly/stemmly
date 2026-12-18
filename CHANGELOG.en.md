@@ -33,6 +33,14 @@ for bug fixes. Your family tree file stays as it is with every update.
   can start from one of the person’s events, a marriage or any date, also
   in the Julian, Hebrew or French calendar. The age is noted at the event,
   so it stays clear where the date comes from.
+- **Birthday and memorial calendar:** Your family’s anniversaries as a
+  perpetual wall calendar (PDF, one month per page, A4 landscape) or as a
+  calendar file (`.ics`) with dates that repeat every year, for your phone.
+  You can choose everyone, the relatives of one person or a saved filter;
+  birthdays, wedding anniversaries and anniversaries of death of deceased
+  people are preselected, those of living people are only included if you
+  want them. You find it under “Reports” → “Calendar…” and in Statistics
+  under “Anniversaries”.
 
 ### Fixed
 

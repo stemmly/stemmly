@@ -6,6 +6,7 @@
    */
   import { anniversaries, lifespanOf, livingPersons, nameOf, treeStatistics, type CountEntry } from "@stemmly/gedcom-core";
   import { app } from "../state.svelte";
+  import { ui } from "../ui.svelte";
   import { treeSettings } from "../settings.svelte";
   import { i18n } from "../i18n.svelte";
   import EmptyState from "./ui/EmptyState.svelte";
@@ -116,6 +117,7 @@
         <option value={365}>{i18n.t.statsView.rangeYear}</option>
       </select>
       <label><input type="checkbox" bind:checked={onlyLiving} /> {i18n.t.statsView.onlyLiving}</label>
+      <button class="calendar" data-action="calendar" onclick={() => ui.open("calendar")}><CalendarDays size={16} /> {i18n.t.calendarDialog.open}</button>
     </div>
     {#if days.length === 0}
       <section>
@@ -311,6 +313,9 @@
     gap: 1rem;
     align-items: center;
     flex-wrap: wrap;
+  }
+  .opts .calendar {
+    margin-left: auto;
   }
   .small {
     font-size: var(--fs-sm);

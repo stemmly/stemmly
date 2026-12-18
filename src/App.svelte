@@ -44,6 +44,7 @@
   import RelationView from "./lib/components/RelationView.svelte";
   import ExportDialog from "./lib/components/ExportDialog.svelte";
   import ExcerptDialog from "./lib/components/ExcerptDialog.svelte";
+  import CalendarDialog from "./lib/components/CalendarDialog.svelte";
   import GeoView from "./lib/components/GeoView.svelte";
   import ExchangeView from "./lib/components/ExchangeView.svelte";
   import StoriesView from "./lib/components/StoriesView.svelte";
@@ -360,6 +361,8 @@
     <ExchangeSendDialog onclose={() => ui.close()} />
   {:else if ui.dialog === "excerpt" && app.model}
     <ExcerptDialog onclose={() => ui.close()} />
+  {:else if ui.dialog === "calendar" && app.model}
+    <CalendarDialog onclose={() => ui.close()} />
   {:else if ui.dialog === "move"}
     <MoveWizard onclose={() => ui.close()} />
   {/if}

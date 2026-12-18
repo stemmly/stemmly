@@ -41,6 +41,17 @@ Under **More options** you will also find **As website (HTML)…**. Stemmly crea
 
 You can print the PDF file or send it to someone. A whole book with table of contents, portraits and indexes is created with **Family chronicle as a book…** in the same window – see [Family chronicle as a book](/en/help/family-chronicle).
 
+## Birthday and memorial calendar
+
+Your family’s anniversaries for the wall and your phone: under **Reports**, click **Calendar…** (or in **Statistics** under **Anniversaries**).
+
+1. Choose the **People**: everyone in the tree, the relatives of one person with their spouses, or a saved filter.
+2. Choose the **Content**: birthdays, wedding anniversaries and anniversaries of death of deceased people are preselected. Birthdays and wedding anniversaries of **living** people are only included if you tick the box – only pass such a calendar on to relatives.
+3. The **Preview** shows how many dates there are and the next few.
+4. **Save PDF…** creates a perpetual calendar: twelve landscape pages, one per month. **Calendar file (.ics)…** creates a file with dates that repeat every year; open it with the calendar on your phone or computer.
+
+Only events with an exact day count. Dates in the Julian or another calendar are converted to the Gregorian calendar.
+
 ## Printing charts
 
 The family tree, pedigree, fan chart and timeline can be saved as PDF – large formats included. You find the timeline in the sidebar under **Timeline**; it has the **Print & export** button too.

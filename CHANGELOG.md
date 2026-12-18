@@ -36,6 +36,14 @@ Update unverändert.
   Ereignis der Person, eine Heirat oder ein beliebiges Datum, auch im
   julianischen, jüdischen oder französischen Kalender. Das Alter wird beim
   Ereignis vermerkt, damit nachvollziehbar bleibt, woher das Datum kommt.
+- **Geburtstags- und Gedenkkalender:** Die Jahrestage der Familie als
+  immerwährender Kalender zum Aufhängen (PDF, ein Monat je Seite, A4 quer)
+  oder als Kalenderdatei (`.ics`) mit jährlich wiederkehrenden Terminen fürs
+  Telefon. Wählbar sind alle Personen, die Verwandten einer Person oder ein
+  gespeicherter Filter; Geburts-, Hochzeits- und Todestage Verstorbener sind
+  vorgewählt, Geburts- und Hochzeitstage Lebender kommen nur auf Wunsch
+  hinein. Zu finden unter „Berichte“ → „Kalender…“ und in der Statistik
+  unter „Jahrestage“.
 
 ### Behoben
 

@@ -205,6 +205,7 @@ export const en: Messages = {
         title: "Reports and printouts",
         items: [
           { title: "Ancestor list, descendant list, family group sheet", text: "As PDF, with stories and sources if you like." },
+          { title: "Birthday and memorial calendar", text: "Your family’s anniversaries as a perpetual wall calendar (one month per page) or as a calendar file for your phone. Birthdays of living people only if you want them." },
           { title: "Family chronicle as a book", text: "A print-ready book about ancestors or descendants – with table of contents, pedigree chart, portraits, stories, photos and indexes, in A4 or A5." },
           { title: "Charts", text: "Family tree, pedigree, fan chart and timeline as vector PDF from A4 to A0." },
         ],

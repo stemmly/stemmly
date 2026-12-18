@@ -209,6 +209,7 @@ export const de = {
         title: "Berichte und Ausdrucke",
         items: [
           { title: "Ahnenliste, Nachkommenliste, Familienblatt", text: "Als PDF, auf Wunsch mit Geschichten und Quellen." },
+          { title: "Geburtstags- und Gedenkkalender", text: "Die Jahrestage der Familie als immerwährender Kalender zum Aufhängen (ein Monat je Seite) oder als Kalenderdatei fürs Telefon. Geburtstage Lebender nur, wenn du es willst." },
           { title: "Familienchronik als Buch", text: "Ein druckfertiges Buch über Vorfahren oder Nachkommen – mit Inhaltsverzeichnis, Ahnentafel, Porträts, Geschichten, Fotos und Registern, in A4 oder A5." },
           { title: "Diagramme", text: "Stammbaum, Ahnentafel, Fächer und Zeitleiste als Vektor-PDF von A4 bis A0." },
         ],

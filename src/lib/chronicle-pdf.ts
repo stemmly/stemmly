@@ -10,9 +10,7 @@
  */
 import type { Chronicle, ChronicleEntry, ChroniclePhoto, ChronicleRef, PedigreeBox } from "@stemmly/gedcom-core";
 import type { jsPDF as JsPdf } from "jspdf";
-import regularUrl from "@expo-google-fonts/noto-serif/400Regular/NotoSerif_400Regular.ttf?url";
-import boldUrl from "@expo-google-fonts/noto-serif/700Bold/NotoSerif_700Bold.ttf?url";
-import italicUrl from "@expo-google-fonts/noto-serif/400Regular_Italic/NotoSerif_400Regular_Italic.ttf?url";
+import { embedNotoSerif, PDF_FONT } from "./pdf-fonts";
 import { loadImageData, type ImageData } from "./image-data";
 import { i18n } from "./i18n.svelte";
 
@@ -45,20 +43,13 @@ const FORMATS: Record<BookFormat, Geometry> = {
   A5: { w: 148, h: 210, inner: 19, outer: 13, top: 17, bottom: 17, s: 0.86 },
 };
 
-const FONT = "NotoSerif";
+const FONT = PDF_FONT;
 /** Zeilenhöhe in mm je pt Schriftgröße. */
 const LEAD = 0.46;
 const GRAY = 95;
 const LIGHT = 140;
 
 type Style = "normal" | "bold" | "italic";
-
-async function fontBase64(url: string): Promise<string> {
-  const buf = new Uint8Array(await (await fetch(url)).arrayBuffer());
-  let bin = "";
-  for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-  return btoa(bin);
-}
 
 /** Zeichen, die Noto Serif nicht kennt. */
 const clean = (s: string) => s.replace(/∞/g, "oo").replace(/ /g, " ");
@@ -102,13 +93,7 @@ export async function chronicleToPdf(book: Chronicle, o: BookOptions): Promise<U
 
   const { jsPDF } = await import("jspdf");
   const pdf: JsPdf = new jsPDF({ unit: "mm", format: o.format.toLowerCase(), orientation: "portrait" });
-  const [reg, bold, ital] = await Promise.all([fontBase64(regularUrl), fontBase64(boldUrl), fontBase64(italicUrl)]);
-  pdf.addFileToVFS("NotoSerif-Regular.ttf", reg);
-  pdf.addFont("NotoSerif-Regular.ttf", FONT, "normal");
-  pdf.addFileToVFS("NotoSerif-Bold.ttf", bold);
-  pdf.addFont("NotoSerif-Bold.ttf", FONT, "bold");
-  pdf.addFileToVFS("NotoSerif-Italic.ttf", ital);
-  pdf.addFont("NotoSerif-Italic.ttf", FONT, "italic");
+  await embedNotoSerif(pdf);
   pdf.setProperties({ title: book.title, subject: book.subtitle, creator: "Stemmly" });
   pdf.setLanguage(i18n.locale === "de" ? "de-DE" : "en-GB");
 
