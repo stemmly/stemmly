@@ -170,6 +170,7 @@ try {
   const privacy = await (await page.request.get(`${server.url}/privacy/`)).text();
   check("Datenschutzerklärung nennt Hosting, Speicherdauer, Demo ohne Speicher und Update-Suche", /netcup GmbH/.test(privacy) && /nach 7 Tagen/.test(privacy) && /14 weitere Tage/.test(privacy) && !/GitHub Pages/.test(privacy) && /speichert nichts auf deinem Gerät/.test(privacy) && /neue Version/.test(privacy));
   check("… mit hervorgehobenem Widerspruchsrecht, Aufsichtsbehörde und Mail-Verarbeitung", /data-legal="objection"[^>]*>\s*<strong>Widerspruchsrecht/.test(privacy) && /LfD Niedersachsen/.test(privacy) && /Mailservern der netcup GmbH/.test(privacy) && /conduct@stemmly\.app/.test(privacy));
+  check("… und nennt Search Console und Bing Webmaster Tools, ohne etwas einzubinden", /data-legal="search-console"[^>]*>[^<]*Google Search Console[^<]*Bing\s+Webmaster Tools[^<]*nichts eingebunden/.test(privacy));
 
   // Navigation und Sprache
   await page.goto(`${server.url}/features/`);
