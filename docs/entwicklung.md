@@ -87,6 +87,7 @@ Aufbau, Design-Tokens, Bausteine und Regeln für neue Ansichten stehen in
 npm run smoke:shell                  # Gerüst: Start, Assistent, Befehlspalette, Einstellungen, Tastatur
 npm run smoke:a11y                   # alle Ansichten: Namen, Beschriftungen, Tastaturbedienung
 npm run smoke:exchange               # Austausch: Paket erstellen, öffnen, durchsehen, übernehmen
+npm run smoke:excerpt                # Ausschnitt weitergeben: Linie, Vorschau, ZIP mit Fotos, .ged
 npm run smoke:stories                # Geschichten schreiben, lesen, ändern, löschen
 npm run smoke:timeline               # Zeitleiste: Angehörige, Weltgeschehen, Personenwahl, Ausgabe
 npm run smoke:photo-tags             # Fotos: Personen markieren, Porträts in Diagrammen, Liste und PDF

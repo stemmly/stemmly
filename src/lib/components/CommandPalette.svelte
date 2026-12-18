@@ -23,6 +23,7 @@
   import House from "@lucide/svelte/icons/house";
   import LocateFixed from "@lucide/svelte/icons/locate-fixed";
   import Send from "@lucide/svelte/icons/send";
+  import FolderOutput from "@lucide/svelte/icons/folder-output";
   import PenLine from "@lucide/svelte/icons/pen-line";
   import { app, type ViewId } from "../state.svelte";
   import { i18n } from "../i18n.svelte";
@@ -84,6 +85,7 @@
         list.push({ id: "story-new", label: i18n.t.storyDialog.writeCommand, icon: PenLine, run: () => void tick().then(() => ui.openStory(storyFor, null)) });
       }
       list.push({ id: "exchange-send", label: t.exchangeSend, icon: Send, run: () => ui.open("exchangeSend") });
+      list.push({ id: "excerpt", label: i18n.t.excerptDialog.open, icon: FolderOutput, run: () => ui.openExcerpt() });
       list.push({ id: "reports", label: t.reports, icon: FileText, run: () => ui.open("reports") });
       list.push({ id: "chronicle", label: i18n.t.chronicleDialog.open, icon: BookOpen, run: () => ui.open("chronicle") });
       if (prefs.value.aiEnabled && (app.detailXref ?? app.focusXref)) {

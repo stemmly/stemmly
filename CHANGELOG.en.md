@@ -19,6 +19,19 @@ for bug fixes. Your family tree file stays as it is with every update.
   copy; **Create anyway** works as before. Stemmly looks at the given name
   and surname (also similar-sounding ones) and whether the age fits the
   relationship; a given name alone never triggers the hint.
+- **Share part of the tree:** Send a relative just the part of your tree that
+  concerns them – a person’s ancestors, a whole line (all descendants) or
+  both, with spouses and siblings if you like, or based on a saved filter.
+  The result is a ZIP file with the GEDCOM file and the photos in a “medien”
+  folder that any family tree program can open, or a plain `.ged` file. A
+  preview shows beforehand how many people and photos are included. You find
+  it under a person’s “More actions” and in the “Family” area.
+
+### Fixed
+
+- **GEDZIP export:** The tree’s file name in the file header was treated like
+  a photo – depending on where files were stored, the tree file ended up in
+  the archive as well or was reported as a “missing photo”.
 
 ## [1.0.0] – 2026-12-17
 

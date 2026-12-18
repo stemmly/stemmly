@@ -22,6 +22,7 @@ import { demoTexts } from "./de/demo";
 import { chronicleTexts } from "./de/chronicle";
 import { aiTexts } from "./de/ai";
 import { advancedTexts } from "./de/advanced";
+import { excerptTexts } from "./de/excerpt";
 
 export const de = {
   language: {
@@ -191,6 +192,7 @@ export const de = {
   ...chronicleTexts,
   ...aiTexts,
   ...advancedTexts,
+  ...excerptTexts,
 };
 
 export type Messages = typeof de;

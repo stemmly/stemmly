@@ -665,7 +665,7 @@ Zusatzprogramme.
 
 ---
 
-## 17. Ausschnitt weitergeben · M — ☐
+## 17. Ausschnitt weitergeben · M — ✅ erledigt (18.12.2026)
 
 **Ziel:** Einem Verwandten nur den Teil des Stammbaums schicken, der ihn
 betrifft – mit Fotos und in einem Format, das sein Programm öffnet.
@@ -676,28 +676,33 @@ vorher einen Filter, lässt eingeheiratete Partner weg („Nachkomme von“ lief
 nur Blutsverwandte) und schreibt Fotos nur als GEDZIP (GEDCOM 7), das ältere
 Programme nicht lesen.
 
-- [ ] Aufruf **Ausschnitt weitergeben…** im Personenpanel („Weitere Aktionen“)
-      und im Bereich „Familie“; die gewählte Person ist vorbelegt
-- [ ] Umfang wählbar, auch kombiniert: **Vorfahren** (Generationen) und/oder
+- [x] Aufruf **Ausschnitt weitergeben…** im Personenpanel („Weitere Aktionen“)
+      und im Bereich „Familie“ (dritte Karte), dazu in der Befehlspalette;
+      die gewählte Person ist vorbelegt
+- [x] Umfang wählbar, auch kombiniert: **Vorfahren** (Generationen) und/oder
       **Nachkommen** (Generationen, eine ganze Linie); Häkchen **mit
       Ehepartnern** (vorgewählt) und **mit Geschwistern der Vorfahren**;
       wahlweise ein gespeicherter Filter
-- [ ] Kern: `selectExcerpt(model, { root, ancestors, descendants, spouses,
+- [x] Kern: `selectExcerpt(model, { root, ancestors, descendants, spouses,
       siblings })` liefert die Personenmenge; Tests mit der Musterfamilie
       (Linie mit Partnern, Ahnen, beides, Schleifen, Mehrfachehen)
-- [ ] Vorschau vor dem Speichern: Personen, Familien, Fotos, ungefähre Größe;
-      fehlende Fotodateien werden genannt
-- [ ] Ausgabe zuerst als **GEDCOM 5.5.1**: `.zip` mit der `.ged`-Datei und dem
-      Ordner `medien` (Fotopfade relativ umgeschrieben), oder nur die `.ged`
-      ohne Fotos; danach wahlweise `.stemmly`-Paket (Empfänger nutzt Stemmly)
-      und GEDZIP über die vorhandenen Wege
-- [ ] Lebende Personen wie im Datenschutz-Export (Platzhalter, weglassen,
+- [x] Vorschau vor dem Speichern: Personen, Familien, Fotos, ungefähre Größe;
+      fehlende Fotodateien werden genannt (Fotos werden dafür im Hintergrund
+      gelesen; die Zählung berücksichtigt die Wahl für Lebende)
+- [x] Ausgabe zuerst als **GEDCOM 5.5.1**: `.zip` mit der `.ged`-Datei und dem
+      Ordner `medien` (Fotopfade relativ umgeschrieben, auch Bilder in
+      Geschichten), oder nur die `.ged` ohne Fotos; daneben GEDZIP im selben
+      Dialog und ein Verweis auf „Funde senden“, wenn der Empfänger Stemmly
+      nutzt (`buildExcerptZip`)
+- [x] Lebende Personen wie im Datenschutz-Export (Platzhalter, weglassen,
       vollständig) mit Hinweis „nur für die Familie“; Notizen, Quellen und
       Aufgaben wahlweise weglassen
-- [ ] Round-Trip: Die exportierte `.ged` öffnet sich in Stemmly ohne
+- [x] Round-Trip: Die exportierte `.ged` öffnet sich in Stemmly ohne
       Datenfehler, Fotos werden gefunden
-- [ ] Smoke-Test, CHANGELOG (DE/EN), Hilfe „Funde mit der Familie teilen“,
-      Funktionsseite der Homepage
+- [x] Smoke-Test (`smoke-excerpt.mjs`), CHANGELOG (DE/EN), Hilfe „Funde mit
+      der Familie teilen“, Funktionsseite der Homepage
+- [x] Nebenbei behoben: Der GEDZIP-Export hielt `HEAD.FILE` (den Dateinamen
+      des Stammbaums) für ein Foto
 
 ---
 
@@ -719,4 +724,4 @@ Programme nicht lesen.
 - [ ] 14 Schreibweisen vereinheitlichen, Suchen und Ersetzen
 - [ ] 15 Fotos prüfen und Foto-Übersicht
 - [ ] 16 Kleinere Ergänzungen
-- [ ] 17 Ausschnitt weitergeben (mit Fotos)
+- [x] 17 Ausschnitt weitergeben (mit Fotos)

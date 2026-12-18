@@ -16,6 +16,7 @@ import { demoTexts } from "./en/demo";
 import { chronicleTexts } from "./en/chronicle";
 import { aiTexts } from "./en/ai";
 import { advancedTexts } from "./en/advanced";
+import { excerptTexts } from "./en/excerpt";
 
 export const en: Messages = {
   language: {
@@ -184,4 +185,5 @@ export const en: Messages = {
   ...chronicleTexts,
   ...aiTexts,
   ...advancedTexts,
+  ...excerptTexts,
 };

@@ -80,6 +80,8 @@ const entryKey = (path: string) => path.replace(/\\/g, "/").replace(/^(\.\/)+/, 
 /** Alle `FILE`-Angaben, rekursiv. */
 function fileNodes(nodes: GedcomNode[], out: GedcomNode[] = []): GedcomNode[] {
   for (const n of nodes) {
+    // HEAD.FILE ist der Name der GEDCOM-Datei, kein Medienverweis
+    if (n.tag === "HEAD" && n.level === 0) continue;
     if (n.tag === "FILE" && n.value) out.push(n);
     fileNodes(n.children, out);
   }

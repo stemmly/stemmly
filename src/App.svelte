@@ -43,6 +43,7 @@
   import { prefs } from "./lib/prefs.svelte";
   import RelationView from "./lib/components/RelationView.svelte";
   import ExportDialog from "./lib/components/ExportDialog.svelte";
+  import ExcerptDialog from "./lib/components/ExcerptDialog.svelte";
   import GeoView from "./lib/components/GeoView.svelte";
   import ExchangeView from "./lib/components/ExchangeView.svelte";
   import StoriesView from "./lib/components/StoriesView.svelte";
@@ -357,6 +358,8 @@
     <NewTreeWizard onclose={() => ui.close()} />
   {:else if ui.dialog === "exchangeSend" && app.model}
     <ExchangeSendDialog onclose={() => ui.close()} />
+  {:else if ui.dialog === "excerpt" && app.model}
+    <ExcerptDialog onclose={() => ui.close()} />
   {:else if ui.dialog === "move"}
     <MoveWizard onclose={() => ui.close()} />
   {/if}

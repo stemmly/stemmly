@@ -3,7 +3,7 @@
  * Befehlspalette angezeigt wird. Seitenleiste, Kopfzeile und Palette lösen
  * darüber dieselben Aktionen aus.
  */
-export type ShellDialog = "reports" | "chronicle" | "ai" | "export" | "versions" | "settings" | "about" | "newTree" | "exchangeSend" | "move";
+export type ShellDialog = "reports" | "chronicle" | "ai" | "export" | "versions" | "settings" | "about" | "newTree" | "exchangeSend" | "move" | "excerpt";
 
 /** Geöffnete Geschichte: Besitzer (Person oder Familie) und Stelle; `index` null = neue Geschichte. */
 export interface OpenStory {
@@ -23,6 +23,14 @@ class UiState {
   palette = $state(false);
   /** Geschichte im Lese-/Schreibdialog (null = keiner offen). */
   story = $state<OpenStory | null>(null);
+  /** Ausgangsperson für „Ausschnitt weitergeben“ (null = die gerade gewählte). */
+  excerptRoot = $state<string | null>(null);
+
+  /** Öffnet „Ausschnitt weitergeben“, auf Wunsch mit einer Ausgangsperson. */
+  openExcerpt(root: string | null = null) {
+    this.excerptRoot = root;
+    this.open("excerpt");
+  }
 
   /** Öffnet eine Geschichte zum Lesen (`index`) oder eine neue zum Schreiben (`index` null). */
   openStory(owner: string, index: number | null, edit = index === null) {

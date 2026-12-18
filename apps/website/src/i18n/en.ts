@@ -176,6 +176,7 @@ export const en: Messages = {
         items: [
           { title: "Change packages", text: "A file with your findings and photos. The recipient sees every suggestion and accepts or declines it." },
           { title: "Protecting living people", text: "When you share, living people can be anonymized or removed completely if you wish." },
+          { title: "Share part of the tree", text: "Just the part of your tree that concerns a relative – ancestors, a whole line or both, with spouses and photos. As a ZIP file that any family tree program can open." },
           { title: "Copy for sharing", text: "An export as a GEDCOM file – also in the new GEDCOM 7 or as GEDZIP with all photos; if you like, only part of the family and without notes, photos or sources." },
           { title: "Family website", text: "A single HTML file with a name index and search, with deceased people only." },
         ],

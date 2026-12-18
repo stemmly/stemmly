@@ -20,6 +20,20 @@ Update unverändert.
   statt einer Kopie; **Trotzdem neu anlegen** legt wie bisher an. Gezählt
   werden Vor- und Nachname (auch ähnlich klingend) und ob das Alter zur
   Beziehung passt; nur mit einem Vornamen gibt es keinen Hinweis.
+- **Ausschnitt weitergeben:** Einem Verwandten nur den Teil des Stammbaums
+  schicken, der ihn betrifft – die Ahnen einer Person, eine ganze Linie
+  (alle Nachkommen) oder beides, auf Wunsch mit Ehepartnern und Geschwistern
+  oder nach einem gespeicherten Filter. Heraus kommt eine ZIP-Datei mit der
+  GEDCOM-Datei und den Fotos im Ordner „medien“, die jedes
+  Stammbaum-Programm öffnet, oder eine reine `.ged`-Datei. Eine Vorschau zeigt
+  vorher, wie viele Personen und Fotos dabei sind. Zu finden unter „Weitere
+  Aktionen“ einer Person und im Bereich „Familie“.
+
+### Behoben
+
+- **GEDZIP-Export:** Der Name der Stammbaum-Datei im Dateikopf wurde wie ein
+  Foto behandelt – je nach Ablage landete die Stammbaum-Datei zusätzlich im
+  Archiv oder wurde als „fehlendes Foto“ gemeldet.
 
 ## [1.0.0] – 2026-12-17
 

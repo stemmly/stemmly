@@ -6,7 +6,7 @@ import { buildGedzip, GedzipError, gedzipTreeName, isZip, readGedzip, replaceFil
 import { unzipSync } from "fflate";
 import { isGedcom7 } from "./gedcom7";
 import { EXCHANGE_LIMITS } from "./exchange-package";
-import { TESTDATA_DIR } from "./test-files";
+import { loadSample, TESTDATA_DIR } from "./test-files";
 
 const PNG = new Uint8Array(readFileSync(resolve(TESTDATA_DIR, "medien/foto.png")));
 const enc = (s: string) => new TextEncoder().encode(s);
@@ -185,5 +185,15 @@ describe("GEDZIP schreiben", () => {
     const built = await buildGedzip(tree, read, { ...EXCHANGE_LIMITS, maxMediaBytes: 10 });
     expect(built.media).toBe(0);
     expect(built.skipped).toHaveLength(3);
+  });
+});
+
+describe("GEDZIP: Dateiname im Kopf", () => {
+  it("HEAD.FILE ist kein Foto", async () => {
+    const { text } = loadSample();
+    const read: string[] = [];
+    const z = await buildGedzip(text, async (p) => (read.push(p), null));
+    expect(read).not.toContain("musterfamilie.ged");
+    expect(z.skipped).not.toContain("musterfamilie.ged");
   });
 });

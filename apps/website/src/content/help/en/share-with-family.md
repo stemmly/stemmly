@@ -50,4 +50,19 @@ Finally, click **Add details**. If you like, Stemmly notes the origin as the sou
 - Nothing of your own is lost. If something is missing from the package, nothing is deleted in your tree.
 - Ctrl+Z undoes the whole import. Remember to save afterwards.
 
+## Sending part of your tree to relatives without Stemmly
+
+Your cousin uses a different family tree program and only cares about the family of your shared great-grandfather? Then send exactly that part – with photos.
+
+1. Open the person in question and choose **Share part of the tree…** under **More actions** (⋯). You will also find it in the **Family** area.
+2. Choose the scope: **Ancestors**, **Descendants (a whole line)** or both, each with as many generations as you like. **with spouses** adds people who married in, so families stay complete; **with siblings** adds the siblings of the person and of their ancestors. Instead of a person you can also use a saved filter.
+3. The **Preview** shows how many people, families and photos are included and how large the photos are in total. If a photo is missing on your computer, it is listed there.
+4. Decide how **living people** are included – as in the export: anonymized, not at all or unchanged.
+5. Choose the **Format** and click **Save…**:
+   - **ZIP file with GEDCOM and photos** – for any family tree program. The recipient unzips it and opens the `.ged` file; the photos are next to it in the `medien` folder.
+   - **GEDCOM file only**, without photos – small enough for any email.
+   - **GEDZIP** – for programs that already read GEDCOM 7.
+
+Tasks (“Task: …”) stay with you; under **More options** you can also leave out notes and sources. If the recipient uses Stemmly, **Send findings** is the better choice: they can then send you additions later.
+
 What next? For relatives who do not use Stemmly, [a copy or a report](/en/help/share-a-copy) is a good fit. [Stories](/en/help/stories) travel in the package too.

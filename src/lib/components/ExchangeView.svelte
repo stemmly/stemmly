@@ -2,6 +2,7 @@
   /** Bereich „Familie“: Funde senden, Paket öffnen, bisheriger Austausch. */
   import Send from "@lucide/svelte/icons/send";
   import PackageOpen from "@lucide/svelte/icons/package-open";
+  import FolderOutput from "@lucide/svelte/icons/folder-output";
   import ShieldCheck from "@lucide/svelte/icons/shield-check";
   import UserRound from "@lucide/svelte/icons/user-round";
   import Users from "@lucide/svelte/icons/users";
@@ -114,6 +115,11 @@
         <span class="icon"><PackageOpen size={26} strokeWidth={1.75} /></span>
         <span class="title">{t.open}</span>
         <span class="text">{t.openText}</span>
+      </button>
+      <button class="card" data-action="excerpt" onclick={() => ui.openExcerpt()}>
+        <span class="icon"><FolderOutput size={26} strokeWidth={1.75} /></span>
+        <span class="title">{i18n.t.excerptDialog.openCard}</span>
+        <span class="text">{i18n.t.excerptDialog.openCardText}</span>
       </button>
     </div>
     {#if !IS_DESKTOP}
@@ -247,7 +253,7 @@
   }
   .actions {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
     margin-top: 1.5rem;
   }

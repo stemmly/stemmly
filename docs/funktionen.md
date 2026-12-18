@@ -44,6 +44,13 @@ Kurzfassung und Einstieg: [README](../README.md).
   übernommen wird in einem rückgängig machbaren Schritt, auf Wunsch mit
   Quelle „Mitteilung von …“. Einzelheiten, Paketformat und
   Sicherheitsprüfungen: [austausch.md](austausch.md)
+- **Ausschnitt weitergeben** (Personenpanel „Weitere Aktionen“, Bereich
+  „Familie“, Befehlspalette): Ahnen und/oder Nachkommen einer Person (eine
+  Linie), wahlweise mit Ehepartnern und Geschwistern, oder ein gespeicherter
+  Filter; Vorschau mit Personen, Familien, Fotos und Größe. Ausgabe als ZIP
+  mit GEDCOM 5.5.1 und Ordner `medien` (Verweise relativ), als `.ged` ohne
+  Fotos oder als GEDZIP; Lebende wie im Datenschutz-Export, Aufgaben bleiben
+  zurück (`excerpt.ts`).
 - **Stammbaum**: interaktive „Sanduhr"-Ansicht (Vorfahren ↑, Nachkommen ↓) mit
   Pan/Zoom, einstellbarer Tiefe und Klick-Navigation
 - **Personenliste**: durchsuch- und sortierbare Tabelle aller Personen

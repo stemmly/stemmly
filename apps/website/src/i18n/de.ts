@@ -180,6 +180,7 @@ export const de = {
         items: [
           { title: "Änderungspakete", text: "Eine Datei mit deinen Funden und Fotos. Die Empfängerin oder der Empfänger sieht jeden Vorschlag und nimmt an oder lehnt ab." },
           { title: "Schutz lebender Personen", text: "Beim Weitergeben werden lebende Personen auf Wunsch anonymisiert oder ganz entfernt." },
+          { title: "Ausschnitt weitergeben", text: "Nur den Teil des Stammbaums, der einen Verwandten betrifft – Ahnen, eine ganze Linie oder beides, mit Ehepartnern und Fotos. Als ZIP-Datei, die jedes Stammbaum-Programm öffnet." },
           { title: "Kopie zum Weitergeben", text: "Ein Export als GEDCOM-Datei – auch im neuen GEDCOM 7 oder als GEDZIP mit allen Fotos, auf Wunsch nur ein Teil der Familie und ohne Notizen, Fotos oder Quellen." },
           { title: "Familien-Webseite", text: "Eine einzige HTML-Datei mit Namensregister und Suche, nur mit Verstorbenen." },
         ],
