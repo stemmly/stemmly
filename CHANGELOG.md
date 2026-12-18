@@ -11,6 +11,8 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+## [1.1.0] – 2026-12-18
+
 ### Neu
 
 - **Hinweis auf mögliche Duplikate beim Anlegen:** Wer beim Bearbeiten einen

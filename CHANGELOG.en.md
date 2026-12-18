@@ -10,6 +10,8 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+## [1.1.0] – 2026-12-18
+
 ### New
 
 - **Possible duplicates pointed out while adding people:** When you add a
