@@ -26,6 +26,8 @@ You will find the right file on the [download page](/en/download).
 2. Start Stemmly. macOS reports an unverified developer.
 3. Open **System Settings → Privacy & Security** and click **Open Anyway** there.
 
+There is more on this, including what you need, in the article [Family tree software for Mac](/en/learn/family-tree-software-mac/).
+
 ## Why these warnings?
 
 The installers are not yet registered with Microsoft and Apple. That is why both systems show a warning on first start. If you got the file from our download page, you can continue as described above.
@@ -35,6 +37,8 @@ The installers are not yet registered with Microsoft and Apple. That is why both
 - **AppImage** – Make the file executable (in most file managers via a right-click and the file's properties) and run it. There is nothing to install.
 - **.deb** – for Debian, Ubuntu and Mint. Install the package with your system's package manager.
 - **.rpm** – for Fedora and openSUSE. Here, too, you install it with the package manager.
+
+The article [Family tree software for Linux](/en/learn/family-tree-software-linux/) explains in more detail which package suits your system.
 
 ## Updates
 

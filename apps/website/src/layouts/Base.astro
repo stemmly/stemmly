@@ -6,6 +6,7 @@
 import "../styles/global.css";
 import Logo from "../components/Logo.astro";
 import { site } from "../config/site";
+import { jsonLd } from "../lib/structured";
 import { demoHref, href, otherLocale, t, type Locale } from "../i18n";
 
 interface Props {
@@ -16,8 +17,10 @@ interface Props {
   description?: string;
   /** Seite nicht in Suchmaschinen aufnehmen. */
   noindex?: boolean;
+  /** Strukturierte Angaben für Suchmaschinen (schema.org), siehe lib/structured.ts. */
+  structured?: Record<string, unknown>;
 }
-const { locale, path, title, description, noindex = false } = Astro.props;
+const { locale, path, title, description, noindex = false, structured } = Astro.props;
 const m = t(locale);
 const other = otherLocale(locale);
 const fullTitle = path === "" ? m.meta.homeTitle : `${title} – ${m.meta.siteName}`;
@@ -55,6 +58,7 @@ const nav = [
     <meta property="og:locale" content={locale === "de" ? "de_DE" : "en_GB"} />
     <meta property="og:image" content={new URL("/og.png", site.url).href} />
     <meta name="twitter:card" content="summary_large_image" />
+    {structured && <script is:inline type="application/ld+json" set:html={jsonLd(structured)} />}
   </head>
   <body>
     <a class="skip" href="#main">{m.nav.skip}</a>

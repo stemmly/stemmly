@@ -1,10 +1,12 @@
 ---
-title: "Moving from MyHeritage to Stemmly"
+title: "Export your MyHeritage family tree and move to Stemmly"
 summary: "Download your tree from MyHeritage, open it in Stemmly and save the photos before the links expire."
 order: 3
 ---
 
 At the end of this guide, your family tree will be a file of its own on your computer – photos included. Nothing changes at MyHeritage: Stemmly works with a copy.
+
+Still deciding whether the move is worth it? The article [MyHeritage alternative: a family tree with no subscription and no cloud](/en/learn/myheritage-alternative/) shows what you get at MyHeritage and what you get with Stemmly.
 
 ## Starting the moving assistant
 

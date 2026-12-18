@@ -40,7 +40,7 @@ Beides schließt sich nicht aus. Du kannst deinen Stammbaum in Stemmly führen u
 2. **Fotos einzeln sichern.** Die Datei von Ancestry enthält keine Fotos und keine Dokumente. Lade die Bilder, die dir wichtig sind, einzeln herunter.
 3. **Umzugshilfe in Stemmly starten.** Auf dem Startbildschirm findest du **Umzug von MyHeritage, Ancestry oder einem anderen Programm**. Danach fügst du die Fotos bei den Personen wieder hinzu.
 
-Bei Ancestry ändert sich dabei nichts: Stemmly arbeitet mit einer Kopie. Die Schritte im Einzelnen stehen unter [Von Ancestry zu Stemmly umziehen](/help/move-from-ancestry/).
+Bei Ancestry ändert sich dabei nichts: Stemmly arbeitet mit einer Kopie. Die Schritte im Einzelnen stehen unter [Ancestry-Stammbaum exportieren und zu Stemmly umziehen](/help/move-from-ancestry/).
 
 ## Bevor du kündigst
 

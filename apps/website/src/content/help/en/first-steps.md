@@ -18,6 +18,8 @@ Below these you will find the moving assistant, **Moving from MyHeritage, Ancest
 
 > Would you rather just have a look first? The [online demo](/demo/) shows Stemmly in your browser – nothing to install.
 
+There is more on the first two routes in the articles [Create a family tree – free and without signing up](/en/learn/create-family-tree/) and [How to open a GEDCOM file](/en/learn/open-gedcom-file/).
+
 ## Finding your way around
 
 The sidebar is on the left. The main sections are at the top:

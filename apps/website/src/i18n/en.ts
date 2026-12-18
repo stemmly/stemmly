@@ -5,7 +5,7 @@ export const en: Messages = {
   meta: {
     siteName: "Stemmly",
     /** Suffix in the page title of the home page. */
-    homeTitle: "Stemmly – your family tree, in a file that belongs to you",
+    homeTitle: "Stemmly – free family tree software for Windows, Mac and Linux",
     description:
       "Free family tree program for Windows, macOS and Linux. No account and no cloud: your data stays on your computer. Open source, in German and English.",
   },
@@ -139,6 +139,8 @@ export const en: Messages = {
         ],
       },
     ],
+    learnTitle: "Good to know",
+    learnLead: "Short answers to common questions about family trees, file formats and privacy.",
     closingTitle: "Try it out",
     closingText: "In the online demo you can look around a fictional family – without installing anything.",
   },
@@ -296,6 +298,7 @@ export const en: Messages = {
     moreText: "You can post questions, problems and wishes on GitHub. Please do not include any real personal data.",
     moreLink: "Ask a question or report a problem",
     onThisPage: "More guides",
+    learnHint: "For background on file formats, programs and privacy, see",
   },
   learn: {
     title: "Family tree know-how",

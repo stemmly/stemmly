@@ -26,6 +26,8 @@ Die passende Datei findest du auf der [Download-Seite](/download).
 2. Starte Stemmly. macOS meldet einen nicht verifizierten Entwickler.
 3. Öffne **Systemeinstellungen → Datenschutz & Sicherheit** und klick dort auf **Dennoch öffnen**.
 
+Mehr dazu, auch zu den Voraussetzungen, steht im Beitrag [Stammbaum-Programm für Mac](/learn/family-tree-software-mac/).
+
 ## Warum diese Warnungen?
 
 Die Installationspakete sind noch nicht bei Microsoft und Apple registriert. Deshalb warnen beide Systeme beim ersten Start. Wenn du die Datei von unserer Download-Seite hast, kannst du wie oben beschrieben fortfahren.
@@ -35,6 +37,8 @@ Die Installationspakete sind noch nicht bei Microsoft und Apple registriert. Des
 - **AppImage** – Mach die Datei ausführbar (in den meisten Dateimanagern über Rechtsklick und die Eigenschaften der Datei) und starte sie. Eine Installation ist nicht nötig.
 - **.deb** – für Debian, Ubuntu und Mint. Installiere das Paket mit der Paketverwaltung deines Systems.
 - **.rpm** – für Fedora und openSUSE. Auch hier installierst du mit der Paketverwaltung.
+
+Welches Paket zu deinem System passt, steht ausführlicher im Beitrag [Stammbaum-Programm für Linux](/learn/family-tree-software-linux/).
 
 ## Updates
 

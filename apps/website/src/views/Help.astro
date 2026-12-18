@@ -41,6 +41,7 @@ const guides = (await getCollection("help"))
     <p>{m.help.moreText}</p>
     <p><a href={`${site.repo}/issues`}>{m.help.moreLink}</a></p>
   </div>
+  <p class="hint">{m.help.learnHint} <a href={href(locale, "learn")}>{m.nav.learn}</a>.</p>
 </section>
 
 <style>
@@ -64,5 +65,10 @@ const guides = (await getCollection("help"))
   }
   .more h2 {
     font-size: 1.25rem;
+  }
+  .hint {
+    max-width: 44rem;
+    margin: 1.5rem 0 0;
+    color: var(--muted);
   }
 </style>

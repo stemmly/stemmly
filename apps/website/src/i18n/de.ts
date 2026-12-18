@@ -9,7 +9,7 @@ export const de = {
   meta: {
     siteName: "Stemmly",
     /** Zusatz im Seitentitel der Startseite. */
-    homeTitle: "Stemmly – dein Familienstammbaum, in einer Datei, die dir gehört",
+    homeTitle: "Stemmly – kostenloses Stammbaum-Programm für Windows, Mac und Linux",
     description:
       "Kostenloses Stammbaum-Programm für Windows, macOS und Linux. Ohne Konto und ohne Cloud: Deine Daten bleiben auf deinem Rechner. Open Source, auf Deutsch und Englisch.",
   },
@@ -143,6 +143,8 @@ export const de = {
         ],
       },
     ],
+    learnTitle: "Gut zu wissen",
+    learnLead: "Kurze Antworten auf häufige Fragen rund um Stammbaum, Dateiformate und Datenschutz.",
     closingTitle: "Probier es aus",
     closingText: "In der Online-Demo kannst du dich in einer erfundenen Familie umsehen – ohne etwas zu installieren.",
   },
@@ -300,6 +302,7 @@ export const de = {
     moreText: "Fragen, Fehler und Wünsche kannst du auf GitHub melden. Bitte schick dabei keine echten Personendaten mit.",
     moreLink: "Frage stellen oder Fehler melden",
     onThisPage: "Weitere Anleitungen",
+    learnHint: "Hintergrund zu Dateiformaten, Programmen und Datenschutz findest du im Bereich",
   },
   learn: {
     title: "Wissen rund um den Stammbaum",

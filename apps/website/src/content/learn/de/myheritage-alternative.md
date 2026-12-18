@@ -41,7 +41,7 @@ Du musst dich nicht für eines entscheiden. Du kannst deinen Stammbaum auf dem e
 2. **Umzugshilfe in Stemmly starten.** Auf dem Startbildschirm findest du **Umzug von MyHeritage, Ancestry oder einem anderen Programm**. Die Umzugshilfe führt dich durch alle Schritte.
 3. **Fotos sichern.** Die Datei von MyHeritage enthält die Fotos als Internetadressen, die nach einiger Zeit ablaufen. Stemmly lädt die Bilder auf deinen Rechner. Warte damit nicht lange.
 
-Bei MyHeritage ändert sich dabei nichts: Stemmly arbeitet mit einer Kopie. Die ausführliche Anleitung steht unter [Von MyHeritage zu Stemmly umziehen](/help/move-from-myheritage/).
+Bei MyHeritage ändert sich dabei nichts: Stemmly arbeitet mit einer Kopie. Die ausführliche Anleitung steht unter [MyHeritage-Stammbaum exportieren und zu Stemmly umziehen](/help/move-from-myheritage/).
 
 ## Bevor du ein Abo kündigst
 

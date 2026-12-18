@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { legalProblems, site } from "../config/site";
 import { demoHref, formatDate, href, LOCALES, PAGES } from "../i18n";
 import { parseRelease } from "./release";
+import { jsonLd, softwareApplication } from "./structured";
 
 const fixture = () => JSON.parse(readFileSync(new URL("../../../../testdata/release/github-latest.json", import.meta.url), "utf8"));
 
@@ -26,6 +27,31 @@ describe("Neueste Version (Download-Seite)", () => {
     expect(parseRelease({ ...fixture(), prerelease: true })).toBeNull();
     expect(parseRelease({ ...fixture(), published_at: null })).toBeNull();
     expect(parseRelease({ ...fixture(), assets: [] })).toBeNull();
+  });
+});
+
+describe("Strukturierte Angaben für Suchmaschinen", () => {
+  it("beschreiben Stemmly als kostenloses Programm in der Sprache der Seite", () => {
+    const de = softwareApplication("de", null);
+    const en = softwareApplication("en", null);
+    expect(de).toMatchObject({ "@type": "SoftwareApplication", name: "Stemmly", url: "https://stemmly.app/", downloadUrl: "https://stemmly.app/download/", offers: { price: "0", priceCurrency: "EUR" } });
+    expect(en).toMatchObject({ url: "https://stemmly.app/en/", downloadUrl: "https://stemmly.app/en/download/", applicationSubCategory: "Genealogy" });
+    expect(String(de.description)).toMatch(/Stammbaum-Programm/);
+    expect(String(en.description)).toMatch(/family tree/i);
+  });
+
+  it("nennen die Version nur, wenn sie bekannt ist, und nie Bewertungen", () => {
+    expect(softwareApplication("de", null)).not.toHaveProperty("softwareVersion");
+    const withRelease = softwareApplication("de", parseRelease(fixture()));
+    expect(withRelease).toMatchObject({ softwareVersion: "1.2.3" });
+    expect(String(withRelease.releaseNotes)).toMatch(/\/v1\.2\.3$/);
+    for (const key of ["aggregateRating", "review", "interactionStatistic"]) expect(withRelease).not.toHaveProperty(key);
+  });
+
+  it("lassen sich gefahrlos in die Seite schreiben", () => {
+    const text = jsonLd({ name: "</script><script>alert(1)</script>" });
+    expect(text).not.toContain("<");
+    expect(JSON.parse(text).name).toBe("</script><script>alert(1)</script>");
   });
 });
 

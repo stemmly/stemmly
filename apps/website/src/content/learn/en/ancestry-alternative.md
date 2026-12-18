@@ -40,7 +40,7 @@ The two do not exclude each other. You can keep your family tree in Stemmly and 
 2. **Save the photos one by one.** The file from Ancestry contains no photos and no documents. Download the pictures that matter to you one by one.
 3. **Start the moving assistant in Stemmly.** On the start screen you will find **Moving from MyHeritage, Ancestry or another program**. Afterwards you add the photos to the people again.
 
-Nothing changes at Ancestry: Stemmly works with a copy. The steps in detail are under [Moving from Ancestry to Stemmly](/en/help/move-from-ancestry/).
+Nothing changes at Ancestry: Stemmly works with a copy. The steps in detail are under [Export your Ancestry family tree and move to Stemmly](/en/help/move-from-ancestry/).
 
 ## Before you cancel
 

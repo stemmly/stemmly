@@ -41,7 +41,7 @@ You do not have to choose one. You can keep your family tree on your own compute
 2. **Start the moving assistant in Stemmly.** On the start screen you will find **Moving from MyHeritage, Ancestry or another program**. The moving assistant takes you through all the steps.
 3. **Save the photos.** The file from MyHeritage contains the photos as internet addresses that expire after some time. Stemmly downloads the pictures to your computer. Do not wait long.
 
-Nothing changes at MyHeritage: Stemmly works with a copy. The detailed guide is under [Moving from MyHeritage to Stemmly](/en/help/move-from-myheritage/).
+Nothing changes at MyHeritage: Stemmly works with a copy. The detailed guide is under [Export your MyHeritage family tree and move to Stemmly](/en/help/move-from-myheritage/).
 
 ## Before you cancel a subscription
 

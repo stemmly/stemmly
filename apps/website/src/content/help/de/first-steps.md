@@ -18,6 +18,8 @@ Darunter findest du die Umzugshilfe **Umzug von MyHeritage, Ancestry oder einem 
 
 > Du möchtest erst einmal nur schauen? Die [Online-Demo](/demo/) zeigt Stemmly im Browser – ganz ohne Installation.
 
+Mehr zu den ersten beiden Wegen steht in den Beiträgen [Stammbaum erstellen – kostenlos und ohne Anmeldung](/learn/create-family-tree/) und [GEDCOM-Datei öffnen: so geht es](/learn/open-gedcom-file/).
+
 ## Sich zurechtfinden
 
 Links siehst du die Seitenleiste. Oben stehen die Hauptbereiche:

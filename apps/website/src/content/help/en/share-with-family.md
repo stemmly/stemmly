@@ -31,6 +31,8 @@ Stemmly creates a file ending in `.stemmly` that you pass on by email, messenger
 - **Leave out** – living people are not included in the package at all.
 - **With all details** – only if the people concerned agree.
 
+What to bear in mind with living relatives is covered in the article [Living relatives in your family tree: what may I pass on?](/en/learn/living-relatives-privacy/).
+
 ## Opening a package
 
 The recipient first opens their own family tree and then double-clicks the file. Dragging it into the window or clicking **Open package** in the **Family** section works too.

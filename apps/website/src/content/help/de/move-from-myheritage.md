@@ -1,10 +1,12 @@
 ---
-title: "Von MyHeritage zu Stemmly umziehen"
+title: "MyHeritage-Stammbaum exportieren und zu Stemmly umziehen"
 summary: "Stammbaum bei MyHeritage herunterladen, in Stemmly öffnen und die Fotos sichern, bevor die Links ablaufen."
 order: 3
 ---
 
 Am Ende dieser Anleitung liegt dein Stammbaum als eigene Datei auf deinem Rechner – samt Fotos. Bei MyHeritage ändert sich dabei nichts: Stemmly arbeitet mit einer Kopie.
+
+Du überlegst noch, ob sich der Umzug lohnt? Der Beitrag [MyHeritage-Alternative: Stammbaum ohne Abo und Cloud](/learn/myheritage-alternative/) zeigt, was du bei MyHeritage bekommst und was bei Stemmly.
 
 ## Umzugshilfe starten
 

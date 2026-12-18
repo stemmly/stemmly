@@ -16,6 +16,8 @@ import Project from "../views/Project.astro";
 import Support from "../views/Support.astro";
 import Imprint from "../views/legal/Imprint.astro";
 import Privacy from "../views/legal/Privacy.astro";
+import { latestRelease } from "../lib/release";
+import { softwareApplication } from "../lib/structured";
 import { DEFAULT_LOCALE, LOCALES, PAGES, t, type Locale, type PageId } from "../i18n";
 
 interface Props {
@@ -73,9 +75,10 @@ const descriptions: Partial<Record<PageId, string>> = {
   guide: entry?.data.summary,
   article: article?.data.summary,
 };
+const structured = page === "" || page === "download" ? softwareApplication(locale, await latestRelease()) : undefined;
 ---
 
-<Base locale={locale} path={path} title={titles[page]} description={descriptions[page]} noindex={page === "imprint"}>
+<Base locale={locale} path={path} title={titles[page]} description={descriptions[page]} noindex={page === "imprint"} structured={structured}>
   {page === "" && <Home locale={locale} />}
   {page === "features" && <Features locale={locale} />}
   {page === "download" && <Download locale={locale} />}

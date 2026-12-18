@@ -39,6 +39,7 @@ apps/website/
    ├─ views/                eine Datei je Seite; views/legal/ = Impressum, Datenschutz
    ├─ pages/[...path].astro verteilt alle Seiten in beiden Sprachen
    ├─ lib/release.ts        neueste Version für die Download-Seite (beim Bauen ermittelt)
+   ├─ lib/structured.ts     strukturierte Angaben für Suchmaschinen (Start- und Download-Seite)
    └─ assets/screenshots/   Bildschirmfotos der App (erzeugt, nicht von Hand bearbeiten)
 ```
 
@@ -51,7 +52,13 @@ Neuer Beitrag im Bereich „Wissen“: genauso in `content/learn/de/` und
 (höchstens 160 Zeichen); wahlweise `shot` und `shotAlt` für ein Bildschirmfoto
 unter der Einleitung. Die Hilfe erklärt das Programm Schritt für Schritt,
 „Wissen“ beantwortet Fragen wie „Wie öffne ich eine GEDCOM-Datei?“. Am Ende
-jedes Beitrags stehen von selbst Download und Online-Demo.
+jedes Beitrags stehen von selbst Download und Online-Demo. Die Startseite
+listet alle Beiträge unter „Gut zu wissen“ von selbst auf.
+
+Start- und Download-Seite tragen im Kopf strukturierte Angaben nach schema.org
+(`SoftwareApplication`): Name, Beschreibung, Systeme, kostenlos, Lizenz und –
+wenn beim Bauen ermittelt – die Version. Dort stehen nur Angaben, die auch auf
+der Seite zu lesen sind; Bewertungen oder Nutzerzahlen gehören nicht hinein.
 
 ## Vor der Veröffentlichung: Betreiberangaben
 

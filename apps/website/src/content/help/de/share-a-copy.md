@@ -21,9 +21,11 @@ Du möchtest deinen Stammbaum weitergeben – an Verwandte, an ein anderes Progr
    - **GEDZIP (.gdz)** – GEDCOM 7 und die Fotos zusammen in einer Datei.
 6. Klick auf **Exportieren…** und wähle, wo die Kopie liegen soll.
 
-Deine geöffnete Datei bleibt dabei unverändert. Die Kopie ist eine GEDCOM-Datei, die auch andere Stammbaum-Programme lesen. Was GEDCOM 7 nicht kennt, nennt Stemmly dir nach dem Export.
+Deine geöffnete Datei bleibt dabei unverändert. Die Kopie ist eine GEDCOM-Datei, die auch andere Stammbaum-Programme lesen. Was GEDCOM 7 nicht kennt, nennt Stemmly dir nach dem Export. Welches Format wann passt, steht im Beitrag [GEDCOM 7 und GEDZIP einfach erklärt](/learn/gedcom-7-gedzip/).
 
 > Stemmly erkennt lebende Personen auch ohne eigenes Geburtsdatum – über Eltern, Kinder, Partner und Heirat. Neben **Lebende Personen** steht, wie viele erkannt wurden. Ein Klick auf die Zahl zeigt dir die Liste. Sieh sie kurz durch, bevor du die Kopie weitergibst.
+
+Worauf du bei lebenden Verwandten achten solltest, steht im Beitrag [Lebende Verwandte im Stammbaum: Was darf ich weitergeben?](/learn/living-relatives-privacy/).
 
 ## Als Website weitergeben
 

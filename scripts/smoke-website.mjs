@@ -90,7 +90,7 @@ try {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(String(e)));
 
-  const problems = { head: [], h1: [], a11y: [], alt: [], overflow: [], lang: [] };
+  const problems = { head: [], h1: [], a11y: [], alt: [], overflow: [], lang: [], structured: [] };
   const titles = new Map();
   const links = new Set();
   for (const path of paths) {
@@ -107,6 +107,7 @@ try {
       overflow: document.documentElement.scrollWidth > window.innerWidth,
       links: [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")),
       current: document.querySelector("nav.menu a[aria-current=page]")?.textContent?.trim() ?? "",
+      structured: [...document.querySelectorAll("script[type='application/ld+json']")].map((s) => s.textContent),
     }));
     if (info.lang !== locale) problems.lang.push(path);
     if (!info.title || !info.description || info.canonical !== `https://stemmly.app${path}`) problems.head.push(path);
@@ -118,11 +119,30 @@ try {
     if (titles.has(info.title)) problems.head.push(`${path}: Titel doppelt mit ${titles.get(info.title)}`);
     titles.set(info.title, path);
     for (const href of info.links) links.add(href);
+    // Strukturierte Angaben: nur auf Start- und Download-Seite, kostenlos, ohne Bewertungen
+    if (/^\/(en\/)?(download\/)?$/.test(path)) {
+      let data = null;
+      try {
+        data = info.structured.length === 1 ? JSON.parse(info.structured[0]) : null;
+      } catch {}
+      const ok =
+        data?.["@type"] === "SoftwareApplication" &&
+        data.name === "Stemmly" &&
+        data.offers?.price === "0" &&
+        data.url === `https://stemmly.app${locale === "en" ? "/en/" : "/"}` &&
+        data.downloadUrl === `https://stemmly.app${locale === "en" ? "/en" : ""}/download/` &&
+        (path.includes("download") || data.description === info.description) &&
+        !("aggregateRating" in data) &&
+        !("review" in data) &&
+        !("softwareVersion" in data);
+      if (!ok) problems.structured.push(path);
+    } else if (info.structured.length) problems.structured.push(`${path}: unerwartet`);
     const a11y = await findA11yProblems(page);
     if (a11y.length) problems.a11y.push(`${path}: ${a11y[0]}`);
   }
   check("Sprache der Seite stimmt (lang)", problems.lang.length === 0, problems.lang.join(", "));
   check("Titel, Beschreibung, Adresse und Sprachfassungen im Kopf", problems.head.length === 0, problems.head.slice(0, 4).join(" | "));
+  check("Strukturierte Angaben nur auf Start- und Download-Seite, ohne Bewertungen", problems.structured.length === 0, problems.structured.join(", "));
   check("Genau eine Hauptüberschrift je Seite", problems.h1.length === 0, problems.h1.join(", "));
   check("Alle Bilder haben einen Alternativtext", problems.alt.length === 0, problems.alt.join(", "));
   check("Knöpfe und Felder benannt, per Tastatur bedienbar", problems.a11y.length === 0, problems.a11y.slice(0, 3).join(" | "));
@@ -281,6 +301,9 @@ try {
     check("Prüfsummen verlinkt", (await p.getByRole("link", { name: /SHA256SUMS/ }).getAttribute("href")) === `${ASSET}SHA256SUMS`);
     const hrefs = await p.locator("main a[href^='https://github.com/stemmly/stemmly/releases/download/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     check("Alle Downloads zeigen auf das Release v1.2.3", hrefs.length >= 9 && hrefs.every((h) => h.startsWith(ASSET)));
+
+    const ld = JSON.parse(await p.locator("script[type='application/ld+json']").textContent());
+    check("Strukturierte Angaben nennen die Version des Releases", ld.softwareVersion === "1.2.3" && ld.releaseNotes?.endsWith("/v1.2.3"), `${ld.softwareVersion} ${ld.releaseNotes}`);
 
     await p.goto(`${liveServer.url}/en/support/`);
     const platforms = await p.locator("[data-platform]").evaluateAll((as) => as.map((a) => `${a.dataset.platform}=${a.getAttribute("href")}`));

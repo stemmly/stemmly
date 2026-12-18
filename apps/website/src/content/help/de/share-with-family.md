@@ -31,6 +31,8 @@ Stemmly erzeugt eine Datei mit der Endung `.stemmly`. Schick sie per E-Mail, Mes
 - **Weglassen** – lebende Personen kommen gar nicht ins Paket.
 - **Mit allen Angaben** – nur, wenn die Betroffenen damit einverstanden sind.
 
+Worauf du bei lebenden Verwandten achten solltest, steht im Beitrag [Lebende Verwandte im Stammbaum: Was darf ich weitergeben?](/learn/living-relatives-privacy/).
+
 ## Ein Paket öffnen
 
 Wer das Paket bekommt, öffnet zuerst den eigenen Stammbaum. Dann genügt ein Doppelklick auf die Datei. Du kannst sie auch ins Fenster ziehen oder im Bereich **Familie** auf **Paket öffnen** klicken.

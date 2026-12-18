@@ -1,10 +1,12 @@
 ---
-title: "Von Ancestry zu Stemmly umziehen"
+title: "Ancestry-Stammbaum exportieren und zu Stemmly umziehen"
 summary: "Stammbaum bei Ancestry herunterladen, in Stemmly öffnen und die Fotos danach von Hand ergänzen."
 order: 4
 ---
 
 Am Ende dieser Anleitung liegt dein Stammbaum als eigene Datei auf deinem Rechner. Bei Ancestry ändert sich dabei nichts: Stemmly arbeitet mit einer Kopie.
+
+Du überlegst noch, ob sich der Umzug lohnt? Der Beitrag [Ancestry-Alternative: den Stammbaum selbst behalten](/learn/ancestry-alternative/) zeigt, was nur Ancestry bietet und was Stemmly bietet.
 
 ## Umzugshilfe starten
 

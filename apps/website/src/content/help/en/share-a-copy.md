@@ -21,9 +21,11 @@ Would you like to pass on your family tree – to relatives, to another program 
    - **GEDZIP (.gdz)** – GEDCOM 7 and the photos together in one file.
 6. Click **Export…** and choose where to put the copy.
 
-Your open file remains unchanged. The copy is a GEDCOM file that other family tree programs can read as well. Anything GEDCOM 7 does not know, Stemmly lists for you after the export.
+Your open file remains unchanged. The copy is a GEDCOM file that other family tree programs can read as well. Anything GEDCOM 7 does not know, Stemmly lists for you after the export. The article [GEDCOM 7 and GEDZIP explained simply](/en/learn/gedcom-7-gedzip/) tells you which format fits when.
 
 > Stemmly detects living people even without a date of birth of their own – from parents, children, partners and marriage. Next to **Living people** you can see how many were detected. Click the number to see the list. Look through it briefly before you pass the copy on.
+
+What to bear in mind with living relatives is covered in the article [Living relatives in your family tree: what may I pass on?](/en/learn/living-relatives-privacy/).
 
 ## Sharing as a website
 

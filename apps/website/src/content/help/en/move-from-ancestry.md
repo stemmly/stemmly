@@ -1,10 +1,12 @@
 ---
-title: "Moving from Ancestry to Stemmly"
+title: "Export your Ancestry family tree and move to Stemmly"
 summary: "Download your tree from Ancestry, open it in Stemmly and add the photos by hand afterwards."
 order: 4
 ---
 
 At the end of this guide, your family tree will be a file of its own on your computer. Nothing changes at Ancestry: Stemmly works with a copy.
+
+Still deciding whether the move is worth it? The article [Ancestry alternative: keep your family tree yourself](/en/learn/ancestry-alternative/) shows what only Ancestry offers and what Stemmly offers.
 
 ## Starting the moving assistant
 
