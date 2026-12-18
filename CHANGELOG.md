@@ -11,6 +11,16 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- **Hinweis auf mögliche Duplikate beim Anlegen:** Wer beim Bearbeiten einen
+  Elternteil, Partner oder ein Kind neu anlegt, den es vermutlich schon gibt,
+  sieht sofort „Gibt es diese Person schon?“ – mit Lebensdaten, Eltern und
+  Partnern der vorhandenen Person. **Diese Person verwenden** verknüpft sie
+  statt einer Kopie; **Trotzdem neu anlegen** legt wie bisher an. Gezählt
+  werden Vor- und Nachname (auch ähnlich klingend) und ob das Alter zur
+  Beziehung passt; nur mit einem Vornamen gibt es keinen Hinweis.
+
 ## [1.0.0] – 2026-12-17
 
 Die erste fertige Version von Stemmly: Stammbaum, Personen und Fotos in einer

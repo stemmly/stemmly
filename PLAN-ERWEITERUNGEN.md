@@ -2,9 +2,13 @@
 
 Grundlage: die Liste „Was Stemmly (noch) nicht kann“ auf der Homepage
 (`apps/website/src/i18n/de.ts`, `features.notYet`) und die Ideensammlungen vom
-15.12.2026 (1–7, erledigt) und vom 17.12.2026 (8–16). Die Reihenfolge unten ist
-die geplante; eine Aufgabe beginnt erst, wenn die vorige erledigt oder bewusst
-zurückgestellt ist.
+15.12.2026 (1–7, erledigt) und vom 17.12.2026 (8–16), dazu ein Wunsch vom
+18.12.2026 (17). Eine Aufgabe beginnt erst, wenn die vorige erledigt oder
+bewusst zurückgestellt ist.
+
+**Reihenfolge ab 18.12.2026** (Version 1.1 vor der Startwoche am
+12.–14.01.2027): 8 → 17 → 12 → 13, danach 9 und die übrigen in der
+Nummernfolge.
 
 Legende: ☐ offen · ◐ in Arbeit · ✅ erledigt — Aufwand: S (≤ 1 Tag),
 M (2–4 Tage), L (1–2 Wochen).
@@ -45,6 +49,7 @@ M (2–4 Tage), L (1–2 Wochen).
 | 14 | Schreibweisen vereinheitlichen, Suchen und Ersetzen | M | – (neue Funktion) |
 | 15 | Fotos prüfen und Foto-Übersicht | M | – (neue Funktion) |
 | 16 | Kleinere Ergänzungen | je S–M | – |
+| 17 | Ausschnitt weitergeben (mit Fotos) | M | – (erweitert Export und Austausch) |
 
 Abhängigkeiten: 4 → 5 (Porträtausschnitte im Buch) · 3 → 5 (Zeitleiste als
 Kapitel im Buch, optional) · 2 und 4 teilen sich die Frage, wie Bildausschnitte
@@ -52,7 +57,9 @@ gespeichert werden (GEDCOM 7 `CROP`) · 6 baut auf dem Familien-Austausch
 (Änderungspakete, `exchange-*.ts`) und dem Datenschutz-Filter (`privacy.ts`) auf ·
 8 nutzt die Duplikatsuche (`duplicates.ts`) · 9 und 10 nutzen Zuordnung und
 Vorschau des Austauschs (`exchange-match.ts`, `exchange-import.ts`) · 10 baut
-auf der KI-Transkription aus 6 auf, funktioniert aber auch ohne KI.
+auf der KI-Transkription aus 6 auf, funktioniert aber auch ohne KI · 17 nutzt
+Teilbaum-Export (`subsetGedcom` in `filters.ts`), Personenfilter und Paketbau
+des Austauschs (`exchange-create.ts`).
 
 ---
 
@@ -486,19 +493,27 @@ an – ohne dass Einsteiger mehr Optionen sehen.
 
 ---
 
-## 8. Hinweis auf ein mögliches Duplikat beim Anlegen · S — ☐
+## 8. Hinweis auf ein mögliches Duplikat beim Anlegen · S — ✅ erledigt (18.12.2026)
 
 **Ziel:** Wer eine Person anlegt, die es vermutlich schon gibt, erfährt es
 sofort – nicht erst später im Reiter „Duplikate“.
 
-- [ ] Beim Anlegen (Editor: Elternteil, Partner, Kind, neue Person) die neue
+- [x] Beim Anlegen (Editor: Elternteil, Partner, Kind, neue Person) die neue
       Person gegen den Bestand prüfen; Bewertung wie in `duplicates.ts`
-      (Kölner Phonetik, Lebensdaten, Orte), Schwelle bewusst hoch
-- [ ] Hinweis statt Sperre: „Karl Wegener, * 1925, gibt es schon“ mit
-      **Ansehen**, **Diese Person verknüpfen** und **Trotzdem anlegen**
-- [ ] Mit wenigen Angaben (nur Vorname) kein Hinweis; als „kein Duplikat“
-      markierte Paare bleiben still
-- [ ] Tests im Kern, Smoke-Test im Editor, CHANGELOG, Hilfe „Erste Schritte“
+      (Kölner Phonetik, Lebensdaten, Orte), Schwelle bewusst hoch —
+      `existingMatches()`: Name wie in der Duplikatsuche, dazu ob das Alter
+      zur Beziehung passt (Unpassendes fällt heraus), Schwelle 55; gilt in
+      jedem Personen-Dialog mit „neue Person anlegen“
+- [x] Hinweis statt Sperre: „Gibt es diese Person schon?“ mit Lebensdaten,
+      Eltern und Partnern (statt **Ansehen**, das den Dialog verlassen würde),
+      **Diese Person verwenden** und **Trotzdem neu anlegen**; wer schon in
+      dieser Beziehung eingetragen ist, wird genannt, aber nicht angeboten
+- [x] Mit wenigen Angaben (nur Vorname) kein Hinweis; „nur der erste von
+      mehreren Vornamen gleich“ reicht nicht. (Als „kein Duplikat“ markierte
+      Paare betreffen den Hinweis nicht: Die neue Person hat noch keine
+      Kennung.)
+- [x] Tests im Kern, Smoke-Test im Editor (`smoke-duplicates.mjs`),
+      CHANGELOG, Hilfe „Erste Schritte“
 
 ---
 
@@ -650,6 +665,42 @@ Zusatzprogramme.
 
 ---
 
+## 17. Ausschnitt weitergeben · M — ☐
+
+**Ziel:** Einem Verwandten nur den Teil des Stammbaums schicken, der ihn
+betrifft – mit Fotos und in einem Format, das sein Programm öffnet.
+
+Ausgangslage: Das geht heute schon über den Export-Dialog (gespeicherter
+Filter + GEDZIP) oder „Funde senden“, ist aber schwer zu finden, braucht
+vorher einen Filter, lässt eingeheiratete Partner weg („Nachkomme von“ liefert
+nur Blutsverwandte) und schreibt Fotos nur als GEDZIP (GEDCOM 7), das ältere
+Programme nicht lesen.
+
+- [ ] Aufruf **Ausschnitt weitergeben…** im Personenpanel („Weitere Aktionen“)
+      und im Bereich „Familie“; die gewählte Person ist vorbelegt
+- [ ] Umfang wählbar, auch kombiniert: **Vorfahren** (Generationen) und/oder
+      **Nachkommen** (Generationen, eine ganze Linie); Häkchen **mit
+      Ehepartnern** (vorgewählt) und **mit Geschwistern der Vorfahren**;
+      wahlweise ein gespeicherter Filter
+- [ ] Kern: `selectExcerpt(model, { root, ancestors, descendants, spouses,
+      siblings })` liefert die Personenmenge; Tests mit der Musterfamilie
+      (Linie mit Partnern, Ahnen, beides, Schleifen, Mehrfachehen)
+- [ ] Vorschau vor dem Speichern: Personen, Familien, Fotos, ungefähre Größe;
+      fehlende Fotodateien werden genannt
+- [ ] Ausgabe zuerst als **GEDCOM 5.5.1**: `.zip` mit der `.ged`-Datei und dem
+      Ordner `medien` (Fotopfade relativ umgeschrieben), oder nur die `.ged`
+      ohne Fotos; danach wahlweise `.stemmly`-Paket (Empfänger nutzt Stemmly)
+      und GEDZIP über die vorhandenen Wege
+- [ ] Lebende Personen wie im Datenschutz-Export (Platzhalter, weglassen,
+      vollständig) mit Hinweis „nur für die Familie“; Notizen, Quellen und
+      Aufgaben wahlweise weglassen
+- [ ] Round-Trip: Die exportierte `.ged` öffnet sich in Stemmly ohne
+      Datenfehler, Fotos werden gefunden
+- [ ] Smoke-Test, CHANGELOG (DE/EN), Hilfe „Funde mit der Familie teilen“,
+      Funktionsseite der Homepage
+
+---
+
 ## Gesamt-Checkliste (Kurzfassung)
 
 - [x] 1 Suchlinks zu den Archiven
@@ -659,7 +710,7 @@ Zusatzprogramme.
 - [x] 5 Familienchronik als Buch
 - [x] 6 KI-Unterstützung (vorgezogen in 1.0.0-beta.3; echter Test mit Claude Desktop und eigenem Schlüssel offen)
 - [x] 7 Experten-Einstellungen (weitere eingebaute Suchziele je Land offen)
-- [ ] 8 Hinweis auf ein mögliches Duplikat beim Anlegen
+- [x] 8 Hinweis auf ein mögliches Duplikat beim Anlegen
 - [ ] 9 Stammbaum einer Verwandten abgleichen
 - [ ] 10 Urkunde erfassen
 - [ ] 11 Weitere Umzugshilfen (zuerst Ahnenblatt)
@@ -668,3 +719,4 @@ Zusatzprogramme.
 - [ ] 14 Schreibweisen vereinheitlichen, Suchen und Ersetzen
 - [ ] 15 Fotos prüfen und Foto-Übersicht
 - [ ] 16 Kleinere Ergänzungen
+- [ ] 17 Ausschnitt weitergeben (mit Fotos)

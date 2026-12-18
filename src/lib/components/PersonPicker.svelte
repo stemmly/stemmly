@@ -1,11 +1,12 @@
 <script lang="ts">
   import { app } from "../state.svelte";
-  import { createIndividual } from "@stemmly/gedcom-core";
+  import { createIndividual, existingMatches, type DraftRelation } from "@stemmly/gedcom-core";
   import { allNameTexts, lifespanOf, nameOf } from "@stemmly/gedcom-core";
   import { normalize } from "../util";
   import { i18n } from "../i18n.svelte";
   import Search from "@lucide/svelte/icons/search";
   import UserPlus from "@lucide/svelte/icons/user-plus";
+  import Users from "@lucide/svelte/icons/users";
   import Dialog from "./ui/Dialog.svelte";
   import EmptyState from "./ui/EmptyState.svelte";
 
@@ -15,9 +16,12 @@
     onpick,
     oncancel,
     allowCreate = true,
+    relation,
   }: {
     title: string;
     defaultSex?: "M" | "F";
+    /** Als was eine neu angelegte Person eingetragen wird (für den Duplikat-Hinweis). */
+    relation?: DraftRelation;
     /** false = nur vorhandene Personen wählbar (z. B. Verwandtschaftsrechner). */
     allowCreate?: boolean;
     /** Wird mit dem Xref der gewählten oder neu angelegten Person aufgerufen. */
@@ -43,6 +47,26 @@
   });
 
   const canCreate = $derived(!!newGiven.trim() || !!newSurname.trim());
+
+  /** Personen, die es vermutlich schon gibt (Hinweis statt Sperre). */
+  const existing = $derived.by(() => {
+    if (!allowCreate || !app.model) return [];
+    const sex = newSex || undefined;
+    return existingMatches(app.model, { given: newGiven, surname: newSurname, sex }, relation, { limit: 3 }).map((m) => {
+      const indi = app.model!.individual(m.xref)!;
+      const t = i18n.t.personPicker;
+      const parents = app.model!.parentsOf(indi).map((p) => nameOf(p).full);
+      const partners = app.model!.familiesAsSpouse(indi).flatMap((f) => {
+        const sp = app.model!.spouseIn(f, indi);
+        return sp ? [nameOf(sp).full] : [];
+      });
+      const context = [
+        parents.length ? t.childOf(t.joinNames(parents)) : "",
+        partners.length ? t.partnerOf(t.joinNames(partners)) : "",
+      ].filter(Boolean);
+      return { ...m, name: nameOf(indi).full, years: lifespanOf(indi), context };
+    });
+  });
 
   function createNew() {
     if (!newGiven.trim() && !newSurname.trim()) return;
@@ -118,6 +142,29 @@
           <option value="U">{i18n.t.personPicker.sexUnknown}</option>
         </select>
       </div>
+      {#if existing.length > 0}
+        <div class="existing" role="status">
+          <p class="existing-title"><Users size={16} /> <strong>{i18n.t.personPicker.existingTitle}</strong></p>
+          <p class="existing-hint">{i18n.t.personPicker.existingHint}</p>
+          <ul>
+            {#each existing as m (m.xref)}
+              <li>
+                <div class="who">
+                  <span class="name">{m.name}</span>
+                  {#if m.years}<span class="years">{m.years}</span>{/if}
+                </div>
+                {#if m.context.length}<div class="context">{m.context.join(" · ")}</div>{/if}
+                <div class="reasons">{m.reasons.join(", ")}</div>
+                {#if m.linked}
+                  <div class="context">{i18n.t.personPicker.alreadyLinked}</div>
+                {:else}
+                  <button onclick={() => onpick(m.xref)}>{i18n.t.personPicker.useExisting}</button>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
     </section>
   {/if}
 
@@ -126,7 +173,7 @@
     {#if allowCreate}
       <button class="primary" onclick={createNew} disabled={!canCreate}>
         <UserPlus size={16} />
-        {i18n.t.personPicker.createAndLink}
+        {existing.length > 0 ? i18n.t.personPicker.createAnyway : i18n.t.personPicker.createAndLink}
       </button>
     {/if}
   {/snippet}
@@ -191,6 +238,74 @@
     margin: 0;
     color: var(--muted);
     font-size: var(--fs-sm);
+  }
+
+  .existing {
+    background: var(--warn-soft);
+    border: 1px solid var(--warn-border);
+    border-radius: var(--r-md);
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .existing p {
+    margin: 0;
+  }
+
+  .existing-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--warn-text);
+  }
+
+  .existing-hint,
+  .context,
+  .reasons {
+    font-size: var(--fs-sm);
+  }
+
+  .reasons {
+    color: var(--muted);
+  }
+
+  .existing ul {
+    margin: 0;
+    padding: 0;
+    max-height: none;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .existing li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+  }
+
+  .existing li + li {
+    border-top: 1px solid var(--warn-border);
+    padding-top: 0.5rem;
+  }
+
+  .who {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+
+  .who .name {
+    font-weight: 600;
+  }
+
+  .existing button {
+    width: auto;
+    margin-top: 0.2rem;
   }
 
   .row {

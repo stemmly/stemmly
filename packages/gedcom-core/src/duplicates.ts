@@ -27,6 +27,10 @@ const REASONS_DE = {
   sameParent: "gleicher Elternteil",
   spouseSameGiven: "Partner mit gleichem Vornamen",
   siblings: "Geschwister",
+  agePlausible: "Alter passt",
+  alreadyParent: "schon als Elternteil eingetragen",
+  alreadyChild: "schon als Kind eingetragen",
+  alreadySpouse: "schon als Partner eingetragen",
 };
 const REASONS_EN: typeof REASONS_DE = {
   sameGiven: "same given name",
@@ -42,6 +46,10 @@ const REASONS_EN: typeof REASONS_DE = {
   sameParent: "one parent in common",
   spouseSameGiven: "partner with the same given name",
   siblings: "siblings",
+  agePlausible: "age fits",
+  alreadyParent: "already entered as a parent",
+  alreadyChild: "already entered as a child",
+  alreadySpouse: "already entered as a partner",
 };
 
 // --- Kölner Phonetik --------------------------------------------------------
@@ -164,7 +172,6 @@ export function duplicateKey(a: string, b: string): string {
 
 interface Profile {
   xref: string;
-  node: GedcomNode;
   given: string[];
   givenCodes: string[];
   surname: string;
@@ -183,22 +190,25 @@ function firstPlacePart(p: string | undefined): string {
   return normText((p ?? "").split(",")[0]);
 }
 
-function profile(model: GedcomModel, node: GedcomNode): Profile {
-  const n = nameOf(node);
-  const given = n.given.split(/\s+/).filter(Boolean);
-  // Alle Nachnamen (Geburts-, Ehe-, weitere Namen) für die Vorauswahl
+/** Phonetik-Codes aller Nachnamen (Geburts-, Ehe-, weitere Namen) für die Vorauswahl. */
+function surnameCodesOf(node: GedcomNode): string[] {
   const surnames = namesOf(node)
     .flatMap((x) => [x.surname, x.marriedName])
     .filter((s): s is string => !!s && !!s.trim());
+  // Kölner Phonetik und zusätzlich Soundex (Weber/Weaver)
+  return [...new Set(surnames.flatMap((s) => [phoneticName(s), soundex(s) && `S:${soundex(s)}`]).filter(Boolean))];
+}
+
+function profile(model: GedcomModel, node: GedcomNode): Profile {
+  const n = nameOf(node);
+  const given = n.given.split(/\s+/).filter(Boolean);
   const birthNode = node.children.find((c) => c.tag === "BIRT") ?? node.children.find((c) => c.tag === "CHR" || c.tag === "BAPM");
   return {
     xref: node.xref!,
-    node,
     given: given.map((g) => normText(g)),
     givenCodes: given.map(colognePhonetic),
     surname: normText(n.surname),
-    // Vorauswahl nach Kölner Phonetik und zusätzlich nach Soundex (Weber/Weaver)
-    surnameCodes: [...new Set(surnames.flatMap((s) => [phoneticName(s), soundex(s) && `S:${soundex(s)}`]).filter(Boolean))],
+    surnameCodes: surnameCodesOf(node),
     sex: sexOf(node),
     birth: birthRange(node),
     death: deathRange(node),
@@ -365,4 +375,140 @@ export function findDuplicates(model: GedcomModel, opts: DuplicateOptions = {}):
     }
   }
   return out.sort((x, y) => y.score - x.score || x.a.localeCompare(y.a));
+}
+
+// --- Hinweis beim Anlegen ---------------------------------------------------
+
+/** Was beim Anlegen über die neue Person bekannt ist. */
+export interface PersonDraft {
+  given: string;
+  surname: string;
+  sex?: Sex;
+}
+
+/** Als was die neue Person eingetragen wird, und bei wem. */
+export interface DraftRelation {
+  kind: "parent" | "child" | "spouse";
+  /** Xref der Person, an die die neue angehängt wird. */
+  of: string;
+}
+
+export interface ExistingMatch {
+  xref: string;
+  score: number;
+  reasons: string[];
+  /** Steht die Person schon in genau dieser Beziehung? */
+  linked: boolean;
+}
+
+/**
+ * Mindestpunktzahl für den Hinweis beim Anlegen: bewusst höher als in der
+ * Duplikatsuche gemessen an dem, was bekannt ist (nur Namen). Gleicher Vor-
+ * und Nachname ergeben 55, ein ähnlicher Vorname braucht ein passendes Alter.
+ */
+export const NEW_PERSON_HINT_THRESHOLD = 55;
+
+/** Altersabstand zwischen Eltern und Kind in Jahren. */
+const PARENT_AGE = { min: 12, max: 75 };
+/** Größter Altersunterschied zwischen Partnern. */
+const SPOUSE_GAP = 30;
+
+/**
+ * Personen, die es vermutlich schon gibt, bevor eine neue angelegt wird
+ * („Karl Wegener, * 1925, gibt es schon“). Ohne Vor- **und** Nachnamen gibt
+ * es keinen Hinweis. Mit `relation` zählt, ob das Alter zur Beziehung passt;
+ * wer dafür sicher zu alt oder zu jung ist, fällt heraus.
+ */
+export function existingMatches(
+  model: GedcomModel,
+  draft: PersonDraft,
+  relation?: DraftRelation,
+  opts: { threshold?: number; limit?: number } = {},
+): ExistingMatch[] {
+  const threshold = opts.threshold ?? NEW_PERSON_HINT_THRESHOLD;
+  const given = draft.given.split(/\s+/).filter(Boolean);
+  const surname = draft.surname.trim();
+  if (!given.length || !surname || prepare(given.join("")).length < 2) return [];
+
+  const anchor = relation ? model.individual(relation.of) : undefined;
+  const p: Profile = {
+    xref: "",
+    given: given.map((g) => normText(g)),
+    givenCodes: given.map(colognePhonetic),
+    surname: normText(surname),
+    surnameCodes: [...new Set([phoneticName(surname), soundex(surname) && `S:${soundex(surname)}`].filter(Boolean))],
+    sex: draft.sex,
+    birthPlace: "",
+    // Die künftigen Eltern bzw. der künftige Partner zählen wie in der Duplikatsuche
+    parents: anchor && relation?.kind === "child" ? [phoneticName(nameOf(anchor).full)] : [],
+    spouses: anchor && relation?.kind === "spouse" ? [phoneticName(nameOf(anchor).given)] : [],
+    famc: new Set(),
+    fams: new Set(),
+  };
+  const R = localized({ de: REASONS_DE, en: REASONS_EN });
+  const anchorBirth = anchor ? birthRange(anchor) : undefined;
+  const anchorDeath = anchor ? deathRange(anchor) : undefined;
+  const linkedSet = new Set(
+    !anchor
+      ? []
+      : relation!.kind === "parent"
+        ? model.parentFamiliesOf(anchor).flatMap((pf) => model.parentsIn(pf.fam)).map((x) => x.xref!)
+        : relation!.kind === "child"
+          ? model.childrenOfPerson(anchor).map((x) => x.xref!)
+          : model.familiesAsSpouse(anchor).flatMap((f) => model.spouseIn(f, anchor)?.xref ?? []),
+  );
+
+  const out: ExistingMatch[] = [];
+  for (const node of model.individuals.values()) {
+    if (anchor && node.xref === anchor.xref) continue;
+    // Vorauswahl wie in der Duplikatsuche: ein Nachname muss ähnlich klingen
+    if (!surnameCodesOf(node).some((c) => p.surnameCodes.includes(c))) continue;
+    const q = { ...profile(model, node), famc: new Set<string>(), fams: new Set<string>() };
+    const r = compare(p, q);
+    if (!r) continue;
+    // Nur der erste von mehreren Vornamen stimmt: zu schwach für einen Hinweis
+    if (r.reasons.includes(R.firstGivenOnly)) continue;
+    let score = r.score;
+    const reasons = [...r.reasons];
+
+    if (anchor && relation) {
+      if (!agePlausible(relation.kind, anchorBirth, anchorDeath, q.birth, q.death)) continue;
+      if (anchorBirth && q.birth) {
+        score += 10;
+        reasons.push(R.agePlausible);
+      }
+    }
+    const linked = linkedSet.has(node.xref!);
+    if (linked) {
+      score += 20;
+      reasons.push(relation!.kind === "parent" ? R.alreadyParent : relation!.kind === "child" ? R.alreadyChild : R.alreadySpouse);
+    }
+    score = Math.min(100, score);
+    if (score >= threshold) out.push({ xref: node.xref!, score, reasons, linked });
+  }
+  out.sort((a, b) => b.score - a.score || a.xref.localeCompare(b.xref));
+  return opts.limit ? out.slice(0, opts.limit) : out;
+}
+
+/** Passt das Alter eines Kandidaten zur Beziehung? Unbekanntes passt immer. */
+function agePlausible(
+  kind: DraftRelation["kind"],
+  anchorBirth: DateRange | undefined,
+  anchorDeath: DateRange | undefined,
+  birth: DateRange | undefined,
+  death: DateRange | undefined,
+): boolean {
+  if (kind === "parent") {
+    if (anchorBirth && birth && (birth.max < anchorBirth.min - PARENT_AGE.max || birth.min > anchorBirth.max - PARENT_AGE.min)) return false;
+    // Ein Vater kann kurz vor der Geburt sterben, sonst lebt ein Elternteil noch
+    if (anchorBirth && death && death.max < anchorBirth.min - 1) return false;
+  } else if (kind === "child") {
+    if (anchorBirth && birth && (birth.min > anchorBirth.max + PARENT_AGE.max || birth.max < anchorBirth.min + PARENT_AGE.min)) return false;
+    if (anchorDeath && birth && birth.min > anchorDeath.max + 1) return false;
+  } else {
+    if (anchorBirth && birth && gap(anchorBirth, birth) > SPOUSE_GAP) return false;
+    if (anchorBirth && death && death.max < anchorBirth.min + PARENT_AGE.min) return false;
+    if (anchorDeath && birth && birth.min > anchorDeath.max - PARENT_AGE.min) return false;
+  }
+  return true;
 }

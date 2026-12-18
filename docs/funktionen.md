@@ -128,6 +128,9 @@ Kurzfassung und Einstieg: [README](../README.md).
 - **Duplikate**: Reiter „Duplikate“ unter „Prüfen“ (Kölner Phonetik,
   Lebensdaten, Orte, Eltern, Partner) und „Zusammenführen mit…“ im
   Detailpanel; Vergleich nebeneinander, nichts geht verloren, rückgängig machbar.
+  Schon beim Anlegen (Elternteil, Partner, Kind) weist der Personen-Dialog auf
+  vorhandene Personen mit ähnlichem Namen und passendem Alter hin
+  (`existingMatches` in `duplicates.ts`).
 - **Berichte**: Ahnenliste nach Kekulé (mit Ahnenschwund und Statistik),
   Nachkommenliste nach d'Aboville, Familienblatt — Vorschau und PDF mit
   Quellen als Fußnoten, Lebende optional anonymisiert.

@@ -195,7 +195,7 @@ export const en: Messages = {
         items: [
           { title: "Finding inconsistencies", text: "A child born before the parents? Stemmly points it out and remembers what you have reviewed. Checking rules and limits can be adjusted." },
           { title: "Fixing data errors", text: "Unreadable dates and broken links between people and families – repaired with one click, and every repair can be undone." },
-          { title: "Possible duplicates", text: "Similar-sounding names with matching dates are suggested and can be merged." },
+          { title: "Possible duplicates", text: "Similar-sounding names with matching dates are suggested and can be merged. Stemmly already points it out while you add someone who is probably in your tree." },
           { title: "Clean up places", text: "Spot different spellings of the same place and make them consistent in one step." },
           { title: "Tracking changes", text: "Which people, families and sources changed recently – since yesterday, in the last few days or in the last year." },
         ],

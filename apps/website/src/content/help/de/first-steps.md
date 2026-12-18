@@ -40,7 +40,7 @@ Nehmen wir an, dein Stammbaum beginnt mit Jonas Wegener, und du möchtest seinen
 
 1. Klick im Stammbaum auf Jonas Wegener. Es öffnet sich ein Panel mit seinen Angaben.
 2. Klick auf **Bearbeiten**. Jetzt kannst du Namen, Ereignisse wie Geburt oder Heirat, Notizen und Fotos ändern. Ein Datum tippst du so ein, wie du es sagen würdest: „12.3.1890“, „um 1880“ oder „vor 1900“.
-3. Für eine neue Person klickst du auf **Elternteil**, **Partner** oder **Kind**. Suche eine vorhandene Person, oder trag unter „… oder neue Person anlegen“ Vor- und Nachnamen ein und klick auf **Anlegen und verknüpfen**.
+3. Für eine neue Person klickst du auf **Elternteil**, **Partner** oder **Kind**. Suche eine vorhandene Person, oder trag unter „… oder neue Person anlegen“ Vor- und Nachnamen ein und klick auf **Anlegen und verknüpfen**. Gibt es schon jemanden mit ähnlichem Namen, dessen Alter passt, zeigt Stemmly ihn mit Eltern und Partnern an: **Diese Person verwenden** verknüpft ihn, statt ihn doppelt anzulegen. Ist es wirklich jemand anderes, klickst du auf **Trotzdem neu anlegen**.
 4. Mit **Fertig** verlässt du das Bearbeiten.
 
 Vertippt? **Rückgängig** (Strg+Z) nimmt den letzten Schritt zurück.

@@ -104,6 +104,8 @@
   let picker = $state<{
     title: string;
     defaultSex?: "M" | "F";
+    /** Beziehung der neuen Person (Hinweis auf mögliche Duplikate). */
+    relation?: "parent" | "child" | "spouse";
     action: (xref: string) => void;
   } | null>(null);
 
@@ -226,6 +228,7 @@
   function addParent(famNode?: GedcomNode) {
     picker = {
       title: i18n.t.personEdit.pickParent,
+      relation: "parent",
       action: (xref) =>
         app.commit((m) => {
           const me = m.individual(person!.xref!)!;
@@ -245,6 +248,7 @@
     const pedi = newParentPedi;
     picker = {
       title: i18n.t.personEdit.pickNewParent(pedi),
+      relation: "parent",
       action: (xref) =>
         app.commit((m) => {
           const me = m.individual(person!.xref!)!;
@@ -284,6 +288,7 @@
     picker = {
       title: i18n.t.personEdit.pickSpouse,
       defaultSex: sexOf(person!) === "F" ? "M" : "F",
+      relation: "spouse",
       action: (xref) =>
         app.commit((m) => {
           const me = m.individual(person!.xref!)!;
@@ -299,6 +304,7 @@
   function addChild(famXref?: string) {
     picker = {
       title: i18n.t.personEdit.pickChild,
+      relation: "child",
       action: (xref) =>
         app.commit((m) => {
           const me = m.individual(person!.xref!)!;
@@ -879,6 +885,7 @@
   <PersonPicker
     title={picker.title}
     defaultSex={picker.defaultSex}
+    relation={picker.relation && person ? { kind: picker.relation, of: person.xref! } : undefined}
     onpick={(xref) => {
       picker!.action(xref);
       picker = null;

@@ -6,7 +6,7 @@ import { checkIntegrity } from "./integrity";
 import { validate } from "./edit";
 import { citationUses } from "./sources";
 import { loadRealGed, loadSample, loadTestFile, REAL_GED } from "./test-files";
-import { colognePhonetic, duplicateKey, findDuplicates, phoneticCodes, phoneticName, soundex } from "./duplicates";
+import { colognePhonetic, duplicateKey, existingMatches, findDuplicates, phoneticCodes, phoneticName, soundex } from "./duplicates";
 import { conflictingEvents, mergeFamilies, mergeIndividuals } from "./merge";
 
 
@@ -162,5 +162,91 @@ describe("Soundex für englische Schreibweisen", () => {
     expect(colognePhonetic("Weber")).not.toBe(colognePhonetic("Weaver"));
     expect(phoneticCodes("Weber").some((c) => phoneticCodes("Weaver").includes(c))).toBe(true);
     expect(phoneticCodes("Weber").some((c) => phoneticCodes("Wagner").includes(c))).toBe(false);
+  });
+});
+
+describe("Hinweis beim Anlegen", () => {
+  const GED = [
+    "0 HEAD",
+    "1 CHAR UTF-8",
+    "0 @I1@ INDI",
+    "1 NAME Anna /Wegener/",
+    "1 SEX F",
+    "1 BIRT",
+    "2 DATE 1950",
+    "1 FAMC @F1@",
+    "0 @I2@ INDI",
+    "1 NAME Karl /Wegener/",
+    "1 SEX M",
+    "1 BIRT",
+    "2 DATE 1925",
+    "0 @I3@ INDI",
+    "1 NAME Karl /Wegner/",
+    "1 SEX M",
+    "1 BIRT",
+    "2 DATE 1880",
+    "0 @I4@ INDI",
+    "1 NAME Karl Friedrich /Wegener/",
+    "1 SEX M",
+    "0 @I5@ INDI",
+    "1 NAME Maria /Wegener/",
+    "1 SEX F",
+    "1 BIRT",
+    "2 DATE 1927",
+    "1 FAMS @F1@",
+    "0 @I6@ INDI",
+    "1 NAME Johann Albert /Wegener/",
+    "1 SEX M",
+    "0 @F1@ FAM",
+    "1 WIFE @I5@",
+    "1 CHIL @I1@",
+    "0 TRLR",
+    "",
+  ].join("\n");
+  const model = new GedcomModel(parseGedcom(GED));
+
+  it("ohne Vor- und Nachnamen kein Hinweis", () => {
+    expect(existingMatches(model, { given: "Karl", surname: "" })).toEqual([]);
+    expect(existingMatches(model, { given: "", surname: "Wegener" })).toEqual([]);
+  });
+
+  it("gleicher Name ohne Beziehung", () => {
+    const found = existingMatches(model, { given: "Karl", surname: "Wegener", sex: "M" });
+    expect(found[0].xref).toBe("@I2@");
+    expect(found[0].reasons).toContain("gleicher Vorname");
+    expect(found.every((m) => !m.linked)).toBe(true);
+  });
+
+  it("als Elternteil: Alter muss passen", () => {
+    const found = existingMatches(model, { given: "Karl", surname: "Wegener", sex: "M" }, { kind: "parent", of: "@I1@" });
+    const xrefs = found.map((m) => m.xref);
+    expect(xrefs[0]).toBe("@I2@");
+    expect(found[0].reasons).toContain("Alter passt");
+    // Karl Wegner * 1880 wäre bei Annas Geburt 70: noch möglich, aber schwächer
+    expect(xrefs.indexOf("@I3@")).toBeGreaterThan(0);
+    // Als Kind von Anna (* 1950) kommt keiner der Karls infrage
+    expect(existingMatches(model, { given: "Karl", surname: "Wegener" }, { kind: "child", of: "@I1@" }).map((m) => m.xref)).not.toContain(
+      "@I2@",
+    );
+  });
+
+  it("schon eingetragen", () => {
+    const found = existingMatches(model, { given: "Maria", surname: "Wegener", sex: "F" }, { kind: "parent", of: "@I1@" });
+    expect(found[0]).toMatchObject({ xref: "@I5@", linked: true });
+    expect(found[0].reasons).toContain("schon als Elternteil eingetragen");
+  });
+
+  it("nur der erste von mehreren Vornamen gleich: kein Hinweis", () => {
+    const found = existingMatches(model, { given: "Johann Georg", surname: "Wegener" });
+    expect(found.map((m) => m.xref)).not.toContain("@I6@");
+  });
+
+  it("anderes Geschlecht und die Person selbst fallen heraus", () => {
+    expect(existingMatches(model, { given: "Karl", surname: "Wegener", sex: "F" })).toEqual([]);
+    expect(existingMatches(model, { given: "Anna", surname: "Wegener" }, { kind: "spouse", of: "@I1@" })).toEqual([]);
+  });
+
+  it("Grenze für die Anzahl", () => {
+    expect(existingMatches(model, { given: "Karl", surname: "Wegener" }, undefined, { limit: 1 })).toHaveLength(1);
   });
 });

@@ -10,6 +10,16 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+### New
+
+- **Possible duplicates pointed out while adding people:** When you add a
+  parent, partner or child who is probably already in your tree, Stemmly asks
+  “Does this person already exist?” and shows the existing person’s dates,
+  parents and partners. **Use this person** links them instead of creating a
+  copy; **Create anyway** works as before. Stemmly looks at the given name
+  and surname (also similar-sounding ones) and whether the age fits the
+  relationship; a given name alone never triggers the hint.
+
 ## [1.0.0] – 2026-12-17
 
 The first stable version of Stemmly: your family tree, people and photos in a

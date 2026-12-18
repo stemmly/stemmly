@@ -1,6 +1,7 @@
 // Smoke-Test Duplikate (Plan 2.2, Desktop-Frontend mit nachgebildeter Tauri-IPC):
 // Reiter „Duplikate“, Vergleichsdialog mit Auswahl, Zusammenführen, „Kein
-// Duplikat“, „Zusammenführen mit…“ aus dem Detailpanel, Rückgängig, Speichern.
+// Duplikat“, „Zusammenführen mit…“ aus dem Detailpanel, Rückgängig, Speichern;
+// Hinweis auf ein mögliches Duplikat beim Anlegen im Editor.
 //
 // Voraussetzung: `npm run dev:desktop-ui` läuft (Port 1420).
 import { readFileSync } from "node:fs";
@@ -89,6 +90,37 @@ check("Duplikat-Datensätze entfernt", !/0 @I12@ INDI/.test(text) && !/0 @I13@ I
 check("Weiterer Name bleibt erhalten", /1 NAME Johan Georg \/Prenner\//.test(text));
 const integrity = page.getByRole("tab", { name: /Datenfehler/ });
 check("Datenfehler: keine Fehler", /Datenfehler\s*1/.test(await integrity.innerText()), await integrity.innerText()); // nur „unbenutzte Quelle“
+
+// Hinweis beim Anlegen (Plan-Erweiterung 8): Kind und Partner im Editor
+await nav("Personen");
+await page.locator("tr", { hasText: "Jakob Wendel" }).first().click();
+await page.locator("aside").getByRole("button", { name: "Bearbeiten", exact: true }).click();
+await page.locator("aside").getByRole("button", { name: "Kind", exact: true }).click();
+const pick = page.locator(".dialog");
+const hint = pick.locator(".existing");
+await pick.getByLabel("Vorname(n)").fill("Peter");
+check("Nur Vorname: kein Hinweis", (await hint.count()) === 0);
+await pick.getByLabel("Nachname").fill("Brenner");
+await hint.waitFor({ timeout: 3000 }).catch(() => {});
+const hintText = (await hint.count()) ? await hint.innerText() : "";
+check("Hinweis „gibt es schon“ mit Eltern und Begründung", /Peter Brenner/.test(hintText) && /Kind von Johann Georg Brenner und Anna Maria/.test(hintText) && /Alter passt/.test(hintText), hintText.replace(/\s+/g, " "));
+check("Anlegen heißt jetzt „Trotzdem neu anlegen“", (await pick.getByRole("button", { name: "Trotzdem neu anlegen" }).count()) === 1);
+await shot("duplikat-hinweis");
+const before = await page.evaluate(() => document.querySelectorAll("aside").length);
+await hint.getByRole("button", { name: "Diese Person verwenden" }).click();
+check("Vorhandene Person verknüpft", (await pick.count()) === 0 && /Peter Brenner/.test(await page.locator("aside").innerText()) && before > 0);
+
+// Partner: „Trotzdem neu anlegen“ legt eine neue Person an
+await page.locator("aside").getByRole("button", { name: "Partner", exact: true }).click();
+await pick.getByLabel("Vorname(n)").fill("Eva");
+await pick.getByLabel("Nachname").fill("Roth");
+await hint.waitFor({ timeout: 3000 }).catch(() => {});
+check("Hinweis auf Eva Roth", /Eva Roth/.test((await hint.count()) ? await hint.innerText() : ""));
+await pick.getByRole("button", { name: "Trotzdem neu anlegen" }).click();
+await page.keyboard.press("Control+s");
+await page.waitForFunction(() => window.__fake.calls.filter((c) => c.cmd === "save_gedcom").length >= 2);
+const saved = await page.evaluate(() => window.__fake.calls.filter((c) => c.cmd === "save_gedcom").at(-1).args.text);
+check("Zweite Eva Roth angelegt", (saved.match(/1 NAME Eva \/Roth\//g) ?? []).length === 2);
 
 check("Keine Konsolenfehler", errors.length === 0, errors.join(" | "));
 await browser.close();
