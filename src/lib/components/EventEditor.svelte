@@ -7,6 +7,7 @@
   import DateInput from "./DateInput.svelte";
   import CitationEditor from "./CitationEditor.svelte";
   import Trash from "@lucide/svelte/icons/trash";
+  import Calculator from "@lucide/svelte/icons/calculator";
   import { i18n } from "../i18n.svelte";
 
   let {
@@ -14,12 +15,15 @@
     onchange,
     ondelete,
     adoption,
+    onagecalc,
   }: {
     ev: EventInfo;
     onchange: (fields: EventFields) => void;
     ondelete: () => void;
     /** Nur bei ADOP: Auswahl der Adoptivfamilie und wer adoptiert hat. */
     adoption?: { families: { xref: string; label: string }[]; onchange: (famXref: string, by: string) => void };
+    /** Nur bei der Geburt: Datumsrechner „Aus Alter berechnen…“ öffnen. */
+    onagecalc?: () => void;
   } = $props();
 
   const adoptFam = $derived(childValue(ev.node, "FAMC") ?? "");
@@ -89,6 +93,9 @@
       onchange={(e) => onchange({ place: e.currentTarget.value })}
     />
   </div>
+  {#if onagecalc}
+    <div><button class="link age-calc" onclick={onagecalc}><Calculator size={14} /> {i18n.t.eventEditor.ageCalc}</button></div>
+  {/if}
   <CitationEditor target={() => ev.node} />
 </div>
 
@@ -143,6 +150,11 @@
 
   .quiet {
     color: var(--muted);
+  }
+
+  .age-calc {
+    font-size: var(--fs-sm);
+    gap: 0.3rem;
   }
 
   .quiet:hover:not(:disabled) {

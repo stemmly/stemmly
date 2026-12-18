@@ -39,7 +39,7 @@ The quickest way to get anywhere is the search: press Ctrl+K (⌘+K on a Mac) or
 Let us say your tree starts with Jonas Wegener and you want to add his father, Thomas.
 
 1. Click Jonas Wegener in the family tree. A panel with his details opens.
-2. Click **Edit**. Now you can change names, events such as birth or marriage, notes and photos. You type a date the way you would say it: “12 March 1890”, “about 1880” or “before 1900”.
+2. Click **Edit**. Now you can change names, events such as birth or marriage, notes and photos. You type a date the way you would say it: “12 March 1890”, “about 1880” or “before 1900”. If a record only gives the age (“died aged 67”), click **Calculate from age…** below the date of birth: Stemmly works out the date of birth and notes the age at the event.
 3. To add a new person, click **Parent**, **Partner** or **Child**. Search for someone who is already in your tree, or enter a given name and surname under “… or create a new person” and click **Create and link**. If someone with a similar name and a fitting age is already in your tree, Stemmly shows them with their parents and partners: **Use this person** links them instead of creating a duplicate. If it really is someone else, click **Create anyway**.
 4. Click **Done** to leave editing.
 

@@ -54,6 +54,7 @@
   import PersonPicker from "./PersonPicker.svelte";
   import MediaImg from "./MediaImg.svelte";
   import EventEditor from "./EventEditor.svelte";
+  import AgeCalcDialog from "./AgeCalcDialog.svelte";
   import CitationEditor from "./CitationEditor.svelte";
   import { invalidateMediaCache } from "../media";
   import { api, ApiError } from "../api";
@@ -121,6 +122,8 @@
   };
 
   let newEventTag = $state("BIRT");
+  /** Geburtsereignis, für das der Datumsrechner offen ist. */
+  let ageCalcFor = $state.raw<GedcomNode | null>(null);
   /** Geburt und Tod sind mit einem Klick anzulegen, solange sie fehlen. */
   const quickEvents = $derived(["BIRT", "DEAT"].filter((tag) => !events.some((e) => e.tag === tag)));
   /** Ausgewähltes neues Familienereignis je Familie. */
@@ -581,6 +584,7 @@
             onchange={(f) => commitEvent(ev.node, f)}
             ondelete={() => commitDeleteEvent(ev.node)}
             adoption={ev.tag === "ADOP" ? { families: adoptionChoices, onchange: (fam, by) => commitAdoption(ev.node, fam, by) } : undefined}
+            onagecalc={ev.tag === "BIRT" ? () => (ageCalcFor = ev.node) : undefined}
           />
         {/each}
         {#if quickEvents.length > 0}
@@ -879,6 +883,10 @@
       </section>
     </div>
   </aside>
+{/if}
+
+{#if ageCalcFor && person}
+  <AgeCalcDialog {person} birth={ageCalcFor} onclose={() => (ageCalcFor = null)} />
 {/if}
 
 {#if picker}

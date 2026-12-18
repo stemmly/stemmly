@@ -181,7 +181,11 @@ Kurzfassung und Einstieg: [README](../README.md).
   (unterstrichen) und Spitzname; Geschlecht „unbekannt“; 47 Ereignistypen inkl.
   Familienereignissen; Paten, Trauzeugen u. a. (`ASSO`) in beiden Richtungen;
   julianischer, jüdischer und französischer Kalender („3. März 1690 (jul.)“,
-  Eingabe „3.3.1690 jul.“) und Doppeldatierung („1700/01“)
+  Eingabe „3.3.1690 jul.“) und Doppeldatierung („1700/01“); **Datumsrechner**
+  „Aus Alter berechnen…“ an der Geburt: Geburt aus dem Alter an einem
+  Ereignis (auch Familienereignis) oder an einem frei eingegebenen Datum, im
+  Kalender des Ereignisses, als `BET …`/`CAL …`; das Alter wird als `AGE`
+  am Ereignis vermerkt (`age-calc.ts`)
 - **Import alter Dateien**: ANSEL, ANSI (Windows-1252), IBM-PC und UTF-16
   werden beim Öffnen bzw. Hochladen nach UTF-8 umgewandelt; die Desktop-App
   speichert dann als neue Datei, das Original bleibt erhalten

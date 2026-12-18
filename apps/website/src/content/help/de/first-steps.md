@@ -39,7 +39,7 @@ Am schnellsten geht es mit der Suche: Drück Strg+K (am Mac ⌘+K) oder klick ob
 Nehmen wir an, dein Stammbaum beginnt mit Jonas Wegener, und du möchtest seinen Vater Thomas ergänzen.
 
 1. Klick im Stammbaum auf Jonas Wegener. Es öffnet sich ein Panel mit seinen Angaben.
-2. Klick auf **Bearbeiten**. Jetzt kannst du Namen, Ereignisse wie Geburt oder Heirat, Notizen und Fotos ändern. Ein Datum tippst du so ein, wie du es sagen würdest: „12.3.1890“, „um 1880“ oder „vor 1900“.
+2. Klick auf **Bearbeiten**. Jetzt kannst du Namen, Ereignisse wie Geburt oder Heirat, Notizen und Fotos ändern. Ein Datum tippst du so ein, wie du es sagen würdest: „12.3.1890“, „um 1880“ oder „vor 1900“. Steht in einer Urkunde nur das Alter („gestorben im Alter von 67 Jahren“), klick unter dem Geburtsdatum auf **Aus Alter berechnen…**: Stemmly rechnet das Geburtsdatum aus und vermerkt das Alter beim Ereignis.
 3. Für eine neue Person klickst du auf **Elternteil**, **Partner** oder **Kind**. Suche eine vorhandene Person, oder trag unter „… oder neue Person anlegen“ Vor- und Nachnamen ein und klick auf **Anlegen und verknüpfen**. Gibt es schon jemanden mit ähnlichem Namen, dessen Alter passt, zeigt Stemmly ihn mit Eltern und Partnern an: **Diese Person verwenden** verknüpft ihn, statt ihn doppelt anzulegen. Ist es wirklich jemand anderes, klickst du auf **Trotzdem neu anlegen**.
 4. Mit **Fertig** verlässt du das Bearbeiten.
 

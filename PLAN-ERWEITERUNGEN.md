@@ -585,18 +585,22 @@ Stemmly, zuerst von Ahnenblatt.
 
 ---
 
-## 12. Datumsrechner · S — ☐
+## 12. Datumsrechner · S — ✅ erledigt (18.12.2026)
 
 **Ziel:** Aus einer Altersangabe wird ein Datum: „gestorben am 3.3.1850 im
 Alter von 67 Jahren“ ergibt „errechnet 1783“.
 
-- [ ] Im Datumsfeld der Geburt: **Aus Alter berechnen…** – Ereignis mit Datum
+- [x] Im Datumsfeld der Geburt: **Aus Alter berechnen…** – Ereignis mit Datum
       und Alter (Jahre, wahlweise Monate und Tage) eingeben, Ergebnis als
       `CAL` („errechnet“) bzw. als Zeitraum, wenn nur Jahre bekannt sind
-- [ ] Das Alter am Ereignis selbst festhalten (`AGE`), damit die Rechnung
-      nachvollziehbar bleibt
-- [ ] Kalender beachten (julianisch, französisch, jüdisch aus `calendar.ts`)
-- [ ] Tests in `date-input.test.ts`, CHANGELOG, Hilfe
+- [x] Das Alter am Ereignis selbst festhalten (`AGE`), damit die Rechnung
+      nachvollziehbar bleibt — bei Familienereignissen unter `HUSB`/`WIFE`;
+      ein vorhandenes `AGE` belegt den Rechner vor
+- [x] Kalender beachten (julianisch, französisch, jüdisch aus `calendar.ts`);
+      „vor/nach/zwischen/um“ am Ereignis ergeben `BEF`/`AFT`/`BET`/`ABT`
+- [x] Tests (eigenes Modul `age-calc.ts` mit `age-calc.test.ts` statt
+      `date-input.test.ts`), Smoke-Test in `smoke-dates.mjs`, CHANGELOG,
+      Hilfe „Erste Schritte“
 
 ---
 
@@ -719,7 +723,7 @@ Programme nicht lesen.
 - [ ] 9 Stammbaum einer Verwandten abgleichen
 - [ ] 10 Urkunde erfassen
 - [ ] 11 Weitere Umzugshilfen (zuerst Ahnenblatt)
-- [ ] 12 Datumsrechner
+- [x] 12 Datumsrechner
 - [ ] 13 Geburtstags- und Gedenkkalender
 - [ ] 14 Schreibweisen vereinheitlichen, Suchen und Ersetzen
 - [ ] 15 Fotos prüfen und Foto-Übersicht

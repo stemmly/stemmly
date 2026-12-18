@@ -1,6 +1,7 @@
 // Smoke-Test der Datumseingabe im Editor (Desktop-Frontend mit nachgebildeter
 // Tauri-IPC): deutsche Anzeige gespeicherter Daten, Vorschau während der
-// Eingabe, Fehler bei ungültigen Daten, Speichern als gültiges GEDCOM.
+// Eingabe, Fehler bei ungültigen Daten, Speichern als gültiges GEDCOM;
+// Datumsrechner „Aus Alter berechnen…“ an der Geburt.
 //
 // Voraussetzung: `npm run dev:desktop-ui` läuft (Port 1420).
 // Optional: SHOTS=<ordner> speichert Screenshots, CHROMIUM_PATH=… eigener Browser.
@@ -85,6 +86,40 @@ await page.keyboard.press("Control+z");
 check("Rückgängig → Datumstext", (await dateField.inputValue()) === "Ostern 1920", await dateField.inputValue());
 await page.keyboard.press("Control+z");
 check("Rückgängig → um 1880", (await dateField.inputValue()) === "um 1880", await dateField.inputValue());
+
+// Datumsrechner (PLAN-ERWEITERUNGEN 12): Geburt aus dem Alter beim Tod
+await page.locator("tr", { hasText: "Karl Wegener" }).filter({ hasText: "1925" }).first().click();
+await page.locator("aside").getByRole("button", { name: "Bearbeiten", exact: true }).click().catch(() => {});
+await page.locator("aside").getByRole("button", { name: "Aus Alter berechnen…" }).click();
+const calc = page.getByRole("dialog", { name: "Geburt aus Alter berechnen" });
+await calc.waitFor();
+check("Rechner: Tod vorgewählt", /Tod/.test(await calc.locator("select").locator("option:checked").innerText()));
+await calc.getByRole("spinbutton", { name: "Jahre" }).fill("73");
+const calcResult = calc.locator("[data-age-result]");
+check("Rechner: Zeitraum aus Jahren", /zwischen 20\. Juni 1924 und 19\. Juni 1925/.test(await calcResult.innerText()), await calcResult.innerText());
+check("Rechner: nennt das bisherige Datum", /Ersetzt das bisherige Datum/.test(await calcResult.innerText()));
+await calc.getByRole("spinbutton", { name: "Monate" }).fill("3");
+await calc.getByRole("spinbutton", { name: "Tage" }).fill("25");
+check("Rechner: mit Monaten und Tagen errechnet", /errechnet 22\. Februar 1925/.test(await calcResult.innerText()), await calcResult.innerText());
+await shot("datumsrechner");
+await calc.getByRole("button", { name: "Übernehmen" }).click();
+const beforeCalc = await page.evaluate(() => window.__fake.calls.filter((c) => c.cmd === "save_gedcom").length);
+await page.keyboard.press("Control+s");
+await page.waitForFunction((n) => window.__fake.calls.filter((c) => c.cmd === "save_gedcom").length > n, beforeCalc);
+const savedCalc = await page.evaluate(() => window.__fake.calls.filter((c) => c.cmd === "save_gedcom").at(-1).args.text);
+const karlStart = savedCalc.indexOf("0 @I500004@ INDI");
+const karl = savedCalc.slice(karlStart, savedCalc.indexOf("\n0 ", karlStart));
+check("Rechner: Geburt gespeichert", /1 BIRT\r?\n2 DATE CAL 22 FEB 1925\r?\n/.test(karl), karl.split(/\r?\n/).slice(0, 12).join(" | "));
+check("Rechner: Alter am Tod vermerkt", /1 DEAT[^]*?2 AGE 73y 3m 25d/.test(karl));
+
+// Anderes Datum, julianisch
+await page.locator("aside").getByRole("button", { name: "Aus Alter berechnen…" }).click();
+await calc.locator("select").selectOption({ label: "einem anderen Datum …" });
+await calc.getByLabel("Datum des Ereignisses").fill("3.3.1690 jul.");
+await calc.getByRole("spinbutton", { name: "Jahre" }).fill("40");
+check("Rechner: julianisch mit gregorianischer Entsprechung", /jul\..*greg|=/.test(await calcResult.innerText()), await calcResult.innerText());
+check("Rechner: ohne Ereignis kein AGE-Häkchen", (await calc.getByLabel(/Alter beim Ereignis vermerken/).count()) === 0);
+await calc.getByRole("button", { name: "Abbrechen" }).click();
 
 check("Keine Konsolenfehler", errors.length === 0, errors.join(" | "));
 await browser.close();

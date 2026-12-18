@@ -28,6 +28,14 @@ Update unverändert.
   Stammbaum-Programm öffnet, oder eine reine `.ged`-Datei. Eine Vorschau zeigt
   vorher, wie viele Personen und Fotos dabei sind. Zu finden unter „Weitere
   Aktionen“ einer Person und im Bereich „Familie“.
+- **Geburt aus Alter berechnen:** Steht in einer Urkunde nur das Alter
+  („gestorben am 3. März 1850 im Alter von 67 Jahren“), rechnet Stemmly das
+  Geburtsdatum aus – „zwischen 4. März 1782 und 3. März 1783“, mit Monaten
+  und Tagen auf den Tag genau („errechnet“). Der Link „Aus Alter
+  berechnen…“ steht unter dem Geburtsdatum; als Grundlage dient ein
+  Ereignis der Person, eine Heirat oder ein beliebiges Datum, auch im
+  julianischen, jüdischen oder französischen Kalender. Das Alter wird beim
+  Ereignis vermerkt, damit nachvollziehbar bleibt, woher das Datum kommt.
 
 ### Behoben
 

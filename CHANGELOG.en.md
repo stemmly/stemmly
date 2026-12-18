@@ -26,6 +26,13 @@ for bug fixes. Your family tree file stays as it is with every update.
   folder that any family tree program can open, or a plain `.ged` file. A
   preview shows beforehand how many people and photos are included. You find
   it under a person’s “More actions” and in the “Family” area.
+- **Calculate birth from age:** If a record only gives the age (“died on
+  3 March 1850 aged 67”), Stemmly works out the date of birth – “between
+  4 March 1782 and 3 March 1783”, or to the day (“calculated”) with months
+  and days. The link “Calculate from age…” is below the date of birth; it
+  can start from one of the person’s events, a marriage or any date, also
+  in the Julian, Hebrew or French calendar. The age is noted at the event,
+  so it stays clear where the date comes from.
 
 ### Fixed
 
