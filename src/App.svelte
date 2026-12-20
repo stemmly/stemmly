@@ -35,6 +35,7 @@
   import ResearchView from "./lib/components/ResearchView.svelte";
   import VersionsDialog from "./lib/components/VersionsDialog.svelte";
   import BackupsDialog from "./lib/components/BackupsDialog.svelte";
+  import { analysis } from "./lib/analysis.svelte";
   import SourcesView from "./lib/components/SourcesView.svelte";
   import StatsView from "./lib/components/StatsView.svelte";
   import ReportDialog from "./lib/components/ReportDialog.svelte";
@@ -176,9 +177,11 @@
 
   const canDrop = $derived(IS_DESKTOP || (!!auth.user && !app.model));
 
+  /** Personen in nicht verbundenen Gruppen (ohne die als bewusst getrennt markierten). */
+  const unconnectedPersons = $derived(app.importReport ? analysis.openGroups.reduce((sum, g) => sum + g.persons.length, 0) : 0);
   const reportProblems = $derived(
     app.importReport
-      ? app.importReport.invalidDates + app.importReport.integrityErrors + app.importReport.integrityWarnings
+      ? app.importReport.invalidDates + app.importReport.integrityErrors + app.importReport.integrityWarnings + unconnectedPersons
       : 0,
   );
 </script>
@@ -260,6 +263,7 @@
               {#if r.invalidDates}{i18n.t.app.invalidDates(r.invalidDates)}{/if}
               {#if r.integrityErrors}{i18n.t.app.linkErrors(r.integrityErrors)}{/if}
               {#if r.integrityWarnings}{i18n.t.app.hints(r.integrityWarnings)}{/if}
+              {#if unconnectedPersons}{i18n.t.app.unconnected(unconnectedPersons)}{/if}
               {#if r.convertedFrom}{r.convertedFrom.startsWith("Gramps")
                   ? i18n.t.app.convertedGramps(r.convertedFrom)
                   : r.convertedFrom.startsWith("GEDCOM 7")

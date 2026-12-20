@@ -24,6 +24,13 @@ Update unverändert.
   seitdem und kannst sie als Kopie öffnen oder wiederherstellen (der
   aktuelle Stand wird vorher gesichert). Ausschalten lässt es sich in den
   Einstellungen, mit Sicherheitshinweis.
+- **Nicht verbundene Gruppen:** Unter „Prüfen → Datenfehler“ zeigt Stemmly
+  Personen und Familien, die keine Verbindung zum Hauptteil des Stammbaums
+  haben – typisch nach einem Import oder wenn eine Verknüpfung verloren
+  ging. Die größte Gruppe steht oben, mit Anzahl und Namen; ein Klick öffnet
+  die Person. Wer eine zweite Familie absichtlich mit erfasst, markiert sie
+  als „bewusst getrennt“. Paten und Zeugen zählen als verbunden. Auch der
+  Importbericht nennt die Zahl solcher Personen.
 - **Wächter gegen Datenverlust:** Fehlen beim Speichern auf einmal viele
   Einträge, etwa ein Großteil der Personen, fragt Stemmly vorher nach und
   legt eine geschützte Kopie an, die nie automatisch gelöscht wird.

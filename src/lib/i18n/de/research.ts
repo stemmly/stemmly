@@ -1,3 +1,5 @@
+import { n } from "../plural";
+
 export const research = {
   researchView: {
     tabsLabel: "Bereiche von „Prüfen“",
@@ -39,7 +41,7 @@ export const research = {
     notDuplicate: "Kein Duplikat",
     integrityHint:
       "Technische Fehler in der Datei: Datumsangaben, die sich nicht lesen lassen, und fehlerhafte Verbindungen " +
-      "zwischen Personen und Familien (Ahnenschleifen, einseitige Verweise, leere Familien, Verweise ins Leere). " +
+      "zwischen Personen und Familien (Ahnenschleifen, einseitige Verweise, leere Familien, Verweise ins Leere, nicht verbundene Gruppen). " +
       "Jede Reparatur kannst du rückgängig machen (Strg+Z).",
     noIntegrity: "Keine Fehler in der Datei gefunden",
     noIntegrityText: "Alle Datumsangaben sind lesbar und alle Verknüpfungen stimmen.",
@@ -52,6 +54,19 @@ export const research = {
     markAsText: "Als Text kennzeichnen",
     linksAndRecords: "Verknüpfungen und Datensätze",
     manualRepair: "von Hand",
+    disconnected: "Nicht verbundene Gruppen",
+    disconnectedHint: (main: number) =>
+      `Diese Personen haben keine Verbindung zum Hauptteil des Stammbaums (${n(main, "Person", "Personen")}) – typisch nach einem ` +
+      "Import oder wenn eine Verknüpfung verloren ging. Verbinde sie über Eltern, Partner oder Kinder, oder markiere eine Gruppe als bewusst getrennt.",
+    disconnectedLabel: "Nicht verbunden",
+    groupSize: (persons: number, families: number) =>
+      `${n(persons, "Person", "Personen")}${families ? `, ${n(families, "Familie", "Familien")}` : ""}`,
+    groupMore: (count: number) => `und ${count} weitere`,
+    markSeparate: "Bewusst getrennt",
+    markSeparateTitle: "Nicht mehr als Datenfehler zählen – etwa bei einer zweiten Familie, die du absichtlich mit erfasst",
+    unmarkSeparate: "Wieder zählen",
+    separate: "bewusst getrennt",
+    showSeparate: (count: number) => `${n(count, "bewusst getrennte Gruppe", "bewusst getrennte Gruppen")} zeigen`,
     gapsHint: "Personen, bei denen noch Angaben fehlen. Wähle, wonach du suchst; ein Klick auf eine Zeile öffnet die Person.",
     gapCategories: "Art der Lücke",
     noGaps: "Hier fehlt nichts",

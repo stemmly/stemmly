@@ -664,11 +664,14 @@ wiederkehrende Angaben.
 
 ---
 
-## 16. Kleinere Ergänzungen · je S–M — ☐
+## 16. Kleinere Ergänzungen · je S–M — ◐ (16a erledigt, 16b für 1.2.0)
 
-- [ ] **Nicht verbundene Gruppen:** unter „Datenfehler“ Personen und Familien
-      zeigen, die keine Verbindung zum größten Teil des Baums haben – typisch
-      nach einem Import
+- [x] **Nicht verbundene Gruppen (16a, ✅ 20.12.2026, für 1.2.0):** unter
+      „Datenfehler“ Personen und Familien zeigen, die keine Verbindung zum
+      größten Teil des Baums haben – typisch nach einem Import. Umgesetzt:
+      `groups.ts` (Paten/Zeugen über ASSO zählen als verbunden; Hauptteil =
+      Gruppe der Bezugsperson, ab 16b der Hauptperson), Abschnitt in der
+      Ansicht „Prüfen“ mit „bewusst getrennt“, Zahl im Importbericht
 - [ ] **Hauptperson festlegen:** eine Person als Ausgangspunkt des Stammbaums
       (Start der Ansichten, Vorgabe in Berichten); ihre Ahnennummern nach
       Kekulé erscheinen im Detailpanel und wahlweise in den Diagrammen
@@ -793,6 +796,6 @@ Versionsverlauf).
 - [x] 13 Geburtstags- und Gedenkkalender
 - [ ] 14 Schreibweisen vereinheitlichen, Suchen und Ersetzen
 - [ ] 15 Fotos prüfen und Foto-Übersicht
-- [ ] 16 Kleinere Ergänzungen
+- [ ] 16 Kleinere Ergänzungen (16a erledigt)
 - [x] 17 Ausschnitt weitergeben (mit Fotos)
 - [x] 18 Sicherungsarchiv für GED-Dateien (für 1.2.0; Test in der gebauten App offen)

@@ -32,7 +32,7 @@ The labels at MyHeritage may differ slightly. With **Open the official guide**, 
 ## Opening the file and choosing a location
 
 1. In the “File” step, click **Choose the downloaded file…** and pick the file ending in `.ged`. Stemmly only reads it – the file itself is not changed.
-2. Look at the move report. It gives the number of people, families and sources and tells you how many photos are still on the internet. Dates that Stemmly cannot read are kept. You will find them later under **Check**, on the **Data errors** tab.
+2. Look at the move report. It gives the number of people, families and sources and tells you how many photos are still on the internet. Dates that Stemmly cannot read are kept. You will find them later under **Check**, on the **Data errors** tab – along with people who lost their connection to the rest of the tree in the export (**Unconnected groups**).
 3. Click **Next** and then **Choose location…**. You decide where your family tree should live. The downloaded file stays unchanged where it is.
 
 ## Saving the photos

@@ -89,7 +89,8 @@ const text = await page.evaluate(() => window.__fake.calls.filter((c) => c.cmd =
 check("Duplikat-Datensätze entfernt", !/0 @I12@ INDI/.test(text) && !/0 @I13@ INDI/.test(text) && !/0 @F4@ FAM/.test(text));
 check("Weiterer Name bleibt erhalten", /1 NAME Johan Georg \/Prenner\//.test(text));
 const integrity = page.getByRole("tab", { name: /Datenfehler/ });
-check("Datenfehler: keine Fehler", /Datenfehler\s*1/.test(await integrity.innerText()), await integrity.innerText()); // nur „unbenutzte Quelle“
+// „unbenutzte Quelle“ plus drei nicht verbundene Gruppen der Sonderfälle (Brenner ohne Familie zum Hauptteil)
+check("Datenfehler: keine Verknüpfungsfehler", /Datenfehler\s*4/.test(await integrity.innerText()), await integrity.innerText());
 
 // Hinweis beim Anlegen (Plan-Erweiterung 8): Kind und Partner im Editor
 await nav("Personen");

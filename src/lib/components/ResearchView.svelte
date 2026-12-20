@@ -10,7 +10,7 @@
   import MergeDialog from "./MergeDialog.svelte";
   import ChangesTab from "./ChangesTab.svelte";
   import TasksTab from "./TasksTab.svelte";
-  import { DEFAULT_DUPLICATE_THRESHOLD, duplicateKey, findDuplicates, type DuplicateCandidate } from "@stemmly/gedcom-core";
+  import { DEFAULT_DUPLICATE_THRESHOLD, duplicateKey, findDuplicates, groupIssueKey, type DisconnectedGroup, type DuplicateCandidate } from "@stemmly/gedcom-core";
   import {
     gapLabels,
     integrityLabels,
@@ -106,7 +106,20 @@
       .filter((i) => matches(label(i.personXref), i.message, integrityLabels()[i.code]))
       .sort((a, b) => (a.severity === b.severity ? 0 : a.severity === "error" ? -1 : 1)),
   );
-  const integrityCount = $derived(analysis.invalidDates.length + analysis.integrity.length);
+  /** Nicht verbundene Gruppen: offene, auf Wunsch auch die als bewusst getrennt markierten. */
+  let showSeparate = $state(false);
+  const separateCount = $derived(analysis.groups.groups.length - analysis.openGroups.length);
+  // Ohne markierte Gruppen gibt es nichts zu zeigen: Schalter zurücksetzen
+  $effect(() => {
+    if (separateCount === 0) showSeparate = false;
+  });
+  const groupRows = $derived(
+    (showSeparate ? analysis.groups.groups : analysis.openGroups).filter((g) => matches(...g.persons.map((x) => label(x)))),
+  );
+  const isSeparate = (g: DisconnectedGroup) => analysis.checked.has(groupIssueKey(g));
+  /** So viele Namen je Gruppe; der Rest als „und N weitere“. */
+  const GROUP_NAMES = 4;
+  const integrityCount = $derived(analysis.invalidDates.length + analysis.integrity.length + analysis.openGroups.length);
   const autoDates = $derived(dateRows.filter((d) => d.kind === "date"));
 
   function applyDates(items: InvalidDate[]) {
@@ -328,7 +341,7 @@
   {:else if app.researchTab === "integrity"}
     <p class="intro">{i18n.t.researchView.integrityHint}</p>
     <div class="table-wrap">
-      {#if dateRows.length === 0 && integrityRows.length === 0}
+      {#if dateRows.length === 0 && integrityRows.length === 0 && groupRows.length === 0}
         {#if filter.trim() && integrityCount > 0}
           {@render noMatches()}
         {:else}
@@ -418,6 +431,59 @@
             {/each}
           </tbody>
         </table>
+      {/if}
+      {#if groupRows.length > 0 || separateCount > 0}
+        <div class="section-head" data-section="disconnected">
+          <h3>{i18n.t.researchView.disconnected} <span class="count">{analysis.openGroups.length}</span></h3>
+          {#if separateCount > 0}
+            <label class="check"><input type="checkbox" bind:checked={showSeparate} /> {i18n.t.researchView.showSeparate(separateCount)}</label>
+          {/if}
+        </div>
+        {#if groupRows.length > 0}
+          <p class="hint muted group-hint">{i18n.t.researchView.disconnectedHint(analysis.groups.mainSize)}</p>
+          <table>
+            <tbody>
+              {#each groupRows as g (g.key)}
+                {@const separate = isSeparate(g)}
+                <tr onclick={() => open(g.persons[0])} class:checked={separate} data-group={g.key}>
+                  <td class="sev">
+                    {@render severity("warning", separate ? i18n.t.researchView.separate : i18n.t.researchView.disconnectedLabel, i18n.t.researchView.severityWarning)}
+                  </td>
+                  <td>
+                    <div class="small muted">{i18n.t.researchView.groupSize(g.persons.length, g.families.length)}</div>
+                    <span class="names">
+                      {#each g.persons.slice(0, GROUP_NAMES) as x, idx (x)}
+                        {@const years = person(x) ? lifespanOf(person(x)!) : ""}
+                        {#if idx > 0}<span class="sep">{", "}</span>{/if}<button
+                          class="person plain"
+                          onclick={(e) => {
+                            e.stopPropagation();
+                            open(x);
+                          }}>{label(x)}</button
+                        >{#if years}{" "}<span class="years">{years}</span>{/if}
+                      {/each}
+                      {#if g.persons.length > GROUP_NAMES}<span class="muted"> {i18n.t.researchView.groupMore(g.persons.length - GROUP_NAMES)}</span>{/if}
+                    </span>
+                  </td>
+                  <td class="act">
+                    {#if app.canEdit}
+                      <button
+                        title={separate ? undefined : i18n.t.researchView.markSeparateTitle}
+                        data-action={separate ? "group-count" : "group-separate"}
+                        onclick={(e) => {
+                          e.stopPropagation();
+                          analysis.setGroupSeparate(g, !separate);
+                        }}
+                      >
+                        {separate ? i18n.t.researchView.unmarkSeparate : i18n.t.researchView.markSeparate}
+                      </button>
+                    {/if}
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        {/if}
       {/if}
     </div>
   {:else if app.researchTab === "changes"}
@@ -708,5 +774,9 @@
     border-radius: var(--r-sm);
     background: var(--accent-soft);
     color: var(--accent-text);
+  }
+  .group-hint {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
   }
 </style>

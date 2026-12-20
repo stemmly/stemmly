@@ -7,6 +7,10 @@
 import {
   checkIntegrity,
   checkPlausibility,
+  findDisconnectedGroups,
+  groupIssueKey,
+  type DisconnectedGroup,
+  type GroupsResult,
   findInvalidDates,
   type IntegrityIssue,
   type InvalidDate,
@@ -39,6 +43,12 @@ class AnalysisState {
   readonly invalidDates: InvalidDate[] = $derived(app.model ? findInvalidDates(app.model) : []);
   /** Strukturfehler (Schleifen, einseitige Verweise, leere Familien …). */
   readonly integrity: IntegrityIssue[] = $derived(app.model ? checkIntegrity(app.model) : []);
+  /** Nicht verbundene Gruppen (Hauptteil = Gruppe der Bezugsperson bzw. die größte). */
+  readonly groups: GroupsResult = $derived(
+    app.model ? findDisconnectedGroups(app.model, app.homeXref()) : { mainSize: 0, mainXref: null, groups: [] },
+  );
+  /** Gruppen, die nicht als „bewusst getrennt“ markiert sind. */
+  readonly openGroups: DisconnectedGroup[] = $derived(this.groups.groups.filter((g) => !this.checked.has(groupIssueKey(g))));
   /** Alle Orte des Baums mit Verwendungen und Koordinaten. */
   readonly places: Map<string, PlaceInfo> = $derived(app.model ? collectPlaces(app.model) : new Map());
 
@@ -62,6 +72,14 @@ class AnalysisState {
 
   /** Als geprüft markierte Befunde des offenen Baums (Baum-Einstellungen). */
   readonly checked: Set<string> = $derived(new Set(treeSettings.data.checkedIssues));
+
+  /** Gruppe als „bewusst getrennt“ markieren (zählt dann nicht mehr als Datenfehler) oder die Markierung aufheben. */
+  setGroupSeparate(group: DisconnectedGroup, separate: boolean) {
+    const set = new Set(treeSettings.data.checkedIssues);
+    if (separate) set.add(groupIssueKey(group));
+    else set.delete(groupIssueKey(group));
+    void treeSettings.update({ checkedIssues: [...set] });
+  }
 
   setChecked(issue: PlausibilityIssue, checked: boolean) {
     const set = new Set(treeSettings.data.checkedIssues);

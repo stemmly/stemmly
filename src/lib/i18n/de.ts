@@ -125,6 +125,7 @@ export const de = {
     invalidDates: (count: number) => `· ${count} ungültige${count === 1 ? "r" : ""} Datumswert${count === 1 ? "" : "e"}`,
     linkErrors: (count: number) => `· ${count} Verknüpfungsfehler`,
     hints: (count: number) => `· ${n(count, "Hinweis", "Hinweise")}`,
+    unconnected: (count: number) => `· ${n(count, "Person", "Personen")} ohne Verbindung zum Hauptteil`,
     vendorTagsKept: (list: string) => `Herstellerangaben bleiben erhalten: ${list}`,
     convertedGramps: (from: string) => `· Aus ${from} nach GEDCOM umgewandelt (ohne Medienobjekte)`,
     convertedEncoding: (from: string) => `· Zeichenkodierung ${from} wurde nach UTF-8 umgewandelt`,

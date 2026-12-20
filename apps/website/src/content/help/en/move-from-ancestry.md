@@ -30,7 +30,7 @@ Only the owner of the tree can export it. The labels at Ancestry may differ slig
 ## Opening the file
 
 1. In the “File” step, click **Choose the downloaded file…** and pick the file ending in `.ged`. Stemmly only reads it – the file itself is not changed.
-2. Look at the move report. It gives the number of people, families and sources. Dates that Stemmly cannot read are kept. You will find them later under **Check**, on the **Data errors** tab.
+2. Look at the move report. It gives the number of people, families and sources. Dates that Stemmly cannot read are kept. You will find them later under **Check**, on the **Data errors** tab – along with people who lost their connection to the rest of the tree in the export (**Unconnected groups**).
 3. Click **Next**.
 
 ## Choosing a location

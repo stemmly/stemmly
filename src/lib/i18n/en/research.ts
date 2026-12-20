@@ -42,7 +42,7 @@ export const research: typeof De = {
     notDuplicate: "Not a duplicate",
     integrityHint:
       "Technical errors in the file: dates that cannot be read and broken links between people and " +
-      "families (ancestor loops, one-way links, empty families, dangling references). " +
+      "families (ancestor loops, one-way links, empty families, dangling references, unconnected groups). " +
       "Every repair can be undone (Ctrl+Z).",
     noIntegrity: "No errors found in the file",
     noIntegrityText: "All dates are readable and all links are correct.",
@@ -55,6 +55,18 @@ export const research: typeof De = {
     markAsText: "Mark as text",
     linksAndRecords: "Links and records",
     manualRepair: "fix by hand",
+    disconnected: "Unconnected groups",
+    disconnectedHint: (main) =>
+      `These people have no connection to the main part of the family tree (${n(main, "person", "people")}) – typical after an ` +
+      "import or when a link got lost. Connect them through parents, partners or children, or mark a group as intentionally separate.",
+    disconnectedLabel: "Not connected",
+    groupSize: (persons, families) => `${n(persons, "person", "people")}${families ? `, ${n(families, "family", "families")}` : ""}`,
+    groupMore: (count) => `and ${count} more`,
+    markSeparate: "Intentionally separate",
+    markSeparateTitle: "No longer count as a data error – for example a second family you record on purpose",
+    unmarkSeparate: "Count again",
+    separate: "intentionally separate",
+    showSeparate: (count) => `Show ${n(count, "intentionally separate group", "intentionally separate groups")}`,
     gapsHint: "People with missing details. Choose what you are looking for; click a row to open the person.",
     gapCategories: "Kind of gap",
     noGaps: "Nothing is missing here",

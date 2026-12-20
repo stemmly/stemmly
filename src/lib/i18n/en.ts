@@ -119,6 +119,7 @@ export const en: Messages = {
     invalidDates: (count: number) => `· ${n(count, "invalid date", "invalid dates")}`,
     linkErrors: (count: number) => `· ${n(count, "link error", "link errors")}`,
     hints: (count: number) => `· ${n(count, "notice", "notices")}`,
+    unconnected: (count: number) => `· ${n(count, "person", "people")} not connected to the main part`,
     vendorTagsKept: (list: string) => `Vendor-specific data is preserved: ${list}`,
     convertedGramps: (from: string) => `· Converted from ${from} to GEDCOM (without media objects)`,
     convertedEncoding: (from: string) => `· Character encoding ${from} was converted to UTF-8`,

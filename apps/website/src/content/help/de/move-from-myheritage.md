@@ -32,7 +32,7 @@ Die Bezeichnungen können bei MyHeritage leicht abweichen. Mit **Offizielle Anle
 ## Datei öffnen und Speicherort wählen
 
 1. Klick im Schritt „Datei“ auf **Heruntergeladene Datei wählen…** und wähle die Datei mit der Endung `.ged`. Stemmly liest sie nur – an der Datei selbst ändert sich nichts.
-2. Sieh dir den Umzugsbericht an. Er nennt die Zahl der Personen, Familien und Quellen und sagt dir, wie viele Fotos noch im Internet liegen. Datumsangaben, die Stemmly nicht lesen kann, bleiben erhalten. Du findest sie später unter **Prüfen** im Reiter **Datenfehler**.
+2. Sieh dir den Umzugsbericht an. Er nennt die Zahl der Personen, Familien und Quellen und sagt dir, wie viele Fotos noch im Internet liegen. Datumsangaben, die Stemmly nicht lesen kann, bleiben erhalten. Du findest sie später unter **Prüfen** im Reiter **Datenfehler** – ebenso Personen, die beim Export ihre Verbindung zum übrigen Stammbaum verloren haben (**Nicht verbundene Gruppen**).
 3. Klick auf **Weiter** und dann auf **Speicherort wählen…**. Du entscheidest, wo dein Stammbaum liegen soll. Die heruntergeladene Datei bleibt unverändert, wo sie ist.
 
 ## Fotos sichern

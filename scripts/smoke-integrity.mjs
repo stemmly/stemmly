@@ -1,6 +1,7 @@
 // Smoke-Test Integrität (Desktop-Frontend mit nachgebildeter Tauri-IPC):
 // Importbericht, Reiter „Datenfehler“, Datums-Sammelkorrektur, Reparaturen,
-// Rückgängig — und dass Baum/Ahnentafel/Fächer bei einer Ahnenschleife nicht hängen.
+// Rückgängig, nicht verbundene Gruppen („bewusst getrennt“) — und dass
+// Baum/Ahnentafel/Fächer bei einer Ahnenschleife nicht hängen.
 //
 // Voraussetzung: `npm run dev:desktop-ui` läuft (Port 1420).
 // Optional: SHOTS=<ordner> speichert Screenshots, CHROMIUM_PATH=… eigener Browser.
@@ -54,6 +55,7 @@ const report = page.locator(".banner.report");
 const reportText = await report.innerText();
 check("Importbericht erscheint", /10 Personen, 6 Familien/.test(reportText), reportText.replace(/\s+/g, " "));
 check("… mit ungültigen Daten und Fehlern", /6 ungültige Datumswerte/.test(reportText) && /Verknüpfungsfehler/.test(reportText));
+check("… und nicht verbundenen Personen", /7 Personen ohne Verbindung zum Hauptteil/.test(reportText), reportText.replace(/\s+/g, " "));
 await shot("importbericht");
 
 // Ansichten mit Ahnenschleife: Anton ist sein eigener Urgroßvater
@@ -68,8 +70,29 @@ await report.getByRole("button", { name: "Ansehen" }).click();
 check("Banner verschwindet", (await page.locator(".banner.report").count()) === 0);
 const integrityTab = page.getByRole("tab", { name: /Datenfehler/ });
 check("Reiter Datenfehler aktiv", (await integrityTab.getAttribute("aria-selected")) === "true");
-check("Zähler im Reiter", /19/.test(await integrityTab.innerText()), await integrityTab.innerText());
+check("Zähler im Reiter (mit nicht verbundenen Gruppen)", /24/.test(await integrityTab.innerText()), await integrityTab.innerText());
 await shot("integritaet");
+
+// Nicht verbundene Gruppen: Hauptteil mit der ersten Person, fünf Gruppen
+const groups = page.locator("[data-group]");
+const groupHead = page.locator("[data-section='disconnected']");
+check("Abschnitt „Nicht verbundene Gruppen“", /Nicht verbundene Gruppen\s*5/i.test(await groupHead.innerText()), await groupHead.innerText());
+check("Fünf Gruppen gelistet", (await groups.count()) === 5, String(await groups.count()));
+check("Hinweis nennt den Hauptteil", (await page.getByText(/keine Verbindung zum Hauptteil des Stammbaums \(3 Personen\)/).count()) === 1);
+const firstGroup = await groups.first().innerText();
+check("Größte Gruppe zuerst mit Anzahl", /\b2 Personen, 1 Familie\b/.test(firstGroup), firstGroup.replace(/\s+/g, " "));
+await groups.first().locator("[data-action='group-separate']").click();
+check("Bewusst getrennt: Gruppe ausgeblendet", (await groups.count()) === 4 && /23/.test(await integrityTab.innerText()), await integrityTab.innerText());
+const settings = JSON.parse(await page.evaluate((p) => window.__fake.fs.get(p + ".stemmly.json"), GED_PATH));
+check("Markierung in der Begleitdatei", settings.checkedIssues.some((k) => k.startsWith("disconnected|")), settings.checkedIssues.join(", "));
+await groupHead.getByRole("checkbox").check();
+check("Bewusst getrennte wieder zeigbar", (await groups.count()) === 5 && (await page.locator("[data-action='group-count']").count()) === 1);
+await page.locator("[data-action='group-count']").click();
+check(
+  "Wieder zählen, Schalter verschwindet",
+  (await groups.count()) === 5 && /24/.test(await integrityTab.innerText()) && (await groupHead.getByRole("checkbox").count()) === 0,
+  await integrityTab.innerText(),
+);
 
 const dateSection = page.locator("table").first();
 check("6 ungültige Daten gelistet", (await dateSection.locator("tr").count()) === 6);

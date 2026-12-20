@@ -30,7 +30,7 @@ Nur der Eigentümer des Stammbaums kann exportieren. Die Bezeichnungen können b
 ## Datei öffnen
 
 1. Klick im Schritt „Datei“ auf **Heruntergeladene Datei wählen…** und wähle die Datei mit der Endung `.ged`. Stemmly liest sie nur – an der Datei selbst ändert sich nichts.
-2. Sieh dir den Umzugsbericht an. Er nennt die Zahl der Personen, Familien und Quellen. Datumsangaben, die Stemmly nicht lesen kann, bleiben erhalten. Du findest sie später unter **Prüfen** im Reiter **Datenfehler**.
+2. Sieh dir den Umzugsbericht an. Er nennt die Zahl der Personen, Familien und Quellen. Datumsangaben, die Stemmly nicht lesen kann, bleiben erhalten. Du findest sie später unter **Prüfen** im Reiter **Datenfehler** – ebenso Personen, die beim Export ihre Verbindung zum übrigen Stammbaum verloren haben (**Nicht verbundene Gruppen**).
 3. Klick auf **Weiter**.
 
 ## Speicherort wählen

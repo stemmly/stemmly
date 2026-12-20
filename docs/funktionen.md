@@ -122,6 +122,10 @@ Kurzfassung und Einstieg: [README](../README.md).
   Datumswerte (mit Korrekturvorschlag, auch als Sammelkorrektur),
   Ahnenschleifen, einseitige Verweise, leere Familien, Verweise ins Leere und
   unbenutzte Datensätze; Reparaturen mit einem Klick, rückgängig machbar.
+  Dazu nicht verbundene Gruppen (`groups.ts`: Zusammenhang über
+  HUSB/WIFE/CHIL, FAMS/FAMC und ASSO; Hauptteil = Gruppe der Bezugsperson
+  bzw. die größte), als „bewusst getrennt“ markierbar (`checkedIssues`,
+  Schlüssel `disconnected|<kleinste Xref>`).
   Beim Öffnen fasst ein Importbericht die Datei zusammen.
 - **Versionsverlauf** (Server-Bäume): „Versionen…“ zeigt alle gespeicherten
   Stände mit Autor und Änderungen; herunterladen oder als neue Version

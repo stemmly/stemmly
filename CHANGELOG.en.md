@@ -22,6 +22,13 @@ for bug fixes. Your family tree file stays as it is with every update.
   and the changes since, and can open it as a copy or restore it (the current
   state is backed up first). It can be turned off in the settings, with a
   safety notice.
+- **Unconnected groups:** Under “Check → Data errors”, Stemmly shows people
+  and families with no connection to the main part of the family tree –
+  typical after an import or when a link got lost. The largest group comes
+  first, with its size and names; a click opens the person. If you record a
+  second family on purpose, mark it as “intentionally separate”. Godparents
+  and witnesses count as connected. The import report also gives the number
+  of such people.
 - **Guard against data loss:** If many entries are suddenly missing when you
   save, a large part of the people for example, Stemmly asks first and makes
   a protected copy that is never deleted automatically.
