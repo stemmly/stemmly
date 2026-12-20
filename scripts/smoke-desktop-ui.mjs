@@ -1,7 +1,7 @@
 // Smoke-Test des Desktop-Frontends (vite --mode desktop) im Browser — ohne
 // Rust: Die Tauri-IPC (`window.__TAURI_INTERNALS__`) wird nachgebildet, die
 // Rust-Befehle arbeiten auf einem Fake-Dateisystem. Geprüft werden Öffnen,
-// Fotos sichern, Speichern (Round-Trip, .bak, Konflikt), externe Änderung,
+// Fotos sichern, Speichern (Round-Trip, Sicherungsarchiv, Konflikt), externe Änderung,
 // Medien-URLs, SVG-Export und „Zuletzt geöffnet".
 //
 // Voraussetzung: `npm run dev:desktop-ui` läuft (Port 1420).
@@ -74,7 +74,7 @@ check("download_media pro URL aufgerufen", downloads.length === 3, `${downloads.
 check("Button verschwindet nach dem Sichern", (await page.getByRole("button", { name: /Fotos sichern/ }).count()) === 0);
 check("Änderungsmarker gesetzt", (await page.locator(".dirty").count()) === 1);
 
-// 4. Speichern (Strg+S): Round-Trip byte-genau bis auf die umgestellten Pfade, .bak angelegt
+// 4. Speichern (Strg+S): Round-Trip byte-genau bis auf die umgestellten Pfade, Kopie in Stemmly-Backups
 await page.keyboard.press("Control+s");
 await page.waitForFunction(() => window.__fake.calls.some((c) => c.cmd === "save_gedcom"));
 await page.locator(".dirty").waitFor({ state: "detached", timeout: 5000 });
@@ -91,8 +91,9 @@ check("Gespeicherter Text = Original mit umgestellten Foto-Pfaden", withoutChan(
 const stamped = (t) => (t.match(/\n1 CHAN\r?\n2 DATE [^\r\n]*\r?\n3 TIME /g) ?? []).length;
 check("Geänderte Datensätze mit Änderungsdatum (CHAN)", stamped(save1.args.text) === REMOTE.length && stamped(originalText) === 0, String(stamped(save1.args.text)));
 check("BOM bleibt erhalten", save1.args.text.charCodeAt(0) === 0xfeff);
-check("Erstes Speichern: Backup + Stand-Prüfung", save1.args.backup === true && save1.args.expectedStamp === "s1");
-check(".bak enthält Original", (await fake((p) => window.__fake.fs.get(p + ".bak"), GED_PATH)) === originalText);
+check("Erstes Speichern: Archiv + Stand-Prüfung", save1.args.archive?.mode === "auto" && save1.args.expectedStamp === "s1");
+const archived = await fake(() => [...window.__fake.fs.keys()].filter((k) => k.startsWith("/fake/ordner/Stemmly-Backups/musterfamilie.ged__")));
+check("Kopie im Archiv enthält Original", archived.length === 1 && (await fake((k) => window.__fake.fs.get(k), archived[0])) === originalText, archived.join(", "));
 
 // 5. Medien werden über gedmedia: relativ zur Datei geladen
 const photoPerson = await fake((p) => {

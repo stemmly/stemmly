@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 
+use crate::archive::{self, ArchiveOptions, BackupEntry};
 use crate::files::{self, stamp_of};
 use crate::AppState;
 
@@ -44,9 +45,6 @@ impl CmdError {
 }
 
 pub(crate) type CmdResult<T> = Result<T, CmdError>;
-
-/// Anzahl aufbewahrter Sicherungen (`.bak` und `.bak.1` … `.bak.4`).
-const BACKUP_KEEP: usize = 5;
 
 /// Höchstgröße der Einstellungs-Begleitdatei.
 const MAX_SETTINGS: usize = 1024 * 1024;
@@ -113,11 +111,69 @@ pub fn read_media(rel: String, state: State<'_, AppState>) -> CmdResult<tauri::i
     Ok(tauri::ipc::Response::new(bytes))
 }
 
+/// Ergebnis von `save_gedcom`.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SaveResult {
+    /// Neuer Fingerabdruck (Konflikterkennung).
+    stamp: String,
+    /// Name der Kopie im Archiv, falls vorher gesichert wurde.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    backup: Option<String>,
+}
+
+/// Datei mit dem Zustand „zuletzt von Stemmly geschrieben“ (Archiv-Regel
+/// „von außen geändert“). Fehlt der Datenordner, wird die Regel übergangen.
+fn written_state(app: &AppHandle) -> Option<PathBuf> {
+    app.path().app_data_dir().ok().map(|d| d.join("backups-written.json"))
+}
+
+fn backup_error(e: std::io::Error) -> CmdError {
+    let detail = match e.kind() {
+        ErrorKind::PermissionDenied => "permissionDenied".to_string(),
+        _ => e.to_string(),
+    };
+    CmdError::new("backup", "backupFailed", format!("Sicherungskopie fehlgeschlagen: {e}")).with_detail(detail)
+}
+
+/// Sichert `on_disk` ins Archiv, wenn die Regeln es verlangen (siehe
+/// `archive::needs_backup`), und dünnt danach aus. Gleicht der Inhalt der
+/// neuesten Kopie, entsteht keine neue (außer einer geschützten).
+fn archive_before_write(
+    p: &Path,
+    on_disk: &[u8],
+    opts: &ArchiveOptions,
+    conflict_overwrite: bool,
+    state_file: Option<&Path>,
+) -> Result<Option<String>, std::io::Error> {
+    let entries = archive::list(p)?;
+    let newest = entries.first();
+    let disk_hash = archive::fnv64(on_disk);
+    let last = state_file.and_then(|f| archive::last_written(f, &p.to_string_lossy()));
+    if !archive::needs_backup(opts, conflict_overwrite, newest, &disk_hash, last.as_deref()) {
+        return Ok(None);
+    }
+    if let Some(n) = newest {
+        let same = fs::read(archive::archive_dir(p).join(&n.name)).is_ok_and(|b| b == on_disk);
+        if same && (n.keep || !opts.keep) {
+            return Ok(None);
+        }
+    }
+    let name = archive::create(p, on_disk, &opts.now, opts.keep)?;
+    archive::prune(p)?;
+    Ok(Some(name))
+}
+
 /// Speichert atomar. Mit `expected_stamp` wird vorher geprüft, ob die Datei
 /// seit dem Öffnen/letzten Speichern extern geändert wurde (→ `conflict`).
-/// Mit `backup` wird der Stand auf der Platte vorher als `.bak` gesichert.
+/// Vorher sichert `archive` den Stand auf der Platte nach `Stemmly-Backups/`
+/// (Fehler → `backup`; das Frontend fragt dann, ob ohne Sicherung
+/// gespeichert werden soll).
 #[tauri::command]
-pub fn save_gedcom(path: String, text: String, expected_stamp: Option<String>, backup: bool) -> CmdResult<String> {
+pub fn save_gedcom(app: AppHandle, path: String, text: String, expected_stamp: Option<String>, archive: ArchiveOptions) -> CmdResult<SaveResult> {
+    if !archive::valid_now(&archive.now) {
+        return Err(CmdError::new("invalid", "invalidTimestamp", "Zeitstempel ungültig"));
+    }
     let p = PathBuf::from(&path);
     let on_disk = match fs::read(&p) {
         Ok(b) => Some(b),
@@ -129,14 +185,71 @@ pub fn save_gedcom(path: String, text: String, expected_stamp: Option<String>, b
             return Err(CmdError::new("conflict", "changedOutside", "Die Datei wurde außerhalb der App geändert."));
         }
     }
-    // Bei einem Konflikt-Überschreiben (ohne Prüfung) immer sichern. Ältere
-    // Sicherungen rotieren (.bak → .bak.1 → … → .bak.4).
-    if on_disk.is_some() && (backup || expected_stamp.is_none()) {
-        files::rotate_backups(&p, BACKUP_KEEP).map_err(|e| CmdError::io("backupRotateFailed", "Ältere Sicherungen konnten nicht verschoben werden", e))?;
-        fs::copy(&p, files::backup_path(&p)).map_err(|e| CmdError::io("backupFailed", "Sicherungskopie (.bak) fehlgeschlagen", e))?;
-    }
+    let state_file = written_state(&app);
+    // Bei einem Konflikt-Überschreiben (ohne Prüfung) immer sichern.
+    let backup = match &on_disk {
+        Some(bytes) => archive_before_write(&p, bytes, &archive, expected_stamp.is_none(), state_file.as_deref()).map_err(backup_error)?,
+        None => None,
+    };
     files::write_atomic(&p, text.as_bytes()).map_err(|e| CmdError::io("saveFailed", "Speichern fehlgeschlagen", e))?;
-    Ok(stamp_of(text.as_bytes()))
+    if let Some(f) = &state_file {
+        // Nur ein Hilfszustand: ein Fehler hier darf das Speichern nicht scheitern lassen
+        let _ = archive::remember_written(f, &path, &archive::fnv64(text.as_bytes()));
+    }
+    Ok(SaveResult { stamp: stamp_of(text.as_bytes()), backup })
+}
+
+/// Kopien im Archiv einer `.ged`-Datei, die neueste zuerst.
+#[tauri::command]
+pub fn list_backups(path: String) -> CmdResult<Vec<BackupEntry>> {
+    archive::list(Path::new(&path)).map_err(|e| CmdError::io("backupListFailed", "Sicherungen konnten nicht gelesen werden", e))
+}
+
+fn backup_file(path: &str, name: &str) -> CmdResult<PathBuf> {
+    archive::entry_path(Path::new(path), name).ok_or_else(|| CmdError::new("invalid", "backupUnknown", "Unbekannte Sicherung"))
+}
+
+/// Inhalt einer Kopie als Rohbytes (das Frontend wandelt die Kodierung um).
+#[tauri::command]
+pub fn read_backup(path: String, name: String) -> CmdResult<tauri::ipc::Response> {
+    let bytes = fs::read(backup_file(&path, &name)?).map_err(|e| CmdError::io("readFailed", "Datei konnte nicht gelesen werden", e))?;
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
+/// Stellt eine Kopie wieder her: der aktuelle Stand wird vorher geschützt
+/// gesichert, dann ersetzt die Kopie die Datei. Liefert den neuen
+/// Fingerabdruck.
+#[tauri::command]
+pub fn restore_backup(app: AppHandle, path: String, name: String, now: String) -> CmdResult<String> {
+    if !archive::valid_now(&now) {
+        return Err(CmdError::new("invalid", "invalidTimestamp", "Zeitstempel ungültig"));
+    }
+    let p = PathBuf::from(&path);
+    let bytes = fs::read(backup_file(&path, &name)?).map_err(|e| CmdError::io("readFailed", "Datei konnte nicht gelesen werden", e))?;
+    match fs::read(&p) {
+        Ok(current) => {
+            archive::create(&p, &current, &now, true).map_err(backup_error)?;
+        }
+        Err(e) if e.kind() == ErrorKind::NotFound => {}
+        Err(e) => return Err(CmdError::io("checkFailed", "Datei konnte nicht geprüft werden", e)),
+    }
+    files::write_atomic(&p, &bytes).map_err(|e| CmdError::io("saveFailed", "Speichern fehlgeschlagen", e))?;
+    if let Some(f) = written_state(&app) {
+        let _ = archive::remember_written(&f, &path, &archive::fnv64(&bytes));
+    }
+    Ok(stamp_of(&bytes))
+}
+
+/// Löscht alle Kopien einer Datei (auch geschützte); liefert ihre Zahl.
+#[tauri::command]
+pub fn delete_backups(path: String) -> CmdResult<usize> {
+    archive::delete_all(Path::new(&path)).map_err(|e| CmdError::io("backupDeleteFailed", "Sicherungen konnten nicht gelöscht werden", e))
+}
+
+/// Archivordner einer Datei (zum Zeigen im Dateimanager).
+#[tauri::command]
+pub fn backup_dir(path: String) -> String {
+    archive::archive_dir(Path::new(&path)).to_string_lossy().to_string()
 }
 
 /// Aktueller Fingerabdruck (None, falls die Datei nicht existiert).
@@ -466,5 +579,47 @@ mod exchange_tests {
         let pkg = dir.path().join("fund.STEMMLY");
         fs::write(&pkg, "PK").unwrap();
         assert!(read_package(pkg.to_string_lossy().to_string()).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod archive_tests {
+    use super::*;
+
+    fn opts(now: &str, force: bool, keep: bool) -> ArchiveOptions {
+        ArchiveOptions { mode: "auto".into(), force, keep, now: now.into() }
+    }
+
+    #[test]
+    fn sichert_einmal_am_tag_und_nicht_doppelt() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("b.ged");
+        let state = dir.path().join("state.json");
+        // erste Änderung des Tages: Kopie
+        let a = archive_before_write(&p, b"v1", &opts("2026-12-20_0900", false, false), false, Some(&state)).unwrap();
+        assert!(a.is_some());
+        archive::remember_written(&state, &p.to_string_lossy(), &archive::fnv64(b"v2")).unwrap();
+        // zweite Änderung am selben Tag: keine Kopie
+        assert!(archive_before_write(&p, b"v2", &opts("2026-12-20_1000", false, false), false, Some(&state)).unwrap().is_none());
+        // von außen geändert (v3 statt v2): Kopie
+        assert!(archive_before_write(&p, b"v3", &opts("2026-12-20_1100", false, false), false, Some(&state)).unwrap().is_some());
+        // erzwungen, aber gleicher Inhalt wie die neueste Kopie: keine neue
+        assert!(archive_before_write(&p, b"v3", &opts("2026-12-20_1200", true, false), false, Some(&state)).unwrap().is_none());
+        // geschützt bei gleichem Inhalt: doch eine (geschützte) Kopie
+        let k = archive_before_write(&p, b"v3", &opts("2026-12-20_1300", false, true), false, Some(&state)).unwrap().unwrap();
+        assert!(k.ends_with("__keep.ged"));
+        // nächster Tag: wieder eine Kopie
+        archive::remember_written(&state, &p.to_string_lossy(), &archive::fnv64(b"v4")).unwrap();
+        assert!(archive_before_write(&p, b"v4", &opts("2026-12-21_0800", false, false), false, Some(&state)).unwrap().is_some());
+        assert_eq!(archive::list(&p).unwrap().len(), 4);
+    }
+
+    #[test]
+    fn abgeschaltet_nur_beim_ueberschreiben_fremder_aenderungen() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("b.ged");
+        let off = ArchiveOptions { mode: "off".into(), force: true, keep: true, now: "2026-12-20_0900".into() };
+        assert!(archive_before_write(&p, b"v1", &off, false, None).unwrap().is_none());
+        assert!(archive_before_write(&p, b"v1", &off, true, None).unwrap().is_some());
     }
 }

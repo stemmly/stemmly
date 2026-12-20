@@ -49,6 +49,7 @@
     "smoke:i18n": "node scripts/smoke-i18n.mjs",
     "smoke:excerpt": "node scripts/smoke-excerpt.mjs",
     "smoke:calendar": "node scripts/smoke-calendar.mjs",
+    "smoke:backups": "node scripts/smoke-backups.mjs",
     "smoke:english": "tsx scripts/smoke-english.ts",
     "smoke:shell": "node scripts/smoke-shell.mjs",
     "smoke:a11y": "node scripts/smoke-a11y.mjs",

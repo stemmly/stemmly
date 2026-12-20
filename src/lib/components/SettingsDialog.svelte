@@ -7,7 +7,8 @@
   import { i18n } from "../i18n.svelte";
   import { FONT_SIZES, prefs, THEMES } from "../prefs.svelte";
   import { updater } from "../updater.svelte";
-  import { IS_DESKTOP } from "../platform";
+  import { IS_DESKTOP, ask } from "../platform";
+  import { app } from "../state.svelte";
   import { desktop, errorText } from "../platform/desktop";
   import { APP_VERSION, openExternal } from "../links";
   import { saveBinaryFile } from "../platform";
@@ -28,6 +29,17 @@
     { title: t.webSearchPersons, items: targets.filter((x) => x.kind === "person") },
     { title: t.webSearchPlaces, items: targets.filter((x) => x.kind === "place") },
   ]);
+
+  /** Sicherungen ausschalten nur nach Sicherheitshinweis; einschalten sofort. */
+  async function toggleAutoBackup(e: Event & { currentTarget: HTMLInputElement }) {
+    const input = e.currentTarget;
+    if (input.checked) {
+      prefs.set("autoBackup", true);
+      return;
+    }
+    if (await ask(i18n.t.backupSettings.offAsk)) prefs.set("autoBackup", false);
+    else input.checked = true;
+  }
 
   // --- Eigener KI-Schlüssel (nur Desktop; der Schlüssel selbst kommt nie hierher zurück) ---
   const provider = $derived(aiProvider(prefs.value.aiProvider));
@@ -242,6 +254,25 @@
       {t.sortIgnorePrefix}
     </label>
   </section>
+  {#if IS_DESKTOP}
+    <section>
+      <h3>{i18n.t.backupSettings.title}</h3>
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={prefs.value.autoBackup}
+          data-setting="auto-backup"
+          aria-describedby="set-backup-hint"
+          onchange={toggleAutoBackup}
+        />
+        {i18n.t.backupSettings.auto}
+      </label>
+      <p class="hint" id="set-backup-hint">{i18n.t.backupSettings.hint}</p>
+      {#if app.localPath}
+        <button class="link manage" onclick={() => ui.open("backups")} data-action="manage-backups">{i18n.t.backupSettings.manage}</button>
+      {/if}
+    </section>
+  {/if}
   {#if updater.supported}
     <section>
       <h3>{i18n.t.update.settingsTitle}</h3>
@@ -600,5 +631,8 @@
     margin: 0.25rem 0 0;
     padding-left: 1rem;
     font-family: var(--font-mono);
+  }
+  .manage {
+    align-self: flex-start;
   }
 </style>

@@ -24,10 +24,69 @@ import {
 } from "@stemmly/gedcom-core";
 import { isCmdError, type LocalFile, type PendingUpdate, type UpdateMode } from "./types";
 import { i18n } from "../i18n.svelte";
+import { prefs } from "../prefs.svelte";
 
 export { errorText, isCmdError, isNotFound, type CmdError, type LocalFile, type PendingUpdate, type UpdateMode } from "./types";
 
 const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff"];
+
+/**
+ * Sicherung vor dem Überschreiben (Rust: `archive::ArchiveOptions`):
+ * `auto` nach den Regeln des Archivs, `off` (abgeschaltet: nur beim
+ * Überschreiben fremder Änderungen), `skip` (gar nicht). `force` sichert in
+ * jedem Fall, `keep` legt eine geschützte Kopie an. Ohne `mode` gilt die
+ * Einstellung „Automatische Sicherungen“.
+ */
+export interface ArchiveRequest {
+  mode?: "auto" | "off" | "skip";
+  force?: boolean;
+  keep?: boolean;
+}
+
+/** Ergebnis des Speicherns: neuer Fingerabdruck und ggf. Name der Kopie. */
+export interface SaveResult {
+  stamp: string;
+  backup?: string;
+}
+
+/** Kopie im Sicherungsarchiv (Rust: `archive::BackupEntry`). */
+export interface BackupEntry {
+  name: string;
+  /** JJJJ-MM-TT */
+  date: string;
+  /** HHMM */
+  time: string;
+  seq: number;
+  keep: boolean;
+  size: number;
+}
+
+/** Ortszeit als `JJJJ-MM-TT_HHMM` (Name der Kopien, Tagesgrenze). */
+export function archiveNow(d = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+}
+
+/** Zeitpunkt einer Kopie als `Date` (Ortszeit). */
+export function backupDate(b: BackupEntry): Date {
+  const [y, m, d] = b.date.split("-").map(Number);
+  return new Date(y, m - 1, d, Number(b.time.slice(0, 2)), Number(b.time.slice(2)));
+}
+
+/**
+ * Text aus den Rohbytes einer Stammbaum-Datei: Gramps (gepackt oder XML),
+ * GEDCOM 7 und andere Kodierungen werden wie beim Öffnen umgewandelt.
+ */
+async function textFromBytes(raw: Uint8Array): Promise<{ text: string; convertedFrom?: string }> {
+  if (isGzip(raw)) return { text: (await importGrampsBytes(raw)).gedcom, convertedFrom: "Gramps XML" };
+  const decoded = decodeGedcomBytes(raw);
+  if (isGrampsXml(decoded.text)) return { text: importGrampsXml(decoded.text).gedcom, convertedFrom: "Gramps XML" };
+  if (isGedcom7(decoded.text)) {
+    const r = importGedcom7(decoded.text);
+    return { text: r.gedcom, convertedFrom: gedcom7Label(r.version) };
+  }
+  return { text: decoded.text, convertedFrom: decoded.converted ? ENCODING_LABELS_DE[decoded.encoding] : undefined };
+}
 
 /** Ordner der geöffneten .ged-Datei: Startordner für Speichern-/Öffnen-Dialoge. */
 let defaultDir: string | undefined;
@@ -149,11 +208,35 @@ export const desktop = {
 
   /**
    * Schreibt die Datei atomar. `expectedStamp` = Stand beim Öffnen/letzten
-   * Speichern (null = ohne Prüfung überschreiben); `backup` legt vorher
-   * `<datei>.bak` an. Liefert den neuen Fingerabdruck.
+   * Speichern (null = ohne Prüfung überschreiben); vorher sichert das Archiv
+   * den Stand auf der Platte nach `Stemmly-Backups/` (siehe `ArchiveRequest`).
    */
-  saveGedcom: (path: string, text: string, expectedStamp: string | null, backup: boolean) =>
-    invoke<string>("save_gedcom", { path, text, expectedStamp, backup }),
+  saveGedcom: (path: string, text: string, expectedStamp: string | null, archive: ArchiveRequest = {}) =>
+    invoke<SaveResult>("save_gedcom", {
+      path,
+      text,
+      expectedStamp,
+      archive: {
+        mode: archive.mode ?? (prefs.value.autoBackup ? "auto" : "off"),
+        force: archive.force ?? false,
+        keep: archive.keep ?? false,
+        now: archiveNow(),
+      },
+    }),
+
+  // --- Sicherungsarchiv (Stemmly-Backups/ neben der Datei) ---
+
+  /** Kopien einer Datei, die neueste zuerst. */
+  listBackups: (path: string) => invoke<BackupEntry[]>("list_backups", { path }),
+  /** Inhalt einer Kopie als Text (umgewandelt wie beim Öffnen). */
+  readBackup: async (path: string, name: string) =>
+    textFromBytes(new Uint8Array(await invoke<ArrayBuffer>("read_backup", { path, name }))),
+  /** Stellt eine Kopie wieder her (aktueller Stand wird vorher geschützt gesichert); liefert den neuen Fingerabdruck. */
+  restoreBackup: (path: string, name: string) => invoke<string>("restore_backup", { path, name, now: archiveNow() }),
+  /** Löscht alle Kopien einer Datei; liefert ihre Zahl. */
+  deleteBackups: (path: string) => invoke<number>("delete_backups", { path }),
+  /** Archivordner einer Datei. */
+  backupDir: (path: string) => invoke<string>("backup_dir", { path }),
 
   /** Aktueller Fingerabdruck der Datei auf der Platte (null = nicht vorhanden). */
   fileStamp: (path: string) => invoke<string | null>("file_stamp", { path }),

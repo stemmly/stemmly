@@ -13,6 +13,7 @@
   import Eye from "@lucide/svelte/icons/eye";
   import ImageDown from "@lucide/svelte/icons/image-down";
   import Clock from "@lucide/svelte/icons/clock";
+  import ArchiveRestore from "@lucide/svelte/icons/archive-restore";
   import LogOut from "@lucide/svelte/icons/log-out";
   import Settings from "@lucide/svelte/icons/settings";
   import Info from "@lucide/svelte/icons/info";
@@ -37,6 +38,7 @@
   const menuItems = $derived.by(() => {
     const items: MenuItem[] = [];
     if (app.treeId) items.push({ label: i18n.t.app.versions, icon: Clock, onselect: () => ui.open("versions") });
+    if (IS_DESKTOP && app.localPath) items.push({ label: i18n.t.backupsDialog.open, icon: ArchiveRestore, onselect: () => ui.open("backups") });
     items.push({ label: i18n.t.nav.settings, icon: Settings, onselect: () => ui.open("settings"), separator: items.length > 0 });
     items.push({ label: i18n.t.nav.about, icon: Info, onselect: () => ui.open("about") });
     if (auth.user) items.push({ label: i18n.t.app.logout, icon: LogOut, onselect: logout, separator: true, hint: auth.user.email });

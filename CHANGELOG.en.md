@@ -10,6 +10,29 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+### New
+
+- **Backup archive:** Before changes, the desktop app keeps copies of your
+  family tree in the “Stemmly-Backups” folder next to the file – once a day
+  before the first change, before risky actions (merging people, accepting
+  change packages and AI suggestions, repairs, merging places) and when
+  another program has changed the file. Older copies are thinned out: the
+  last seven days, then one per week and one per month, about a year back.
+  Under “More actions → Backups…” you see each copy with its number of people
+  and the changes since, and can open it as a copy or restore it (the current
+  state is backed up first). It can be turned off in the settings, with a
+  safety notice.
+- **Guard against data loss:** If many entries are suddenly missing when you
+  save, a large part of the people for example, Stemmly asks first and makes
+  a protected copy that is never deleted automatically.
+
+### Changed
+
+- The previous backups `.bak` to `.bak.4` (five sessions) are no longer
+  made; existing ones stay where they are.
+- If a backup copy cannot be made, Stemmly asks whether to save without a
+  backup instead of cancelling the save.
+
 ## [1.1.0] – 2026-12-18
 
 ### New

@@ -168,7 +168,7 @@ export const en: Messages = {
           { title: "Photos", text: "Pictures are kept in a folder next to your file. Stemmly copies them there and shows them with the person." },
           { title: "Tag people in photos", text: "Draw a frame around a face and choose the person. Names can be shown on the photo, and the cut-out becomes the portrait – in the family tree too, if you like." },
           { title: "Stories", text: "Longer texts with headings and pictures, about people and families." },
-          { title: "Undo and backups", text: "Every step can be undone. Before the first save of a session, Stemmly makes a backup copy and keeps the last five." },
+          { title: "Undo and backups", text: "Every step can be undone. Before changes, Stemmly keeps copies in the “Stemmly-Backups” folder – once a day and before risky actions, about a year back. A guard warns when many entries are missing on save, and any earlier state can be restored with one click." },
         ],
       },
       {

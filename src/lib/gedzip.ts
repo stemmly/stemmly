@@ -73,7 +73,7 @@ export async function openGedzipDesktop(path: string): Promise<string | null> {
   if (!target) return null;
   const { mapping, photos, failed } = await storeAll(r, (file, bytes) => desktop.importMediaBytes(target, file, bytes));
   try {
-    await desktop.saveGedcom(target, replaceFilePaths(r.gedcom, mapping), null, true);
+    await desktop.saveGedcom(target, replaceFilePaths(r.gedcom, mapping), null);
     const file = await desktop.openGedcom(target);
     app.loadLocal(file);
     addRecent(file.path, file.name);

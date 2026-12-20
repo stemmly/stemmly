@@ -2,13 +2,21 @@
 
 Grundlage: die Liste „Was Stemmly (noch) nicht kann“ auf der Homepage
 (`apps/website/src/i18n/de.ts`, `features.notYet`) und die Ideensammlungen vom
-15.12.2026 (1–7, erledigt) und vom 17.12.2026 (8–16), dazu ein Wunsch vom
-18.12.2026 (17). Eine Aufgabe beginnt erst, wenn die vorige erledigt oder
+15.12.2026 (1–7, erledigt) und vom 17.12.2026 (8–16), dazu Wünsche vom
+18.12.2026 (17) und vom 20.12.2026 (18). Eine Aufgabe beginnt erst, wenn die vorige erledigt oder
 bewusst zurückgestellt ist.
 
 **Reihenfolge ab 18.12.2026** (Version 1.1 vor der Startwoche am
 12.–14.01.2027): 8 → 17 → 12 → 13, danach 9 und die übrigen in der
 Nummernfolge.
+
+**Version 1.2.0 (beschlossen 20.12.2026, fertig bis etwa 08.01.2027, vor der
+Startwoche):** Thema Datensicherheit und Datenqualität —
+18 → 16a (nicht verbundene Gruppen) → 16b (Hauptperson) → 14. Foto-Übersicht
+(15) nur, wenn alles andere früh fertig ist. Dazu ohne Programmieraufwand:
+das Update von 1.1.0 auf 1.2.0 in installierten Apps praktisch prüfen und
+den offenen Test mit Claude Desktop (aus 6) nachholen. Danach 9 und die
+übrigen in der Nummernfolge.
 
 Legende: ☐ offen · ◐ in Arbeit · ✅ erledigt — Aufwand: S (≤ 1 Tag),
 M (2–4 Tage), L (1–2 Wochen).
@@ -50,6 +58,7 @@ M (2–4 Tage), L (1–2 Wochen).
 | 15 | Fotos prüfen und Foto-Übersicht | M | – (neue Funktion) |
 | 16 | Kleinere Ergänzungen | je S–M | – |
 | 17 | Ausschnitt weitergeben (mit Fotos) | M | – (erweitert Export und Austausch) |
+| 18 | Sicherungsarchiv für GED-Dateien (Desktop) | M | – (ersetzt die `.bak`-Rotation) |
 
 Abhängigkeiten: 4 → 5 (Porträtausschnitte im Buch) · 3 → 5 (Zeitleiste als
 Kapitel im Buch, optional) · 2 und 4 teilen sich die Frage, wie Bildausschnitte
@@ -715,6 +724,58 @@ Programme nicht lesen.
 
 ---
 
+## 18. Sicherungsarchiv für GED-Dateien (Desktop) · M — ✅ umgesetzt (20.12.2026, für 1.2.0; Test in der echten Desktop-App offen)
+
+**Ziel:** Fehler des Nutzers, von KI-Agenten oder Bugs in Stemmly haben keine
+große Auswirkung mehr. Vor Änderungen an einer `.ged`-Datei liegt eine Kopie
+im Unterordner `Stemmly-Backups/` neben der Datei; der Nutzer findet sie, kann
+sie mit jedem Programm öffnen und in Stemmly wiederherstellen. Ersetzt die
+rotierenden `.bak`-Dateien (fest fünf Sitzungen), die bei mehreren
+Sitzungen am Tag schnell durchrotierten.
+
+- [x] Kopie vor der ersten Änderung eines Tages:
+      `Stemmly-Backups/<name>.ged__JJJJ-MM-TT_HHMM.ged`; ob heute schon
+      gesichert wurde, steht im Ordner (übersteht Neustarts)
+- [x] Ausdünnen pro Datei statt „die 10 neuesten“: 7 Tage mit Änderungen
+      (je Tag die erste und bis zu vier spätere Kopien), dann je eine Kopie
+      für 4 Wochen und 12 Monate; geschützte Kopien (`__keep`) nie automatisch
+- [x] Zusätzliche Kopie, wenn die Datei seit dem letzten Speichern durch
+      Stemmly von einem anderen Programm oder Agenten geändert wurde; keine
+      Kopie, wenn der Inhalt der neuesten Kopie gleicht
+- [x] Kopie vor riskanten Aktionen (Zusammenführen, Austausch/Import,
+      Reparatur, Massenänderungen, KI-Vorschläge, Umwandlung): die nächste
+      Speicherung sichert in jedem Fall
+- [x] Wächter: Fehlen beim Speichern gegenüber dem letzten Stand viele
+      Datensätze (≥ 20 einer Art, oder ≥ 5 und mehr als 5 %), fragt Stemmly
+      nach und legt eine geschützte Kopie an (`shrinkCheck` im Kern)
+- [x] Einstellung „Automatische Sicherungen“ (an); beim Ausschalten ein
+      Sicherheitshinweis (gleicher Datenträger, ersetzt keine Datensicherung);
+      das Sichern beim Überschreiben fremder Änderungen bleibt immer an
+- [x] Dialog „Sicherungen…“: Datum, Größe, Personen, Änderungen gegenüber dem
+      aktuellen Stand; als Kopie öffnen, wiederherstellen (vorher geschützte
+      Kopie des aktuellen Stands), Ordner zeigen, alle löschen
+- [x] Schlägt die Sicherung fehl: Rückfrage „Ohne Sicherung speichern?“
+- [x] `.bak` wird nicht mehr angelegt; vorhandene bleiben liegen
+- [x] Unit-Tests (Rust: Ausdünnen, Tageswechsel, gleiche Inhalte, Schutz;
+      Kern: `shrinkCheck`), Smoke-Test, CHANGELOG (DE/EN), Hilfe „Sicherungen
+      und Wiederherstellung“ (mit Datenschutz und Cloud-Ordnern),
+      Funktionsseite der Homepage
+
+Umgesetzt: Rust `archive.rs` (Namen, Ausdünnen, Regel „sichern?“, Zustand
+„zuletzt geschrieben“ in `backups-written.json` im Datenordner der App) und
+die Befehle `save_gedcom` (mit `archive`), `list_backups`, `read_backup`,
+`restore_backup`, `delete_backups`, `backup_dir`; Kern `shrink.ts`;
+`BackupsDialog.svelte`, Einstellung `autoBackup`, `commit(…, risky)` an den
+riskanten Stellen; Smoke-Test `smoke:backups`. Noch offen: einmal in der
+gebauten App unter Linux/Windows/macOS ausprobieren (echte Ordner und
+Rechte, „Ordner zeigen“).
+
+Nicht Teil davon: Fotos im Ordner `medien` (nur Hinweis in der Hilfe),
+Sicherung auf ein anderes Laufwerk, Server-Bäume (haben den
+Versionsverlauf).
+
+---
+
 ## Gesamt-Checkliste (Kurzfassung)
 
 - [x] 1 Suchlinks zu den Archiven
@@ -734,3 +795,4 @@ Programme nicht lesen.
 - [ ] 15 Fotos prüfen und Foto-Übersicht
 - [ ] 16 Kleinere Ergänzungen
 - [x] 17 Ausschnitt weitergeben (mit Fotos)
+- [x] 18 Sicherungsarchiv für GED-Dateien (für 1.2.0; Test in der gebauten App offen)

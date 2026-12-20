@@ -264,7 +264,7 @@ export const dialogs = {
     convertedAsk: (encoding: string) =>
       `Die Datei lag in ${encoding} vor und wird jetzt als UTF-8 gespeichert.\n\n` +
       "Als neue Datei speichern? Das Original bleibt dann unverändert erhalten.\n" +
-      "(„Nein“ überschreibt das Original; vorher wird eine Sicherung .bak angelegt.)",
+      "(„Nein“ überschreibt das Original; vorher wird es im Ordner „Stemmly-Backups“ gesichert.)",
     stale:
       "Konflikt: Der Baum wurde zwischenzeitlich geändert. Bitte neu laden — ungespeicherte Änderungen gehen dabei verloren.",
     merged: (theirs: number, conflicts: number) =>
@@ -274,7 +274,7 @@ export const dialogs = {
     externalChangeAsk:
       "Die Datei wurde außerhalb der App geändert, seit sie geöffnet wurde.\n\n" +
       "Trotzdem mit dem Stand in der App überschreiben? " +
-      "(Die Version auf der Festplatte wird vorher als .bak gesichert.)",
+      "(Die Version auf der Festplatte wird vorher im Ordner „Stemmly-Backups“ gesichert.)",
     reloadFailed: (message: string) => `Neu laden fehlgeschlagen: ${message}`,
     signedOut: "Nicht mehr angemeldet. Bitte erneut einloggen.",
   },

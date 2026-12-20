@@ -9,6 +9,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod ai;
+mod archive;
 mod links;
 mod commands;
 mod mcp;
@@ -108,6 +109,11 @@ fn main() {
             commands::read_media,
             commands::save_gedcom,
             commands::file_stamp,
+            commands::list_backups,
+            commands::read_backup,
+            commands::restore_backup,
+            commands::delete_backups,
+            commands::backup_dir,
             commands::import_media,
             commands::download_media,
             commands::write_text_file,

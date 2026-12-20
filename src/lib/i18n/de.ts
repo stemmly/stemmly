@@ -24,6 +24,7 @@ import { aiTexts } from "./de/ai";
 import { advancedTexts } from "./de/advanced";
 import { excerptTexts } from "./de/excerpt";
 import { calendarTexts } from "./de/calendar";
+import { backupsTexts } from "./de/backups";
 
 export const de = {
   language: {
@@ -146,8 +147,11 @@ export const de = {
     dirUnreadable: "Ordner der Datei nicht lesbar",
     readFailed: "Datei konnte nicht gelesen werden",
     checkFailed: "Datei konnte nicht geprüft werden",
-    backupRotateFailed: "Ältere Sicherungen konnten nicht verschoben werden",
-    backupFailed: "Sicherungskopie (.bak) fehlgeschlagen",
+    backupFailed: "Sicherungskopie fehlgeschlagen",
+    backupListFailed: "Sicherungen konnten nicht gelesen werden",
+    backupDeleteFailed: "Sicherungen konnten nicht gelöscht werden",
+    backupUnknown: "Unbekannte Sicherung",
+    invalidTimestamp: "Zeitstempel ungültig",
     saveFailed: "Speichern fehlgeschlagen",
     mediaDirFailed: "Ordner medien/ konnte nicht angelegt werden",
     imageCopyFailed: "Bild konnte nicht kopiert werden",
@@ -195,6 +199,7 @@ export const de = {
   ...advancedTexts,
   ...excerptTexts,
   ...calendarTexts,
+  ...backupsTexts,
 };
 
 export type Messages = typeof de;

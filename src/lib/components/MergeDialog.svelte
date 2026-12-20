@@ -84,7 +84,7 @@
     const choices = { name: rel(nameSide), sex: rel(sexSide), events };
     app.commit((m) => {
       mergeIndividuals(m, keep, drop, choices);
-    });
+    }, true);
     app.show(keep);
     onClose();
   }

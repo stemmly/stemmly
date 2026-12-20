@@ -133,7 +133,7 @@
         error = t.saveSamePath;
         return;
       }
-      await desktop.saveGedcom(path, file.text, null, false);
+      await desktop.saveGedcom(path, file.text, null);
       const openFailed = await openLocalPath(path);
       if (openFailed) {
         error = t.saveFailed(openFailed);

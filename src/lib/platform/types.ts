@@ -31,7 +31,7 @@ export interface PendingUpdate {
 
 /** Fehlerobjekt der Rust-Befehle (`CmdError`). */
 export interface CmdError {
-  kind: "io" | "conflict" | "encoding" | "invalid" | "http" | "keyring" | "network";
+  kind: "io" | "conflict" | "encoding" | "invalid" | "http" | "keyring" | "network" | "backup";
   /** Deutsche Fassung als Rückfall. */
   message: string;
   /** Sprachunabhängiger Name der Meldung (Schlüssel in `cmdErrors`). */
@@ -54,7 +54,7 @@ function cmdErrorText(e: CmdError): string {
   const t = i18n.t.cmdErrors as Record<string, string | ((...args: string[]) => string)>;
   const text = e.code ? t[e.code] : undefined;
   if (text === undefined) return e.message;
-  if (e.kind === "io" && typeof text === "string") {
+  if ((e.kind === "io" || e.kind === "backup") && typeof text === "string") {
     const known = e.detail === "notFound" ? i18n.t.cmdErrors.notFound : e.detail === "permissionDenied" ? i18n.t.cmdErrors.permissionDenied : e.detail;
     return known ? i18n.t.cmdErrors.io(text, known) : text;
   }

@@ -254,7 +254,7 @@ class ExchangeState {
     const target = await desktop.pickNewGedcom(`${i18n.t.exchangeCommon.newTreeFileName}.ged`);
     if (!target) return null;
     try {
-      await desktop.saveGedcom(target, createEmptyTree(pkg.manifest.recipient ?? ""), null, false);
+      await desktop.saveGedcom(target, createEmptyTree(pkg.manifest.recipient ?? ""), null);
     } catch (e) {
       return errorText(e);
     }
@@ -388,7 +388,7 @@ class ExchangeState {
       if (result.accepted > 0) {
         app.commit((m) => {
           m.file.records = result.model.file.records;
-        });
+        }, true);
         invalidateMediaCache();
       }
       // 4. Merken: Paket übernommen, Kontakt, „nicht dieselbe Person“ (nicht bei KI-Vorschlägen)

@@ -249,7 +249,7 @@ export const dialogs: typeof De = {
     convertedAsk: (encoding: string) =>
       `The file was encoded as ${encoding} and will now be saved as UTF-8.\n\n` +
       "Save as a new file? The original will then remain unchanged.\n" +
-      "(“No” overwrites the original; a .bak backup is created first.)",
+      "(“No” overwrites the original; it is backed up to the “Stemmly-Backups” folder first.)",
     stale: "Conflict: The tree has been changed in the meantime. Please reload — unsaved changes will be lost.",
     merged: (theirs: number, conflicts: number) =>
       "The tree was changed by someone else in the meantime. Merged and saved: " +
@@ -258,7 +258,7 @@ export const dialogs: typeof De = {
     externalChangeAsk:
       "The file has been changed outside the app since it was opened.\n\n" +
       "Overwrite it with the version in the app anyway? " +
-      "(The version on disk will be backed up as .bak first.)",
+      "(The version on disk is backed up to the “Stemmly-Backups” folder first.)",
     reloadFailed: (message: string) => `Reloading failed: ${message}`,
     signedOut: "You are no longer signed in. Please sign in again.",
   },

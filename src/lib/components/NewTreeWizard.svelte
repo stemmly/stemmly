@@ -114,7 +114,7 @@
       if (IS_DESKTOP) {
         const path = await desktop.pickNewGedcom(starterFileName(tree, t.fileNameFallback));
         if (!path) return;
-        await desktop.saveGedcom(path, text, null, false);
+        await desktop.saveGedcom(path, text, null);
         const failed = await openLocalPath(path);
         if (failed) {
           error = t.createFailed(failed);

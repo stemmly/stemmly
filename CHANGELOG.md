@@ -11,6 +11,30 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- **Sicherungsarchiv:** Vor Änderungen legt die Desktop-App Kopien deines
+  Stammbaums im Ordner „Stemmly-Backups“ neben der Datei an – einmal am Tag
+  vor der ersten Änderung, vor riskanten Aktionen (Personen zusammenführen,
+  Änderungspakete und KI-Vorschläge übernehmen, Reparaturen, Orte
+  zusammenfassen) und wenn ein anderes Programm die Datei geändert hat.
+  Ältere Kopien werden ausgedünnt: die letzten sieben Tage, dann je eine pro
+  Woche und pro Monat, rund ein Jahr zurück. Unter „Weitere Aktionen →
+  Sicherungen…“ siehst du jede Kopie mit Personenzahl und den Änderungen
+  seitdem und kannst sie als Kopie öffnen oder wiederherstellen (der
+  aktuelle Stand wird vorher gesichert). Ausschalten lässt es sich in den
+  Einstellungen, mit Sicherheitshinweis.
+- **Wächter gegen Datenverlust:** Fehlen beim Speichern auf einmal viele
+  Einträge, etwa ein Großteil der Personen, fragt Stemmly vorher nach und
+  legt eine geschützte Kopie an, die nie automatisch gelöscht wird.
+
+### Geändert
+
+- Die bisherigen Sicherungen `.bak` bis `.bak.4` (fünf Sitzungen) entstehen
+  nicht mehr; vorhandene bleiben liegen.
+- Lässt sich eine Sicherungskopie nicht anlegen, fragt Stemmly, ob ohne
+  Sicherung gespeichert werden soll, statt das Speichern abzubrechen.
+
 ## [1.1.0] – 2026-12-18
 
 ### Neu

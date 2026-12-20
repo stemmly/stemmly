@@ -139,7 +139,7 @@
     const [keep, ...drop] = group.map((s) => s.xref);
     app.commit((m) => {
       for (const d of drop) mergeSources(m, keep, d);
-    });
+    }, true);
     selected = keep;
   }
 </script>

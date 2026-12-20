@@ -28,44 +28,6 @@ pub fn has_extension(p: &Path, ext: &str) -> bool {
     p.extension().is_some_and(|e| e.eq_ignore_ascii_case(ext))
 }
 
-/// Pfad der Sicherungskopie: `stammbaum.ged` → `stammbaum.ged.bak`.
-pub fn backup_path(p: &Path) -> PathBuf {
-    let mut s = p.as_os_str().to_owned();
-    s.push(".bak");
-    PathBuf::from(s)
-}
-
-/// Nummerierte Sicherung: `stammbaum.ged.bak.2`.
-fn numbered_backup(p: &Path, i: usize) -> PathBuf {
-    let mut s = backup_path(p).into_os_string();
-    s.push(format!(".{i}"));
-    PathBuf::from(s)
-}
-
-/// Schiebt vorhandene Sicherungen eine Stufe weiter, bevor eine neue `.bak`
-/// entsteht: `.bak` → `.bak.1` → … → `.bak.{keep-1}`; die älteste fällt weg.
-/// So bleiben insgesamt `keep` Sicherungen (eine pro Sitzung) erhalten.
-pub fn rotate_backups(p: &Path, keep: usize) -> io::Result<()> {
-    if keep <= 1 {
-        return Ok(());
-    }
-    match fs::remove_file(numbered_backup(p, keep - 1)) {
-        Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e),
-        _ => {}
-    }
-    for i in (1..keep - 1).rev() {
-        let from = numbered_backup(p, i);
-        if from.exists() {
-            fs::rename(&from, numbered_backup(p, i + 1))?;
-        }
-    }
-    let bak = backup_path(p);
-    if bak.exists() {
-        fs::rename(&bak, numbered_backup(p, 1))?;
-    }
-    Ok(())
-}
-
 /// Begleitdatei mit Baum-Einstellungen: `baum.ged` → `baum.ged.stemmly.json`.
 pub fn settings_path(p: &Path) -> PathBuf {
     let mut s = p.as_os_str().to_owned();
@@ -223,11 +185,6 @@ mod tests {
     }
 
     #[test]
-    fn backup_name() {
-        assert_eq!(backup_path(Path::new("/x/baum.ged")), PathBuf::from("/x/baum.ged.bak"));
-    }
-
-    #[test]
     fn settings_name() {
         assert_eq!(settings_path(Path::new("/x/baum.ged")), PathBuf::from("/x/baum.ged.stemmly.json"));
         assert_eq!(legacy_settings_path(Path::new("/x/baum.ged")), PathBuf::from("/x/baum.ged.stammbaum.json"));
@@ -250,23 +207,6 @@ mod tests {
         // Kein alter Ordner: nichts tun
         assert!(!migrate_dir(&dir.path().join("fehlt"), &dir.path().join("neu")).unwrap());
         assert!(!dir.path().join("neu").exists());
-    }
-
-    #[test]
-    fn rotates_backups() {
-        let dir = tempfile::tempdir().unwrap();
-        let p = dir.path().join("b.ged");
-        // Fünf Sitzungen: jeweils rotieren, dann neue .bak schreiben
-        for session in 1..=6 {
-            rotate_backups(&p, 4).unwrap();
-            fs::write(backup_path(&p), format!("{session}")).unwrap();
-        }
-        let read = |name: &str| fs::read_to_string(dir.path().join(name)).unwrap();
-        assert_eq!(read("b.ged.bak"), "6");
-        assert_eq!(read("b.ged.bak.1"), "5");
-        assert_eq!(read("b.ged.bak.2"), "4");
-        assert_eq!(read("b.ged.bak.3"), "3");
-        assert!(!dir.path().join("b.ged.bak.4").exists());
     }
 
     #[test]

@@ -5,7 +5,8 @@
 ## Desktop-App (Linux, macOS, Windows)
 
 Dasselbe Frontend läuft als **Tauri-2-Desktop-App** rein lokal: `.ged`-Datei
-öffnen/speichern (atomar, `.bak`, Erkennung externer Änderungen), Fotos im
+öffnen/speichern (atomar, Sicherungsarchiv `Stemmly-Backups/` in
+`archive.rs`, Erkennung externer Änderungen), Fotos im
 Ordner `medien/` neben der Datei, „Fotos sichern" für MyHeritage-URLs — ohne
 Login und ohne Server. Einrichtung, Aufbau und Builds:
 `apps/desktop/README.md`.

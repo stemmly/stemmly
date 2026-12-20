@@ -172,7 +172,7 @@ export const de = {
           { title: "Fotos", text: "Bilder liegen in einem Ordner neben deiner Datei. Stemmly kopiert sie dorthin und zeigt sie bei der Person." },
           { title: "Personen auf Fotos markieren", text: "Einen Rahmen um ein Gesicht ziehen und die Person wählen. Die Namen lassen sich einblenden, und der Ausschnitt wird zum Porträt – auf Wunsch auch im Stammbaum." },
           { title: "Geschichten", text: "Längere Texte mit Überschriften und Bildern, zu Personen und Familien." },
-          { title: "Rückgängig und Sicherungen", text: "Jeder Schritt lässt sich zurücknehmen. Vor dem ersten Speichern einer Sitzung legt Stemmly eine Sicherungskopie an und hebt die letzten fünf auf." },
+          { title: "Rückgängig und Sicherungen", text: "Jeder Schritt lässt sich zurücknehmen. Vor Änderungen legt Stemmly Kopien im Ordner „Stemmly-Backups“ an – einmal am Tag und vor riskanten Aktionen, rund ein Jahr zurück. Ein Wächter warnt, wenn beim Speichern viele Einträge fehlen, und jeder frühere Stand lässt sich mit einem Klick wiederherstellen." },
         ],
       },
       {

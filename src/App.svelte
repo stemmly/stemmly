@@ -34,6 +34,7 @@
   import DesktopStart from "./lib/components/DesktopStart.svelte";
   import ResearchView from "./lib/components/ResearchView.svelte";
   import VersionsDialog from "./lib/components/VersionsDialog.svelte";
+  import BackupsDialog from "./lib/components/BackupsDialog.svelte";
   import SourcesView from "./lib/components/SourcesView.svelte";
   import StatsView from "./lib/components/StatsView.svelte";
   import ReportDialog from "./lib/components/ReportDialog.svelte";
@@ -343,6 +344,8 @@
 
   {#if ui.dialog === "versions" && app.treeId}
     <VersionsDialog onClose={() => ui.close()} />
+  {:else if ui.dialog === "backups" && app.localPath}
+    <BackupsDialog onclose={() => ui.close()} />
   {:else if ui.dialog === "reports" && app.model}
     <ReportDialog onClose={() => ui.close()} />
   {:else if ui.dialog === "ai" && app.model}

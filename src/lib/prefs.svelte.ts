@@ -22,6 +22,8 @@ export interface Prefs {
   sidebarCollapsed: boolean;
   /** Desktop-App: beim Start nach einer neuen Version fragen. */
   updateCheck: boolean;
+  /** Desktop-App: vor Änderungen Kopien in `Stemmly-Backups/` anlegen (Plan 18). */
+  autoBackup: boolean;
   /** Ausgeblendete Ziele für „Im Internet suchen“ (Kennungen aus `SEARCH_TARGETS`). */
   hiddenSearchTargets: string[];
   /** Zeitleiste: Ereignisse der Angehörigen zeigen. */
@@ -82,6 +84,7 @@ const DEFAULTS: Prefs = {
   fontSize: "normal",
   sidebarCollapsed: false,
   updateCheck: true,
+  autoBackup: true,
   hiddenSearchTargets: [],
   timelineRelatives: true,
   timelineHistory: false,

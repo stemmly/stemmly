@@ -19,6 +19,31 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
   // wie der Rust-Teil: `code`/`detail` benennen die Meldung sprachunabhängig
   const err = (kind, message, code, detail) => Promise.reject({ kind, message, code, detail });
 
+  // Sicherungsarchiv wie `archive.rs` (ohne Ausdünnen): Kopien unter
+  // `<ordner>/Stemmly-Backups/<name>.ged__JJJJ-MM-TT_HHMM[-N][__keep].ged`
+  const archiveDir = (p) => p.replace(/[^/]*$/, "") + "Stemmly-Backups/";
+  const archivePrefix = (p) => `${archiveDir(p)}${p.split("/").pop()}__`;
+  const backups = (p) => {
+    const prefix = archivePrefix(p);
+    return [...fs.keys()]
+      .filter((k) => k.startsWith(prefix))
+      .map((k) => {
+        const m = /^(\d{4}-\d{2}-\d{2})_(\d{4})(?:-(\d+))?(__keep)?\.ged$/.exec(k.slice(prefix.length));
+        const v = fs.get(k);
+        return m && { name: k.slice(archiveDir(p).length), date: m[1], time: m[2], seq: Number(m[3] ?? 1), keep: !!m[4], size: typeof v === "string" ? new TextEncoder().encode(v).length : v.length };
+      })
+      .filter(Boolean)
+      .sort((a, b) => (`${b.date}${b.time}${String(b.seq).padStart(3, "0")}` > `${a.date}${a.time}${String(a.seq).padStart(3, "0")}` ? 1 : -1));
+  };
+  const createBackup = (p, content, now, keep) => {
+    let seq = 1;
+    const name = (s, k) => `${archivePrefix(p)}${now}${s === 1 ? "" : `-${s}`}${k ? "__keep" : ""}.ged`;
+    while (fs.has(name(seq, false)) || fs.has(name(seq, true))) seq++;
+    fs.set(name(seq, keep), content);
+    return name(seq, keep).slice(archiveDir(p).length);
+  };
+  const written = new Map(); // Pfad → zuletzt von der App geschriebener Inhalt
+
   window.__fake = {
     fs,
     calls,
@@ -166,10 +191,48 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
           const cur = stampOf(args.path);
           if (args.expectedStamp && cur && cur !== args.expectedStamp)
             return err("conflict", "Die Datei wurde außerhalb der App geändert.", "changedOutside");
-          if (cur && (args.backup || !args.expectedStamp)) fs.set(args.path + ".bak", fs.get(args.path));
+          const a = args.archive;
+          let backup;
+          if (cur) {
+            if (window.__fake.backupFails && a.mode !== "skip") return err("backup", "Sicherungskopie fehlgeschlagen", "backupFailed", "permissionDenied");
+            const disk = fs.get(args.path);
+            const newest = backups(args.path)[0];
+            const last = written.get(args.path);
+            const need =
+              a.mode === "skip" ? false
+              : !args.expectedStamp ? true
+              : a.mode === "off" ? false
+              : a.force || a.keep || !newest || newest.date !== a.now.slice(0, 10) || (last !== undefined && last !== disk);
+            const same = newest && fs.get(archiveDir(args.path) + newest.name) === disk && (newest.keep || !a.keep);
+            if (need && !same) backup = createBackup(args.path, disk, a.now, a.keep);
+          }
           write(args.path, args.text);
+          written.set(args.path, args.text);
+          return { stamp: stampOf(args.path), backup };
+        }
+        case "list_backups":
+          return backups(args.path);
+        case "read_backup": {
+          const v = fs.get(archiveDir(args.path) + args.name);
+          if (v === undefined) return err("invalid", "Unbekannte Sicherung", "backupUnknown");
+          const bytes = typeof v === "string" ? new TextEncoder().encode(v) : v;
+          return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+        }
+        case "restore_backup": {
+          const v = fs.get(archiveDir(args.path) + args.name);
+          if (v === undefined) return err("invalid", "Unbekannte Sicherung", "backupUnknown");
+          if (fs.has(args.path)) createBackup(args.path, fs.get(args.path), args.now, true);
+          write(args.path, v);
+          written.set(args.path, v);
           return stampOf(args.path);
         }
+        case "delete_backups": {
+          const list = backups(args.path);
+          for (const b of list) fs.delete(archiveDir(args.path) + b.name);
+          return list.length;
+        }
+        case "backup_dir":
+          return archiveDir(args.path).replace(/\/$/, "");
         case "read_settings":
           return fs.get(args.gedPath + ".stemmly.json") ?? fs.get(args.gedPath + ".stammbaum.json") ?? null;
         case "write_settings":

@@ -16,6 +16,7 @@
   import CalendarDays from "@lucide/svelte/icons/calendar-days";
   import Sparkles from "@lucide/svelte/icons/sparkles";
   import Clock from "@lucide/svelte/icons/clock";
+  import ArchiveRestore from "@lucide/svelte/icons/archive-restore";
   import Settings from "@lucide/svelte/icons/settings";
   import Info from "@lucide/svelte/icons/info";
   import Moon from "@lucide/svelte/icons/moon";
@@ -95,6 +96,7 @@
       }
       list.push({ id: "export", label: t.export, icon: Download, run: () => ui.open("export") });
       if (app.treeId) list.push({ id: "versions", label: t.versions, icon: Clock, run: () => ui.open("versions") });
+      if (IS_DESKTOP && app.localPath) list.push({ id: "backups", label: i18n.t.backupsDialog.open, icon: ArchiveRestore, run: () => ui.open("backups") });
     }
     list.push({ id: "settings", label: t.settings, icon: Settings, run: () => ui.open("settings") });
     list.push({ id: "theme", label: prefs.dark ? t.themeLight : t.themeDark, icon: prefs.dark ? Sun : Moon, run: toggleTheme });

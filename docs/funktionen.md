@@ -125,7 +125,11 @@ Kurzfassung und Einstieg: [README](../README.md).
   Beim Öffnen fasst ein Importbericht die Datei zusammen.
 - **Versionsverlauf** (Server-Bäume): „Versionen…“ zeigt alle gespeicherten
   Stände mit Autor und Änderungen; herunterladen oder als neue Version
-  wiederherstellen. Desktop: fünf rotierende Sicherungen (`.bak` … `.bak.4`).
+  wiederherstellen. Desktop: Sicherungsarchiv `Stemmly-Backups/` neben der
+  Datei (einmal am Tag, vor riskanten Aktionen, nach fremden Änderungen;
+  ausgedünnt auf 7 Tage, 4 Wochen, 12 Monate; geschützte Kopien `__keep`),
+  Dialog „Sicherungen…“ mit Vergleich und Wiederherstellen, Wächter gegen
+  Datenverlust (`shrinkCheck`).
 - **Baum-Einstellungen**: „geprüft“-Markierungen u. a. gelten für alle Nutzer
   eines Server-Baums bzw. liegen am Desktop in `<datei>.ged.stemmly.json`.
 - **Quellen**: Ansicht „Quellen“ mit Archiven (Signatur), Fundstellen
@@ -214,4 +218,5 @@ Kurzfassung und Einstieg: [README](../README.md).
 - **Gramps-Import**: `.gramps`-Dateien (Gramps XML) öffnen bzw. hochladen
 - **Verlustfreies Speichern**: unbekannte Hersteller-Tags (`_UID`, `RIN`, …)
   bleiben erhalten; ohne Änderungen ist der Round-Trip byte-identisch.
-  Vor dem ersten Überschreiben wird der Originalstand als `.bak` gesichert.
+  Vor dem Überschreiben sichert das Archiv den Stand auf der Platte nach
+  `Stemmly-Backups/`.

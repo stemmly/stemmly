@@ -113,13 +113,13 @@
     if (!items.length) return;
     app.commit(() => {
       for (const d of items) setDateValue(d.node, d.suggestion);
-    });
+    }, items.length > 1);
   }
 
   function repair(issue: IntegrityIssue) {
     app.commit((m) => {
       repairIntegrity(m, issue);
-    });
+    }, true);
   }
 
   function open(xref: string | undefined) {

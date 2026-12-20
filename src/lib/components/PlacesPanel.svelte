@@ -108,12 +108,12 @@
 
   function applyAllSure() {
     const coords = new Map(openProposals.map(([name, r]) => [name, { lat: r.lat, lon: r.lon }]));
-    app.commit((m) => setPlacesCoords(m, coords));
+    app.commit((m) => setPlacesCoords(m, coords), true);
   }
 
   function merge(target: string, variants: string[]) {
     const renames = new Map(variants.filter((v) => v !== target).map((v) => [v, target]));
-    app.commit((m) => renamePlaces(m, renames));
+    app.commit((m) => renamePlaces(m, renames), true);
   }
 
   function mergeAll() {
@@ -122,7 +122,7 @@
       const target = chosenTarget[s.target] ?? s.target;
       for (const v of [s.target, ...s.variants]) if (v !== target) renames.set(v, target);
     }
-    app.commit((m) => renamePlaces(m, renames));
+    app.commit((m) => renamePlaces(m, renames), true);
   }
 
   function commitRename() {

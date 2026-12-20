@@ -18,6 +18,7 @@ import { aiTexts } from "./en/ai";
 import { advancedTexts } from "./en/advanced";
 import { excerptTexts } from "./en/excerpt";
 import { calendarTexts } from "./en/calendar";
+import { backupsTexts } from "./en/backups";
 
 export const en: Messages = {
   language: {
@@ -139,8 +140,11 @@ export const en: Messages = {
     dirUnreadable: "Could not read the file’s folder",
     readFailed: "Could not read the file",
     checkFailed: "Could not check the file",
-    backupRotateFailed: "Could not move older backups",
-    backupFailed: "Backup copy (.bak) failed",
+    backupFailed: "Backup copy failed",
+    backupListFailed: "Backups could not be read",
+    backupDeleteFailed: "Backups could not be deleted",
+    backupUnknown: "Unknown backup",
+    invalidTimestamp: "Invalid timestamp",
     saveFailed: "Saving failed",
     mediaDirFailed: "Could not create the folder medien/",
     imageCopyFailed: "Could not copy the image",
@@ -188,4 +192,5 @@ export const en: Messages = {
   ...advancedTexts,
   ...excerptTexts,
   ...calendarTexts,
+  ...backupsTexts,
 };

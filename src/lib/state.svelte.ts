@@ -5,6 +5,7 @@ import { GedcomModel } from "@stemmly/gedcom-core";
 import { validate, importReport, type ImportReport } from "@stemmly/gedcom-core";
 import { recordSnapshot, stampChanges } from "@stemmly/gedcom-core";
 import { mergeThreeWay, type MergeSide, type RecordConflict } from "@stemmly/gedcom-core";
+import { countRecords, shrinkCheck, type RecordCounts } from "@stemmly/gedcom-core";
 
 /** Offener Speicherkonflikt, den der Nutzer je Datensatz entscheidet. */
 export interface PendingConflict {
@@ -21,6 +22,7 @@ import { desktop, errorText, isCmdError, type LocalFile } from "./platform/deskt
 import { treeSettings } from "./settings.svelte";
 import { addRecent } from "./platform/recent";
 import { i18n } from "./i18n.svelte";
+import { prefs } from "./prefs.svelte";
 
 export type ViewId = "tree" | "list" | "pedigree" | "fan" | "relation" | "map" | "sources" | "research" | "stats" | "family" | "stories" | "timeline";
 
@@ -89,8 +91,14 @@ class AppState {
   private baseText: string | null = null;
   /** Desktop: Inhalts-Fingerabdruck beim Öffnen/letzten Speichern (Konflikterkennung). */
   private localStamp: string | null = null;
-  /** Desktop: `.bak` wird vor dem ersten Überschreiben pro Sitzung angelegt. */
-  private backupDone = false;
+  /**
+   * Desktop: seit dem letzten Speichern lief eine riskante Aktion
+   * (Zusammenführen, Austausch, Reparatur, Massenänderung) — die nächste
+   * Speicherung sichert den Stand auf der Platte in jedem Fall.
+   */
+  private riskyPending = false;
+  /** Zahl der Datensätze je Art beim Laden/letzten Speichern (Wächter gegen Datenverlust). */
+  private savedCounts: RecordCounts | null = null;
   /** Undo/Redo als serialisierte Snapshots (Datei ist klein, Parsen ist billig). */
   private undoStack: string[] = [];
   private redoStack: string[] = [];
@@ -104,7 +112,8 @@ class AppState {
     this.importReport = importReport(model);
     this.localPath = null;
     this.localStamp = null;
-    this.backupDone = false;
+    this.riskyPending = false;
+    this.savedCounts = countRecords(file);
     this.externalChange = false;
     // Bild-URLs neu auflösen (gleiche relative Pfade in verschiedenen Bäumen).
     this.mediaVersion += 1;
@@ -246,9 +255,12 @@ class AppState {
   /**
    * Führt eine Mutation am Baum aus: Snapshot für Undo, Mutation, dann
    * Modell-Indizes neu aufbauen (löst zugleich die Svelte-Reaktivität aus).
+   * `risky`: Massenänderung, Zusammenführen o. Ä. — vor dem nächsten
+   * Speichern wird die Datei in jedem Fall gesichert (Desktop).
    */
-  commit(mutate: (model: GedcomModel) => void) {
+  commit(mutate: (model: GedcomModel) => void, risky = false) {
     if (!this.model) return;
+    if (risky) this.riskyPending = true;
     this.undoStack.push(serializeGedcom(this.model.file));
     if (this.undoStack.length > MAX_UNDO) this.undoStack.shift();
     this.redoStack = [];
@@ -321,8 +333,8 @@ class AppState {
   /**
    * Desktop: erste Speicherung einer umgewandelten Datei (ANSEL, ANSI …).
    * Vorschlag ist eine neue Datei, damit das Original für das Programm, das
-   * es erzeugt hat, lesbar bleibt. „Nein“ überschreibt das Original (mit
-   * Sicherung `.bak`).
+   * es erzeugt hat, lesbar bleibt. „Nein“ überschreibt das Original (vorher
+   * gesichert in `Stemmly-Backups/`).
    */
   private async saveConverted(text: string): Promise<string | null> {
     // Gramps- und GEDCOM-7-Dateien nie mit GEDCOM 5.5.1 überschreiben: immer
@@ -334,7 +346,7 @@ class AppState {
       gedcom7 ||
       (await ask(i18n.t.stateMessages.convertedAsk(this.convertedFrom ?? "")));
     if (!asNew) {
-      const err = await this.saveLocal(text, false);
+      const err = await this.saveLocal(text, false, true);
       if (!err) this.convertedFrom = null;
       return err;
     }
@@ -344,13 +356,13 @@ class AppState {
     const newPath = await desktop.pickSaveGedcom(!isGed ? `${base}.ged` : gedcom7 ? `${base}-stemmly.ged` : `${base}-utf8.ged`);
     if (!newPath) return i18n.t.stateMessages.saveCancelled;
     try {
-      this.localStamp = await desktop.saveGedcom(newPath, text, null, true);
+      this.localStamp = (await desktop.saveGedcom(newPath, text, null)).stamp;
     } catch (e) {
       return i18n.t.stateMessages.saveFailed(errorText(e));
     }
     this.localPath = newPath;
     this.fileName = newPath.split(/[\\/]/).pop() ?? newPath;
-    this.backupDone = true;
+    this.markSaved();
     this.dirty = false;
     this.externalChange = false;
     this.convertedFrom = null;
@@ -408,24 +420,60 @@ class AppState {
     return null;
   }
 
-  /** Desktop: lokale Datei schreiben; bei externer Änderung rückfragen. */
-  private async saveLocal(text: string, overwrite: boolean): Promise<string | null> {
+  /** Nach erfolgreichem Speichern: Vergleichsstand für den Wächter, riskante Aktion erledigt. */
+  private markSaved() {
+    this.riskyPending = false;
+    if (this.model) this.savedCounts = countRecords(this.model.file);
+  }
+
+  /**
+   * Wächter gegen Datenverlust: Fehlen gegenüber dem letzten Stand viele
+   * Datensätze, wird nachgefragt. Liefert null (abgebrochen) oder ob eine
+   * geschützte Kopie angelegt werden soll.
+   */
+  private async shrinkGuard(): Promise<{ keep: boolean } | null> {
+    if (!this.model || !this.savedCounts) return { keep: false };
+    const losses = shrinkCheck(this.savedCounts, countRecords(this.model.file));
+    if (losses.length === 0) return { keep: false };
+    const t = i18n.t.backupMessages;
+    const lines = losses.map((l) => t.shrinkLine(t.shrinkNouns[l.tag], l.before, l.after)).join("\n");
+    const ok = await ask(t.shrinkAsk(lines, prefs.value.autoBackup));
+    return ok ? { keep: true } : null;
+  }
+
+  /**
+   * Desktop: lokale Datei schreiben; bei externer Änderung rückfragen. Vorher
+   * sichert das Archiv den Stand auf der Platte (`Stemmly-Backups/`);
+   * schlägt das fehl, wird gefragt, ob ohne Sicherung gespeichert wird.
+   */
+  private async saveLocal(text: string, overwrite: boolean, force = false, guard?: { keep: boolean }): Promise<string | null> {
     const path = this.localPath!;
+    const checked = guard ?? (await this.shrinkGuard());
+    if (!checked) return i18n.t.stateMessages.saveCancelled;
+    const attempt = (mode?: "skip") =>
+      desktop.saveGedcom(path, text, overwrite ? null : this.localStamp, {
+        mode,
+        force: force || this.riskyPending,
+        keep: checked.keep,
+      });
     try {
-      this.localStamp = await desktop.saveGedcom(
-        path,
-        text,
-        overwrite ? null : this.localStamp,
-        !this.backupDone,
-      );
-      this.backupDone = true;
+      let result;
+      try {
+        result = await attempt();
+      } catch (e) {
+        if (!isCmdError(e) || e.kind !== "backup") throw e;
+        if (!(await ask(i18n.t.backupMessages.backupFailedAsk(errorText(e))))) return i18n.t.stateMessages.saveCancelled;
+        result = await attempt("skip");
+      }
+      this.localStamp = result.stamp;
+      this.markSaved();
       this.dirty = false;
       this.externalChange = false;
       return null;
     } catch (e) {
       if (isCmdError(e) && e.kind === "conflict") {
         const ok = await ask(i18n.t.stateMessages.externalChangeAsk);
-        return ok ? this.saveLocal(text, true) : i18n.t.stateMessages.saveCancelled;
+        return ok ? this.saveLocal(text, true, force, checked) : i18n.t.stateMessages.saveCancelled;
       }
       return i18n.t.stateMessages.saveFailed(errorText(e));
     }
