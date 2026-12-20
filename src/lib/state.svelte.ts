@@ -44,7 +44,7 @@ export const VIEW_LABELS: Record<ViewId, string> = {
 
 const MAX_UNDO = 100;
 
-export type ResearchTab = "issues" | "gaps" | "integrity" | "duplicates" | "changes" | "tasks";
+export type ResearchTab = "issues" | "gaps" | "integrity" | "duplicates" | "spelling" | "changes" | "tasks";
 
 class AppState {
   model = $state<GedcomModel | null>(null);

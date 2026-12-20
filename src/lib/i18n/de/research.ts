@@ -8,6 +8,7 @@ export const research = {
     tabIntegrity: "Datenfehler",
     tabDuplicates: "Duplikate",
     tabChanges: "Änderungen",
+    tabSpelling: "Schreibweisen",
     tabTasks: "Aufgaben",
     filterLabel: "Einträge filtern",
     showChecked: "geprüfte anzeigen",

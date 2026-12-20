@@ -93,6 +93,14 @@ class AnalysisState {
     void treeSettings.update({ checkedIssues: [...set] });
   }
 
+  /** Beliebigen Schlüssel als „geprüft“ markieren, z. B. Schreibweisen-Vorschläge („gehört nicht zusammen“). */
+  setKeyChecked(key: string, checked: boolean) {
+    const set = new Set(treeSettings.data.checkedIssues);
+    if (checked) set.add(key);
+    else set.delete(key);
+    void treeSettings.update({ checkedIssues: [...set] });
+  }
+
   setChecked(issue: PlausibilityIssue, checked: boolean) {
     const set = new Set(treeSettings.data.checkedIssues);
     if (checked) set.add(issueKey(issue));

@@ -632,19 +632,27 @@ Alter von 67 Jahren“ ergibt „errechnet 1783“.
 
 ---
 
-## 14. Schreibweisen vereinheitlichen, Suchen und Ersetzen · M — ☐
+## 14. Schreibweisen vereinheitlichen, Suchen und Ersetzen · M — ✅ umgesetzt (20.12.2026, für 1.2.0)
 
 **Ziel:** Was für Orte schon geht, geht auch für Berufe, Titel und andere
 wiederkehrende Angaben.
 
-- [ ] Unter „Prüfen“ ein Reiter „Schreibweisen“: Werte je Art (Beruf, Titel,
+- [x] Unter „Prüfen“ ein Reiter „Schreibweisen“: Werte je Art (Beruf, Titel,
       Konfession, Todesursache) mit Häufigkeit; ähnliche zusammenfassen
       („Ackerer“, „Ackersmann“), mehrere auf einmal umbenennen
-- [ ] Suchen und Ersetzen im ganzen Baum: Vorschau aller Fundstellen, Auswahl
+- [x] Suchen und Ersetzen im ganzen Baum: Vorschau aller Fundstellen, Auswahl
       je Treffer, ein rückgängig machbarer Schritt
-- [ ] Nur der Wert ändert sich, der übrige Datensatz bleibt Zeichen für Zeichen
+- [x] Nur der Wert ändert sich, der übrige Datensatz bleibt Zeichen für Zeichen
       gleich (Round-Trip-Test)
-- [ ] Tests, Smoke-Test, CHANGELOG, Hilfe
+- [x] Tests, Smoke-Test, CHANGELOG, Hilfe
+
+Umgesetzt: `spelling.ts` (zusätzlich Ausbildung und Herkunft; Vorschläge über
+Vergleichsschlüssel und Tippabstand, weibliche Formen ausgenommen, „gehört
+nicht zusammen“ wird gemerkt) und `replace.ts` (Bereiche Namen, Orte, Angaben,
+Notizen, Quellen; ganze Wörter, Groß-/Kleinschreibung; Text über CONC-Grenzen
+hinweg). Aufruf über „Weitere Aktionen“, Befehlssuche und Strg+H. Wörter mit
+ganz anderer Form („Ackerer“/„Ackersmann“) schlägt Stemmly nicht vor; sie
+lassen sich über die Auswahl gemeinsam umbenennen.
 
 ---
 
@@ -801,7 +809,7 @@ Versionsverlauf).
 - [ ] 11 Weitere Umzugshilfen (zuerst Ahnenblatt)
 - [x] 12 Datumsrechner
 - [x] 13 Geburtstags- und Gedenkkalender
-- [ ] 14 Schreibweisen vereinheitlichen, Suchen und Ersetzen
+- [x] 14 Schreibweisen vereinheitlichen, Suchen und Ersetzen (für 1.2.0)
 - [ ] 15 Fotos prüfen und Foto-Übersicht
 - [ ] 16 Kleinere Ergänzungen (16a und 16b erledigt)
 - [x] 17 Ausschnitt weitergeben (mit Fotos)

@@ -9,6 +9,7 @@ export const research: typeof De = {
     tabIntegrity: "Data errors",
     tabDuplicates: "Duplicates",
     tabChanges: "Changes",
+    tabSpelling: "Spellings",
     tabTasks: "Tasks",
     filterLabel: "Filter entries",
     showChecked: "show reviewed",

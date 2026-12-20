@@ -10,6 +10,7 @@
   import MergeDialog from "./MergeDialog.svelte";
   import ChangesTab from "./ChangesTab.svelte";
   import TasksTab from "./TasksTab.svelte";
+  import SpellingTab from "./SpellingTab.svelte";
   import { DEFAULT_DUPLICATE_THRESHOLD, duplicateKey, findDuplicates, groupIssueKey, type DisconnectedGroup, type DuplicateCandidate } from "@stemmly/gedcom-core";
   import {
     gapLabels,
@@ -150,6 +151,7 @@
     { id: "gaps", label: () => i18n.t.researchView.tabGaps },
     { id: "integrity", label: () => i18n.t.researchView.tabIntegrity },
     { id: "duplicates", label: () => i18n.t.researchView.tabDuplicates },
+    { id: "spelling", label: () => i18n.t.researchView.tabSpelling },
     { id: "changes", label: () => i18n.t.researchView.tabChanges },
     { id: "tasks", label: () => i18n.t.researchView.tabTasks },
   ] as const;
@@ -490,6 +492,8 @@
     <ChangesTab {filter} onClearFilter={() => (filter = "")} />
   {:else if app.researchTab === "tasks"}
     <TasksTab {filter} onClearFilter={() => (filter = "")} />
+  {:else if app.researchTab === "spelling"}
+    <SpellingTab {filter} onClearFilter={() => (filter = "")} />
   {:else}
     <p class="intro">{i18n.t.researchView.gapsHint}</p>
     <div class="chips" role="group" aria-label={i18n.t.researchView.gapCategories}>

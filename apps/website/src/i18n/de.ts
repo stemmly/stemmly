@@ -202,6 +202,7 @@ export const de = {
           { title: "Datenfehler beheben", text: "Unlesbare Datumsangaben und fehlerhafte Verbindungen zwischen Personen und Familien – mit einem Klick repariert, und jede Reparatur lässt sich zurücknehmen. Dazu Personen ohne Verbindung zum übrigen Stammbaum, etwa nach einem Import." },
           { title: "Mögliche Doppelte", text: "Ähnlich klingende Namen mit passenden Daten werden vorgeschlagen und lassen sich zusammenführen. Schon beim Anlegen weist Stemmly darauf hin, wenn es die Person vermutlich schon gibt." },
           { title: "Orte bereinigen", text: "Verschiedene Schreibweisen desselben Ortes erkennen und in einem Schritt angleichen." },
+          { title: "Schreibweisen vereinheitlichen", text: "Berufe, Titel, Religion und Todesursachen mit ihrer Häufigkeit; ähnliche Schreibweisen wie „Tagelöhner“ und „Taglöhner“ zusammenfassen. Dazu Suchen und Ersetzen im ganzen Stammbaum – mit Vorschau jeder Fundstelle." },
           { title: "Änderungen nachvollziehen", text: "Welche Personen, Familien und Quellen sich zuletzt geändert haben – seit gestern, in den letzten Tagen oder im letzten Jahr." },
         ],
       },

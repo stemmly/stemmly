@@ -4,6 +4,7 @@
    * Rückgängig/Wiederholen, Speichern, Exportieren und seltene Aktionen im Menü.
    */
   import House from "@lucide/svelte/icons/house";
+  import Replace from "@lucide/svelte/icons/replace";
   import Search from "@lucide/svelte/icons/search";
   import Undo2 from "@lucide/svelte/icons/undo-2";
   import Redo2 from "@lucide/svelte/icons/redo-2";
@@ -37,6 +38,7 @@
 
   const menuItems = $derived.by(() => {
     const items: MenuItem[] = [];
+    if (app.model) items.push({ label: i18n.t.replaceDialog.open, icon: Replace, onselect: () => ui.open("replace") });
     if (app.treeId) items.push({ label: i18n.t.app.versions, icon: Clock, onselect: () => ui.open("versions") });
     if (IS_DESKTOP && app.localPath) items.push({ label: i18n.t.backupsDialog.open, icon: ArchiveRestore, onselect: () => ui.open("backups") });
     items.push({ label: i18n.t.nav.settings, icon: Settings, onselect: () => ui.open("settings"), separator: items.length > 0 });

@@ -19,6 +19,7 @@ import { advancedTexts } from "./en/advanced";
 import { excerptTexts } from "./en/excerpt";
 import { calendarTexts } from "./en/calendar";
 import { backupsTexts } from "./en/backups";
+import { spellingTexts } from "./en/spelling";
 
 export const en: Messages = {
   language: {
@@ -194,4 +195,5 @@ export const en: Messages = {
   ...excerptTexts,
   ...calendarTexts,
   ...backupsTexts,
+  ...spellingTexts,
 };

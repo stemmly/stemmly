@@ -198,6 +198,7 @@ export const en: Messages = {
           { title: "Fixing data errors", text: "Unreadable dates and broken links between people and families – repaired with one click, and every repair can be undone. Plus people with no connection to the rest of the tree, for example after an import." },
           { title: "Possible duplicates", text: "Similar-sounding names with matching dates are suggested and can be merged. Stemmly already points it out while you add someone who is probably in your tree." },
           { title: "Clean up places", text: "Spot different spellings of the same place and make them consistent in one step." },
+          { title: "Consistent spellings", text: "Occupations, titles, religion and causes of death with how often they occur; merge similar spellings such as “Labourer” and “Laborer”. Plus find and replace across the whole family tree – with a preview of every match." },
           { title: "Tracking changes", text: "Which people, families and sources changed recently – since yesterday, in the last few days or in the last year." },
         ],
       },

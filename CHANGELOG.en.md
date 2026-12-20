@@ -37,6 +37,18 @@ for bug fixes. Your family tree file stays as it is with every update.
   shows them on the cards. The home person is saved in the file, the same
   way Family Historian does it, and is taken over from Gramps. Without a
   choice, the first person in the file counts, as before.
+- **Consistent spellings:** Under “Check”, the new “Spellings” tab shows all
+  occupations, titles, religions, causes of death, education and origin
+  entries with how often they occur. Stemmly suggests merging similar
+  spellings such as “Tagelöhner” and “Taglöhner”; female forms such as
+  “Lehrerin” are not treated as typos. Several values can be renamed at
+  once, and a click on the count shows the people.
+- **Find and replace:** From “More actions”, the command search or Ctrl+H you
+  change a text across the whole family tree – in all entries or only in
+  names, places, notes or sources, optionally whole words only or matching
+  case. The preview shows every match before and after, and you untick what
+  should stay. Dates, links between records and file paths are left alone.
+  Both are a single step that can be undone, and the file is backed up first.
 - **Guard against data loss:** If many entries are suddenly missing when you
   save, a large part of the people for example, Stemmly asks first and makes
   a protected copy that is never deleted automatically.

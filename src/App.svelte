@@ -46,6 +46,7 @@
   import RelationView from "./lib/components/RelationView.svelte";
   import ExportDialog from "./lib/components/ExportDialog.svelte";
   import ExcerptDialog from "./lib/components/ExcerptDialog.svelte";
+  import ReplaceDialog from "./lib/components/ReplaceDialog.svelte";
   import CalendarDialog from "./lib/components/CalendarDialog.svelte";
   import GeoView from "./lib/components/GeoView.svelte";
   import ExchangeView from "./lib/components/ExchangeView.svelte";
@@ -136,6 +137,12 @@
     if (e.key.toLowerCase() === "k" && (IS_DESKTOP || IS_DEMO || auth.user)) {
       e.preventDefault();
       ui.palette = !ui.palette;
+      return;
+    }
+    // Suchen und Ersetzen (Plan 14); Suchen geht auch mit Leserecht
+    if (e.key.toLowerCase() === "h" && app.model && !e.shiftKey) {
+      e.preventDefault();
+      ui.open("replace");
       return;
     }
     if (!app.model || !app.canEdit) return;
@@ -366,6 +373,8 @@
     <NewTreeWizard onclose={() => ui.close()} />
   {:else if ui.dialog === "exchangeSend" && app.model}
     <ExchangeSendDialog onclose={() => ui.close()} />
+  {:else if ui.dialog === "replace" && app.model}
+    <ReplaceDialog onclose={() => ui.close()} />
   {:else if ui.dialog === "excerpt" && app.model}
     <ExcerptDialog onclose={() => ui.close()} />
   {:else if ui.dialog === "calendar" && app.model}

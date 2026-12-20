@@ -23,6 +23,7 @@
   import Sun from "@lucide/svelte/icons/sun";
   import Languages from "@lucide/svelte/icons/languages";
   import House from "@lucide/svelte/icons/house";
+  import Replace from "@lucide/svelte/icons/replace";
   import LocateFixed from "@lucide/svelte/icons/locate-fixed";
   import Send from "@lucide/svelte/icons/send";
   import FolderOutput from "@lucide/svelte/icons/folder-output";
@@ -88,6 +89,7 @@
       }
       list.push({ id: "exchange-send", label: t.exchangeSend, icon: Send, run: () => ui.open("exchangeSend") });
       list.push({ id: "excerpt", label: i18n.t.excerptDialog.open, icon: FolderOutput, run: () => ui.openExcerpt() });
+      list.push({ id: "replace", label: i18n.t.replaceDialog.open, icon: Replace, run: () => ui.open("replace"), hint: `${mod}+H` });
       list.push({ id: "reports", label: t.reports, icon: FileText, run: () => ui.open("reports") });
       list.push({ id: "chronicle", label: i18n.t.chronicleDialog.open, icon: BookOpen, run: () => ui.open("chronicle") });
       list.push({ id: "calendar", label: i18n.t.calendarDialog.open, icon: CalendarDays, run: () => ui.open("calendar") });

@@ -40,6 +40,20 @@ Update unverändert.
   Hauptperson in der Datei, so wie es auch Family Historian macht; aus Gramps
   wird sie übernommen. Ohne Festlegung gilt wie bisher die erste Person der
   Datei.
+- **Schreibweisen vereinheitlichen:** Unter „Prüfen“ zeigt der neue Reiter
+  „Schreibweisen“ alle Berufe, Titel, Religionen, Todesursachen, Ausbildungen
+  und Herkunftsangaben mit ihrer Häufigkeit. Ähnliche Schreibweisen wie
+  „Tagelöhner“ und „Taglöhner“ schlägt Stemmly zum Zusammenfassen vor;
+  weibliche Formen wie „Lehrerin“ gelten dabei nicht als Tippfehler. Mehrere
+  Werte lassen sich auf einmal umbenennen, ein Klick auf die Anzahl zeigt die
+  Personen.
+- **Suchen und Ersetzen:** Über „Weitere Aktionen“, die Befehlssuche oder
+  Strg+H änderst du einen Text im ganzen Stammbaum – in allen Angaben oder nur
+  in Namen, Orten, Notizen oder Quellen, wahlweise nur ganze Wörter oder mit
+  Groß-/Kleinschreibung. Die Vorschau zeigt jede Fundstelle vorher und
+  nachher, und du wählst ab, was bleiben soll. Datumsangaben, Verweise und
+  Dateipfade bleiben unberührt. Beides ist ein einziger Schritt, der sich
+  rückgängig machen lässt, und die Datei wird vorher gesichert.
 - **Wächter gegen Datenverlust:** Fehlen beim Speichern auf einmal viele
   Einträge, etwa ein Großteil der Personen, fragt Stemmly vorher nach und
   legt eine geschützte Kopie an, die nie automatisch gelöscht wird.

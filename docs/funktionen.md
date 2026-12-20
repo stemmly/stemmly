@@ -146,6 +146,16 @@ Kurzfassung und Einstieg: [README](../README.md).
   Schon beim Anlegen (Elternteil, Partner, Kind) weist der Personen-Dialog auf
   vorhandene Personen mit ähnlichem Namen und passendem Alter hin
   (`existingMatches` in `duplicates.ts`).
+- **Schreibweisen** (`spelling.ts`): Reiter unter „Prüfen“ mit Werten je Art
+  (OCCU, TITL nur an Personen, RELI, CAUS, EDUC, NATI) und Häufigkeit;
+  Vorschläge über einen Vergleichsschlüssel (klein, ohne Akzente/Satzzeichen
+  am Rand) und Damerau-Levenshtein (≤ 1 ab 5, ≤ 2 ab 9 Zeichen; weibliche
+  Formen und Mehrzahl ausgenommen); „gehört nicht zusammen“ in
+  `checkedIssues` (`spelling|<Art>|…`). **Suchen und Ersetzen** (`replace.ts`,
+  Strg+H): Treffer je Feld, ohne Datum, Verweise, Kennungen, Dateipfade und
+  Dateikopf; CONT/CONC als ein Feld, ersetzt wird nur in den betroffenen
+  Zeilen (Round-Trip-Test). Beides als riskante Aktion (Sicherung vor dem
+  Speichern).
 - **Hauptperson** (`home.ts`): Ausgangspunkt des Stammbaums, gespeichert als
   `1 _ROOT @I…@` im Dateikopf (wie Family Historian; aus Gramps übernommen),
   sonst die erste Person der Datei. Start der Ansichten, Vorgabe in Berichten

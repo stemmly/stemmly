@@ -3,7 +3,7 @@
  * Befehlspalette angezeigt wird. Seitenleiste, Kopfzeile und Palette lösen
  * darüber dieselben Aktionen aus.
  */
-export type ShellDialog = "reports" | "chronicle" | "ai" | "export" | "versions" | "backups" | "settings" | "about" | "newTree" | "exchangeSend" | "move" | "excerpt" | "calendar";
+export type ShellDialog = "reports" | "chronicle" | "ai" | "export" | "versions" | "backups" | "settings" | "about" | "newTree" | "exchangeSend" | "move" | "excerpt" | "calendar" | "replace";
 
 /** Geöffnete Geschichte: Besitzer (Person oder Familie) und Stelle; `index` null = neue Geschichte. */
 export interface OpenStory {

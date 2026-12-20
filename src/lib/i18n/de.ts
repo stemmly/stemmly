@@ -25,6 +25,7 @@ import { advancedTexts } from "./de/advanced";
 import { excerptTexts } from "./de/excerpt";
 import { calendarTexts } from "./de/calendar";
 import { backupsTexts } from "./de/backups";
+import { spellingTexts } from "./de/spelling";
 
 export const de = {
   language: {
@@ -201,6 +202,7 @@ export const de = {
   ...excerptTexts,
   ...calendarTexts,
   ...backupsTexts,
+  ...spellingTexts,
 };
 
 export type Messages = typeof de;

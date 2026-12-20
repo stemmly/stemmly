@@ -22,6 +22,8 @@ export * from "./diff";
 export * from "./shrink";
 export * from "./groups";
 export * from "./home";
+export * from "./spelling";
+export * from "./replace";
 export * from "./sources";
 export * from "./duplicates";
 export * from "./merge";

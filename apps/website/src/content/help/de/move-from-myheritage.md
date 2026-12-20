@@ -47,4 +47,6 @@ Im Schritt „Fotos“ klickst du auf **Fotos jetzt sichern**. Stemmly lädt die
 
 Zum Schluss schlägt Stemmly vor, was sich als Nächstes lohnt: **Stammbaum ansehen**, **Datenfehler und Duplikate prüfen** oder **Orte bereinigen**.
 
+Nach einem Umzug stehen Berufe oft in mehreren Schreibweisen im Stammbaum, etwa „Tagelöhner“ und „Taglöhner“. Unter **Prüfen → Schreibweisen** siehst du alle Berufe, Titel, Religionen und Todesursachen mit ihrer Häufigkeit und fasst ähnliche mit einem Klick zusammen. Was sich anders nicht ändern lässt, erledigt **Suchen und Ersetzen** (Strg+H): Du siehst vorher jede Fundstelle und wählst ab, was bleiben soll.
+
 Wie geht es weiter? Lies, [wie du deine Daten sicherst](/help/backup), oder schick deine Funde [an Verwandte](/help/share-with-family).

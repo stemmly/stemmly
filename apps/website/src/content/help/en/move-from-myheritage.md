@@ -47,4 +47,6 @@ In the “Photos” step, click **Save photos now**. Stemmly downloads the pictu
 
 Finally, Stemmly suggests what is worth doing next: **View the family tree**, **Check data errors and duplicates** or **Clean up places**.
 
+After a move, occupations are often spelled several ways, such as “Labourer” and “Laborer”. Under **Check → Spellings** you see all occupations, titles, religions and causes of death with how often they occur, and merge similar ones with one click. For anything else, use **Find and replace** (Ctrl+H): you see every match first and untick what should stay.
+
 What next? Read [how to back up your data](/en/help/backup), or send your findings [to relatives](/en/help/share-with-family).
