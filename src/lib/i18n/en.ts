@@ -20,6 +20,7 @@ import { excerptTexts } from "./en/excerpt";
 import { calendarTexts } from "./en/calendar";
 import { backupsTexts } from "./en/backups";
 import { spellingTexts } from "./en/spelling";
+import { photosTexts } from "./en/photos";
 
 export const en: Messages = {
   language: {
@@ -80,6 +81,7 @@ export const en: Messages = {
     family: "Family",
     stories: "Stories",
     timeline: "Timeline",
+    photos: "Photos",
   },
   app: {
     backDesktopTitle: "Close file",
@@ -89,7 +91,7 @@ export const en: Messages = {
     redo: "Redo (Ctrl+Y)",
     saveTitle: "Save (Ctrl+S)",
     readOnlyTitle: "Read-only access (viewer role)",
-    rescuePhotos: (count: number) => `Save ${count} photos`,
+    rescuePhotos: (count: number) => `Save ${n(count, "photo", "photos")}`,
     rescuingPhotos: (progress: string) => `Saving photos… ${progress}`,
     rescuePhotosTitle: "Save remote photo URLs locally",
     rescueAsk: (count: number) =>
@@ -196,4 +198,5 @@ export const en: Messages = {
   ...calendarTexts,
   ...backupsTexts,
   ...spellingTexts,
+  ...photosTexts,
 };

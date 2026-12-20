@@ -15,6 +15,7 @@ mod commands;
 mod mcp;
 mod files;
 mod media;
+mod media_scan;
 mod update;
 
 use std::path::PathBuf;
@@ -115,6 +116,8 @@ fn main() {
             commands::delete_backups,
             commands::backup_dir,
             commands::import_media,
+            commands::scan_media,
+            commands::find_media_files,
             commands::download_media,
             commands::write_text_file,
             commands::write_binary_file,

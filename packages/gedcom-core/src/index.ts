@@ -24,6 +24,7 @@ export * from "./groups";
 export * from "./home";
 export * from "./spelling";
 export * from "./replace";
+export * from "./media-overview";
 export * from "./sources";
 export * from "./duplicates";
 export * from "./merge";

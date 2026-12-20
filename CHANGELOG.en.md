@@ -49,6 +49,17 @@ for bug fixes. Your family tree file stays as it is with every update.
   case. The preview shows every match before and after, and you untick what
   should stay. Dates, links between records and file paths are left alone.
   Both are a single step that can be undone, and the file is backed up first.
+- **Check photos:** The new “Photos” area in the sidebar shows all photos and
+  documents in your family tree at a glance, filtered by people, families,
+  events or sources; clicking opens the photo for tagging, clicking a name
+  opens the person. The desktop app also finds photos whose file is missing –
+  after moving from another computer, for example. **Search a folder…** looks
+  for them in a folder of your choice, including subfolders, and copies them
+  into the “medien” folder; **Find file…** does it one at a time. Pictures in
+  the “medien” folder that belong to nobody can be assigned with **Assign to a
+  person…**, and photos stored only as an internet address are kept with
+  **Save now**. Stemmly does not delete any files; it removes links to missing
+  files only after asking.
 - **Guard against data loss:** If many entries are suddenly missing when you
   save, a large part of the people for example, Stemmly asks first and makes
   a protected copy that is never deleted automatically.
@@ -59,6 +70,14 @@ for bug fixes. Your family tree file stays as it is with every update.
   made; existing ones stay where they are.
 - If a backup copy cannot be made, Stemmly asks whether to save without a
   backup instead of cancelling the save.
+
+### Fixed
+
+- When saving internet photos, two different photos with the same file name
+  (such as `image?id=1` and `image?id=2`) now get their own files. Before,
+  the second one showed the picture of the first.
+- The button for saving internet photos says “Save 1 photo” for a single
+  photo instead of “Save 1 photos”.
 
 ## [1.1.0] – 2026-12-18
 

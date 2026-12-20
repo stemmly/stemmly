@@ -78,6 +78,18 @@ Kurzfassung und Einstieg: [README](../README.md).
   beim Export nach GEDCOM 7 wird daraus `CROP`. Ausschnitte von MyHeritage
   (`_POSITION`) werden gelesen. Markierungen reisen in Änderungspaketen mit und
   lassen sich einzeln annehmen.
+- **Ansicht „Fotos“** (`PhotosView.svelte`, Kern `media-overview.ts`): alle
+  Medien-Dateien des Baums mit ihren Verwendungen (Person, Familie, Ereignis,
+  Quelle, Medien-Datensatz ohne Verweis), Filter und Suche, Klick öffnet den
+  Dialog zum Markieren. Desktop zusätzlich: „Datei fehlt“ (Rust `scan_media`:
+  Verweis im Ordner der Datei, außerhalb oder fehlend) mit „Ordner
+  durchsuchen…“ (`find_media_files`, gleichnamige Bilder in Unterordnern),
+  „Datei suchen…“, „In ‚medien‘ kopieren“ und „Verweis entfernen…“
+  (`removeMediaReferences`, mit Rückfrage, rückgängig machbar); „Nicht
+  verwendet“ (Bilder in `medien/` ohne Verweis) mit „Einer Person
+  zuordnen…“; „Aus dem Internet“ mit „Jetzt sichern“. Umgebogen wird mit
+  `relinkMedia` (nur die FILE-Zeilen und eine FORM-Endung ändern sich). Es
+  werden keine Dateien gelöscht.
 - **Porträts in Diagrammen und Liste**: Schalter „Fotos“ in Stammbaum,
   Ahnentafel und Personenliste (gemerkt je Gerät, Standard aus). Gezeigt wird
   das Hauptfoto rund, auf den Ausschnitt zugeschnitten; ohne Foto die

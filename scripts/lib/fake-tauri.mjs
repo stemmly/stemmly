@@ -244,8 +244,34 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
           const name = new URL(args.url).pathname.split("/").pop().replace(/[^\w.\-]/g, "_");
           return `medien/${name}`;
         }
-        case "import_media":
-          return `medien/${args.source.split("/").pop()}`;
+        case "import_media": {
+          const rel = `medien/${args.source.split("/").pop()}`;
+          if (fs.has(args.source)) fs.set(args.gedPath.replace(/[^/]*$/, "") + rel, fs.get(args.source));
+          return rel;
+        }
+        case "scan_media": {
+          // wie der Rust-Teil: relative Pfade im Ordner der Datei, absolute außerhalb
+          const gedDir = args.gedPath.replace(/[^/]*$/, "");
+          const status = args.refs.map((r) => {
+            const clean = r.trim().replace(/\\/g, "/");
+            if (clean.startsWith("/") || /^[A-Za-z]:\//.test(clean)) return fs.has(clean) ? "outside" : "missing";
+            return fs.has(gedDir + clean.replace(/^\.\//, "")) ? "ok" : "missing";
+          });
+          const files = [...fs.keys()]
+            .filter((k) => k.startsWith(`${gedDir}medien/`) && /\.(jpe?g|png|gif|webp|bmp|tiff?)$/i.test(k))
+            .map((k) => k.slice(gedDir.length))
+            .sort();
+          return { status, files };
+        }
+        case "find_media_files": {
+          const out = {};
+          const wanted = new Set(args.names.map((n) => n.toLowerCase()));
+          for (const k of [...fs.keys()].sort()) {
+            const name = k.split("/").pop().toLowerCase();
+            if (k.startsWith(args.dir.replace(/\/?$/, "/")) && wanted.has(name) && !(name in out)) out[name] = k;
+          }
+          return out;
+        }
         case "write_binary_file":
           fs.set(decodeURIComponent(options.headers["x-path"]), args);
           return null;

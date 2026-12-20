@@ -656,19 +656,32 @@ lassen sich über die Auswahl gemeinsam umbenennen.
 
 ---
 
-## 15. Fotos prüfen und Foto-Übersicht · M — ☐
+## 15. Fotos prüfen und Foto-Übersicht · M — ✅ (20.12.2026, für 1.2.0)
 
 **Ziel:** Alle Fotos auf einen Blick – und sehen, was fehlt oder übrig ist.
 
-- [ ] Bereich „Fotos“: alle Bilder des Stammbaums als Übersicht, gefiltert
-      nach Person, Familie, Ereignis; Klick führt zur Person
-- [ ] Liste „Datei fehlt“ (Verweis ohne Datei) mit **Datei suchen…**, und
-      „nicht verwendet“ (Datei im Ordner `medien`, kein Verweis) mit
-      **Einer Person zuordnen…**
-- [ ] Verweise auf Adressen im Internet kenntlich machen; **Jetzt sichern**
+- [x] Bereich „Fotos“: alle Bilder des Stammbaums als Übersicht, gefiltert
+      nach Person, Familie, Ereignis (dazu Quelle und Medien-Datensatz ohne
+      Verweis), Suche nach Name, Titel oder Datei; Klick öffnet das Foto zum
+      Markieren, Klick auf den Namen die Person
+- [x] Liste „Datei fehlt“ (Verweis ohne Datei) mit **Datei suchen…** und
+      zusätzlich **Ordner durchsuchen…** (gleichnamige Bilder in Unterordnern,
+      ohne Groß-/Kleinschreibung) und **In „medien“ kopieren** für Dateien
+      außerhalb des Stammbaum-Ordners; „nicht verwendet“ (Bild im Ordner
+      `medien`, kein Verweis) mit **Einer Person zuordnen…**
+- [x] Verweise auf Adressen im Internet kenntlich machen; **Jetzt sichern**
       lädt sie in den Ordner `medien` (wie in der Umzugshilfe)
-- [ ] Nichts wird ohne Rückfrage gelöscht
-- [ ] Tests, Smoke-Test, CHANGELOG, Hilfe
+- [x] Nichts wird ohne Rückfrage gelöscht: Dateien gar nicht, Verweise auf
+      fehlende Dateien mit **Verweis entfernen…** nach Rückfrage (rückgängig
+      machbar, Datei wird vorher gesichert)
+- [x] Tests, Smoke-Test, CHANGELOG, Hilfe
+
+Umgesetzt: Kern `media-overview.ts` (`mediaOverview`, `relinkMedia`,
+`removeMediaReferences`), Rust `media_scan.rs` mit den Befehlen `scan_media`
+und `find_media_files`, Ansicht `PhotosView.svelte` (Seitenleiste, Befehls-
+suche), Smoke-Test `smoke:photos`, Hilfe „Personen auf Fotos markieren“.
+Suchen lassen sich nur Bilder; fehlende PDFs und andere Dokumente lassen sich
+nur als Verweis entfernen.
 
 ---
 
@@ -814,7 +827,7 @@ Versionsverlauf).
 - [x] 12 Datumsrechner
 - [x] 13 Geburtstags- und Gedenkkalender
 - [x] 14 Schreibweisen vereinheitlichen, Suchen und Ersetzen (für 1.2.0)
-- [ ] 15 Fotos prüfen und Foto-Übersicht
+- [x] 15 Fotos prüfen und Foto-Übersicht (für 1.2.0)
 - [ ] 16 Kleinere Ergänzungen (16a und 16b erledigt)
 - [x] 17 Ausschnitt weitergeben (mit Fotos)
 - [x] 18 Sicherungsarchiv für GED-Dateien (für 1.2.0; unter Linux in der gebauten App geprüft, Windows/macOS offen)

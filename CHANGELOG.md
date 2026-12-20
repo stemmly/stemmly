@@ -54,6 +54,18 @@ Update unverändert.
   nachher, und du wählst ab, was bleiben soll. Datumsangaben, Verweise und
   Dateipfade bleiben unberührt. Beides ist ein einziger Schritt, der sich
   rückgängig machen lässt, und die Datei wird vorher gesichert.
+- **Fotos prüfen:** Der neue Bereich „Fotos“ in der Seitenleiste zeigt alle
+  Fotos und Dokumente deines Stammbaums auf einen Blick, gefiltert nach
+  Personen, Familien, Ereignissen oder Quellen; ein Klick öffnet das Foto zum
+  Markieren, ein Klick auf den Namen die Person. Die Desktop-App findet
+  außerdem Fotos, deren Datei fehlt – etwa nach einem Umzug von einem anderen
+  Rechner. **Ordner durchsuchen…** sucht sie in einem Ordner deiner Wahl, auch
+  in Unterordnern, und kopiert sie in den Ordner „medien“; einzeln geht es mit
+  **Datei suchen…**. Bilder im Ordner „medien“, die an niemandem hängen,
+  ordnest du mit **Einer Person zuordnen…** zu, und Fotos, die nur als
+  Internetadresse im Stammbaum stehen, sicherst du mit **Jetzt sichern**.
+  Stemmly löscht dabei keine Dateien; Verweise auf fehlende Dateien entfernt
+  es nur nach Rückfrage.
 - **Wächter gegen Datenverlust:** Fehlen beim Speichern auf einmal viele
   Einträge, etwa ein Großteil der Personen, fragt Stemmly vorher nach und
   legt eine geschützte Kopie an, die nie automatisch gelöscht wird.
@@ -64,6 +76,14 @@ Update unverändert.
   nicht mehr; vorhandene bleiben liegen.
 - Lässt sich eine Sicherungskopie nicht anlegen, fragt Stemmly, ob ohne
   Sicherung gespeichert werden soll, statt das Speichern abzubrechen.
+
+### Behoben
+
+- Beim Sichern von Internet-Fotos bekommen zwei verschiedene Fotos mit
+  gleichem Dateinamen (etwa `image?id=1` und `image?id=2`) jetzt eigene
+  Dateien. Bisher zeigte das zweite auf das Bild des ersten.
+- Der Knopf zum Sichern von Internet-Fotos sagt bei einem einzelnen Foto
+  „1 Foto sichern“ statt „1 Fotos sichern“.
 
 ## [1.1.0] – 2026-12-18
 

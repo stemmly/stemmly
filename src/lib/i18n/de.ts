@@ -26,6 +26,7 @@ import { excerptTexts } from "./de/excerpt";
 import { calendarTexts } from "./de/calendar";
 import { backupsTexts } from "./de/backups";
 import { spellingTexts } from "./de/spelling";
+import { photosTexts } from "./de/photos";
 
 export const de = {
   language: {
@@ -86,6 +87,7 @@ export const de = {
     family: "Familie",
     stories: "Geschichten",
     timeline: "Zeitleiste",
+    photos: "Fotos",
   },
   app: {
     backDesktopTitle: "Datei schließen",
@@ -95,7 +97,7 @@ export const de = {
     redo: "Wiederholen (Strg+Y)",
     saveTitle: "Speichern (Strg+S)",
     readOnlyTitle: "Nur-Lese-Zugriff (Leserolle)",
-    rescuePhotos: (count: number) => `${count} Fotos sichern`,
+    rescuePhotos: (count: number) => `${n(count, "Foto", "Fotos")} sichern`,
     rescuingPhotos: (progress: string) => `Fotos sichern… ${progress}`,
     rescuePhotosTitle: "Entfernte Foto-URLs lokal sichern",
     rescueAsk: (count: number) =>
@@ -203,6 +205,7 @@ export const de = {
   ...calendarTexts,
   ...backupsTexts,
   ...spellingTexts,
+  ...photosTexts,
 };
 
 export type Messages = typeof de;

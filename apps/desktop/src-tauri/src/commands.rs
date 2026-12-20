@@ -1,6 +1,7 @@
 //! Tauri-Befehle, die das Frontend über `invoke` aufruft
 //! (Gegenstück: `src/lib/platform/desktop.ts`).
 
+use std::collections::HashMap;
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
@@ -10,6 +11,7 @@ use tauri::{AppHandle, Manager, State};
 
 use crate::archive::{self, ArchiveOptions, BackupEntry};
 use crate::files::{self, stamp_of};
+use crate::media_scan;
 use crate::AppState;
 
 /// Fehler, wie ihn das Frontend als `CmdError` erhält. `code` benennt die
@@ -284,6 +286,33 @@ pub fn import_media(ged_path: String, source: String) -> CmdResult<String> {
     Ok(format!("medien/{name}"))
 }
 
+/// Ergebnis von `scan_media`.
+#[derive(Serialize)]
+pub struct MediaScan {
+    /// Zustand je Verweis in Reihenfolge der Anfrage: `ok`, `outside`, `missing`.
+    status: Vec<String>,
+    /// Bilder im Ordner `medien` als `medien/…`.
+    files: Vec<String>,
+}
+
+/// Fotos prüfen: Zustand der Verweise (relative Pfade und lokale absolute
+/// Pfade; Internetadressen schickt das Frontend nicht) und Bilder im Ordner
+/// `medien`. Liest nur.
+#[tauri::command]
+pub async fn scan_media(ged_path: String, refs: Vec<String>) -> CmdResult<MediaScan> {
+    let root = ged_dir(Path::new(&ged_path))?;
+    let status = refs.iter().map(|r| media_scan::ref_status(&root, r).to_string()).collect();
+    Ok(MediaScan { status, files: media_scan::media_files(&root) })
+}
+
+/// Sucht in einem gewählten Ordner (mit Unterordnern) Bilder mit den
+/// angegebenen Dateinamen; liefert Name (Kleinbuchstaben) → voller Pfad.
+#[tauri::command]
+pub async fn find_media_files(dir: String, names: Vec<String>) -> CmdResult<HashMap<String, String>> {
+    let found = media_scan::find_by_name(Path::new(&dir), &names);
+    Ok(found.into_iter().map(|(k, v)| (k, v.to_string_lossy().to_string())).collect())
+}
+
 /// Höchstgröße eines Änderungspakets (.stemmly) bzw. einer GEDZIP-Datei (.gdz);
 /// das Frontend prüft den Inhalt.
 const MAX_PACKAGE: u64 = 500 * 1024 * 1024;
@@ -339,9 +368,27 @@ fn save_media_bytes(ged_path: &str, original: &str, bytes: &[u8]) -> CmdResult<S
     Ok(format!("medien/{name}"))
 }
 
-/// Lädt eine entfernte Bild-URL nach `<ged-ordner>/medien/` (wie
-/// `scripts/rescue-media.ts`: vorhandene Datei gleichen Namens wird
-/// wiederverwendet) und liefert den relativen GEDCOM-Pfad.
+/// Legt heruntergeladene Bytes unter `name` in `dir` ab. Liegt dort schon
+/// eine Datei gleichen Namens mit demselben Inhalt, wird sie wiederverwendet
+/// (z. B. beim erneuten Versuch); mit anderem Inhalt bekommt die neue Datei
+/// einen eigenen Namen – zwei Adressen wie `…/image?id=1` und `…/image?id=2`
+/// dürfen nicht auf dasselbe Bild zeigen.
+fn place_download(dir: &Path, name: &str, bytes: &[u8]) -> std::io::Result<String> {
+    let existing = dir.join(name);
+    if existing.exists() {
+        if fs::read(&existing).is_ok_and(|b| b == bytes) {
+            return Ok(name.to_string());
+        }
+        let unique = files::unique_name(dir, name);
+        files::write_atomic(&dir.join(&unique), bytes)?;
+        return Ok(unique);
+    }
+    files::write_atomic(&existing, bytes)?;
+    Ok(name.to_string())
+}
+
+/// Lädt eine entfernte Bild-URL nach `<ged-ordner>/medien/` und liefert den
+/// relativen GEDCOM-Pfad (siehe `place_download`).
 #[tauri::command]
 pub async fn download_media(ged_path: String, url: String) -> CmdResult<String> {
     let parsed = reqwest::Url::parse(&url).map_err(|_| CmdError::new("invalid", "invalidUrl", "Ungültige URL"))?;
@@ -354,15 +401,12 @@ pub async fn download_media(ged_path: String, url: String) -> CmdResult<String> 
         name.push_str(".jpg");
     }
     let dir = media_dir(&ged_path)?;
-    let target = dir.join(&name);
-    if !target.exists() {
-        let res = reqwest::get(parsed).await.map_err(|e| CmdError::new("http", "downloadFailed", e.to_string()).with_detail(e.to_string()))?;
-        if !res.status().is_success() {
-            return Err(CmdError::new("http", "httpStatus", format!("HTTP {}", res.status().as_u16())).with_detail(res.status().as_u16().to_string()));
-        }
-        let bytes = res.bytes().await.map_err(|e| CmdError::new("http", "downloadFailed", e.to_string()).with_detail(e.to_string()))?;
-        files::write_atomic(&target, &bytes).map_err(|e| CmdError::io("imageSaveFailed", "Bild konnte nicht gespeichert werden", e))?;
+    let res = reqwest::get(parsed).await.map_err(|e| CmdError::new("http", "downloadFailed", e.to_string()).with_detail(e.to_string()))?;
+    if !res.status().is_success() {
+        return Err(CmdError::new("http", "httpStatus", format!("HTTP {}", res.status().as_u16())).with_detail(res.status().as_u16().to_string()));
     }
+    let bytes = res.bytes().await.map_err(|e| CmdError::new("http", "downloadFailed", e.to_string()).with_detail(e.to_string()))?;
+    let name = place_download(&dir, &name, &bytes).map_err(|e| CmdError::io("imageSaveFailed", "Bild konnte nicht gespeichert werden", e))?;
     Ok(format!("medien/{name}"))
 }
 
@@ -579,6 +623,24 @@ mod exchange_tests {
         let pkg = dir.path().join("fund.STEMMLY");
         fs::write(&pkg, "PK").unwrap();
         assert!(read_package(pkg.to_string_lossy().to_string()).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod download_tests {
+    use super::*;
+
+    #[test]
+    fn same_name_other_content_gets_own_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path();
+        assert_eq!(place_download(dir, "image.jpg", b"eins").unwrap(), "image.jpg");
+        // gleicher Inhalt (erneuter Versuch): wiederverwenden
+        assert_eq!(place_download(dir, "image.jpg", b"eins").unwrap(), "image.jpg");
+        // anderer Inhalt: eigener Name, das erste Bild bleibt unverändert
+        assert_eq!(place_download(dir, "image.jpg", b"zwei").unwrap(), "image-1.jpg");
+        assert_eq!(fs::read(dir.join("image.jpg")).unwrap(), b"eins");
+        assert_eq!(fs::read(dir.join("image-1.jpg")).unwrap(), b"zwei");
     }
 }
 

@@ -103,8 +103,13 @@ const gedValues = [
       .split(/\r?\n/)
       // Zeilen ohne Ebene sind Fortsetzungen eines Werts mit eingebettetem Zeilenumbruch
       .map((line) => (/^\d+ /.test(line) ? /^\d+ (?:@[^@]+@ )?\S+ (.+)$/.exec(line)?.[1] ?? "" : line))
-      // ganze Werte, Ortsteile und Aufgabentexte ohne Präfix („Aufgabe: …“)
-      .flatMap((v) => [squash(v.replace(/\//g, "")), ...v.split(",").map(squash), squash(v.replace(core.TASK_RE, ""))])
+      // ganze Werte, Ortsteile, Aufgabentexte ohne Präfix („Aufgabe: …“) und Dateinamen ohne Ordner
+      .flatMap((v) => [
+        squash(v.replace(/\//g, "")),
+        ...v.split(",").map(squash),
+        squash(v.replace(core.TASK_RE, "")),
+        squash(v.split(/[\\/]/).pop() ?? ""),
+      ])
       .filter((v) => v.length >= 3),
   ),
 ].sort((x, y) => y.length - x.length);

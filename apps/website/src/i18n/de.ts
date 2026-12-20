@@ -169,7 +169,7 @@ export const de = {
         items: [
           { title: "Personen, Ereignisse, Familien", text: "Geburt, Taufe, Heirat, Beruf, Wohnort und vieles mehr – mit Ort, Datum und Quelle." },
           { title: "Datum, wie du es schreibst", text: "„3. April 1984“, „um 1880“, „zwischen 1850 und 1860“: Stemmly versteht es und speichert es normgerecht. Steht nur das Alter in der Quelle, rechnet Stemmly das Geburtsdatum aus." },
-          { title: "Fotos", text: "Bilder liegen in einem Ordner neben deiner Datei. Stemmly kopiert sie dorthin und zeigt sie bei der Person." },
+          { title: "Fotos", text: "Bilder liegen in einem Ordner neben deiner Datei. Stemmly kopiert sie dorthin, zeigt alle auf einen Blick und findet Fotos wieder, deren Datei nach einem Umzug fehlt." },
           { title: "Personen auf Fotos markieren", text: "Einen Rahmen um ein Gesicht ziehen und die Person wählen. Die Namen lassen sich einblenden, und der Ausschnitt wird zum Porträt – auf Wunsch auch im Stammbaum." },
           { title: "Geschichten", text: "Längere Texte mit Überschriften und Bildern, zu Personen und Familien." },
           { title: "Rückgängig und Sicherungen", text: "Jeder Schritt lässt sich zurücknehmen. Vor Änderungen legt Stemmly Kopien im Ordner „Stemmly-Backups“ an – einmal am Tag und vor riskanten Aktionen, rund ein Jahr zurück. Ein Wächter warnt, wenn beim Speichern viele Einträge fehlen, und jeder frühere Stand lässt sich mit einem Klick wiederherstellen." },

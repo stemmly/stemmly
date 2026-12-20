@@ -99,6 +99,12 @@ export const desktop = {
     return Array.isArray(p) ? p : [p];
   },
 
+  /** Ordner wählen (z. B. zum Suchen fehlender Fotos); null bei Abbruch. */
+  pickFolder: async (title: string): Promise<string | null> => {
+    const p = await open({ title, defaultPath: defaultDir, multiple: false, directory: true });
+    return typeof p === "string" ? p : null;
+  },
+
   // --- Dateien (Rust-Befehle) ---
   /**
    * Öffnet eine GEDCOM-Datei. Nicht-UTF-8-Dateien (ANSEL, ANSI, UTF-16 …)
@@ -202,6 +208,11 @@ export const desktop = {
 
   /** Kopiert ein Bild nach `<ged-ordner>/medien/`; liefert den relativen Pfad. */
   importMedia: (gedPath: string, source: string) => invoke<string>("import_media", { gedPath, source }),
+  /** Fotos prüfen: Zustand je Verweis (`ok`/`outside`/`missing`) und Bilder im Ordner `medien`. */
+  scanMedia: (gedPath: string, refs: string[]) =>
+    invoke<{ status: ("ok" | "outside" | "missing")[]; files: string[] }>("scan_media", { gedPath, refs }),
+  /** Sucht Bilder mit diesen Dateinamen in einem Ordner; Name (klein) → Pfad. */
+  findMediaFiles: (dir: string, names: string[]) => invoke<Record<string, string>>("find_media_files", { dir, names }),
 
   /** Lädt eine entfernte Bild-URL nach `<ged-ordner>/medien/`; liefert den relativen Pfad. */
   downloadMedia: (gedPath: string, url: string) => invoke<string>("download_media", { gedPath, url }),

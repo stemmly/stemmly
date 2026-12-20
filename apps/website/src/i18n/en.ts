@@ -165,7 +165,7 @@ export const en: Messages = {
         items: [
           { title: "People, events, families", text: "Birth, baptism, marriage, occupation, residence and much more – with place, date and source." },
           { title: "Dates the way you write them", text: "“3 April 1984”, “about 1880”, “between 1850 and 1860”: Stemmly understands them and stores them in the standard form. If the source only gives an age, Stemmly works out the date of birth." },
-          { title: "Photos", text: "Pictures are kept in a folder next to your file. Stemmly copies them there and shows them with the person." },
+          { title: "Photos", text: "Pictures are kept in a folder next to your file. Stemmly copies them there, shows them all at a glance and finds photos whose file went missing after a move." },
           { title: "Tag people in photos", text: "Draw a frame around a face and choose the person. Names can be shown on the photo, and the cut-out becomes the portrait – in the family tree too, if you like." },
           { title: "Stories", text: "Longer texts with headings and pictures, about people and families." },
           { title: "Undo and backups", text: "Every step can be undone. Before changes, Stemmly keeps copies in the “Stemmly-Backups” folder – once a day and before risky actions, about a year back. A guard warns when many entries are missing on save, and any earlier state can be restored with one click." },
