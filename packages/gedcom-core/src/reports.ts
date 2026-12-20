@@ -269,6 +269,22 @@ export function ancestorEntries(model: GedcomModel, rootXref: string, generation
   return out;
 }
 
+/**
+ * Ahnennummern nach Kekulé je Person, ausgehend von `rootXref` (Nummer 1).
+ * Bei Ahnenschwund hat eine Person mehrere Nummern (aufsteigend). Bis
+ * 48 Generationen, damit die Nummern als ganze Zahlen exakt bleiben.
+ */
+export function ancestorNumbers(model: GedcomModel, rootXref: string, generations = 48): Map<string, number[]> {
+  const out = new Map<string, number[]>();
+  for (const e of ancestorEntries(model, rootXref, Math.min(generations, 48))) {
+    const list = out.get(e.xref);
+    if (list) list.push(e.number);
+    else out.set(e.xref, [e.number]);
+  }
+  for (const list of out.values()) list.sort((a, b) => a - b);
+  return out;
+}
+
 export function generationStats(entries: AncestorEntry[], generations: number): GenerationStat[] {
   const stats: GenerationStat[] = [];
   for (let g = 1; g <= generations; g++) {

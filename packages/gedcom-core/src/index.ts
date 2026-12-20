@@ -21,6 +21,7 @@ export * from "./settings";
 export * from "./diff";
 export * from "./shrink";
 export * from "./groups";
+export * from "./home";
 export * from "./sources";
 export * from "./duplicates";
 export * from "./merge";

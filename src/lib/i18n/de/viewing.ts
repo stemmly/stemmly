@@ -22,6 +22,14 @@ export const viewing = {
     timeline: "Zeitleiste",
     openPhoto: (title: string) => (title ? `Foto „${title}“ öffnen – Personen markieren` : "Foto öffnen – Personen markieren"),
     merge: "Zusammenführen mit…",
+    /** Hauptperson (Plan 16b): Ausgangspunkt des Stammbaums, Ahnennummer 1. */
+    homePerson: "Hauptperson",
+    homePersonTitle: "Ausgangspunkt des Stammbaums: Die Ansichten beginnen bei dieser Person, und die Ahnennummern zählen ab ihr.",
+    setHome: "Als Hauptperson festlegen",
+    ancestorNumbers: (nums: number[]) => (nums.length === 1 ? `Ahnennummer ${nums[0]}` : `Ahnennummern ${nums.join(", ")}`),
+    ancestorNumbersTitle: (home: string, several: boolean) =>
+      `Nummer in der Ahnenliste von ${home} (nach Kekulé: Vater 2n, Mutter 2n+1)` +
+      (several ? ". Mehrere Nummern: Die Person ist auf mehreren Wegen Vorfahre (Ahnenschwund)." : ""),
     issues: "Prüfhinweise",
     /** Art eines Prüfhinweises (Symbol mit Text für Screenreader). */
     severityError: "Fehler",
@@ -60,6 +68,8 @@ export const viewing = {
     more: (what: string) => `Mehr ${what}`,
     portraits: "Fotos",
     portraitsTitle: "Porträts auf den Karten bzw. in der Liste zeigen",
+    ancestorNumbers: "Ahnennummern",
+    ancestorNumbersTitle: "Ahnennummern nach Kekulé auf den Karten zeigen (gezählt ab der Hauptperson)",
   },
   treeView: {
     ancestors: "Vorfahren",

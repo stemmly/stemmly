@@ -8,6 +8,8 @@ import {
   checkIntegrity,
   checkPlausibility,
   findDisconnectedGroups,
+  storedHomeXref,
+  ancestorNumbers,
   groupIssueKey,
   type DisconnectedGroup,
   type GroupsResult,
@@ -43,10 +45,20 @@ class AnalysisState {
   readonly invalidDates: InvalidDate[] = $derived(app.model ? findInvalidDates(app.model) : []);
   /** Strukturfehler (Schleifen, einseitige Verweise, leere Familien …). */
   readonly integrity: IntegrityIssue[] = $derived(app.model ? checkIntegrity(app.model) : []);
-  /** Nicht verbundene Gruppen (Hauptteil = Gruppe der Bezugsperson bzw. die größte). */
+  /**
+   * Nicht verbundene Gruppen. Hauptteil = Gruppe der festgelegten Hauptperson,
+   * ohne Festlegung die größte Gruppe (die erste Person der Datei kann allein stehen).
+   */
   readonly groups: GroupsResult = $derived(
-    app.model ? findDisconnectedGroups(app.model, app.homeXref()) : { mainSize: 0, mainXref: null, groups: [] },
+    app.model
+      ? findDisconnectedGroups(app.model, storedHomeXref(app.model) ?? undefined)
+      : { mainSize: 0, mainXref: null, groups: [] },
   );
+  /** Ahnennummern nach Kekulé, ausgehend von der Hauptperson (Nummer 1). */
+  readonly ancestorNumbers: Map<string, number[]> = $derived.by(() => {
+    const home = app.homeXref();
+    return app.model && home ? ancestorNumbers(app.model, home) : new Map();
+  });
   /** Gruppen, die nicht als „bewusst getrennt“ markiert sind. */
   readonly openGroups: DisconnectedGroup[] = $derived(this.groups.groups.filter((g) => !this.checked.has(groupIssueKey(g))));
   /** Alle Orte des Baums mit Verwendungen und Koordinaten. */

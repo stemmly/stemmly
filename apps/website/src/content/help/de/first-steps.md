@@ -45,6 +45,12 @@ Nehmen wir an, dein Stammbaum beginnt mit Jonas Wegener, und du möchtest seinen
 
 Vertippt? **Rückgängig** (Strg+Z) nimmt den letzten Schritt zurück.
 
+## Die Hauptperson
+
+Die Hauptperson ist der Ausgangspunkt deines Stammbaums, meist du selbst. Mit ihr beginnt Stemmly beim Öffnen, und Berichte und Chronik schlagen sie vor. Ohne eigene Wahl ist es die erste Person der Datei. Ändern kannst du das im Personenpanel über **Weitere Aktionen** (die drei Punkte) → **Als Hauptperson festlegen**.
+
+Bei ihren Vorfahren zeigt das Panel die **Ahnennummer** nach Kekulé: Der Vater hat die 2, die Mutter die 3, und allgemein hat der Vater von Nummer n die 2n und die Mutter die 2n+1. Ist jemand auf mehreren Wegen dein Vorfahre, etwa weil Cousin und Cousine geheiratet haben, stehen dort mehrere Nummern. In der **Ahnentafel** blendet der Schalter **Ahnennummern** die Nummern auf den Karten ein.
+
 ## Speichern
 
 Stemmly speichert erst, wenn du es sagst. Ein Punkt neben dem Dateinamen zeigt dir, dass es ungespeicherte Änderungen gibt. Klick dann oben auf **Speichern** oder drück Strg+S.

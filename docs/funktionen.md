@@ -123,8 +123,8 @@ Kurzfassung und Einstieg: [README](../README.md).
   Ahnenschleifen, einseitige Verweise, leere Familien, Verweise ins Leere und
   unbenutzte Datensätze; Reparaturen mit einem Klick, rückgängig machbar.
   Dazu nicht verbundene Gruppen (`groups.ts`: Zusammenhang über
-  HUSB/WIFE/CHIL, FAMS/FAMC und ASSO; Hauptteil = Gruppe der Bezugsperson
-  bzw. die größte), als „bewusst getrennt“ markierbar (`checkedIssues`,
+  HUSB/WIFE/CHIL, FAMS/FAMC und ASSO; Hauptteil = Gruppe der festgelegten
+  Hauptperson bzw. die größte), als „bewusst getrennt“ markierbar (`checkedIssues`,
   Schlüssel `disconnected|<kleinste Xref>`).
   Beim Öffnen fasst ein Importbericht die Datei zusammen.
 - **Versionsverlauf** (Server-Bäume): „Versionen…“ zeigt alle gespeicherten
@@ -146,6 +146,12 @@ Kurzfassung und Einstieg: [README](../README.md).
   Schon beim Anlegen (Elternteil, Partner, Kind) weist der Personen-Dialog auf
   vorhandene Personen mit ähnlichem Namen und passendem Alter hin
   (`existingMatches` in `duplicates.ts`).
+- **Hauptperson** (`home.ts`): Ausgangspunkt des Stammbaums, gespeichert als
+  `1 _ROOT @I…@` im Dateikopf (wie Family Historian; aus Gramps übernommen),
+  sonst die erste Person der Datei. Start der Ansichten, Vorgabe in Berichten
+  und Chronik; Ahnennummern nach Kekulé (`ancestorNumbers`, mehrere bei
+  Ahnenschwund) im Personenpanel und wahlweise in der Ahnentafel. Beim
+  Löschen der Person entfällt `_ROOT`, beim Zusammenführen folgt es.
 - **Berichte**: Ahnenliste nach Kekulé (mit Ahnenschwund und Statistik),
   Nachkommenliste nach d'Aboville, Familienblatt — Vorschau und PDF mit
   Quellen als Fußnoten, Lebende optional anonymisiert.

@@ -7,6 +7,7 @@
 import { DEFAULT_EOL, child, childrenOf, type GedcomFile, type GedcomNode } from "./parser";
 import { GedcomModel } from "./model";
 import { parseNameNode } from "./names";
+import { dropHomeReference } from "./home";
 
 export function makeNode(
   level: number,
@@ -418,6 +419,7 @@ export function deleteIndividual(model: GedcomModel, indi: GedcomNode): void {
     for (const c of node.children) removeAsso(c);
   };
   for (const other of model.individuals.values()) if (other !== indi) removeAsso(other);
+  dropHomeReference(model.file, indi.xref!);
   removeRecord(model.file, indi);
   model.individuals.delete(indi.xref!);
 }

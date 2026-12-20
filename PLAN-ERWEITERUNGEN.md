@@ -664,7 +664,7 @@ wiederkehrende Angaben.
 
 ---
 
-## 16. Kleinere Ergänzungen · je S–M — ◐ (16a erledigt, 16b für 1.2.0)
+## 16. Kleinere Ergänzungen · je S–M — ◐ (16a und 16b erledigt, 16c offen)
 
 - [x] **Nicht verbundene Gruppen (16a, ✅ 20.12.2026, für 1.2.0):** unter
       „Datenfehler“ Personen und Familien zeigen, die keine Verbindung zum
@@ -672,9 +672,16 @@ wiederkehrende Angaben.
       `groups.ts` (Paten/Zeugen über ASSO zählen als verbunden; Hauptteil =
       Gruppe der Bezugsperson, ab 16b der Hauptperson), Abschnitt in der
       Ansicht „Prüfen“ mit „bewusst getrennt“, Zahl im Importbericht
-- [ ] **Hauptperson festlegen:** eine Person als Ausgangspunkt des Stammbaums
-      (Start der Ansichten, Vorgabe in Berichten); ihre Ahnennummern nach
-      Kekulé erscheinen im Detailpanel und wahlweise in den Diagrammen
+- [x] **Hauptperson festlegen (16b, ✅ 20.12.2026, für 1.2.0):** eine Person
+      als Ausgangspunkt des Stammbaums (Start der Ansichten, Vorgabe in
+      Berichten); ihre Ahnennummern nach Kekulé erscheinen im Detailpanel und
+      wahlweise in den Diagrammen. Umgesetzt: `home.ts`, gespeichert als
+      `1 _ROOT @I…@` im Dateikopf (wie Family Historian, aus Gramps
+      übernommen), sonst erste Person; „Als Hauptperson festlegen“ unter
+      „Weitere Aktionen“; Ahnennummern im Personenpanel (mehrere bei
+      Ahnenschwund), Schalter „Ahnennummern“ in der Ahnentafel; Berichte und
+      Chronik mit Knopf „Hauptperson“; Hauptteil der nicht verbundenen
+      Gruppen = Gruppe der festgelegten Hauptperson, sonst die größte
 - [ ] **Übersetzen ohne Programmierkenntnisse:** ein Weg, auf dem Freiwillige
       weitere Sprachen beisteuern können (Format der Kataloge, Anleitung,
       Prüfung auf Vollständigkeit)
@@ -796,6 +803,6 @@ Versionsverlauf).
 - [x] 13 Geburtstags- und Gedenkkalender
 - [ ] 14 Schreibweisen vereinheitlichen, Suchen und Ersetzen
 - [ ] 15 Fotos prüfen und Foto-Übersicht
-- [ ] 16 Kleinere Ergänzungen (16a erledigt)
+- [ ] 16 Kleinere Ergänzungen (16a und 16b erledigt)
 - [x] 17 Ausschnitt weitergeben (mit Fotos)
 - [x] 18 Sicherungsarchiv für GED-Dateien (für 1.2.0; Test in der gebauten App offen)

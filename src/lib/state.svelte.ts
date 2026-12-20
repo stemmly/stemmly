@@ -6,6 +6,7 @@ import { validate, importReport, type ImportReport } from "@stemmly/gedcom-core"
 import { recordSnapshot, stampChanges } from "@stemmly/gedcom-core";
 import { mergeThreeWay, type MergeSide, type RecordConflict } from "@stemmly/gedcom-core";
 import { countRecords, shrinkCheck, type RecordCounts } from "@stemmly/gedcom-core";
+import { homeXrefOf, setHomePerson, storedHomeXref } from "@stemmly/gedcom-core";
 
 /** Offener Speicherkonflikt, den der Nutzer je Datensatz entscheidet. */
 export interface PendingConflict {
@@ -122,8 +123,7 @@ class AppState {
     this.undoStack = [];
     this.redoStack = [];
     this.syncUndoFlags();
-    const first = model.file.records.find((r) => r.tag === "INDI");
-    this.focusXref = first?.xref ?? null;
+    this.focusXref = homeXrefOf(model);
     this.detailXref = null;
     this.relationA = null;
     this.relationB = null;
@@ -239,9 +239,18 @@ class AppState {
     this.view = "timeline";
   }
 
-  /** Bezugsperson: die erste Person der Datei (bei MyHeritage der Baum-Eigentümer). */
+  /**
+   * Hauptperson (Plan 16b): im Dateikopf als `_ROOT` gespeichert, sonst die
+   * erste Person der Datei (bei MyHeritage der Baum-Eigentümer).
+   */
   homeXref(): string | null {
-    return this.model?.file.records.find((r) => r.tag === "INDI")?.xref ?? null;
+    return this.model ? homeXrefOf(this.model) : null;
+  }
+
+  /** Legt die Hauptperson fest (wird mit der Datei gespeichert). */
+  setHome(xref: string) {
+    if (!this.model?.individuals.has(xref) || storedHomeXref(this.model) === xref) return;
+    this.commit((m) => setHomePerson(m.file, xref));
   }
 
   /** Setzt Fokus (Baum-Zentrum) und öffnet das Detailpanel. */
@@ -294,7 +303,7 @@ class AppState {
       this.editing = false;
     }
     if (this.focusXref && !this.model.individuals.has(this.focusXref)) {
-      this.focusXref = this.model.file.records.find((r) => r.tag === "INDI")?.xref ?? null;
+      this.focusXref = homeXrefOf(this.model);
     }
   }
 

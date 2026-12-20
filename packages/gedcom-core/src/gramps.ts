@@ -255,6 +255,9 @@ export function importGrampsXml(text: string): GrampsImport {
   line(2, "VERS", "5.5.1");
   line(2, "FORM", "LINEAGE-LINKED");
   line(1, "CHAR", "UTF-8");
+  // Hauptperson („Home Person“) wie bei Family Historian als _ROOT
+  const home = xrefOf.get(xmlChild(db, "people")?.attrs.home ?? "");
+  if (home) line(1, "_ROOT", home);
 
   for (const p of people) {
     line(0, `${xrefOf.get(p.attrs.handle)} INDI`);

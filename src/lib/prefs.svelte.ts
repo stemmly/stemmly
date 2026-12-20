@@ -32,6 +32,8 @@ export interface Prefs {
   timelineHistory: boolean;
   /** Porträts in Stammbaum, Ahnentafel und Personenliste. */
   chartPortraits: boolean;
+  /** Ahnentafel: Ahnennummern nach Kekulé (ab der Hauptperson) auf den Karten. */
+  chartAncestorNumbers: boolean;
   /** KI-Unterstützung anzeigen (Plan 6; aus, bis der Nutzer sie einschaltet). */
   aiEnabled: boolean;
   /** Zugriff für KI-Programme über MCP (nur Desktop, solange Stemmly läuft). */
@@ -89,6 +91,7 @@ const DEFAULTS: Prefs = {
   timelineRelatives: true,
   timelineHistory: false,
   chartPortraits: false,
+  chartAncestorNumbers: false,
   aiEnabled: false,
   mcpEnabled: false,
   aiProvider: "anthropic",

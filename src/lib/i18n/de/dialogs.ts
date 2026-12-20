@@ -16,6 +16,9 @@ export const dialogs = {
     loadFailed: "Laden fehlgeschlagen.",
     pdfFailed: (message: string) => `PDF konnte nicht erstellt werden: ${message}`,
     creatingPdf: "Erstelle PDF…",
+    /** Knopf neben „Ändern“: die Hauptperson wählen (Plan 16b). */
+    useHome: "Hauptperson",
+    useHomeTitle: (name: string) => `${name} wählen (Hauptperson)`,
     savePdf: "PDF speichern",
     sources: "Quellen",
     livingPeople: "Lebende Personen",

@@ -57,6 +57,7 @@
   import PenLine from "@lucide/svelte/icons/pen-line";
   import Globe from "@lucide/svelte/icons/globe";
   import Settings from "@lucide/svelte/icons/settings";
+  import House from "@lucide/svelte/icons/house";
   import { openExternal } from "../links";
   import { prefs } from "../prefs.svelte";
   import { ui } from "../ui.svelte";
@@ -95,6 +96,11 @@
   const openStory = (s: StoryInfo) => ui.openStory(s.owner.xref!, storiesOf(s.owner).findIndex((x) => x.node === s.node));
   const associations = $derived(model && person ? associationsOf(model, person) : []);
   const incoming = $derived(model && person ? associationsTo(model, person.xref!) : []);
+  /** Hauptperson und Ahnennummern nach Kekulé (Plan 16b). */
+  const homeXref = $derived(model ? app.homeXref() : null);
+  const isHome = $derived(!!person && person.xref === homeXref);
+  const ancestorNos = $derived(person && !isHome ? (analysis.ancestorNumbers.get(person.xref!) ?? []) : []);
+  const homeName = $derived(model && homeXref ? nameOf(model.individual(homeXref)!).full : "");
   const issues = $derived(
     person ? (analysis.issuesByXref.get(person.xref!) ?? []).filter((i) => !analysis.checked.has(issueKey(i))) : [],
   );
@@ -132,6 +138,7 @@
     { label: i18n.t.excerptDialog.open, icon: FolderOutput, onselect: () => person && ui.openExcerpt(person.xref!) },
     ...(prefs.value.aiEnabled ? [{ label: i18n.t.aiDialog.open, icon: Sparkles, onselect: () => ui.open("ai") }] : []),
     ...(app.canEdit ? [{ label: i18n.t.personDetail.merge, icon: Merge, onselect: () => (pickMerge = true) }] : []),
+    ...(app.canEdit && !isHome ? [{ label: i18n.t.personDetail.setHome, icon: House, onselect: () => person && app.setHome(person.xref!) }] : []),
   ]);
 
   /**
@@ -194,6 +201,13 @@
           <div class="sub other-name">{n.type ? nameTypeLabel(n.type) : i18n.t.personDetail.otherName}: <NameText name={n} />{#if n.nickname}{" "}{i18n.t.personDetail.nicknameInParens(n.nickname)}{/if}</div>
         {/each}
         {#if lifespan}<div class="sub lifespan">{lifespan}</div>{/if}
+        {#if isHome}
+          <div class="sub ancestry home" title={i18n.t.personDetail.homePersonTitle}><House size={14} />{i18n.t.personDetail.homePerson}</div>
+        {:else if ancestorNos.length > 0}
+          <div class="sub ancestry" title={i18n.t.personDetail.ancestorNumbersTitle(homeName, ancestorNos.length > 1)}>
+            {i18n.t.personDetail.ancestorNumbers(ancestorNos)}
+          </div>
+        {/if}
       </div>
       <div class="head-actions">
         <Menu label={i18n.t.personDetail.moreActions} items={moreActions}>
@@ -458,6 +472,19 @@
 
   .sub.lifespan {
     font-size: var(--fs-md);
+  }
+
+  .sub.ancestry {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sub.ancestry.home {
+    color: var(--accent);
+    font-weight: 600;
   }
 
   .photo-btn {

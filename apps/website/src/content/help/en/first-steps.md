@@ -45,6 +45,12 @@ Let us say your tree starts with Jonas Wegener and you want to add his father, T
 
 Made a mistake? **Undo** (Ctrl+Z) takes back the last step.
 
+## The home person
+
+The home person is the starting point of your family tree, usually you. Stemmly starts with them when you open the file, and reports and the chronicle suggest them. Unless you choose someone, it is the first person in the file. To change it, open **More actions** (the three dots) in the person panel → **Set as home person**.
+
+For their ancestors, the panel shows the **ancestor number** (Ahnentafel numbering): the father is 2, the mother 3, and in general the father of number n is 2n and the mother 2n+1. If someone is your ancestor along more than one line, for example because cousins married, there are several numbers. In the **pedigree chart**, the **Numbers** switch shows them on the cards.
+
 ## Saving
 
 Stemmly only saves when you tell it to. A dot next to the file name shows that there are unsaved changes. Then click **Save** at the top or press Ctrl+S.

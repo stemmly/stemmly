@@ -34,6 +34,13 @@ export const viewing: typeof De = {
     timeline: "Timeline",
     openPhoto: (title) => (title ? `Open photo “${title}” – tag people` : "Open photo – tag people"),
     merge: "Merge with…",
+    homePerson: "Home person",
+    homePersonTitle: "Starting point of the family tree: the views start with this person, and ancestor numbers count from them.",
+    setHome: "Set as home person",
+    ancestorNumbers: (nums) => (nums.length === 1 ? `Ancestor no. ${nums[0]}` : `Ancestor nos. ${nums.join(", ")}`),
+    ancestorNumbersTitle: (home, several) =>
+      `Number in the ancestor list of ${home} (Ahnentafel numbering: father 2n, mother 2n+1)` +
+      (several ? ". Several numbers: this person is an ancestor along more than one line (pedigree collapse)." : ""),
     issues: "Check notices",
     severityError: "Error",
     severityWarning: "Notice",
@@ -69,6 +76,8 @@ export const viewing: typeof De = {
     more: (what) => `More ${what.toLowerCase()}`,
     portraits: "Photos",
     portraitsTitle: "Show portraits on the cards or in the list",
+    ancestorNumbers: "Numbers",
+    ancestorNumbersTitle: "Show Ahnentafel numbers on the cards (counted from the home person)",
   },
   treeView: {
     ancestors: "Ancestors",

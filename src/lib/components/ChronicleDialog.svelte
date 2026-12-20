@@ -19,8 +19,9 @@
 
   const t = $derived(i18n.t.chronicleDialog);
 
-  // svelte-ignore state_referenced_locally -- Startwert: geöffnete bzw. zentrale Person
-  let root = $state<string | null>(app.detailXref ?? app.focusXref);
+  // svelte-ignore state_referenced_locally -- Startwert: geöffnete Person, sonst die Hauptperson
+  let root = $state<string | null>(app.detailXref ?? app.homeXref() ?? app.focusXref);
+  const homeXref = $derived(app.model ? app.homeXref() : null);
   let scope = $state<ChronicleScope>("ancestors");
   let ancestorGens = $state(5);
   let descendantGens = $state(4);
@@ -95,7 +96,16 @@
             <strong>{person ? nameOf(person).full : "—"}</strong>
             {#if person}<span class="muted">{lifespanOf(person)}</span>{/if}
           </span>
-          <button onclick={() => (picking = true)}>{i18n.t.common.change}</button>
+          <span class="person-actions">
+            {#if homeXref && root !== homeXref}
+              <button
+                data-action="use-home"
+                title={i18n.t.dialogsCommon.useHomeTitle(nameOf(app.model!.individual(homeXref)!).full)}
+                onclick={() => (root = homeXref)}>{i18n.t.dialogsCommon.useHome}</button
+              >
+            {/if}
+            <button onclick={() => (picking = true)}>{i18n.t.common.change}</button>
+          </span>
         </div>
       </fieldset>
 
@@ -251,6 +261,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
+  }
+
+  .person-actions {
+    display: flex;
+    gap: 0.4rem;
+    flex-shrink: 0;
   }
 
   .row {

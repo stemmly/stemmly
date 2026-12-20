@@ -43,8 +43,9 @@
   let listFilter = $state<string | null>(filters.activeId);
 
   let kind = $state<Kind>("ancestors");
-  // svelte-ignore state_referenced_locally -- Startwert: geöffnete bzw. zentrale Person
-  let personXref = $state<string | null>(app.detailXref ?? app.focusXref);
+  // svelte-ignore state_referenced_locally -- Startwert: geöffnete Person, sonst die Hauptperson
+  let personXref = $state<string | null>(app.detailXref ?? app.homeXref() ?? app.focusXref);
+  const homeXref = $derived(app.model ? app.homeXref() : null);
   let familyXref = $state<string | null>(null);
   let ancestorGens = $state(8);
   let descendantGens = $state(5);
@@ -150,6 +151,9 @@
           <strong>{person ? nameOf(person).full : "—"}</strong>
           {#if person}<span class="muted">{lifespanOf(person)}</span>{/if}
           <button onclick={() => (picking = true)}>{i18n.t.common.change}</button>
+          {#if homeXref && personXref !== homeXref}
+            <button data-action="use-home" title={tc.useHomeTitle(nameOf(app.model!.individual(homeXref)!).full)} onclick={() => (personXref = homeXref)}>{tc.useHome}</button>
+          {/if}
         </span>
       {/if}
       {#if kind === "family"}

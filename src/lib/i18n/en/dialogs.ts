@@ -11,6 +11,8 @@ export const dialogs: typeof De = {
     loadFailed: "Loading failed.",
     pdfFailed: (message: string) => `Could not create the PDF: ${message}`,
     creatingPdf: "Creating PDF…",
+    useHome: "Home person",
+    useHomeTitle: (name) => `Choose ${name} (home person)`,
     savePdf: "Save PDF",
     sources: "Sources",
     livingPeople: "Living people",

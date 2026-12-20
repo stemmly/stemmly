@@ -50,6 +50,7 @@
     "smoke:excerpt": "node scripts/smoke-excerpt.mjs",
     "smoke:calendar": "node scripts/smoke-calendar.mjs",
     "smoke:backups": "node scripts/smoke-backups.mjs",
+    "smoke:home": "node scripts/smoke-home.mjs",
     "smoke:english": "tsx scripts/smoke-english.ts",
     "smoke:shell": "node scripts/smoke-shell.mjs",
     "smoke:a11y": "node scripts/smoke-a11y.mjs",

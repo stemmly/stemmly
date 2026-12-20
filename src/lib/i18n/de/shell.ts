@@ -57,7 +57,7 @@ export const shell = {
     switchLanguage: "Switch to English",
     closeFile: "Datei schließen",
     closeTree: "Zur Übersicht der Bäume",
-    showHome: "Bezugsperson im Stammbaum zeigen",
+    showHome: "Hauptperson im Stammbaum zeigen",
     alsoKnownAs: (name: string) => `auch: ${name}`,
   },
   settings: {

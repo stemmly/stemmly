@@ -31,6 +31,15 @@ Update unverändert.
   die Person. Wer eine zweite Familie absichtlich mit erfasst, markiert sie
   als „bewusst getrennt“. Paten und Zeugen zählen als verbunden. Auch der
   Importbericht nennt die Zahl solcher Personen.
+- **Hauptperson:** Im Personenpanel legst du unter „Weitere Aktionen“ fest,
+  wer der Ausgangspunkt deines Stammbaums ist. Stemmly beginnt dort beim
+  Öffnen, nimmt sie als Vorgabe für Berichte und Chronik und zeigt bei
+  ihren Vorfahren die Ahnennummer nach Kekulé (Vater 2, Mutter 3, Großvater
+  väterlicherseits 4 …). In der Ahnentafel blendet der Schalter
+  „Ahnennummern“ die Nummern auf den Karten ein. Gespeichert wird die
+  Hauptperson in der Datei, so wie es auch Family Historian macht; aus Gramps
+  wird sie übernommen. Ohne Festlegung gilt wie bisher die erste Person der
+  Datei.
 - **Wächter gegen Datenverlust:** Fehlen beim Speichern auf einmal viele
   Einträge, etwa ein Großteil der Personen, fragt Stemmly vorher nach und
   legt eine geschützte Kopie an, die nie automatisch gelöscht wird.

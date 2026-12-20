@@ -1,7 +1,7 @@
 /**
  * Neuer Stammbaum „Fang bei dir an“: erzeugt aus wenigen Angaben (du, Eltern,
  * Großeltern) eine vollständige GEDCOM-5.5.1-Datei. Die Ausgangsperson steht
- * als erste Person in der Datei und ist damit die Bezugsperson.
+ * als erste Person in der Datei und ist damit die Hauptperson (Plan 16b).
  */
 import { DEFAULT_EOL, parseGedcom } from "./parser";
 import { serializeGedcom } from "./serializer";

@@ -19,6 +19,8 @@
   import Printer from "@lucide/svelte/icons/printer";
   import FileDown from "@lucide/svelte/icons/file-down";
   import LocateFixed from "@lucide/svelte/icons/locate-fixed";
+  import Hash from "@lucide/svelte/icons/hash";
+  import { analysis } from "../analysis.svelte";
 
   const W = 175;
   const H = 50;
@@ -37,6 +39,10 @@
     parentX?: number;
     parentY?: number;
   }
+
+  /** Ahnennummern auf den Karten (Plan 16b, wahlweise). */
+  const showNumbers = $derived(prefs.value.chartAncestorNumbers);
+  const numberOf = (xref: string) => analysis.ancestorNumbers.get(xref)?.join(", ") ?? "";
 
   const nodes: PlacedNode[] = $derived.by(() => {
     const focus = app.focusPerson();
@@ -141,6 +147,16 @@
       </button>
     </span>
     <PortraitToggle />
+    <button
+      class="numbers-toggle"
+      class:on={showNumbers}
+      aria-pressed={showNumbers}
+      title={i18n.t.charts.ancestorNumbersTitle}
+      data-action="ancestor-numbers"
+      onclick={() => prefs.set("chartAncestorNumbers", !showNumbers)}
+    >
+      <Hash size={15} />{i18n.t.charts.ancestorNumbers}
+    </button>
     <button onclick={center}><LocateFixed size={15} />{i18n.t.treeView.center}</button>
     <Menu label={i18n.t.charts.output} items={outputItems} triggerClass="" align="start">
       {#snippet trigger()}<Printer size={15} />{i18n.t.charts.output}{/snippet}
@@ -176,6 +192,9 @@
           {:else}
             <text class="name" x={W / 2} y="20">{truncate(nameOf(n.person).full, 25)}</text>
             <text class="years" x={W / 2} y="38">{lifespanOf(n.person)}</text>
+          {/if}
+          {#if showNumbers && numberOf(n.person.xref!)}
+            <text class="number" x={W - 7} y={H - 6}>{truncate(numberOf(n.person.xref!), 14)}</text>
           {/if}
           {#if n.multiParents}
             <g
@@ -296,6 +315,19 @@
   .node .years {
     font-size: 11px;
     fill: var(--muted);
+  }
+
+  .node .number {
+    text-anchor: end;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    fill: var(--muted);
+  }
+
+  .numbers-toggle.on {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
   }
 
   .switch circle {

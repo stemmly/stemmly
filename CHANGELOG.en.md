@@ -29,6 +29,14 @@ for bug fixes. Your family tree file stays as it is with every update.
   second family on purpose, mark it as “intentionally separate”. Godparents
   and witnesses count as connected. The import report also gives the number
   of such people.
+- **Home person:** In the person panel, under “More actions”, you choose who
+  is the starting point of your family tree. Stemmly starts there when you
+  open the file, uses this person as the default for reports and the
+  chronicle, and shows their ancestors’ Ahnentafel numbers (father 2, mother
+  3, paternal grandfather 4 …). In the pedigree chart, the “Numbers” switch
+  shows them on the cards. The home person is saved in the file, the same
+  way Family Historian does it, and is taken over from Gramps. Without a
+  choice, the first person in the file counts, as before.
 - **Guard against data loss:** If many entries are suddenly missing when you
   save, a large part of the people for example, Stemmly asks first and makes
   a protected copy that is never deleted automatically.
