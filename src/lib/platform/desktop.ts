@@ -27,51 +27,10 @@ import { i18n } from "../i18n.svelte";
 import { prefs } from "../prefs.svelte";
 
 export { errorText, isCmdError, isNotFound, type CmdError, type LocalFile, type PendingUpdate, type UpdateMode } from "./types";
+export { archiveNow, backupDate, type ArchiveRequest, type BackupEntry, type SaveResult } from "./types";
+import { archiveNow, type ArchiveRequest, type BackupEntry, type SaveResult } from "./types";
 
 const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff"];
-
-/**
- * Sicherung vor dem Überschreiben (Rust: `archive::ArchiveOptions`):
- * `auto` nach den Regeln des Archivs, `off` (abgeschaltet: nur beim
- * Überschreiben fremder Änderungen), `skip` (gar nicht). `force` sichert in
- * jedem Fall, `keep` legt eine geschützte Kopie an. Ohne `mode` gilt die
- * Einstellung „Automatische Sicherungen“.
- */
-export interface ArchiveRequest {
-  mode?: "auto" | "off" | "skip";
-  force?: boolean;
-  keep?: boolean;
-}
-
-/** Ergebnis des Speicherns: neuer Fingerabdruck und ggf. Name der Kopie. */
-export interface SaveResult {
-  stamp: string;
-  backup?: string;
-}
-
-/** Kopie im Sicherungsarchiv (Rust: `archive::BackupEntry`). */
-export interface BackupEntry {
-  name: string;
-  /** JJJJ-MM-TT */
-  date: string;
-  /** HHMM */
-  time: string;
-  seq: number;
-  keep: boolean;
-  size: number;
-}
-
-/** Ortszeit als `JJJJ-MM-TT_HHMM` (Name der Kopien, Tagesgrenze). */
-export function archiveNow(d = new Date()): string {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
-}
-
-/** Zeitpunkt einer Kopie als `Date` (Ortszeit). */
-export function backupDate(b: BackupEntry): Date {
-  const [y, m, d] = b.date.split("-").map(Number);
-  return new Date(y, m - 1, d, Number(b.time.slice(0, 2)), Number(b.time.slice(2)));
-}
 
 /**
  * Text aus den Rohbytes einer Stammbaum-Datei: Gramps (gepackt oder XML),

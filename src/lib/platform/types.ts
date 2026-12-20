@@ -66,3 +66,48 @@ export function errorText(e: unknown): string {
   if (e instanceof Error) return e.message;
   return String(e);
 }
+
+// --- Sicherungsarchiv (Plan 18): gemeinsam für Desktop- und Web-Build ---
+
+/**
+ * Sicherung vor dem Überschreiben (Rust: `archive::ArchiveOptions`):
+ * `auto` nach den Regeln des Archivs, `off` (abgeschaltet: nur beim
+ * Überschreiben fremder Änderungen), `skip` (gar nicht). `force` sichert in
+ * jedem Fall, `keep` legt eine geschützte Kopie an. Ohne `mode` gilt die
+ * Einstellung „Automatische Sicherungen“.
+ */
+export interface ArchiveRequest {
+  mode?: "auto" | "off" | "skip";
+  force?: boolean;
+  keep?: boolean;
+}
+
+/** Ergebnis des Speicherns: neuer Fingerabdruck und ggf. Name der Kopie. */
+export interface SaveResult {
+  stamp: string;
+  backup?: string;
+}
+
+/** Kopie im Sicherungsarchiv (Rust: `archive::BackupEntry`). */
+export interface BackupEntry {
+  name: string;
+  /** JJJJ-MM-TT */
+  date: string;
+  /** HHMM */
+  time: string;
+  seq: number;
+  keep: boolean;
+  size: number;
+}
+
+/** Ortszeit als `JJJJ-MM-TT_HHMM` (Name der Kopien, Tagesgrenze). */
+export function archiveNow(d = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+}
+
+/** Zeitpunkt einer Kopie als `Date` (Ortszeit). */
+export function backupDate(b: BackupEntry): Date {
+  const [y, m, d] = b.date.split("-").map(Number);
+  return new Date(y, m - 1, d, Number(b.time.slice(0, 2)), Number(b.time.slice(2)));
+}
