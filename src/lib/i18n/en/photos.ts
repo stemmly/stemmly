@@ -66,7 +66,7 @@ export const photosTexts: typeof De = {
     removeRefs: "Remove link…",
     removeAsk: (name: string, count: number) =>
       `Remove the link to “${name}” (${n(count, "place", "places")})?\n\nThe entries on people and events stay; ` +
-      "only the photo is no longer linked. Undo with Ctrl+Z.",
+      "only the file is no longer linked. Undo with Ctrl+Z.",
     relinked: (name: string) => `“${name}” is linked again.`,
     removed: (name: string) => `Removed the link to “${name}”. Undo with Ctrl+Z.`,
     actionFailed: (message: string) => `That did not work: ${message}`,

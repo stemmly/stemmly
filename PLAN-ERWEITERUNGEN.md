@@ -681,7 +681,12 @@ Umgesetzt: Kern `media-overview.ts` (`mediaOverview`, `relinkMedia`,
 und `find_media_files`, Ansicht `PhotosView.svelte` (Seitenleiste, Befehls-
 suche), Smoke-Test `smoke:photos`, Hilfe „Personen auf Fotos markieren“.
 Suchen lassen sich nur Bilder; fehlende PDFs und andere Dokumente lassen sich
-nur als Verweis entfernen.
+nur als Verweis entfernen. Am 20.12.2026 im gebauten Linux-Paket geprüft:
+Zählung der Reiter, Ordner durchsuchen über den nativen Dialog (Fund im
+Unterordner mit anderer Groß-/Kleinschreibung), In „medien“ kopieren,
+Verweis entfernen mit Rückfrage, Zuordnen, Speichern mit Sicherung; die Datei
+ändert sich nur an den Verweisen (CRLF und BOM bleiben). Offen: „Jetzt
+sichern“ mit echten Internetadressen, Windows und macOS.
 
 ---
 

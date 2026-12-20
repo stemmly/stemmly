@@ -65,7 +65,7 @@ export const photosTexts = {
     removeRefs: "Verweis entfernen…",
     removeAsk: (name: string, count: number) =>
       `Verweis auf „${name}“ entfernen (${n(count, "Stelle", "Stellen")})?\n\nDie Angaben an Personen und Ereignissen bleiben, ` +
-      "nur das Foto ist nicht mehr verknüpft. Rückgängig mit Strg+Z.",
+      "nur die Datei ist nicht mehr verknüpft. Rückgängig mit Strg+Z.",
     relinked: (name: string) => `„${name}“ ist wieder verknüpft.`,
     removed: (name: string) => `Verweis auf „${name}“ entfernt. Rückgängig mit Strg+Z.`,
     actionFailed: (message: string) => `Das hat nicht geklappt: ${message}`,
