@@ -168,7 +168,7 @@
       <ul class="list" aria-label={t.colSaved} data-backups-list>
         {#each backups as b (b.name)}
           <li>
-            <button class="entry" class:active={b.name === selected} aria-pressed={b.name === selected} onclick={() => choose(b)} data-backup={b.name}>
+            <button class="entry" class:chosen={b.name === selected} aria-pressed={b.name === selected} onclick={() => choose(b)} data-backup={b.name}>
               <span class="when">{when(b)}</span>
               <span class="meta">
                 {kb(b.size)}
@@ -266,8 +266,10 @@
     text-align: left;
     padding: 0.45rem 0.7rem;
   }
-  .entry.active {
+  /* Nicht `active`: die globale Regel `button.active` setzte weiße Schrift auf hellem Grund */
+  .entry.chosen {
     background: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent);
   }
   .when {
     font-weight: 600;

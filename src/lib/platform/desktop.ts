@@ -26,7 +26,7 @@ import { isCmdError, type LocalFile, type PendingUpdate, type UpdateMode } from 
 import { i18n } from "../i18n.svelte";
 import { prefs } from "../prefs.svelte";
 
-export { errorText, isCmdError, isNotFound, type CmdError, type LocalFile, type PendingUpdate, type UpdateMode } from "./types";
+export { errorCause, errorText, isCmdError, isNotFound, type CmdError, type LocalFile, type PendingUpdate, type UpdateMode } from "./types";
 export { archiveNow, backupDate, type ArchiveRequest, type BackupEntry, type SaveResult } from "./types";
 import { archiveNow, type ArchiveRequest, type BackupEntry, type SaveResult } from "./types";
 

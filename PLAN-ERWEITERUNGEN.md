@@ -784,9 +784,13 @@ Umgesetzt: Rust `archive.rs` (Namen, Ausdünnen, Regel „sichern?“, Zustand
 die Befehle `save_gedcom` (mit `archive`), `list_backups`, `read_backup`,
 `restore_backup`, `delete_backups`, `backup_dir`; Kern `shrink.ts`;
 `BackupsDialog.svelte`, Einstellung `autoBackup`, `commit(…, risky)` an den
-riskanten Stellen; Smoke-Test `smoke:backups`. Noch offen: einmal in der
-gebauten App unter Linux/Windows/macOS ausprobieren (echte Ordner und
-Rechte, „Ordner zeigen“).
+riskanten Stellen; Smoke-Test `smoke:backups`. Am 20.12.2026 im gebauten
+Linux-Paket (deb) geprüft: Kopie vor der ersten Änderung des Tages (Ordner
+mit Leerzeichen und Umlauten), keine zweite am selben Tag, Kopie beim
+Überschreiben fremder Änderungen, schreibgeschützter Archivordner (Rückfrage,
+Nein/Ja), Vergleich und Wiederherstellen mit geschützter Kopie, Abschalten mit
+Sicherheitshinweis und Erhalt nach Neustart. Noch offen: Windows und macOS
+sowie „Ordner zeigen“.
 
 Nicht Teil davon: Fotos im Ordner `medien` (nur Hinweis in der Hilfe),
 Sicherung auf ein anderes Laufwerk, Server-Bäume (haben den
@@ -813,4 +817,4 @@ Versionsverlauf).
 - [ ] 15 Fotos prüfen und Foto-Übersicht
 - [ ] 16 Kleinere Ergänzungen (16a und 16b erledigt)
 - [x] 17 Ausschnitt weitergeben (mit Fotos)
-- [x] 18 Sicherungsarchiv für GED-Dateien (für 1.2.0; Test in der gebauten App offen)
+- [x] 18 Sicherungsarchiv für GED-Dateien (für 1.2.0; unter Linux in der gebauten App geprüft, Windows/macOS offen)

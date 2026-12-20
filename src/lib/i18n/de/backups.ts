@@ -70,6 +70,6 @@ export const backupsTexts = {
         ? "\n\nVorher legt Stemmly eine geschützte Sicherung des bisherigen Stands an."
         : "\n\nAutomatische Sicherungen sind ausgeschaltet – es entsteht keine Kopie des bisherigen Stands."),
     backupFailedAsk: (cause: string) =>
-      `Die Sicherungskopie konnte nicht angelegt werden:\n${cause}\n\nTrotzdem ohne Sicherung speichern?`,
+      `Die Sicherungskopie konnte nicht angelegt werden: ${cause}.\n\nTrotzdem ohne Sicherung speichern?`,
   },
 };

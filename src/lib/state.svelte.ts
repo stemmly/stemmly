@@ -19,7 +19,7 @@ export interface PendingConflict {
 }
 import { api, ApiError, type TreeFull, type TreeRole } from "./api";
 import { ask, saveTextFile } from "./platform";
-import { desktop, errorText, isCmdError, type LocalFile } from "./platform/desktop";
+import { desktop, errorCause, errorText, isCmdError, type LocalFile } from "./platform/desktop";
 import { treeSettings } from "./settings.svelte";
 import { addRecent } from "./platform/recent";
 import { i18n } from "./i18n.svelte";
@@ -471,7 +471,7 @@ class AppState {
         result = await attempt();
       } catch (e) {
         if (!isCmdError(e) || e.kind !== "backup") throw e;
-        if (!(await ask(i18n.t.backupMessages.backupFailedAsk(errorText(e))))) return i18n.t.stateMessages.saveCancelled;
+        if (!(await ask(i18n.t.backupMessages.backupFailedAsk(errorCause(e) ?? errorText(e))))) return i18n.t.stateMessages.saveCancelled;
         result = await attempt("skip");
       }
       this.localStamp = result.stamp;

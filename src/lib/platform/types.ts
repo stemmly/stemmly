@@ -49,13 +49,20 @@ export function isNotFound(e: unknown): boolean {
   return isCmdError(e) && e.kind === "io" && e.detail === "notFound";
 }
 
+/** Ursache eines Datei-Fehlers (`detail`) in der Sprache der Oberfläche, sonst undefined. */
+export function errorCause(e: CmdError): string | undefined {
+  if (e.detail === "notFound") return i18n.t.cmdErrors.notFound;
+  if (e.detail === "permissionDenied") return i18n.t.cmdErrors.permissionDenied;
+  return e.detail || undefined;
+}
+
 /** Meldung eines Rust-Fehlers in der Sprache der Oberfläche. */
 function cmdErrorText(e: CmdError): string {
   const t = i18n.t.cmdErrors as Record<string, string | ((...args: string[]) => string)>;
   const text = e.code ? t[e.code] : undefined;
   if (text === undefined) return e.message;
   if ((e.kind === "io" || e.kind === "backup") && typeof text === "string") {
-    const known = e.detail === "notFound" ? i18n.t.cmdErrors.notFound : e.detail === "permissionDenied" ? i18n.t.cmdErrors.permissionDenied : e.detail;
+    const known = errorCause(e);
     return known ? i18n.t.cmdErrors.io(text, known) : text;
   }
   return typeof text === "function" ? text(e.detail ?? "") : text;

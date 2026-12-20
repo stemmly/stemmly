@@ -70,6 +70,6 @@ export const backupsTexts: typeof German = {
         ? "\n\nStemmly makes a protected backup of the previous state first."
         : "\n\nAutomatic backups are turned off – no copy of the previous state will be made."),
     backupFailedAsk: (cause: string) =>
-      `The backup copy could not be made:\n${cause}\n\nSave without a backup anyway?`,
+      `The backup copy could not be made: ${cause}.\n\nSave without a backup anyway?`,
   },
 };
