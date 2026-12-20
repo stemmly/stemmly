@@ -11,6 +11,8 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+## [1.2.0] – 2026-12-20
+
 ### Neu
 
 - **Sicherungsarchiv:** Vor Änderungen legt die Desktop-App Kopien deines

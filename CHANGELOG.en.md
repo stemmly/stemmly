@@ -10,6 +10,8 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+## [1.2.0] – 2026-12-20
+
 ### New
 
 - **Backup archive:** Before changes, the desktop app keeps copies of your
