@@ -230,7 +230,10 @@ export interface CitationInfo {
   sourceXref?: string;
   sourceTitle?: string;
   page?: string;
+  /** Vertrauensstufe 0–3; andere Werte (MyHeritage schreibt 4) gelten als nicht bewertet. */
   quality?: string;
+  /** Aus dem Online-Stammbaum anderer (`isForeignTree`); die Vertrauensstufe sagt dann nichts. */
+  foreignTree: boolean;
   text?: string;
   /** Datum des Eintrags (DATA/DATE). */
   date?: string;
@@ -565,6 +568,21 @@ export function notesOf(node: GedcomNode, model?: GedcomModel): string[] {
     .filter((t) => t && !/^\s*(aufgabe|task|todo|to-do|erledigt|done|geschichte|story)\s*:/i.test(t));
 }
 
+/** Gültige Vertrauensstufe (QUAY 0–3) eines Zitats. */
+export function ratingOf(citation: GedcomNode): string | undefined {
+  const q = childValue(citation, "QUAY")?.trim();
+  return q && /^[0-3]$/.test(q) ? q : undefined;
+}
+
+/**
+ * Quelle ist ein Online-Stammbaum anderer Leute. MyHeritage kennzeichnet sie
+ * (`Smart Matching`, `Discovery`) und bewertet sie trotzdem mit 3 = primär.
+ * `Collection` umfasst Register und Stammbäume, bleibt also außen vor.
+ */
+export function isForeignTree(source: GedcomNode): boolean {
+  return /^(smart matching|discovery)$/i.test(childValue(source, "_TYPE")?.trim() ?? "");
+}
+
 /** Quellenzitate eines Knotens (Person, Familie oder einzelnes Ereignis). */
 export function citationsOf(model: GedcomModel, node: GedcomNode): CitationInfo[] {
   return childrenOf(node, "SOUR").map((s) => {
@@ -578,7 +596,8 @@ export function citationsOf(model: GedcomModel, node: GedcomNode): CitationInfo[
       sourceXref: xref,
       sourceTitle: source ? childValue(source, "TITL") : undefined,
       page: childValue(s, "PAGE"),
-      quality: childValue(s, "QUAY"),
+      quality: ratingOf(s),
+      foreignTree: !!source && isForeignTree(source),
       text: textNode ? fullText(textNode) : undefined,
       date: data ? childValue(data, "DATE") : undefined,
       note: noteNode ? fullText(noteNode) : undefined,

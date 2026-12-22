@@ -188,7 +188,7 @@ export const de = {
       {
         title: "Recherchieren",
         items: [
-          { title: "Lücken finden", text: "Wem fehlt noch die Geburt, wessen Eltern sind unbekannt? Stemmly listet die Lücken im ganzen Stammbaum, nach Art geordnet." },
+          { title: "Lücken finden", text: "Wem fehlt noch die Geburt, wessen Eltern sind unbekannt? Welche Taufe ist noch ohne Quelle? Stemmly listet die Lücken im ganzen Stammbaum, nach Art geordnet." },
           { title: "Forschungsaufgaben", text: "Notiere bei einer Person, was noch zu tun ist. Stemmly sammelt alle offenen Aufgaben an einem Ort." },
           { title: "Quellen", text: "Archive, Kirchenbücher und Urkunden mit Signatur, Fundstelle und Vertrauensstufe." },
           { title: "Belege", text: "Scan, Foto oder PDF hängen direkt an der Angabe, die sie belegen. Ein Klick zeigt das Original groß neben der Abschrift." },

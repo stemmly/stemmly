@@ -40,6 +40,8 @@ export const dialogs: typeof De = {
     family: "Family",
     noFamily: "no family recorded",
     sourcesAsFootnotes: "Sources as footnotes",
+    evidence: "Evidence status",
+    evidenceTitle: "Shows for each person what backs up birth, marriage and death, plus an overview by generation at the end",
     anonymizeTitle: "As in the privacy export: names without dates, places, or notes",
     anonymize: "Anonymize living people",
     choosePerson: (withFamily: boolean) => `Please choose a person${withFamily ? " with a family" : ""}.`,

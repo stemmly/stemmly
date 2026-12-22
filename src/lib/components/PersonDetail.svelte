@@ -2,7 +2,7 @@
   import { app } from "../state.svelte";
   import {
     citationsOf,
-    qualityLabels,
+    citationRating,
     formatDate,
     parentsHeadings,
     associationsOf,
@@ -128,7 +128,7 @@
     context,
     source: c.sourceTitle ?? i18n.t.personDetail.source,
     page: c.page,
-    quality: c.quality,
+    rating: citationRating(c)?.label,
     date: c.date,
     text: c.text,
     note: c.note,
@@ -447,17 +447,16 @@
         <summary><h3>{i18n.t.personDetail.sourcesCount(citations.length)}</h3></summary>
         <ul class="citations">
           {#each citations as c, i (i)}
+            {@const rating = citationRating(c)}
             <li>
               <div>
                 <strong>{c.sourceTitle ?? i18n.t.personDetail.source}</strong>
                 <span class="muted small">({c.context})</span>
               </div>
               {#if c.page}<div class="small">{c.page}</div>{/if}
-              {#if c.quality || c.date}
+              {#if rating || c.date}
                 <div class="small muted">
-                  {#if c.quality}<span class="quay q{c.quality}" title={qualityLabels()[c.quality]?.hint}
-                      >{qualityLabels()[c.quality]?.label ?? c.quality}</span
-                    >{/if}
+                  {#if rating}<span class="quay {rating.key}" title={rating.hint}>{rating.label}</span>{/if}
                   {#if c.date}{i18n.t.personDetail.entryDate(formatDate(parseGedcomDate(c.date)))}{/if}
                 </div>
               {/if}
@@ -813,7 +812,8 @@
   }
 
   .quay.q0,
-  .quay.q1 {
+  .quay.q1,
+  .quay.tree {
     background: var(--warn-soft);
     color: var(--warn-text);
   }

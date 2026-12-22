@@ -38,9 +38,9 @@ describe("research: Lücken", () => {
   const of = (xref: string) => gaps.filter((g) => g.xref === xref).map((g) => g.category).sort();
 
   it("findet die erwarteten Kategorien", () => {
-    expect(of("@I1@")).toEqual(["imprecise", "imprecise", "noDeath", "noParents", "noPlace", "noPlace", "noSource"]);
+    expect(of("@I1@")).toEqual(["imprecise", "imprecise", "noDeath", "noParents", "noPlace", "noPlace", "noSource", "uncited", "uncited"]);
     expect(of("@I2@")).toEqual(["noBirth", "noName", "noSex"]);
-    expect(of("@I3@")).toEqual(["noSource"]);
+    expect(of("@I3@")).toEqual(["noSource", "uncited"]);
   });
 
   it("liefert lesbare Details", () => {

@@ -23,6 +23,7 @@ import {
   type ParentKind,
 } from "./model";
 import { storiesOf, storyPlainText } from "./stories";
+import { evidenceGroupLabels, evidenceLabel, evidenceOf, evidenceState, type EvidenceGroup } from "./evidence-level";
 
 // --- Bausteine --------------------------------------------------------------
 
@@ -33,6 +34,8 @@ export interface ReportOptions {
   sources?: boolean;
   /** Geschichten der Personen (und beim Familienblatt der Familie) mit ausgeben. */
   stories?: boolean;
+  /** Ahnenliste: Belegstand je Person und Übersicht je Generation. */
+  evidence?: boolean;
 }
 
 interface Footnotes {
@@ -74,6 +77,12 @@ const TEXT_DE = {
   ancestorListOf: (name: string) => `Ahnenliste von ${name}`,
   seeNumber: (number: number) => `siehe Nr. ${number} (Ahnenschwund)`,
   statistics: "Statistik",
+  evidence: "Belegstand",
+  evidenceLine: (parts: string[]) => `Belegstand: ${parts.join("; ")}`,
+  evidenceHead: "Generation",
+  evidenceKnown: "bekannt",
+  evidenceOf: (primary: number, given: number) => (given ? `${primary} von ${given}` : "–"),
+  evidenceHint: "Primär belegt, jeweils von den Personen und Ehen, zu denen es eine Angabe gibt.",
   ancestorTableHead: ["Generation", "möglich", "bekannt", "Vollständigkeit"],
   knownDistinct: (known: number, distinct: number) => `${known} (${distinct} verschiedene)`,
   implex: (count: number) => `Ahnenschwund: ${count} Ahnen kommen mehrfach vor (Verwandtenehen).`,
@@ -114,6 +123,12 @@ const TEXT_EN: typeof TEXT_DE = {
   ancestorListOf: (name) => `Ancestor list of ${name}`,
   seeNumber: (number) => `see no. ${number} (pedigree collapse)`,
   statistics: "Statistics",
+  evidence: "Evidence",
+  evidenceLine: (parts) => `Evidence: ${parts.join("; ")}`,
+  evidenceHead: "Generation",
+  evidenceKnown: "known",
+  evidenceOf: (primary, given) => (given ? `${primary} of ${given}` : "–"),
+  evidenceHint: "Backed by a primary source, out of the people and marriages for which the fact is recorded.",
   ancestorTableHead: ["Generation", "possible", "known", "Completeness"],
   knownDistinct: (known, distinct) => `${known} (${distinct} distinct)`,
   implex: (count) => `Pedigree collapse: ${count} ancestors appear more than once (marriages between relatives).`,
@@ -238,6 +253,43 @@ export interface GenerationStat {
   distinct: number;
 }
 
+/** Belegstand einer Generation: je Angabe, wie oft sie vorliegt und wie oft sie primär belegt ist. */
+export interface EvidenceStat {
+  generation: number;
+  /** Verschiedene Personen. */
+  known: number;
+  groups: Record<EvidenceGroup, { given: number; primary: number }>;
+}
+
+/** Heirat eines Ahnenpaars: steht beim Vater (gerade Nummer), ohne ihn bei der Mutter. */
+function ancestorMarriage(model: GedcomModel, e: AncestorEntry, byNumber: ReadonlyMap<number, AncestorEntry>): GedcomNode | undefined {
+  if (e.number < 2 || (e.number % 2 === 1 && byNumber.has(e.number - 1))) return undefined;
+  const kid = model.individual(byNumber.get(Math.floor(e.number / 2))?.xref);
+  return kid && model.parentFamily(kid, "birth");
+}
+
+export function evidenceStats(model: GedcomModel, entries: AncestorEntry[]): EvidenceStat[] {
+  const byNumber = new Map(entries.map((e) => [e.number, e]));
+  const out = new Map<number, EvidenceStat>();
+  for (const e of entries) {
+    if (e.duplicateOf !== undefined) continue;
+    let s = out.get(e.generation);
+    if (!s) {
+      const zero = () => ({ given: 0, primary: 0 });
+      out.set(e.generation, (s = { generation: e.generation, known: 0, groups: { birth: zero(), marriage: zero(), death: zero() } }));
+    }
+    s.known += 1;
+    const indi = model.individual(e.xref)!;
+    const fam = ancestorMarriage(model, e, byNumber);
+    for (const st of [evidenceState(model, indi, "birth"), ...(fam ? [evidenceState(model, fam, "marriage")] : []), evidenceState(model, indi, "death")]) {
+      if (st.level === "missing") continue;
+      s.groups[st.group].given += 1;
+      if (st.level === "primary") s.groups[st.group].primary += 1;
+    }
+  }
+  return [...out.values()];
+}
+
 /** Generation einer Kekulé-Nummer (1 = Proband). */
 export function kekuleGeneration(n: number): number {
   return Math.floor(Math.log2(n)) + 1;
@@ -313,6 +365,16 @@ export function ancestorReport(model: GedcomModel, rootXref: string, o: ReportOp
   const entries = ancestorEntries(model, rootXref, generations);
   const f = newFootnotes();
   const blocks: ReportBlock[] = [];
+  const byNumber = new Map(entries.map((e) => [e.number, e]));
+  /** „Belegstand: Geburt/Taufe primär, mit Belegbild; …“ – entfällt, wenn gar nichts erfasst ist. */
+  const evidenceLine = (e: AncestorEntry, indi: GedcomNode): string[] => {
+    if (!o.evidence) return [];
+    const fam = ancestorMarriage(model, e, byNumber);
+    const states = evidenceOf(model, indi).filter((s) => s.group !== "marriage");
+    if (fam) states.splice(1, 0, evidenceState(model, fam, "marriage"));
+    if (states.every((s) => s.level === "missing")) return [];
+    return [T.evidenceLine(states.map((s) => `${evidenceGroupLabels()[s.group]} ${evidenceLabel(s)}`))];
+  };
   let gen = 0;
   for (const e of entries) {
     if (e.generation !== gen) {
@@ -329,7 +391,8 @@ export function ancestorReport(model: GedcomModel, rootXref: string, o: ReportOp
       label: `${e.number}.`,
       title: personName(indi),
       text: personFacts(model, indi, o, f) || undefined,
-      notes: o.notes ? notesOf(indi, model) : undefined, stories: reportStories(indi, o),
+      notes: o.notes || o.evidence ? [...evidenceLine(e, indi), ...(o.notes ? notesOf(indi, model) : [])] : undefined,
+      stories: reportStories(indi, o),
     });
   }
   const stats = generationStats(entries, generations);
@@ -347,6 +410,20 @@ export function ancestorReport(model: GedcomModel, rootXref: string, o: ReportOp
   });
   if (implex) {
     blocks.push({ type: "paragraph", text: T.implex(implex), muted: true });
+  }
+  if (o.evidence) {
+    const L = evidenceGroupLabels();
+    blocks.push({ type: "heading", level: 2, text: T.evidence });
+    blocks.push({
+      type: "table",
+      head: [T.evidenceHead, T.evidenceKnown, L.birth, L.marriage, L.death],
+      rows: evidenceStats(model, entries).map((s) => [
+        String(s.generation),
+        String(s.known),
+        ...(["birth", "marriage", "death"] as const).map((g) => T.evidenceOf(s.groups[g].primary, s.groups[g].given)),
+      ]),
+    });
+    blocks.push({ type: "paragraph", text: T.evidenceHint, muted: true });
   }
   return {
     title: T.ancestorListOf(personName(root)),

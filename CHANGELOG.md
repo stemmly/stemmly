@@ -28,6 +28,12 @@ Update unverändert.
   Vorschlag und kannst ihn ändern. „Medien sortieren…“ räumt vorhandene
   Dateien auf: mit Vorschau, ohne zu raten, wenn etwas unklar ist, und mit
   einem Weg zurück. Ohne Regel bleibt alles wie bisher.
+- **Belegstand:** „Prüfen“ → „Lücken“ zeigt jetzt auch Ereignisse ohne
+  Quelle – Geburt/Taufe, Heirat und Tod/Bestattung einzeln, auch wenn an der
+  Person schon eine Quelle steht. Danach filtern lässt sich auch die
+  Personenliste. Die Ahnenliste nennt auf Wunsch zu jeder Person, womit ihre
+  Daten belegt sind, und zählt am Ende je Generation, wie viel primär belegt
+  ist.
 
 ### Geändert
 
@@ -39,14 +45,19 @@ Update unverändert.
 - **Weitergeben ohne Namen im Dateinamen:** Exporte, Ausschnitte und
   Änderungspakete, in denen lebende Personen geschützt sind, geben deren
   Dateien neutrale Namen wie „datei-1a2b3c4d.jpg“.
+- **Fremde Stammbäume:** Angaben, die MyHeritage aus dem Online-Stammbaum
+  anderer übernommen hat, heißen jetzt „fremder Stammbaum“ statt „primär“.
+  Deine Datei ändert sich dadurch nicht.
 
 ### Behoben
 
+- **Filter „Beste Vertrauensstufe unter“:** Quellen, die MyHeritage ohne
+  gültige Bewertung schreibt, zählten als besser als „primär“. Sie gelten
+  jetzt als nicht bewertet.
 - **Austausch in der Familie:** Brachte ein Änderungspaket eine neue
   Quellenangabe mit, fehlte danach ihr Bild. Es wird jetzt mit übernommen.
 - **Doppelte Quellen zusammenführen:** Bilder, die an der doppelten Quelle
   hingen, bleiben erhalten.
-
 - **Fotos in Geschichten:** Suchst du unter „Fotos“ eine fehlende Datei,
   kopierst sie in den Ordner „medien“ oder sicherst Fotos aus dem Internet,
   zeigt jetzt auch die Geschichte das Bild wieder. Bisher blieb dort der alte

@@ -5,6 +5,7 @@
    * „Quelle“ (Plus) wählt eine vorhandene Quelle oder legt eine neue an.
    */
   import {
+    citationRating,
     qualityLabels,
     addCitation,
     citationsOf,
@@ -196,6 +197,7 @@
             {/each}
           </select>
         </div>
+        {#if c.foreignTree}<p class="muted small" data-foreign-tree>{citationRating(c)?.label}: {citationRating(c)?.hint}.</p>{/if}
         <textarea
           rows="2"
           placeholder={i18n.t.citationEditor.textPlaceholder}
@@ -207,7 +209,7 @@
           media={c.media}
           at={() => c.node}
           prefer={() => filesOfSource(c.sourceXref)}
-          describe={{ source: title, page: c.page, quality: c.quality, date: c.date, text: c.text, note: c.note, cited: true }}
+          describe={{ source: title, page: c.page, rating: citationRating(c)?.label, date: c.date, text: c.text, note: c.note, cited: true }}
           onadd={(files) => addEvidence(i, c.sourceXref, files)}
           onremove={(m) => app.commit(() => removeNode(c.node, m.node))}
         />

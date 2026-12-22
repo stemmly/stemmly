@@ -988,7 +988,7 @@ meldet, statt sie falsch zu verschieben.
 
 ---
 
-## 22. Belegstand je Ereignis · M — ☐
+## 22. Belegstand je Ereignis · M — ✅
 
 **Ziel:** Sehen, welche Angabe womit belegt ist, und daraus die nächste
 Recherche ableiten.
@@ -999,24 +999,27 @@ Tod/Bestattung je zusammengefasst) kein Ereignis zitiert; 370 Personen haben
 eine solche Lücke, ohne in der Liste zu stehen, 340 davon mit Quelle an der
 Person statt am Ereignis.
 
-- [ ] Kern: Stand für Geburt/Taufe, Heirat und Tod/Bestattung – primär,
+- [x] Kern: Stand für Geburt/Taufe, Heirat und Tod/Bestattung – primär,
       sekundär, fraglich, ohne Bewertung, nur Quelle an der Person, ohne
       Quelle, Angabe fehlt; dazu „mit Belegbild“ (aus 20)
-- [ ] `QUAY` außerhalb von 0–3 (MyHeritage schreibt 4) als „ohne Bewertung“
+- [x] `QUAY` außerhalb von 0–3 (MyHeritage schreibt 4) als „ohne Bewertung“
       behandeln; der Filter „Quellen schlechter als …“ zählt 4 heute als
       besser als primär
-- [ ] Fremde Online-Stammbäume als eigene Stufe „nur fremder Stammbaum“, nicht
+- [x] Fremde Online-Stammbäume als eigene Stufe „nur fremder Stammbaum“, nicht
       nach `QUAY`: In der MyHeritage-Datei aus 21 tragen 483 solcher Zitate den
       Wert 3 und erscheinen in Stemmly als „primär“. Erkennen am `_TYPE` der
       Quelle (`Smart Matching`, `Discovery`); `Collection` umfasst sowohl
       Register-Indizes als auch Stammbäume (FamilySearch, Geni). Anzeige am
       Zitat und Quellenfilter ebenso; die Datei selbst bleibt unverändert
-- [ ] Neue Liste „Ereignis ohne Quelle“ unter „Prüfen“ und als Personenfilter;
+- [x] Neue Liste „Ereignis ohne Quelle“ unter „Prüfen“ und als Personenfilter;
       „Ohne Quelle“ bleibt
-- [ ] Ahnenliste wahlweise mit Belegstand je Ereignis und Übersicht je
-      Generation (bekannt / möglich, davon primär belegt); wahlweise als Punkt
-      in der Ahnentafel, nicht nur über die Farbe unterscheidbar
-- [ ] Tests, Smoke-Test, CHANGELOG, Hilfe
+- [x] Ahnenliste wahlweise mit Belegstand je Ereignis und Übersicht je
+      Generation (bekannt / möglich, davon primär belegt)
+- [x] Tests, Smoke-Test, CHANGELOG, Hilfe
+
+Nicht in 1.3.0: Belegstand als Punkt in der Ahnentafel (nicht nur über die
+Farbe unterscheidbar). In der Datei aus 21 stehen fremde Stammbäume nur an der
+Person; ohne Quelle am Ereignis heißt der Stand dann „nur fremder Stammbaum“.
 
 ---
 
@@ -1086,6 +1089,6 @@ wird einzeln in der Vorschau.
 - [x] 19 Bildpfade in Geschichten beim Umbiegen mitführen (Fehler)
 - [x] 20 Belegbilder am Zitat und PDF-Dokumente
 - [x] 21 Ordnung im Medien-Ordner (Regeln, Sortieren)
-- [ ] 22 Belegstand je Ereignis
+- [x] 22 Belegstand je Ereignis
 - [ ] 23 Recherche-Logbuch
 - [ ] 24 KI-Vorschläge mit Belegbild und neuen Personen

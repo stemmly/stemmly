@@ -162,6 +162,15 @@ Kurzfassung und Einstieg: [README](../README.md).
   als Foto der Person: eigener Abschnitt „Dokumente und Belege“, Porträt nur
   mit `_PRIM Y`. PDF öffnet Rust (`open_media`) im Standardprogramm – nur im
   Ordner des Stammbaums und nur, wenn der Inhalt mit `%PDF-` beginnt.
+- **Belegstand** (Kern `evidence-level.ts`): bester Beleg je Geburt/Taufe,
+  Heirat und Tod/Bestattung – primär, sekundär, fraglich, ohne Bewertung, nur
+  fremder Stammbaum, nur Quelle an der Person bzw. Familie, ohne Quelle,
+  Angabe fehlt; dazu „mit Belegbild“. Daraus die Lücke und Filterregel
+  „Ereignis ohne Quelle“ (`uncited`) und wahlweise in der Ahnenliste je
+  Person und je Generation. `QUAY` außerhalb von 0–3 gilt als nicht bewertet;
+  Quellen mit `_TYPE` `Smart Matching` oder `Discovery` (MyHeritage) heißen
+  „fremder Stammbaum“ und zählen im Filter höchstens als „unzuverlässig“. Die
+  Datei bleibt unverändert.
 - **Ordnung im Medien-Ordner** (Desktop; Kern `media-rules.ts`,
   `media-order.ts`): Ablageregel je Stammbaum (`TreeSettings.media`) mit
   Vorlage (flach, nach Art, nach Art und Quelle), Ordnernamen und

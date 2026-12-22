@@ -36,4 +36,12 @@ Unter **Fotos** stehen bei einer Person die Bilder, auf denen sie zu sehen ist. 
 
 Unter **Quellen** kannst du auch der Quelle Dateien geben, etwa das Titelblatt eines Kirchenbuchs.
 
+## Was ist noch nicht belegt?
+
+Unter **Prüfen → Lücken** listet **Ereignis ohne Quelle** alle Geburten, Heiraten und Todesfälle, an denen keine Quelle steht. Geburt und Taufe zählen zusammen, ebenso Tod und Bestattung. Steht nur an der Person allgemein eine Quelle, erscheint das Ereignis trotzdem. Ein Klick öffnet die Person zum Bearbeiten.
+
+Für einen Überblick über deine Vorfahren öffne **Berichte → Ahnenliste** und setz den Haken bei **Belegstand**. Zu jeder Person steht dann, womit Geburt, Heirat und Tod belegt sind. Die Tabelle am Ende zählt je Generation, wie viel davon primär belegt ist.
+
+**Fremder Stammbaum** heißt: MyHeritage hat die Angabe aus dem Online-Stammbaum einer anderen Person übernommen. Das ist ein guter Hinweis, aber noch kein Beleg – auch wenn MyHeritage die höchste Vertrauensstufe vergibt.
+
 > Belege reisen mit: in [Änderungspaketen](/help/share-with-family), beim [Weitergeben eines Ausschnitts](/help/share-a-copy) und in GEDZIP-Dateien. Enthält ein Änderungspaket ein PDF, brauchen die Empfänger Stemmly 1.3 oder neuer.

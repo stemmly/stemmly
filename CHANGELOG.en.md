@@ -27,6 +27,11 @@ for bug fixes. Your family tree file stays as it is with every update.
   suggestion and can change it. “Sort media…” tidies up existing files: with
   a preview, without guessing when something is unclear, and with a way back.
   Without a rule everything stays as it was.
+- **Evidence status:** “Check” → “Gaps” now also lists events without a
+  source – birth/baptism, marriage and death/burial separately, even if the
+  person already has a source. You can filter the list of people by it, too.
+  If you like, the ancestor list states for each person what backs up their
+  dates, and counts per generation how much rests on primary sources.
 
 ### Changed
 
@@ -37,14 +42,19 @@ for bug fixes. Your family tree file stays as it is with every update.
 - **Sharing without names in file names:** Exports, partial trees and change
   packages that protect living people give their files neutral names such as
   “datei-1a2b3c4d.jpg”.
+- **Other people’s trees:** Facts that MyHeritage copied from someone else’s
+  online tree are now labelled “someone else’s tree” instead of “primary”.
+  Your file does not change.
 
 ### Fixed
 
+- **Filter “Best reliability below”:** Sources that MyHeritage writes without
+  a valid rating counted as better than “primary”. They now count as not
+  rated.
 - **Sharing within the family:** When a change package brought a new
   citation, its picture was missing afterwards. It is now carried over.
 - **Merging duplicate sources:** Pictures attached to the duplicate source are
   kept.
-
 - **Photos in stories:** When you find a missing file under “Photos”, copy it
   into the “medien” folder or save photos from the internet, the story now
   shows the picture again, too. Until now the old link stayed there. Pictures

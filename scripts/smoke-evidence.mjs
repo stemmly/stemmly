@@ -1,4 +1,4 @@
-// Smoke-Test Belege (PLAN-ERWEITERUNGEN 20, Desktop-Frontend mit
+// Smoke-Test Belege und Belegstand (PLAN-ERWEITERUNGEN 20 und 22, Desktop-Frontend mit
 // nachgebildeter Tauri-IPC): Belege am Ereignis ansehen (Zoom, Verschieben,
 // Text aus der Quelle), PDF im Standardprogramm öffnen, Beleg am Zitat
 // hinzufügen (neue und vorhandene Datei) und entfernen, Porträt, Quellen,
@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { installFakeTauri, serveMedia } from "./lib/fake-tauri.mjs";
-import { gotoView } from "./lib/ui.mjs";
+import { action, gotoView } from "./lib/ui.mjs";
 import { findA11yProblems } from "./lib/a11y.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:1420";
@@ -38,7 +38,11 @@ const GED = readFileSync(SAMPLE, "utf8")
       `1 OBJE\n2 FILE ${SCAN}\n1 OBJE\n2 FORM png\n2 FILE medien/musterfamilie/wegener-karl-1925.png\n2 TITL Karl Wegener, um 1945\n` +
         "1 OBJE\n2 FILE medien/brief-1948.pdf\n2 TITL Brief aus der Gefangenschaft\n",
     ),
-  );
+  )
+  // Tod aus einem fremden Online-Stammbaum, von MyHeritage trotzdem mit 3 bewertet
+  .replace(crlf("1 DEAT\n2 DATE 19 JUN 1998\n"), crlf("1 DEAT\n2 DATE 19 JUN 1998\n2 SOUR @S599999@\n3 QUAY 3\n"))
+  .replace(crlf("0 TRLR\n"), crlf("0 @S599999@ SOUR\n1 TITL Web Site Beispiel\n1 _TYPE Smart Matching\n0 TRLR\n"));
+if (!GED.includes("@S599999@ SOUR") || !GED.includes("2 SOUR @S599999@")) throw new Error("Testdaten nicht eingefügt");
 if (!GED.includes("geburt-karl.pdf") || !GED.includes("brief-1948.pdf")) throw new Error("Testdaten nicht eingefügt");
 
 let failures = 0;
@@ -49,6 +53,7 @@ function check(name, ok, extra = "") {
 
 const browser = await chromium.launch({ args: ["--no-sandbox"], executablePath: process.env.CHROMIUM_PATH || undefined });
 const page = await (await browser.newContext({ locale: "de-DE", viewport: { width: 1440, height: 900 } })).newPage();
+page.setDefaultTimeout(8000);
 const errors = [];
 page.on("console", (m) => m.type() === "error" && !/404 \(Not Found\)/.test(m.text()) && errors.push(m.text()));
 page.on("pageerror", (e) => errors.push(String(e)));
@@ -173,6 +178,37 @@ await page.getByRole("dialog").getByRole("button", { name: "Im Standardprogramm 
 check("PDF aus der Übersicht öffnen", true);
 a11y = await findA11yProblems(page);
 check("PDF-Ansicht ist bedienbar beschriftet", a11y.length === 0, JSON.stringify(a11y.slice(0, 3)));
+
+// --- Belegstand (22) ---
+await page.keyboard.press("Escape");
+const done = page.locator("aside").getByRole("button", { name: "Fertig" });
+if (await done.count()) await done.click();
+await openPerson("Karl Wegener");
+await panel.locator("details summary").filter({ hasText: "Quellen" }).click();
+const chips = await panel.locator(".citations .quay").allInnerTexts();
+check("Fremder Stammbaum statt „primär“ am Zitat", chips.includes("fremder Stammbaum") && chips.includes("primär"), chips.join(", "));
+await gotoView(page, "Prüfen");
+await page.getByRole("tab", { name: /Lücken/ }).click();
+await page.getByRole("button", { name: /^Ereignis ohne Quelle/ }).click();
+const gap = page.locator(".research tbody tr");
+check("Liste „Ereignis ohne Quelle“ nennt Ereignis und Stand", /(Geburt\/Taufe|Heirat|Tod\/Bestattung): .+ · (ohne Quelle|nur )/.test(await gap.first().innerText()), (await gap.first().innerText()).replace(/\s+/g, " "));
+await shot("ereignis-ohne-quelle");
+await openPerson("Jonas Wegener");
+await action(page, "reports").click();
+const report = page.getByRole("dialog");
+check("Ahnenliste ohne Belegstand", !/Belegstand:/.test(await report.locator(".preview").innerText()));
+await report.locator("[data-option='evidence']").check();
+const reportText = await report.locator(".preview").innerText();
+check("Ahnenliste mit Belegstand", /Belegstand: Geburt\/Taufe primär, mit Belegbild; Heirat [^;]+; Tod\/Bestattung nur fremder Stammbaum/.test(reportText));
+check("Übersicht je Generation", /Generation\s+bekannt\s+Geburt\/Taufe\s+Heirat\s+Tod\/Bestattung/.test(reportText) && /\d+ von \d+/.test(reportText));
+await report.locator(".preview table").last().scrollIntoViewIfNeeded();
+await shot("belegstand-ahnenliste");
+a11y = await findA11yProblems(page);
+check("Bericht ist bedienbar beschriftet", a11y.length === 0, JSON.stringify(a11y.slice(0, 3)));
+await page.evaluate(() => window.__fake.dialogQueue.push("/home/ida/ahnenliste.pdf"));
+await report.getByRole("button", { name: /PDF/ }).last().click();
+await page.waitForFunction(() => window.__fake.fs.has("/home/ida/ahnenliste.pdf"));
+check("PDF mit Belegstand", true);
 
 check("Keine Fehler in der Konsole", errors.length === 0, errors.slice(0, 3).join(" | "));
 await browser.close();

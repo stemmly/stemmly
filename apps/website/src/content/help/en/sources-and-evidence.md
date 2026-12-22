@@ -36,4 +36,12 @@ PDF documents open in the program you normally use for PDFs.
 
 Under **Sources** you can also attach files to the source, such as the title page of a church register.
 
+## What is not backed up yet?
+
+Under **Check → Gaps**, **Event without source** lists all births, marriages and deaths that have no source. Birth and baptism count together, and so do death and burial. If only the person in general has a source, the event is still listed. A click opens the person for editing.
+
+For an overview of your ancestors, open **Reports → Ancestor list** and tick **Evidence status**. Each person then shows what backs up birth, marriage and death. The table at the end counts, per generation, how much of it rests on primary sources.
+
+**Someone else’s tree** means that MyHeritage copied the fact from another person's online tree. That is a good hint but not evidence yet – even though MyHeritage gives it the highest reliability.
+
 > Evidence travels along: in [change packages](/en/help/share-with-family), when you [share part of the tree](/en/help/share-a-copy) and in GEDZIP files. If a change package contains a PDF, the recipients need Stemmly 1.3 or later.

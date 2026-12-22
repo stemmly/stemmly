@@ -184,7 +184,7 @@ export const en: Messages = {
       {
         title: "Researching",
         items: [
-          { title: "Find gaps", text: "Who is still missing a birth, whose parents are unknown? Stemmly lists the gaps in the whole family tree, grouped by kind." },
+          { title: "Find gaps", text: "Who is still missing a birth, whose parents are unknown? Which baptism still lacks a source? Stemmly lists the gaps in the whole family tree, grouped by kind." },
           { title: "Research tasks", text: "Note with a person what still needs doing. Stemmly collects all open tasks in one place." },
           { title: "Sources", text: "Archives, church records and certificates with call number, citation and reliability." },
           { title: "Evidence", text: "A scan, photo or PDF is attached right to the fact it proves. One click shows the original in full size next to the transcription." },

@@ -5,9 +5,10 @@
  * Filter werden in den Baum-Einstellungen gespeichert.
  */
 
-import { childValue, decodeValue, parseGedcom, type GedcomNode } from "./parser";
+import { decodeValue, parseGedcom, type GedcomNode } from "./parser";
 import { serializeGedcom } from "./serializer";
-import { GedcomModel, eventsOf, sexOf, eventLabels, sexLabels } from "./model";
+import { GedcomModel, eventsOf, isForeignTree, ratingOf, sexOf, eventLabels, sexLabels } from "./model";
+import { evidenceOf, isUncited } from "./evidence-level";
 import { getLocale, localized } from "./i18n";
 import { namesOf } from "./names";
 import { birthRange, deathRange } from "./lifedates";
@@ -24,6 +25,7 @@ export type FilterRule =
   | { type: "ancestorOf" | "descendantOf"; xref: string; generations?: number }
   | { type: "relatedTo"; xref: string }
   | { type: "noSource" }
+  | { type: "uncited" }
   | { type: "quality"; below: number }
   | { type: "living" }
   | { type: "changedSince"; date: string }
@@ -55,6 +57,7 @@ export const FILTER_RULE_LABELS_DE: Record<FilterRuleType, string> = {
   descendantOf: "Nachkomme von",
   relatedTo: "Blutsverwandt mit",
   noSource: "Ohne Quelle",
+  uncited: "Ereignis ohne Quelle",
   quality: "Beste Vertrauensstufe unter",
   living: "Lebt (vermutlich)",
   changedSince: "Geändert seit",
@@ -74,6 +77,7 @@ export const FILTER_RULE_LABELS_EN: Record<FilterRuleType, string> = {
   descendantOf: "Descendant of",
   relatedTo: "Blood relative of",
   noSource: "No source",
+  uncited: "Event without source",
   quality: "Best reliability below",
   living: "Living (presumably)",
   changedSince: "Changed since",
@@ -190,13 +194,15 @@ function hasSource(node: GedcomNode): boolean {
   return node.children.some((c) => c.tag === "SOUR" || hasSource(c));
 }
 
-function bestQuality(node: GedcomNode): number {
+/** Beste gültige Vertrauensstufe; fremde Stammbäume zählen höchstens als „unzuverlässig“, ohne Bewertung −1. */
+function bestQuality(model: GedcomModel, node: GedcomNode): number {
   let best = -1;
   const walk = (n: GedcomNode) => {
     for (const c of n.children) {
       if (c.tag === "SOUR") {
-        const q = Number(childValue(c, "QUAY"));
-        if (Number.isFinite(q)) best = Math.max(best, q);
+        const source = c.value === undefined ? undefined : model.sources.get(decodeValue(c.value));
+        const q = source && isForeignTree(source) ? "0" : ratingOf(c);
+        if (q) best = Math.max(best, Number(q));
       }
       walk(c);
     }
@@ -271,8 +277,10 @@ function compileRule(model: GedcomModel, rule: FilterRule, ctx: FilterContext): 
     }
     case "noSource":
       return (indi) => !hasSource(indi) && !model.familiesAsSpouse(indi).some(hasSource);
+    case "uncited":
+      return (indi) => evidenceOf(model, indi).some(isUncited);
     case "quality":
-      return (indi) => bestQuality(indi) < rule.below;
+      return (indi) => bestQuality(model, indi) < rule.below;
     case "living":
       return (indi) => !!ctx.living?.has(indi.xref!);
     case "changedSince": {

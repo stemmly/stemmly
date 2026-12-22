@@ -48,6 +48,8 @@ export const dialogs = {
     family: "Familie",
     noFamily: "keine Familie erfasst",
     sourcesAsFootnotes: "Quellen als Fußnoten",
+    evidence: "Belegstand",
+    evidenceTitle: "Zeigt je Person, womit Geburt, Heirat und Tod belegt sind, und am Ende eine Übersicht je Generation",
     anonymizeTitle: "Wie beim Datenschutz-Export: Namen ohne Daten, Orte, Notizen",
     anonymize: "Lebende anonymisieren",
     choosePerson: (withFamily: boolean) => `Bitte eine Person${withFamily ? " mit Familie" : ""} wählen.`,

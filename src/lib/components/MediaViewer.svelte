@@ -7,7 +7,8 @@
     context?: string;
     source?: string;
     page?: string;
-    quality?: string;
+    /** Vertrauensstufe als Text. */
+    rating?: string;
     date?: string;
     text?: string;
     note?: string;
@@ -22,7 +23,7 @@
    * und Text aus der Quelle – so lässt sich eine Abschrift am Scan prüfen.
    * PDF-Dokumente öffnet das Standardprogramm.
    */
-  import { formatDate, isImageMedia, isRemoteMedia, mediaFileName, parseGedcomDate, qualityLabels } from "@stemmly/gedcom-core";
+  import { formatDate, isImageMedia, isRemoteMedia, mediaFileName, parseGedcomDate } from "@stemmly/gedcom-core";
   import ChevronLeft from "@lucide/svelte/icons/chevron-left";
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
   import ExternalLink from "@lucide/svelte/icons/external-link";
@@ -46,7 +47,6 @@
   const item = $derived(items[Math.min(index, items.length - 1)]);
   const image = $derived(isImageMedia(item.url, item.form));
   const name = $derived(item.title || mediaFileName(item.url));
-  const quality = $derived(item.quality ? qualityLabels()[item.quality] : undefined);
 
   // --- Ausschnitt: Verschiebung in Pixeln, Maßstab gegenüber der Originalgröße ---
   let stage = $state<HTMLDivElement>();
@@ -201,9 +201,9 @@
     <section class="info" aria-label={t.transcription}>
       {#if item.source}<h3>{item.source}</h3>{/if}
       {#if item.page}<p>{item.page}</p>{/if}
-      {#if quality || item.date}
+      {#if item.rating || item.date}
         <p class="muted small">
-          {[quality?.label, item.date ? i18n.t.personDetail.entryDate(formatDate(parseGedcomDate(item.date))) : ""].filter(Boolean).join(" · ")}
+          {[item.rating, item.date ? i18n.t.personDetail.entryDate(formatDate(parseGedcomDate(item.date))) : ""].filter(Boolean).join(" · ")}
         </p>
       {/if}
       {#if item.text}

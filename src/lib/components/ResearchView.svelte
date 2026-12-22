@@ -142,8 +142,8 @@
 
   function openGap(g: { xref: string; category: GapCategory }) {
     app.show(g.xref);
-    // „Ohne Quelle“: gleich in den Editor mit den Zitat-Feldern
-    if (g.category === "noSource" && app.canEdit) app.editing = true;
+    // „Ohne Quelle“, „Ereignis ohne Quelle“: gleich in den Editor mit den Zitat-Feldern
+    if ((g.category === "noSource" || g.category === "uncited") && app.canEdit) app.editing = true;
   }
 
   const TABS = [

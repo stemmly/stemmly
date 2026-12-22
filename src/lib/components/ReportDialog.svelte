@@ -52,6 +52,7 @@
   let withSources = $state(true);
   let withNotes = $state(false);
   let withStories = $state(true);
+  let withEvidence = $state(false);
   let anonymize = $state(true);
   let picking = $state(false);
   let busy = $state(false);
@@ -97,7 +98,7 @@
     }
     if (!personXref) return null;
     return kind === "ancestors"
-      ? ancestorReport(m, personXref, { ...o, generations: ancestorGens })
+      ? ancestorReport(m, personXref, { ...o, evidence: withEvidence, generations: ancestorGens })
       : descendantReport(m, personXref, { ...o, generations: descendantGens });
   });
 
@@ -180,6 +181,9 @@
       <label><input type="checkbox" bind:checked={withSources} /> {t.sourcesAsFootnotes}</label>
       <label><input type="checkbox" bind:checked={withNotes} /> {i18n.t.common.notes}</label>
       <label><input type="checkbox" bind:checked={withStories} /> {i18n.t.common.stories}</label>
+      {#if kind === "ancestors"}
+        <label title={t.evidenceTitle}><input type="checkbox" bind:checked={withEvidence} data-option="evidence" /> {t.evidence}</label>
+      {/if}
       <label title={t.anonymizeTitle}><input type="checkbox" bind:checked={anonymize} /> {t.anonymize}</label>
     </div>
   </div>
