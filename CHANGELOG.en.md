@@ -10,7 +10,7 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
-## [1.2.0] – 2026-12-20
+## [1.2.0] – 2026-12-22
 
 ### New
 

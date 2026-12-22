@@ -11,7 +11,7 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
-## [1.2.0] – 2026-12-20
+## [1.2.0] – 2026-12-22
 
 ### Neu
 

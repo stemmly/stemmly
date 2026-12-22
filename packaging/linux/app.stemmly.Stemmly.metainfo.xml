@@ -92,6 +92,16 @@
     <color type="primary" scheme_preference="dark">#223a2e</color>
   </branding>
   <releases>
+    <release version="1.2.0" date="2026-12-22" type="stable">
+      <description>
+        <p>Backups and data quality: automatic backup archive, unconnected groups, a home person with ancestor numbers, unified spellings, find and replace, and a photo overview.</p>
+        <p xml:lang="de">Sicherungen und Datenqualität: automatisches Sicherungsarchiv, nicht verbundene Gruppen, Hauptperson mit Ahnennummern, einheitliche Schreibweisen, Suchen und Ersetzen sowie eine Foto-Übersicht.</p>
+      </description>
+      <url type="details">https://github.com/stemmly/stemmly/releases/tag/v1.2.0</url>
+    </release>
+    <release version="1.1.0" date="2026-12-18" type="stable">
+      <url type="details">https://github.com/stemmly/stemmly/releases/tag/v1.1.0</url>
+    </release>
     <release version="1.0.0" date="2026-12-17" type="stable">
       <description>
         <p>The first stable version of Stemmly. New since the last pre-release: ask an AI directly with the provider of your choice (Claude, OpenAI, Gemini, Mistral or an AI on your own computer), advanced settings with research countries, your own search sites and your own AI instructions, and settings grouped into sections.</p>
