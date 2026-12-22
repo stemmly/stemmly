@@ -80,13 +80,13 @@ Kurzfassung und Einstieg: [README](../README.md).
   lassen sich einzeln annehmen.
 - **Ansicht „Fotos“** (`PhotosView.svelte`, Kern `media-overview.ts`): alle
   Medien-Dateien des Baums mit ihren Verwendungen (Person, Familie, Ereignis,
-  Quelle, Geschichte, Medien-Datensatz ohne Verweis), Filter und Suche, Klick öffnet den
+  Beleg am Zitat, Quelle, Geschichte, Medien-Datensatz ohne Verweis), Filter und Suche, Klick öffnet den
   Dialog zum Markieren. Desktop zusätzlich: „Datei fehlt“ (Rust `scan_media`:
   Verweis im Ordner der Datei, außerhalb oder fehlend) mit „Ordner
-  durchsuchen…“ (`find_media_files`, gleichnamige Bilder in Unterordnern),
+  durchsuchen…“ (`find_media_files`, gleichnamige Bilder und PDF in Unterordnern),
   „Datei suchen…“, „In ‚medien‘ kopieren“ und „Verweis entfernen…“
   (`removeMediaReferences`, mit Rückfrage, rückgängig machbar); „Nicht
-  verwendet“ (Bilder in `medien/` ohne Verweis) mit „Einer Person
+  verwendet“ (Bilder und PDF in `medien/` ohne Verweis) mit „Einer Person
   zuordnen…“; „Aus dem Internet“ mit „Jetzt sichern“. Umgebogen wird mit
   `relinkMedia` (nur die FILE-Zeilen, eine FORM-Endung und Bildpfade in
   Geschichten ändern sich). Es
@@ -153,6 +153,15 @@ Kurzfassung und Einstieg: [README](../README.md).
   („zitiert bei …“), Löschen und Zusammenführen doppelter Quellen; im Editor
   Zitate je Person und Ereignis mit Fundstelle, Vertrauensstufe
   (primär/sekundär/fraglich/unzuverlässig), Datum und Transkription.
+- **Belege** (Kern `media-file.ts`, `linkMedia`, `evidenceMedia`): Bilder und
+  PDF hängen als `OBJE` am Zitat (oder an der Quelle). Im Detailpanel stehen
+  sie als Vorschau beim Ereignis und am Zitat; `MediaViewer.svelte` zeigt sie
+  mit Zoom und Verschieben neben Fundstelle und Transkription. „Beleg
+  hinzufügen…“ nimmt eine neue oder schon verwendete Datei (Verweis auf den
+  Medien-Datensatz, falls es einen gibt). Dateien an einem Zitat gelten nicht
+  als Foto der Person: eigener Abschnitt „Dokumente und Belege“, Porträt nur
+  mit `_PRIM Y`. PDF öffnet Rust (`open_media`) im Standardprogramm – nur im
+  Ordner des Stammbaums und nur, wenn der Inhalt mit `%PDF-` beginnt.
 - **Duplikate**: Reiter „Duplikate“ unter „Prüfen“ (Kölner Phonetik,
   Lebensdaten, Orte, Eltern, Partner) und „Zusammenführen mit…“ im
   Detailpanel; Vergleich nebeneinander, nichts geht verloren, rückgängig machbar.

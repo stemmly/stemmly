@@ -7,17 +7,25 @@
  */
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
+import { sniffMedia } from "@stemmly/gedcom-core";
 import { db } from "../db/index";
 import { media, type Media } from "../db/schema";
 import * as storage from "./storage";
 
-/** Unterstützte Bildtypen → Dateiendung. */
+/** Unterstützte Bild- und Dokumenttypen → Dateiendung. */
 const MIME_EXT: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/gif": "gif",
   "image/webp": "webp",
+  "application/pdf": "pdf",
 };
+
+/** Ob der Inhalt zum angegebenen Typ passt (am Dateianfang erkannt). */
+export function contentMatches(mime: string, bytes: Uint8Array): boolean {
+  const ext = MIME_EXT[mime];
+  return !!ext && sniffMedia(bytes) === ext;
+}
 
 export function extForMime(mime: string): string | undefined {
   return MIME_EXT[mime];

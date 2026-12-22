@@ -13,7 +13,13 @@
 import { unzipSync, zipSync, type Unzipped } from "fflate";
 
 export const EXCHANGE_FORMAT = "stemmly-exchange";
-export const EXCHANGE_VERSION = 1;
+export const EXCHANGE_VERSION = 2;
+/**
+ * Version, die ein Paket mit diesen Medien braucht: 2 nur mit PDF-Dokumenten.
+ * Ältere Programme (bis 1.2) lesen Version 1 und bitten sonst um eine
+ * Aktualisierung, statt das Paket als beschädigt abzulehnen.
+ */
+export const exchangeVersionFor = (files: readonly string[]): number => (files.some((f) => /\.pdf$/i.test(f)) ? 2 : 1);
 export const EXCHANGE_EXTENSION = "stemmly";
 const MANIFEST_FILE = "manifest.json";
 const TREE_FILE = "tree.ged";
@@ -85,7 +91,7 @@ export const EXCHANGE_LIMITS: ExchangeLimits = {
 };
 
 /** Zulässige Medientypen (Endung → erkennbar am Dateianfang). */
-export const EXCHANGE_MEDIA_TYPES = ["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff"] as const;
+export const EXCHANGE_MEDIA_TYPES = ["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff", "pdf"] as const;
 
 export type ExchangeErrorCode =
   | "notZip"
@@ -115,8 +121,8 @@ export class ExchangeError extends Error {
 
 const extensionOf = (name: string) => (/\.([a-z0-9]+)$/i.exec(name)?.[1] ?? "").toLowerCase();
 
-/** Erkennt den Bildtyp am Dateianfang. */
-export function sniffImage(bytes: Uint8Array): "jpg" | "png" | "gif" | "webp" | "bmp" | "tif" | undefined {
+/** Erkennt Bildtyp oder PDF am Dateianfang. */
+export function sniffMedia(bytes: Uint8Array): "jpg" | "png" | "gif" | "webp" | "bmp" | "tif" | "pdf" | undefined {
   const b = bytes;
   const ascii = (from: number, text: string) => [...text].every((ch, i) => b[from + i] === ch.charCodeAt(0));
   if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpg";
@@ -125,15 +131,16 @@ export function sniffImage(bytes: Uint8Array): "jpg" | "png" | "gif" | "webp" | 
   if (b.length >= 12 && ascii(0, "RIFF") && ascii(8, "WEBP")) return "webp";
   if (b.length >= 2 && ascii(0, "BM")) return "bmp";
   if (b.length >= 4 && ((ascii(0, "II") && b[2] === 42 && b[3] === 0) || (ascii(0, "MM") && b[2] === 0 && b[3] === 42))) return "tif";
+  if (b.length >= 5 && ascii(0, "%PDF-")) return "pdf";
   return undefined;
 }
 
-const SNIFF_OF: Record<string, string> = { jpg: "jpg", jpeg: "jpg", png: "png", gif: "gif", webp: "webp", bmp: "bmp", tif: "tif", tiff: "tif" };
+const SNIFF_OF: Record<string, string> = { jpg: "jpg", jpeg: "jpg", png: "png", gif: "gif", webp: "webp", bmp: "bmp", tif: "tif", tiff: "tif", pdf: "pdf" };
 
-/** Ob Name und Inhalt zu einem zulässigen Bildtyp passen. */
+/** Ob Name und Inhalt zu einem zulässigen Bildtyp oder PDF passen. */
 export function isAllowedMedia(name: string, bytes: Uint8Array): boolean {
   const expected = SNIFF_OF[extensionOf(name)];
-  return !!expected && sniffImage(bytes) === expected;
+  return !!expected && sniffMedia(bytes) === expected;
 }
 
 /**

@@ -6,9 +6,12 @@
  */
 
 import { decodeValue, type GedcomNode } from "./parser";
-import { mediaOf, nameOf, type GedcomModel, type MediaInfo } from "./model";
+import { mediaOf, nameOf, primaryPhotoOf, type GedcomModel, type MediaInfo } from "./model";
+import { isImageMedia, mediaExtension, photoKey } from "./media-file";
 import { addMediaObject, insertChild, makeNode, removeChild, setPrimaryMedia } from "./edit";
 import { setCrop, type Crop } from "./crop";
+
+export { photoKey } from "./media-file";
 
 export interface PhotoTag {
   person: GedcomNode;
@@ -29,11 +32,6 @@ export interface SharedPhoto {
   tags: PhotoTag[];
   /** Familien mit diesem Foto (z. B. Hochzeitsbild). */
   families: GedcomNode[];
-}
-
-/** Gleiche Datei trotz anderer Schreibweise (`medien\\a.jpg`, `./medien/a.jpg`). */
-export function photoKey(url: string): string {
-  return url.trim().replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/{2,}/g, "/");
 }
 
 /** Alle Fotos des Baums mit den Personen und Familien, bei denen sie hängen. */
@@ -104,6 +102,41 @@ function linkOf(model: GedcomModel, person: GedcomNode, url: string): GedcomNode
 }
 
 /**
+ * Ob eine neue Datei ohne weiteres Zutun Hauptfoto der Person wird: Sie ist
+ * ein Bild, kein Beleg an einem Zitat, und die Person hat noch kein Porträt.
+ */
+export function becomesPortrait(model: GedcomModel, node: GedcomNode, url: string): boolean {
+  return isImageMedia(url) && !model.evidenceMedia.has(photoKey(url)) && !primaryPhotoOf(node, model);
+}
+
+/**
+ * Verknüpft eine Datei mit einem Zitat, einer Quelle, Person, Familie oder
+ * einem Ereignis. Gibt es zu der Datei schon einen eigenen Medien-Datensatz,
+ * wird auf ihn verwiesen, sonst wird sie eingebettet. Hängt sie dort schon,
+ * passiert nichts (eine Kirchenbuchseite liegt so nur einmal ab).
+ */
+export function linkMedia(
+  model: GedcomModel,
+  parent: GedcomNode,
+  url: string,
+  o: { title?: string; primary?: boolean } = {},
+): GedcomNode {
+  const key = photoKey(url);
+  const existing = mediaOf(parent, model).find((m) => photoKey(m.url) === key);
+  if (existing) return existing.node;
+  for (const [xref, rec] of model.mediaRecords) {
+    const files = rec.children.filter((c) => c.tag === "FILE" && c.value);
+    // Datensätze mit mehreren Dateien brächten die übrigen ungefragt mit
+    if (files.length !== 1 || photoKey(decodeValue(files[0].value!)) !== key) continue;
+    const link = makeNode(parent.level + 1, "OBJE", xref);
+    if (o.primary) link.children.push(makeNode(link.level + 1, "_PRIM", "Y"));
+    insertChild(parent, link);
+    return link;
+  }
+  return addMediaObject(parent, { file: url, form: mediaExtension(url) || undefined, title: o.title, primary: o.primary });
+}
+
+/**
  * Markiert eine Person auf dem Foto: setzt den Ausschnitt am vorhandenen
  * Verweis oder hängt das Foto an. Hat das Foto schon einen Medien-Datensatz,
  * wird auf ihn verwiesen, sonst wie bei den anderen eingebettet. Wer noch
@@ -118,7 +151,7 @@ export function tagPerson(model: GedcomModel, url: string, xref: string, crop: C
     return existing;
   }
   const photo = sharedPhoto(model, url);
-  const first = mediaOf(person, model).length === 0;
+  const first = becomesPortrait(model, person, url) || (!!crop && !primaryPhotoOf(person, model));
   const sample = photo?.tags[0]?.link ?? photo?.families[0]?.children.find((c) => c.tag === "OBJE" && photoKeyOf(model, c) === photo.key);
   const record = sample?.value?.startsWith("@") ? decodeValue(sample.value) : undefined;
   let link: GedcomNode;

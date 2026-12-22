@@ -10,7 +10,31 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+### New
+
+- **Evidence at the event:** The scan of a certificate, the photo of a church
+  register page or a PDF is now attached right to the citation it supports.
+  The panel shows it next to the event; one click opens it in full size next
+  to the transcribed text, with zoom and panning. “Add evidence…” takes a new
+  file or one that is already in the family tree – so a page with several
+  entries is stored only once.
+- **PDF documents:** Besides pictures you can now add PDFs. They open in your
+  usual PDF program and travel along when you share. Recipients of a change
+  package with a PDF need Stemmly 1.3 or later.
+
+### Changed
+
+- Certificates and register pages attached to a citation no longer count as
+  photos of the person: they are listed under “Documents and evidence”, no
+  longer become the portrait by themselves and are left out of the photos in
+  the family chronicle. The star still makes such a picture the primary photo.
+
 ### Fixed
+
+- **Sharing within the family:** When a change package brought a new
+  citation, its picture was missing afterwards. It is now carried over.
+- **Merging duplicate sources:** Pictures attached to the duplicate source are
+  kept.
 
 - **Photos in stories:** When you find a missing file under “Photos”, copy it
   into the “medien” folder or save photos from the internet, the story now

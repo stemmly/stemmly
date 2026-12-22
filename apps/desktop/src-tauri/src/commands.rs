@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
+use tauri_plugin_opener::OpenerExt;
 
 use crate::archive::{self, ArchiveOptions, BackupEntry};
 use crate::files::{self, stamp_of};
@@ -270,14 +271,50 @@ fn media_dir(ged_path: &str) -> CmdResult<PathBuf> {
     Ok(dir)
 }
 
-/// Kopiert ein Bild nach `<ged-ordner>/medien/` (eindeutiger, bereinigter
+fn check_media_type(path: &Path) -> CmdResult<()> {
+    if files::is_media(path) {
+        return Ok(());
+    }
+    let ext = files::extension_of(path);
+    Err(CmdError::new("invalid", "unsupportedFileType", format!("Dateityp .{ext} wird nicht unterstützt.")).with_detail(ext))
+}
+
+fn wrong_content() -> CmdError {
+    CmdError::new("invalid", "notPdf", "Die Datei ist kein PDF, obwohl ihr Name auf .pdf endet.")
+}
+
+/// Öffnet ein Foto oder Dokument des geöffneten Stammbaums im
+/// Standardprogramm. Nur Dateien im Ordner des Stammbaums und nur bekannte
+/// Dateitypen; bei PDF muss auch der Inhalt passen.
+#[tauri::command]
+pub fn open_media(app: AppHandle, state: State<'_, AppState>, rel: String) -> CmdResult<()> {
+    let root = state.media_root.lock().unwrap().clone();
+    let path = openable_media(root.as_deref(), &rel)?;
+    app.opener()
+        .open_path(path.to_string_lossy(), None::<&str>)
+        .map_err(|e| CmdError::new("io", "openFailed", e.to_string()))
+}
+
+fn openable_media(root: Option<&Path>, rel: &str) -> CmdResult<PathBuf> {
+    let path = root
+        .and_then(|r| files::resolve_inside(r, rel))
+        .filter(|p| p.is_file())
+        .ok_or_else(|| CmdError::new("io", "readFailed", "Datei nicht gefunden").with_detail("notFound"))?;
+    check_media_type(&path)?;
+    if !files::file_content_matches(&path).map_err(|e| CmdError::io("readFailed", "Datei konnte nicht gelesen werden", e))? {
+        return Err(wrong_content());
+    }
+    Ok(path)
+}
+
+/// Kopiert ein Foto oder Dokument nach `<ged-ordner>/medien/` (eindeutiger, bereinigter
 /// Name) und liefert den relativen GEDCOM-Pfad `medien/<name>`.
 #[tauri::command]
 pub fn import_media(ged_path: String, source: String) -> CmdResult<String> {
     let src = Path::new(&source);
-    let ext = src.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
-    if !files::IMAGE_EXTENSIONS.contains(&ext.as_str()) {
-        return Err(CmdError::new("invalid", "unsupportedFileType", format!("Dateityp .{ext} wird nicht unterstützt.")).with_detail(ext.clone()));
+    check_media_type(src)?;
+    if !files::file_content_matches(src).map_err(|e| CmdError::io("imageCopyFailed", "Datei konnte nicht kopiert werden", e))? {
+        return Err(wrong_content());
     }
     let dir = media_dir(&ged_path)?;
     let original = src.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
@@ -358,9 +395,9 @@ pub fn import_media_bytes(request: tauri::ipc::Request<'_>) -> CmdResult<String>
 fn save_media_bytes(ged_path: &str, original: &str, bytes: &[u8]) -> CmdResult<String> {
     // nur der Dateiname zählt: Pfadanteile aus dem Paket werden verworfen
     let base = original.rsplit(['/', '\\']).next().unwrap_or_default();
-    let ext = Path::new(base).extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
-    if !files::IMAGE_EXTENSIONS.contains(&ext.as_str()) {
-        return Err(CmdError::new("invalid", "unsupportedFileType", format!("Dateityp .{ext} wird nicht unterstützt.")).with_detail(ext));
+    check_media_type(Path::new(base))?;
+    if !files::content_matches(Path::new(base), bytes) {
+        return Err(wrong_content());
     }
     let dir = media_dir(ged_path)?;
     let name = files::unique_name(&dir, &files::sanitize_file_name(base));
@@ -683,5 +720,37 @@ mod archive_tests {
         let off = ArchiveOptions { mode: "off".into(), force: true, keep: true, now: "2026-12-20_0900".into() };
         assert!(archive_before_write(&p, b"v1", &off, false, None).unwrap().is_none());
         assert!(archive_before_write(&p, b"v1", &off, true, None).unwrap().is_some());
+    }
+
+    #[test]
+    fn documents_are_checked_by_content_and_folder() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = fs::canonicalize(tmp.path()).unwrap();
+        let ged = root.join("baum.ged");
+        fs::write(&ged, b"0 HEAD\n").unwrap();
+        let ged = ged.to_string_lossy().to_string();
+
+        // Bytes aus einem Paket: echtes PDF ja, umbenannte andere Datei nein
+        assert_eq!(save_media_bytes(&ged, "Urkunde 1.PDF", b"%PDF-1.4 x").unwrap(), "medien/Urkunde_1.PDF");
+        assert_eq!(save_media_bytes(&ged, "falsch.pdf", b"#!/bin/sh").unwrap_err().code, "notPdf");
+        assert_eq!(save_media_bytes(&ged, "skript.sh", b"#!/bin/sh").unwrap_err().code, "unsupportedFileType");
+
+        // Kopieren vom Datenträger
+        let src = tempfile::tempdir().unwrap();
+        fs::write(src.path().join("a.pdf"), b"%PDF-1.7").unwrap();
+        fs::write(src.path().join("b.pdf"), b"MZ").unwrap();
+        let from = |n: &str| src.path().join(n).to_string_lossy().to_string();
+        assert_eq!(import_media(ged.clone(), from("a.pdf")).unwrap(), "medien/a.pdf");
+        assert_eq!(import_media(ged.clone(), from("b.pdf")).unwrap_err().code, "notPdf");
+
+        // Öffnen: nur im Ordner des Stammbaums, nur bekannte Typen mit passendem Inhalt
+        fs::write(root.join("medien/start.sh"), b"#!/bin/sh").unwrap();
+        fs::write(root.join("medien/getarnt.pdf"), b"#!/bin/sh").unwrap();
+        assert!(openable_media(Some(&root), "medien/a.pdf").is_ok());
+        assert!(openable_media(None, "medien/a.pdf").is_err());
+        assert_eq!(openable_media(Some(&root), "medien/start.sh").unwrap_err().code, "unsupportedFileType");
+        assert_eq!(openable_media(Some(&root), "medien/getarnt.pdf").unwrap_err().code, "notPdf");
+        assert_eq!(openable_media(Some(&root), "../a.pdf").unwrap_err().code, "readFailed");
+        assert_eq!(openable_media(Some(&root), &from("a.pdf")).unwrap_err().code, "readFailed");
     }
 }

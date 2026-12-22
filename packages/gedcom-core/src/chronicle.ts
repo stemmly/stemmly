@@ -16,7 +16,7 @@ import {
   citationsOf,
   eventsOf,
   lifespanOf,
-  mediaOf,
+  sortedMediaOf,
   nameOf,
   notesOf,
   primaryPhotoOf,
@@ -28,7 +28,7 @@ import { livingPersons, privatize } from "./privacy";
 import { storiesOf, storyPlainText } from "./stories";
 import { ancestorEntries, descendantEntries, generationLabel } from "./reports";
 import { timelineOf, timelineRoleLabels } from "./timeline";
-import { photoKey } from "./photo-tags";
+import { photoKey } from "./media-file";
 import type { Crop } from "./crop";
 
 export type ChronicleScope = "ancestors" | "descendants";
@@ -256,7 +256,7 @@ export function chronicleOf(source: GedcomModel, o: ChronicleOptions): Chronicle
   });
   const photosOf = (node: GedcomNode, skip?: ChroniclePhoto): ChroniclePhoto[] =>
     o.photos
-      ? mediaOf(node, model)
+      ? sortedMediaOf(node, model).photos
           .filter((m) => !(skip && !skip.crop && photoKey(skip.url) === photoKey(m.url)))
           .map((m) => ({ url: m.url, title: m.title, crop: m.crop }))
       : [];

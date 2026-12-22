@@ -15,6 +15,9 @@
     eventsOf,
     lifespanOf,
     mediaOf,
+    becomesPortrait,
+    isImageMedia,
+    linkMedia,
     nameOf,
     namesOf,
     notesOf,
@@ -29,7 +32,6 @@
   import { childValue, type GedcomNode } from "@stemmly/gedcom-core";
   import {
     addEvent,
-    addMediaObject,
     setPrimaryMedia,
     createFamily,
     deleteIndividual,
@@ -52,11 +54,11 @@
     unlinkSpouse,
   } from "@stemmly/gedcom-core";
   import PersonPicker from "./PersonPicker.svelte";
-  import MediaImg from "./MediaImg.svelte";
+  import MediaThumb from "./MediaThumb.svelte";
   import EventEditor from "./EventEditor.svelte";
   import AgeCalcDialog from "./AgeCalcDialog.svelte";
   import CitationEditor from "./CitationEditor.svelte";
-  import { invalidateMediaCache } from "../media";
+  import { addMediaFiles } from "../media-add";
   import { api, ApiError } from "../api";
   import { ask, message, IS_DEMO, IS_DESKTOP } from "../platform";
   import { desktop, errorText } from "../platform/desktop";
@@ -349,55 +351,16 @@
 
   // --- Fotos ---
 
-  let fileInput = $state<HTMLInputElement | null>(null);
-
-  /** Einstieg „Foto…“: Server-Baum lädt hoch, Desktop kopiert nach medien/. */
-  function addPhoto() {
-    if (app.treeId) {
-      fileInput?.click();
-    } else if (IS_DESKTOP && app.localPath) {
-      void addPhotosDesktop();
-    } else {
-      void message(IS_DEMO ? i18n.t.demo.noPhotos : i18n.t.personEdit.photosNeedSavedTree);
-    }
-  }
-
-  /** Verknüpft einen relativen Medienpfad als OBJE (erstes Foto = Hauptfoto). */
-  function linkMedia(relPath: string) {
-    const isFirst = mediaOf(person!, model ?? undefined).length === 0;
-    app.commit((m) =>
-      addMediaObject(m.individual(person!.xref!)!, {
-        file: relPath,
-        form: relPath.split(".").pop()?.toLowerCase(),
-        primary: isFirst,
-      }),
-    );
-  }
-
-  /** Server-Upload: jede gewählte Datei hochladen und als OBJE verknüpfen. */
-  async function uploadPhotos(files: FileList) {
-    try {
-      for (const file of Array.from(files)) {
-        const media = await api.uploadMedia(app.treeId!, file);
-        linkMedia(media.relPath);
-      }
-      invalidateMediaCache();
-    } catch (e) {
-      const msg = e instanceof ApiError ? e.message : i18n.t.personEdit.uploadFailed;
-      await message(msg);
-    }
-  }
-
-  /** Desktop: Bilder wählen, nach <ged-ordner>/medien/ kopieren, verknüpfen. */
-  async function addPhotosDesktop() {
-    try {
-      for (const source of await desktop.pickImages()) {
-        linkMedia(await desktop.importMedia(app.localPath!, source));
-      }
-      invalidateMediaCache();
-    } catch (e) {
-      await message(i18n.t.personEdit.importFailed(errorText(e)));
-    }
+  /** Neue Dateien ablegen und mit der Person verknüpfen; das erste Foto wird Hauptfoto. */
+  async function addPhoto() {
+    const xref = person?.xref;
+    const paths = await addMediaFiles({ documents: true });
+    if (!xref || paths.length === 0) return;
+    app.commit((m) => {
+      const p = m.individual(xref);
+      if (!p) return;
+      for (const path of paths) linkMedia(m, p, path, { primary: becomesPortrait(m, p, path) });
+    });
   }
 
   async function removePhoto(obje: GedcomNode) {
@@ -769,9 +732,9 @@
             {#each media as m, i (i)}
               {@const fileName = m.title ?? m.url.split("/").pop() ?? ""}
               <li class="media-row">
-                <MediaImg class="thumb" src={m.url} alt={m.title ?? ""} />
+                <MediaThumb url={m.url} form={m.form} size="2.5rem" />
                 <span class="media-name" title={m.url}>{fileName}</span>
-                <button
+                {#if isImageMedia(m.url, m.form)}<button
                   class="ghost icon star"
                   class:on={m.primary}
                   title={m.primary ? i18n.t.personEdit.primaryPhoto : i18n.t.personEdit.makePrimaryPhoto}
@@ -780,7 +743,7 @@
                   onclick={() => makePrimary(m.node)}
                 >
                   <Star size={16} fill={m.primary ? "currentColor" : "none"} />
-                </button>
+                </button>{/if}
                 <button
                   class="ghost icon danger quiet"
                   title={i18n.t.personEdit.removePhotoTitle}
@@ -799,18 +762,6 @@
             {i18n.t.personEdit.addPhoto}
           </button>
         </div>
-        <input
-          bind:this={fileInput}
-          type="file"
-          accept="image/jpeg,image/png,image/gif,image/webp"
-          multiple
-          hidden
-          onchange={(e) => {
-            const input = e.currentTarget;
-            if (input.files?.length) uploadPhotos(input.files);
-            input.value = "";
-          }}
-        />
       </section>
 
       <section>
@@ -1239,14 +1190,6 @@
 
   .media-row + .media-row {
     border-top: 1px solid var(--border);
-  }
-
-  .media-row :global(img.thumb) {
-    width: 2.5rem;
-    height: 2.5rem;
-    object-fit: cover;
-    border-radius: var(--r-sm);
-    border: 1px solid var(--border);
   }
 
   .media-name {

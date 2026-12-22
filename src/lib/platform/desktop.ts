@@ -18,6 +18,8 @@ import {
   importGedcom7,
   importGrampsBytes,
   importGrampsXml,
+  IMAGE_EXTENSIONS,
+  MEDIA_EXTENSIONS,
   isGedcom7,
   isGrampsXml,
   isGzip,
@@ -29,8 +31,6 @@ import { prefs } from "../prefs.svelte";
 export { errorCause, errorText, isCmdError, isNotFound, type CmdError, type LocalFile, type PendingUpdate, type UpdateMode } from "./types";
 export { archiveNow, backupDate, type ArchiveRequest, type BackupEntry, type SaveResult } from "./types";
 import { archiveNow, type ArchiveRequest, type BackupEntry, type SaveResult } from "./types";
-
-const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff"];
 
 /**
  * Text aus den Rohbytes einer Stammbaum-Datei: Gramps (gepackt oder XML),
@@ -86,14 +86,18 @@ export const desktop = {
     return typeof p === "string" ? p : null;
   },
 
-  /** Öffnen-Dialog für Bilder (Mehrfachauswahl); leeres Array bei Abbruch. */
-  pickImages: async (): Promise<string[]> => {
+  /** Öffnen-Dialog für Bilder, mit `documents` auch PDF (Mehrfachauswahl); leeres Array bei Abbruch. */
+  pickImages: async (documents = false): Promise<string[]> => {
     const p = await open({
-      title: i18n.t.desktopDialogs.pickImages,
+      title: documents ? i18n.t.desktopDialogs.pickMedia : i18n.t.desktopDialogs.pickImages,
       defaultPath: defaultDir,
       multiple: true,
       directory: false,
-      filters: [{ name: i18n.t.desktopDialogs.filterImages, extensions: IMAGE_EXTENSIONS }],
+      filters: [
+        documents
+          ? { name: i18n.t.desktopDialogs.filterMedia, extensions: [...MEDIA_EXTENSIONS] }
+          : { name: i18n.t.desktopDialogs.filterImages, extensions: [...IMAGE_EXTENSIONS] },
+      ],
     });
     if (!p) return [];
     return Array.isArray(p) ? p : [p];
@@ -206,8 +210,10 @@ export const desktop = {
   /** Aktueller Fingerabdruck der Datei auf der Platte (null = nicht vorhanden). */
   fileStamp: (path: string) => invoke<string | null>("file_stamp", { path }),
 
-  /** Kopiert ein Bild nach `<ged-ordner>/medien/`; liefert den relativen Pfad. */
+  /** Kopiert ein Foto oder Dokument nach `<ged-ordner>/medien/`; liefert den relativen Pfad. */
   importMedia: (gedPath: string, source: string) => invoke<string>("import_media", { gedPath, source }),
+  /** Öffnet eine Datei des Stammbaums (relativer FILE-Wert) im Standardprogramm. */
+  openMedia: (rel: string) => invoke<void>("open_media", { rel }),
   /** Fotos prüfen: Zustand je Verweis (`ok`/`outside`/`missing`) und Bilder im Ordner `medien`. */
   scanMedia: (gedPath: string, refs: string[]) =>
     invoke<{ status: ("ok" | "outside" | "missing")[]; files: string[] }>("scan_media", { gedPath, refs }),

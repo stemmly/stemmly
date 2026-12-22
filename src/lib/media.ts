@@ -15,6 +15,7 @@ import { api } from "./api";
 import { IS_DEMO, IS_DESKTOP } from "./platform";
 import { demo } from "./demo.svelte";
 import { desktop } from "./platform/desktop";
+import { i18n } from "./i18n.svelte";
 
 /** Anzeigen aktualisieren (nach neuen/geänderten Fotos). */
 export function invalidateMediaCache(): void {
@@ -47,4 +48,16 @@ export async function readMediaBytes(path: string): Promise<Uint8Array | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Öffnet eine Datei außerhalb von Stemmly (PDF, großes Bild): auf dem Desktop
+ * im Standardprogramm, im Browser in einem neuen Tab. Wirft bei Fehlern.
+ */
+export async function openMedia(path: string): Promise<void> {
+  const remote = /^https?:\/\//.test(path);
+  if (IS_DESKTOP && remote) return desktop.openCustomUrl(path, i18n.t.mediaViewer.openRemoteAsk);
+  if (IS_DESKTOP && app.localPath && !app.treeId) return desktop.openMedia(path);
+  const url = await resolveMedia(path);
+  if (url) window.open(url, "_blank", "noopener");
 }

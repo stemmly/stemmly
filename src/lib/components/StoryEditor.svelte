@@ -147,7 +147,7 @@
    * einfache Zeichen im Text (`**fett**`, `- Punkt` …).
    */
   import { tick } from "svelte";
-  import { addMediaObject, mediaOf, storyImageLine, type GedcomNode, type MediaInfo } from "@stemmly/gedcom-core";
+  import { becomesPortrait, linkMedia, mediaOf, storyImageLine, type GedcomNode, type MediaInfo } from "@stemmly/gedcom-core";
   import Bold from "@lucide/svelte/icons/bold";
   import Italic from "@lucide/svelte/icons/italic";
   import Heading2 from "@lucide/svelte/icons/heading-2";
@@ -159,10 +159,7 @@
   import StoryContent from "./StoryContent.svelte";
   import { app } from "../state.svelte";
   import { i18n } from "../i18n.svelte";
-  import { api, ApiError } from "../api";
-  import { IS_DEMO, IS_DESKTOP, message } from "../platform";
-  import { desktop, errorText } from "../platform/desktop";
-  import { invalidateMediaCache } from "../media";
+  import { addMediaFiles } from "../media-add";
 
   let {
     body = $bindable(),
@@ -238,7 +235,6 @@
 
   let photoOpen = $state(false);
   let photoButton = $state<HTMLButtonElement>();
-  let fileInput = $state<HTMLInputElement>();
 
   const ownerNode = (xref: string): GedcomNode | undefined => app.model?.individual(xref) ?? app.model?.family(xref);
   const isImage = (m: MediaInfo) => /^https?:\/\//.test(m.url) || /\.(jpe?g|png|gif|webp|bmp|avif)$/i.test(m.url);
@@ -269,49 +265,17 @@
     insertPhoto(m.url, m.title ?? "");
   }
 
-  /** Neues Foto: wie im Personen-Editor — Server-Baum lädt hoch, Desktop kopiert nach medien/. */
-  function addPhoto() {
-    if (app.treeId) fileInput?.click();
-    else if (IS_DESKTOP && app.localPath) void addPhotosDesktop();
-    else void message(IS_DEMO ? i18n.t.demo.noPhotos : i18n.t.personEdit.photosNeedSavedTree);
-  }
-
-  /** Verknüpft das Foto mit der Person bzw. Familie (erstes Foto = Hauptfoto) und fügt es in den Text ein. */
-  function linkMedia(relPath: string) {
+  /** Neues Foto ablegen, mit der Person bzw. Familie verknüpfen und in den Text einfügen. */
+  async function addPhoto() {
+    const target = owner;
+    const paths = await addMediaFiles();
+    if (paths.length === 0) return;
     app.commit((m) => {
-      const node = m.individual(owner) ?? m.family(owner);
-      if (!node) return;
-      addMediaObject(node, {
-        file: relPath,
-        form: relPath.split(".").pop()?.toLowerCase(),
-        primary: mediaOf(node, app.model ?? undefined).length === 0,
-      });
+      const node = m.individual(target) ?? m.family(target);
+      if (node) for (const path of paths) linkMedia(m, node, path, { primary: becomesPortrait(m, node, path) });
     });
-    insertPhoto(relPath, "");
-  }
-
-  async function uploadPhotos(files: FileList) {
-    try {
-      for (const file of Array.from(files)) {
-        const media = await api.uploadMedia(app.treeId!, file);
-        linkMedia(media.relPath);
-      }
-      invalidateMediaCache();
-      photoOpen = false;
-    } catch (e) {
-      await message(e instanceof ApiError ? e.message : i18n.t.personEdit.uploadFailed);
-    }
-  }
-
-  async function addPhotosDesktop() {
-    try {
-      const sources = await desktop.pickImages();
-      for (const source of sources) linkMedia(await desktop.importMedia(app.localPath!, source));
-      invalidateMediaCache();
-      if (sources.length > 0) photoOpen = false;
-    } catch (e) {
-      await message(i18n.t.personEdit.importFailed(errorText(e)));
-    }
+    for (const path of paths) insertPhoto(path, "");
+    photoOpen = false;
   }
 
   /** Schließt die offene Fotoauswahl (für Escape); false, wenn keine offen war. */
@@ -397,18 +361,6 @@
         <button type="button" class="add" data-action="story-photo-new" onclick={addPhoto}><ImagePlus size={16} />{t.addPhoto}</button>
       </div>
       <p class="hint">{t.photoHint}</p>
-      <input
-        bind:this={fileInput}
-        type="file"
-        accept="image/jpeg,image/png,image/gif,image/webp"
-        multiple
-        hidden
-        onchange={(e) => {
-          const input = e.currentTarget;
-          if (input.files?.length) void uploadPhotos(input.files);
-          input.value = "";
-        }}
-      />
     </div>
   {/if}
 

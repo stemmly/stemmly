@@ -16,7 +16,7 @@ import { newUid, uidOf, type RandomBytes } from "./uid";
 import {
   EXCHANGE_FORMAT,
   EXCHANGE_LIMITS,
-  EXCHANGE_VERSION,
+  exchangeVersionFor,
   isAllowedMedia,
   mediaEntryName,
   sha256Hex,
@@ -233,7 +233,7 @@ export async function buildExchange(
   }
   const manifest: ExchangeManifest = {
     format: EXCHANGE_FORMAT,
-    version: EXCHANGE_VERSION,
+    version: exchangeVersionFor(entries.map((e) => e.file)),
     id: newUid(envelope.random),
     created: (envelope.now ?? new Date()).toISOString(),
     app: envelope.app,

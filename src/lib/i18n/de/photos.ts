@@ -2,7 +2,7 @@ import { n } from "../plural";
 
 export const photosTexts = {
   photosView: {
-    hint: "Alle Fotos und Dokumente des Stammbaums. Ein Klick auf ein Foto öffnet es, dort lassen sich Personen darauf markieren.",
+    hint: "Alle Fotos und Dokumente des Stammbaums. Ein Klick auf ein Foto öffnet es, dort lassen sich Personen darauf markieren. PDF-Dokumente öffnet das Standardprogramm.",
     tabsLabel: "Fotos",
     tabs: {
       all: "Alle",
@@ -16,6 +16,7 @@ export const photosTexts = {
       person: "Personen",
       family: "Familien",
       event: "Ereignissen",
+      evidence: "Belege",
       source: "Quellen",
       story: "Geschichten",
       unlinked: "ohne Verweis",
@@ -25,7 +26,7 @@ export const photosTexts = {
     empty: "Im Stammbaum sind noch keine Fotos.",
     emptyFilter: "Keine Fotos passen zur Auswahl.",
     emptyMissing: "Alle Dateien sind da.",
-    emptyUnused: "Alle Bilder im Ordner „medien“ hängen an einer Person, Familie oder Quelle oder kommen in einer Geschichte vor.",
+    emptyUnused: "Alle Dateien im Ordner „medien“ hängen an einer Person, Familie oder Quelle oder kommen in einer Geschichte vor.",
     emptyRemote: "Kein Foto steht nur als Internetadresse im Stammbaum.",
     scanning: "Prüfe die Dateien…",
     scanFailed: (message: string) => `Die Dateien ließen sich nicht prüfen: ${message}`,
@@ -36,6 +37,7 @@ export const photosTexts = {
       person: "Person",
       family: "Familie",
       event: (label: string) => label,
+      evidence: (label: string) => (label ? `Beleg · ${label}` : "Beleg"),
       source: "Quelle",
       story: "Geschichte",
       other: "sonstige Angabe",
@@ -48,14 +50,14 @@ export const photosTexts = {
       "Rechner oder Programm. Such die Datei oder einen Ordner, in dem die Fotos liegen. Stemmly kopiert sie in den Ordner „medien“ " +
       "und passt die Verweise an.",
     searchFolder: "Ordner durchsuchen…",
-    searchFolderTitle: "Sucht im gewählten Ordner und seinen Unterordnern nach Bildern mit denselben Dateinamen",
+    searchFolderTitle: "Sucht im gewählten Ordner und seinen Unterordnern nach Bildern und PDF-Dateien mit denselben Dateinamen",
     pickFolder: "Ordner mit den fehlenden Fotos wählen",
     folderResult: (found: number, total: number) =>
       found > 0
-        ? `${found} von ${n(total, "fehlenden Foto", "fehlenden Fotos")} gefunden und in den Ordner „medien“ kopiert.`
+        ? `${found} von ${n(total, "fehlenden Datei", "fehlenden Dateien")} gefunden und in den Ordner „medien“ kopiert.`
         : total === 1
-          ? "Im gewählten Ordner liegt das fehlende Foto nicht."
-          : `Im gewählten Ordner liegt keines der ${total} fehlenden Fotos.`,
+          ? "Im gewählten Ordner liegt die fehlende Datei nicht."
+          : `Im gewählten Ordner liegt keine der ${total} fehlenden Dateien.`,
     copyFailed: (count: number, details: string) => `\n\n${n(count, "Datei ließ", "Dateien ließen")} sich nicht kopieren:\n${details}`,
     saveHint: "\n\nSpeichere den Stammbaum, damit die neuen Verweise erhalten bleiben.",
     outside: "liegt außerhalb des Stammbaum-Ordners und kann nicht angezeigt werden",
@@ -63,7 +65,6 @@ export const photosTexts = {
     copyInTitle: "Kopiert die Datei in den Ordner „medien“ neben dem Stammbaum und passt den Verweis an",
     locate: "Datei suchen…",
     locateTitle: "Die Datei auswählen; Stemmly kopiert sie in den Ordner „medien“ und passt den Verweis an",
-    notImage: "Nur Bilder lassen sich suchen",
     removeRefs: "Verweis entfernen…",
     removeAsk: (name: string, count: number, inStory: boolean) =>
       `Verweis auf „${name}“ entfernen (${n(count, "Stelle", "Stellen")})?\n\nDie Angaben an Personen und Ereignissen bleiben, ` +
@@ -75,7 +76,7 @@ export const photosTexts = {
     actionFailed: (message: string) => `Das hat nicht geklappt: ${message}`,
 
     unusedHint:
-      "Diese Bilder liegen im Ordner „medien“, hängen aber an keiner Person, Familie oder Quelle und kommen in keiner Geschichte vor. Ordne sie zu oder lass sie liegen – " +
+      "Diese Dateien liegen im Ordner „medien“, hängen aber an keiner Person, Familie oder Quelle und kommen in keiner Geschichte vor. Ordne sie zu oder lass sie liegen – " +
       "Stemmly löscht keine Dateien.",
     assign: "Einer Person zuordnen…",
     assignTitle: "Wem gehört dieses Foto?",

@@ -191,6 +191,7 @@ export const de = {
           { title: "Lücken finden", text: "Wem fehlt noch die Geburt, wessen Eltern sind unbekannt? Stemmly listet die Lücken im ganzen Stammbaum, nach Art geordnet." },
           { title: "Forschungsaufgaben", text: "Notiere bei einer Person, was noch zu tun ist. Stemmly sammelt alle offenen Aufgaben an einem Ort." },
           { title: "Quellen", text: "Archive, Kirchenbücher und Urkunden mit Signatur, Fundstelle und Vertrauensstufe." },
+          { title: "Belege", text: "Scan, Foto oder PDF hängen direkt an der Angabe, die sie belegen. Ein Klick zeigt das Original groß neben der Abschrift." },
           { title: "Im Internet suchen", text: "Mit einem Klick eine fertig ausgefüllte Suche bei FamilySearch, Matricula, Archion, GEDBAS und weiteren Archiven – im Browser. Forschungsländer und eigene Suchziele stellst du selbst ein. Stemmly selbst schickt nichts ab, und für lebende Personen gibt es keine Suchlinks." },
           { title: "Mit KI recherchieren (wahlweise)", text: "Rechercheplan, Lesehilfe für alte Urkunden, Entwurf einer Lebensgeschichte. Über einen Chat deiner Wahl, mit eigenem API-Schlüssel (z. B. für Claude) oder aus KI-Programmen wie Claude Desktop. Lebende bleiben geschützt, jeder Vorschlag wird von dir geprüft." },
         ],

@@ -150,6 +150,7 @@ export const research = {
     fieldPublication: "Veröffentlichung",
     fieldText: "Text / Beschreibung",
     repositories: "Archive",
+    files: "Dateien zur Quelle",
     repositoryName: "Name des Archivs",
     repositoryNameTitle: "Name des Archivs (gilt für alle Quellen dieses Archivs)",
     callNumber: "Signatur",

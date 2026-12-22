@@ -288,7 +288,7 @@ export const dialogs = {
     gedzipDone: (tree: string, photos: number, skipped: number, from?: string) =>
       `Die GEDZIP-Datei wurde als neuer Stammbaum „${tree}“ übernommen${from ? ` (aus ${from} umgewandelt)` : ""}. ` +
       (photos === 0 ? "Fotos waren keine dabei." : `${n(photos, "Foto wurde", "Fotos wurden")} übernommen.`) +
-      (skipped === 0 ? "" : ` ${n(skipped, "Datei wurde", "Dateien wurden")} nicht übernommen (keine Bilder, zu groß oder nicht im Archiv).`) +
+      (skipped === 0 ? "" : ` ${n(skipped, "Datei wurde", "Dateien wurden")} nicht übernommen (kein Bild oder PDF, zu groß oder nicht im Archiv).`) +
       " Die GEDZIP-Datei selbst bleibt unverändert.",
     gedzipErrors: {
       notZip: "Diese Datei ist keine GEDZIP-Datei.",
@@ -305,6 +305,8 @@ export const dialogs = {
     filterGedcom: "GEDCOM-Datei",
     filterGedzip: "GEDZIP (Stammbaum mit Fotos)",
     pickImages: "Fotos auswählen",
+    pickMedia: "Fotos oder Dokumente auswählen",
+    filterMedia: "Bilder und PDF",
     filterImages: "Bilder",
     saveAsUtf8: "Als UTF-8-Datei speichern unter",
     saveAs: "Speichern unter",

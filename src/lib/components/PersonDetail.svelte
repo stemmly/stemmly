@@ -29,10 +29,15 @@
     personSearchQuery,
     type CitationInfo,
     type StoryInfo,
+    mediaFileName,
+    photoKey,
+    sortedMediaOf,
   } from "@stemmly/gedcom-core";
   import type { GedcomNode } from "@stemmly/gedcom-core";
   import MediaImg from "./MediaImg.svelte";
   import CroppedImg from "./CroppedImg.svelte";
+  import MediaThumb from "./MediaThumb.svelte";
+  import MediaViewer, { type ViewerItem } from "./MediaViewer.svelte";
   import PhotoTagger from "./PhotoTagger.svelte";
   import NameText from "./NameText.svelte";
   import PersonTags from "./PersonTags.svelte";
@@ -83,7 +88,7 @@
   const otherNames = $derived(model && person ? namesOf(person).slice(1) : []);
   const lifespan = $derived(model && person ? lifespanOf(person) : "");
   const events = $derived(model && person ? allEvents(person) : []);
-  const media = $derived(model && person ? mediaOf(person, model) : []);
+  const media = $derived(model && person ? sortedMediaOf(person, model) : { photos: [], documents: [] });
   const primaryPhoto = $derived(model && person ? primaryPhotoOf(person, model) : undefined);
   const notes = $derived(model && person ? notesOf(person, model) : []);
   const parentFams = $derived(model && person ? model.parentFamiliesOf(person) : []);
@@ -118,6 +123,44 @@
     }
     return result;
   });
+
+  const describe = (c: CitationInfo, context: string): Omit<ViewerItem, "url"> => ({
+    context,
+    source: c.sourceTitle ?? i18n.t.personDetail.source,
+    page: c.page,
+    quality: c.quality,
+    date: c.date,
+    text: c.text,
+    note: c.note,
+    cited: true,
+  });
+
+  /** Belege je Ereignis: an seinen Zitaten und am Ereignis selbst, jede Datei einmal. */
+  const evidence = $derived.by(() => {
+    const out = new Map<GedcomNode, ViewerItem[]>();
+    if (!model || !person) return out;
+    for (const ev of [...events, ...[...familyEvents.values()].flat()]) {
+      const items: ViewerItem[] = citationsOf(model, ev.node).flatMap((c) =>
+        c.media.map((m) => ({ ...describe(c, ev.label), url: m.url, form: m.form, title: m.title })),
+      );
+      const seen = new Set(items.map((i) => photoKey(i.url)));
+      for (const m of mediaOf(ev.node, model)) {
+        if (!seen.has(photoKey(m.url))) items.push({ url: m.url, form: m.form, title: m.title, context: ev.label });
+      }
+      if (items.length > 0) out.set(ev.node, items);
+    }
+    return out;
+  });
+
+  /** Dokumente und Belege an der Person, die nicht schon bei einem Ereignis oder Zitat stehen. */
+  const documents: ViewerItem[] = $derived.by(() => {
+    const shown = new Set([...evidence.values()].flat().map((i) => photoKey(i.url)));
+    for (const c of citations) for (const m of c.media) shown.add(photoKey(m.url));
+    return media.documents.filter((m) => !shown.has(photoKey(m.url))).map((m) => ({ url: m.url, form: m.form, title: m.title }));
+  });
+
+  /** Geöffneter Beleg mit den übrigen derselben Stelle zum Blättern. */
+  let viewer = $state<{ items: ViewerItem[]; start: number } | null>(null);
 
   function showInTree() {
     if (!person) return;
@@ -171,6 +214,20 @@
     {nameOf(p).full}
     {#if lifespanOf(p)}<span class="years">{lifespanOf(p)}</span>{/if}
   </button>
+{/snippet}
+
+{#snippet evidenceRow(items: ViewerItem[])}
+  <span class="evidence-row" data-evidence-row>
+    {#each items.slice(0, 4) as m, i (i)}
+      {@const label = i18n.t.evidence.open(m.title ?? mediaFileName(m.url))}
+      <button class="gallery-item" onclick={() => (viewer = { items, start: i })} title={label} aria-label={label}>
+        <MediaThumb url={m.url} form={m.form} size="2.25rem" />
+      </button>
+    {/each}
+    {#if items.length > 4}
+      <button class="link small" onclick={() => (viewer = { items, start: 4 })}>{i18n.t.evidence.more(items.length - 4)}</button>
+    {/if}
+  </span>
 {/snippet}
 
 {#if person && model}
@@ -259,6 +316,7 @@
             <span class="ev-label">{ev.label}{#if ev.detail}<span class="ev-detail">: {ev.detail}</span>{/if}</span>
             <span class="ev-data" title={ev.date ? gregorianEquivalent(ev.date) && i18n.t.personDetail.gregorian(gregorianEquivalent(ev.date)!) : undefined}>
               {[ev.dateText, ev.place].filter(Boolean).join(" · ")}
+              {#if evidence.has(ev.node)}{@render evidenceRow(evidence.get(ev.node)!)}{/if}
             </span>
           </li>
         {/each}
@@ -308,7 +366,9 @@
       {@const spouse = model.spouseIn(fam, person)}
       {@const famEvents = familyEvents.get(fam.xref!) ?? []}
       <h3>{i18n.t.personDetail.family(spouse ? nameOf(spouse).full : undefined)}</h3>
-      {@const famPhotos = mediaOf(fam, model)}
+      {@const famMedia = sortedMediaOf(fam, model)}
+      {@const famPhotos = famMedia.photos}
+      {@const famDocuments = famMedia.documents.filter((m) => !famEvents.some((ev) => evidence.get(ev.node)?.some((i) => photoKey(i.url) === photoKey(m.url))))}
       {#if famPhotos.length > 0}
         <div class="fam-photos">
           {#each famPhotos as m, i (i)}
@@ -318,10 +378,12 @@
           {/each}
         </div>
       {/if}
+      {#if famDocuments.length > 0}{@render evidenceRow(famDocuments)}{/if}
       {#each famEvents as ev (ev.node)}
         <div class="fam-event" title={ev.date && gregorianEquivalent(ev.date) ? i18n.t.personDetail.gregorian(gregorianEquivalent(ev.date)!) : undefined}>
           <span class="fam-event-label">{ev.label}{ev.detail ? ` (${ev.detail})` : ""}</span>
           {[ev.dateText, ev.place].filter(Boolean).join(" · ")}
+          {#if evidence.has(ev.node)}{@render evidenceRow(evidence.get(ev.node)!)}{/if}
         </div>
       {/each}
       <div class="chips">
@@ -400,16 +462,34 @@
                 </div>
               {/if}
               {#if c.text}<p class="note small">{c.text}</p>{/if}
+              {#if c.media.length > 0}
+                {@render evidenceRow(c.media.map((m) => ({ ...describe(c, c.context), url: m.url, form: m.form, title: m.title })))}
+              {/if}
             </li>
           {/each}
         </ul>
       </details>
     {/if}
 
-    {#if media.length > 1}
+    {#if documents.length > 0}
+      <h3>{i18n.t.evidence.documents}</h3>
+      <ul class="documents">
+        {#each documents as m, i (i)}
+          {@const name = m.title ?? mediaFileName(m.url)}
+          <li>
+            <button class="ghost" onclick={() => (viewer = { items: documents, start: i })} title={m.url} aria-label={i18n.t.evidence.openDocument(name)}>
+              <MediaThumb url={m.url} form={m.form} size="2.25rem" />
+              <span class="doc-name">{name}</span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+
+    {#if media.photos.length > 1}
       <h3>{i18n.t.common.photos}</h3>
       <div class="gallery">
-        {#each media as m, i (i)}
+        {#each media.photos as m, i (i)}
           <button class="gallery-item" onclick={() => (taggerUrl = m.url)} title={i18n.t.personDetail.openPhoto(m.title ?? "")} aria-label={i18n.t.personDetail.openPhoto(m.title ?? "")}>
             <MediaImg src={m.url} alt={m.title ?? ""} />
           </button>
@@ -432,6 +512,9 @@
 {/if}
 {#if taggerUrl}
   <PhotoTagger url={taggerUrl} focusXref={person?.xref ?? undefined} onclose={() => (taggerUrl = null)} />
+{/if}
+{#if viewer}
+  <MediaViewer items={viewer.items} start={viewer.start} onclose={() => (viewer = null)} />
 {/if}
 {#if mergeWith && person}
   <MergeDialog a={person.xref!} b={mergeWith} onClose={() => (mergeWith = null)} />
@@ -768,6 +851,41 @@
     object-fit: cover;
     border-radius: var(--r-md);
     border: 1px solid var(--border);
+  }
+
+  .evidence-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+  }
+
+  .ev-data .evidence-row {
+    justify-content: flex-end;
+  }
+
+  .documents {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .documents button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem;
+    text-align: left;
+  }
+
+  .doc-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--fs-sm);
   }
 
   .gallery-item {

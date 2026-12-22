@@ -861,7 +861,7 @@ Voraussetzung für 21.
 
 ---
 
-## 20. Belegbilder am Zitat und PDF-Dokumente · M–L — ☐
+## 20. Belegbilder am Zitat und PDF-Dokumente · M–L — ✅ (22.12.2026, für 1.3.0)
 
 **Ziel:** Der Scan einer Urkunde hängt dort, wo er etwas belegt: am Zitat des
 Ereignisses. Man sieht ihn bei der Angabe, ohne ihn zusätzlich als Foto der
@@ -871,26 +871,33 @@ Heute liest `citationsOf` kein `OBJE`; Belegbilder am Zitat stehen nur in der
 Ansicht „Fotos“. `import_media`, `scan_media` und der Server-Upload nehmen nur
 Bilder an, die Galerie im Personenpanel zeigt auch ein PDF als Bild an.
 
-- [ ] Kern: `CitationInfo.media` (eingebettet und als Verweis auf einen
+- [x] Kern: `CitationInfo.media` (eingebettet und als Verweis auf einen
       Medien-Datensatz), Hinzufügen und Entfernen an einem Zitat; Medien an der
       Quelle selbst getrennt davon
-- [ ] Personenpanel: Vorschaubild am Zitat und am Ereignis, Klick öffnet es
+- [x] Personenpanel: Vorschaubild am Zitat und am Ereignis, Klick öffnet es
       groß (Zoom, Verschieben) neben der Transkription
-- [ ] Zitat-Editor: **Beleg hinzufügen…** (neue Datei oder schon vorhandenes
+- [x] Zitat-Editor: **Beleg hinzufügen…** (neue Datei oder schon vorhandenes
       Medium, damit eine Seite mit mehreren Einträgen nur einmal abliegt)
-- [ ] Doppelt verknüpfte Belege (am Zitat und an der Person) im Panel nur
+- [x] Doppelt verknüpfte Belege (am Zitat und an der Person) im Panel nur
       einmal zeigen: Fotos und Belege in getrennten Abschnitten; an der Datei
       ändert sich dadurch nichts
-- [ ] Ein Beleg wird nie von selbst zum Porträt (`primaryPhotoOf` nimmt sonst
+- [x] Ein Beleg wird nie von selbst zum Porträt (`primaryPhotoOf` nimmt sonst
       das erste Bild der Person): Bilder, die auch an einem Zitat hängen, nur
       mit ausdrücklichem `_PRIM Y`
-- [ ] PDF: importieren, mit Symbol und Titel zeigen, über einen Klick im
+- [x] PDF: importieren, mit Symbol und Titel zeigen, über einen Klick im
       Standardprogramm öffnen (nur Dateien im Ordner des Stammbaums);
       „Datei suchen…“ und „nicht verwendet“ auch für PDF
-- [ ] Belege in Ausschnitt, Austausch, GEDZIP, Datenschutz-Export und Server
+- [x] Belege in Ausschnitt, Austausch, GEDZIP, Datenschutz-Export und Server
       (Upload, Leser-Sicht) prüfen, auch als PDF; Prüfung nach Inhalt, nicht
       nur nach Endung
-- [ ] Tests, Smoke-Test, CHANGELOG, Hilfe, Funktionsseite
+- [x] Tests, Smoke-Test, CHANGELOG, Hilfe, Funktionsseite
+
+
+Dabei aufgefallen und behoben: Der Austausch ließ das Bild einer neu
+übernommenen Quellenangabe weg, und das Zusammenführen doppelter Quellen
+verlor deren Bilder. Pakete mit PDF tragen Formatversion 2, damit 1.2 zur
+Aktualisierung auffordert statt „beschädigt“ zu melden. Offen: PDF öffnen in
+der gebauten App prüfen (Linux mit der Vorabversion, Windows und macOS später).
 
 ---
 
@@ -1072,7 +1079,7 @@ wird einzeln in der Vorschau.
 - [x] 17 Ausschnitt weitergeben (mit Fotos)
 - [x] 18 Sicherungsarchiv für GED-Dateien (für 1.2.0; unter Linux in der gebauten App geprüft, Windows/macOS offen)
 - [x] 19 Bildpfade in Geschichten beim Umbiegen mitführen (Fehler)
-- [ ] 20 Belegbilder am Zitat und PDF-Dokumente
+- [x] 20 Belegbilder am Zitat und PDF-Dokumente
 - [ ] 21 Ordnung im Medien-Ordner (Regeln, Sortieren)
 - [ ] 22 Belegstand je Ereignis
 - [ ] 23 Recherche-Logbuch

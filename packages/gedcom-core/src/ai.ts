@@ -31,7 +31,7 @@ import { addCitation, createSource } from "./sources";
 import { serializeGedcom } from "./serializer";
 import { namesOf } from "./names";
 import { isValidGedcomDate } from "./dates";
-import { EXCHANGE_FORMAT, EXCHANGE_VERSION, type ExchangePackage } from "./exchange-package";
+import { EXCHANGE_FORMAT, exchangeVersionFor, type ExchangePackage } from "./exchange-package";
 
 export type AiTask = "research" | "issues" | "story" | "transcribe";
 export const AI_TASKS: AiTask[] = ["research", "issues", "story", "transcribe"];
@@ -489,7 +489,7 @@ export function aiPackage(model: GedcomModel, answer: AiAnswer, o: AiPackageOpti
   return {
     manifest: {
       format: EXCHANGE_FORMAT,
-      version: EXCHANGE_VERSION,
+      version: exchangeVersionFor([]),
       id: `ai-${o.now.getTime()}`,
       created: o.now.toISOString(),
       app: "Stemmly",

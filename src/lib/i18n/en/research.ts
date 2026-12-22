@@ -155,6 +155,7 @@ export const research: typeof De = {
     fieldPublication: "Publication",
     fieldText: "Text / description",
     repositories: "Repositories",
+    files: "Files for this source",
     repositoryName: "Name of the repository",
     repositoryNameTitle: "Name of the repository (applies to all sources in this repository)",
     callNumber: "Call number",

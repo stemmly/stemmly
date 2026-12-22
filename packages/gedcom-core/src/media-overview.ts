@@ -11,7 +11,7 @@
 
 import { child, childrenOf, decodeValue, type GedcomNode } from "./parser";
 import { encodeValue, removeChild, removeRecord, setNodeText } from "./edit";
-import { photoKey } from "./photo-tags";
+import { isImageMedia, isRemoteMedia, mediaExtension, photoKey } from "./media-file";
 import { fullText } from "./notes";
 import { allStories, removeStoryImages, replaceImagesInNotes, storyImages } from "./stories";
 import type { GedcomModel } from "./model";
@@ -25,6 +25,8 @@ export interface MediaUse {
   record: GedcomNode;
   /** Ereignis-Kennzeichen (BIRT, MARR …) bei „event“. */
   event?: string;
+  /** Hängt als Beleg an einem Quellenzitat. */
+  evidence?: boolean;
 }
 
 export interface MediaItem {
@@ -39,34 +41,6 @@ export interface MediaItem {
   /** Bilddatei (nach Endung oder FORM); sonst z. B. PDF oder Tondatei. */
   image: boolean;
   uses: MediaUse[];
-}
-
-const REMOTE_RE = /^https?:\/\//i;
-const IMAGE_EXT = new Set(["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff"]);
-
-export function isRemoteMedia(url: string): boolean {
-  return REMOTE_RE.test(url.trim());
-}
-
-/** Endung eines Pfads oder einer Adresse in Kleinbuchstaben (ohne Abfrageteil). */
-export function mediaExtension(url: string): string {
-  const path = url.trim().split(/[?#]/)[0];
-  const name = path.split(/[\\/]/).pop() ?? "";
-  const dot = name.lastIndexOf(".");
-  return dot > 0 ? name.slice(dot + 1).toLowerCase() : "";
-}
-
-/** Dateiname ohne Ordner (Anzeige, Suche nach gleichnamigen Dateien). */
-export function mediaFileName(url: string): string {
-  return url.trim().split(/[?#]/)[0].split(/[\\/]/).pop() ?? url;
-}
-
-function isImage(url: string, form: string | undefined): boolean {
-  const ext = mediaExtension(url);
-  if (ext) return IMAGE_EXT.has(ext);
-  const f = (form ?? "").toLowerCase().replace(/^image\//, "");
-  // Internetadressen ohne Endung (z. B. MyHeritage) sind fast immer Fotos
-  return f ? IMAGE_EXT.has(f) : isRemoteMedia(url);
 }
 
 /** FILE-Knoten eines OBJE (eingebettet oder Datensatz) mit nicht leerem Wert. */
@@ -105,23 +79,23 @@ export function mediaOverview(model: GedcomModel): MediaItem[] {
     }
     item.title ??= title;
     item.form ??= form;
-    const same = item.uses.some((u) => u.record === use.record && u.kind === use.kind && u.event === use.event);
+    const same = item.uses.some((u) => u.record === use.record && u.kind === use.kind && u.event === use.event && !!u.evidence === !!use.evidence);
     if (!same) item.uses.push(use);
   };
 
-  const visit = (node: GedcomNode, record: GedcomNode, eventTag: string | undefined) => {
+  const visit = (node: GedcomNode, record: GedcomNode, eventTag: string | undefined, evidence = false) => {
     for (const c of node.children) {
       if (c.tag === "OBJE") {
         const ptr = c.value?.startsWith("@") ? decodeValue(c.value) : undefined;
         const holder = ptr ? model.mediaRecords.get(ptr) : c;
         if (ptr) linkedRecords.add(ptr);
         if (holder) {
-          const use: MediaUse = { kind: kindOf(record, eventTag), record, ...(eventTag ? { event: eventTag } : {}) };
+          const use: MediaUse = { kind: kindOf(record, eventTag), record, ...(eventTag ? { event: eventTag } : {}), ...(evidence ? { evidence } : {}) };
           for (const f of fileNodes(holder)) add(decodeValue(f.value!).trim(), formOf(holder, f), titleOf(c, holder, f), use);
         }
         continue;
       }
-      visit(c, record, eventTag ?? (c.level === 1 && c.children.length > 0 && isEventLike(c.tag) ? c.tag : undefined));
+      visit(c, record, eventTag ?? (c.level === 1 && c.children.length > 0 && isEventLike(c.tag) ? c.tag : undefined), evidence || c.tag === "SOUR");
     }
   };
 
@@ -142,7 +116,7 @@ export function mediaOverview(model: GedcomModel): MediaItem[] {
       if (!linkedRecords.has(xref)) add(url, formOf(rec, f), titleOf(rec, rec, f), { kind: "unlinked", record: rec });
     }
   }
-  for (const item of items.values()) item.image = isImage(item.url, item.form);
+  for (const item of items.values()) item.image = isImageMedia(item.url, item.form);
   return [...items.values()];
 }
 

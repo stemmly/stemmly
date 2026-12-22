@@ -92,6 +92,7 @@ npm run smoke:excerpt                # Ausschnitt weitergeben: Linie, Vorschau, 
 npm run smoke:stories                # Geschichten schreiben, lesen, ändern, löschen
 npm run smoke:timeline               # Zeitleiste: Angehörige, Weltgeschehen, Personenwahl, Ausgabe
 npm run smoke:photo-tags             # Fotos: Personen markieren, Porträts in Diagrammen, Liste und PDF
+npm run smoke:evidence               # Belege am Zitat: ansehen, PDF öffnen, hinzufügen, entfernen, Porträt
 npm run smoke:chronicle              # Familienchronik: Dialog, Vorschau, Lebende, PDF A4/A5 (PDF_OUT=… speichert sie)
 npm run smoke:calendar               # Geburtstags- und Gedenkkalender: Auswahl, Lebende, .ics, PDF
 npm run smoke:ai                     # KI-Unterstützung: kopieren/einfügen, Claude direkt (nachgebildet), MCP, Vorschau

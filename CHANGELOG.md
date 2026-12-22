@@ -11,7 +11,32 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- **Belege am Ereignis:** Der Scan einer Urkunde, das Foto einer
+  Kirchenbuchseite oder ein PDF hängt jetzt direkt an der Quellenangabe, die
+  er belegt. Im Panel siehst du ihn beim Ereignis; ein Klick zeigt ihn groß
+  neben dem abgeschriebenen Text, mit Zoom und Verschieben. „Beleg
+  hinzufügen…“ nimmt eine neue Datei oder eine, die schon im Stammbaum ist –
+  eine Seite mit mehreren Einträgen liegt so nur einmal im Ordner.
+- **PDF-Dokumente:** Neben Bildern lassen sich PDFs hinzufügen. Sie öffnen
+  sich im gewohnten PDF-Programm und reisen beim Weitergeben mit. Empfänger
+  eines Änderungspakets mit PDF brauchen Stemmly 1.3 oder neuer.
+
+### Geändert
+
+- Urkunden und Kirchenbuchseiten, die an einer Quellenangabe hängen, gelten
+  nicht mehr als Foto der Person: Sie stehen unter „Dokumente und Belege“,
+  werden nicht mehr von selbst zum Porträt und fehlen unter den Fotos der
+  Familienchronik. Mit dem Stern legst du ein solches Bild weiter als
+  Hauptfoto fest.
+
 ### Behoben
+
+- **Austausch in der Familie:** Brachte ein Änderungspaket eine neue
+  Quellenangabe mit, fehlte danach ihr Bild. Es wird jetzt mit übernommen.
+- **Doppelte Quellen zusammenführen:** Bilder, die an der doppelten Quelle
+  hingen, bleiben erhalten.
 
 - **Fotos in Geschichten:** Suchst du unter „Fotos“ eine fehlende Datei,
   kopierst sie in den Ordner „medien“ oder sicherst Fotos aus dem Internet,

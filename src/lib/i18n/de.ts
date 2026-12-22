@@ -27,6 +27,7 @@ import { calendarTexts } from "./de/calendar";
 import { backupsTexts } from "./de/backups";
 import { spellingTexts } from "./de/spelling";
 import { photosTexts } from "./de/photos";
+import { mediaTexts } from "./de/media";
 
 export const de = {
   language: {
@@ -158,8 +159,10 @@ export const de = {
     invalidTimestamp: "Zeitstempel ungültig",
     saveFailed: "Speichern fehlgeschlagen",
     mediaDirFailed: "Ordner medien/ konnte nicht angelegt werden",
-    imageCopyFailed: "Bild konnte nicht kopiert werden",
-    imageSaveFailed: "Bild konnte nicht gespeichert werden",
+    imageCopyFailed: "Datei konnte nicht kopiert werden",
+    imageSaveFailed: "Datei konnte nicht gespeichert werden",
+    notPdf: "Die Datei ist kein PDF, obwohl ihr Name auf „.pdf“ endet.",
+    openFailed: (cause: string) => cause,
     writeFailed: "Datei konnte nicht geschrieben werden",
     settingsReadFailed: "Einstellungen konnten nicht gelesen werden",
     settingsSaveFailed: "Einstellungen konnten nicht gespeichert werden",
@@ -206,6 +209,7 @@ export const de = {
   ...backupsTexts,
   ...spellingTexts,
   ...photosTexts,
+  ...mediaTexts,
 };
 
 export type Messages = typeof de;

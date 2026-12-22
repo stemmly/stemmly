@@ -6,7 +6,7 @@
  * Server ein neuer Baum mit hochgeladenen Fotos. Die GEDZIP-Datei selbst
  * bleibt unverändert.
  */
-import { GedzipError, gedzipTreeName, readGedzip, replaceFilePaths, type GedzipImport } from "@stemmly/gedcom-core";
+import { GedzipError, gedzipTreeName, mediaMimeType, readGedzip, replaceFilePaths, type GedzipImport } from "@stemmly/gedcom-core";
 import { app } from "./state.svelte";
 import { api } from "./api";
 import { i18n } from "./i18n.svelte";
@@ -20,13 +20,6 @@ export const isGedzipName = (name: string) => /\.gdz$/i.test(name);
 export function gedzipErrorText(e: unknown): string {
   if (e instanceof GedzipError) return i18n.t.localFile.gedzipErrors[e.code];
   return errorText(e);
-}
-
-/** Inhaltstyp eines Bildes nach seiner Endung (für den Server). */
-function imageType(name: string): string {
-  const ext = (/\.([a-z0-9]+)$/i.exec(name)?.[1] ?? "").toLowerCase();
-  const types: Record<string, string> = { png: "image/png", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", tif: "image/tiff", tiff: "image/tiff" };
-  return types[ext] ?? "image/jpeg";
 }
 
 /**
@@ -99,7 +92,7 @@ export async function createTreeFromGedzip(file: File): Promise<{ id: string; no
   const name = gedzipTreeName(file.name) || i18n.t.app.untitledTree;
   const { tree } = await api.createTree(name, r.gedcom);
   const { mapping, photos, failed } = await storeAll(r, async (entry, bytes) =>
-    (await api.uploadMedia(tree.id, new File([bytes as BlobPart], entry, { type: imageType(entry) }))).relPath,
+    (await api.uploadMedia(tree.id, new File([bytes as BlobPart], entry, { type: mediaMimeType(entry) }))).relPath,
   );
   if (mapping.size > 0) await api.putTree(tree.id, { gedcomText: replaceFilePaths(r.gedcom, mapping), version: tree.version });
   return { id: tree.id, notice: notice(r, name, photos, failed) };

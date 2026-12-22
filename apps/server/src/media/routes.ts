@@ -14,9 +14,9 @@ import { z } from "zod";
 import { getAccess, getRole, getTreeById, roleAtLeast } from "../trees/service";
 import { filteredTree, normalizeMediaPath } from "../trees/privacy-view";
 import * as storage from "./storage";
-import { extForMime, getMedia, safeRelPath, saveMedia } from "./service";
+import { contentMatches, extForMime, getMedia, safeRelPath, saveMedia } from "./service";
 
-const MAX_MEDIA = 20 * 1024 * 1024; // 20 MB pro Bild
+const MAX_MEDIA = 20 * 1024 * 1024; // 20 MB pro Datei
 
 const idParam = z.object({ id: z.string().uuid() });
 const uploadQuery = z.object({ name: z.string().trim().min(1).max(255).optional() });
@@ -35,7 +35,7 @@ export const mediaRoutes: FastifyPluginAsync = async (app) => {
     const mime = (request.headers["content-type"] ?? "").split(";")[0].trim();
     const ext = extForMime(mime);
     if (!ext) {
-      return reply.code(415).send({ error: "Nicht unterstützter Bildtyp (JPEG, PNG, GIF, WebP)." });
+      return reply.code(415).send({ error: "Nicht unterstützter Dateityp (JPEG, PNG, GIF, WebP, PDF)." });
     }
 
     const body = request.body;
@@ -43,7 +43,10 @@ export const mediaRoutes: FastifyPluginAsync = async (app) => {
       return reply.code(400).send({ error: "Leerer oder ungültiger Upload." });
     }
     if (body.length > MAX_MEDIA) {
-      return reply.code(413).send({ error: "Bild zu groß (max. 20 MB)." });
+      return reply.code(413).send({ error: "Datei zu groß (max. 20 MB)." });
+    }
+    if (!contentMatches(mime, body)) {
+      return reply.code(415).send({ error: "Der Inhalt der Datei passt nicht zu ihrem Typ." });
     }
 
     const query = uploadQuery.safeParse(request.query);
@@ -83,6 +86,7 @@ export const mediaRoutes: FastifyPluginAsync = async (app) => {
 
     const data = await storage.getObject(record.storageKey);
     reply.header("Content-Type", record.mime);
+    reply.header("X-Content-Type-Options", "nosniff");
     reply.header("Cache-Control", "private, max-age=3600");
     return reply.send(data);
   });

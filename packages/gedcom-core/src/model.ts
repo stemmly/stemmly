@@ -17,6 +17,7 @@ import { fullText } from "./notes";
 import { parseNameNode, type PersonName } from "./names";
 import { localized } from "./i18n";
 import { cropOf, type Crop } from "./crop";
+import { isImageMedia, photoKey } from "./media-file";
 export type { PersonName } from "./names";
 
 export const EVENT_LABELS_DE: Record<string, string> = {
@@ -234,6 +235,8 @@ export interface CitationInfo {
   /** Datum des Eintrags (DATA/DATE). */
   date?: string;
   note?: string;
+  /** Belege am Zitat selbst (Scan der Urkunde, Kirchenbuchseite, PDF). */
+  media: MediaInfo[];
 }
 
 export class GedcomModel {
@@ -246,6 +249,24 @@ export class GedcomModel {
   readonly notes = new Map<string, GedcomNode>();
   /** Medien-Datensätze (`0 @O1@ OBJE`), auf die Personen verweisen können. */
   readonly mediaRecords = new Map<string, GedcomNode>();
+  private evidence?: Set<string>;
+
+  /**
+   * Dateien (`photoKey`), die an einem Zitat hängen – als Beleg, nicht als
+   * Foto der Person. Stand beim ersten Abruf, wie alle Verzeichnisse hier.
+   */
+  get evidenceMedia(): Set<string> {
+    if (this.evidence) return this.evidence;
+    const out = new Set<string>();
+    const walk = (node: GedcomNode) => {
+      for (const c of node.children) {
+        if (c.tag === "SOUR") for (const m of mediaOf(c, this)) out.add(photoKey(m.url));
+        walk(c);
+      }
+    };
+    for (const r of this.file.records) if (r.tag !== "HEAD") walk(r);
+    return (this.evidence = out);
+  }
 
   constructor(file: GedcomFile) {
     this.file = file;
@@ -500,9 +521,30 @@ export function mediaOf(node: GedcomNode, model?: GedcomModel): MediaInfo[] {
     .filter((m) => m.url !== "");
 }
 
+/**
+ * Porträt: das Hauptfoto, sonst das erste Foto. Dokumente (PDF) scheiden aus;
+ * ein Bild, das auch an einem Zitat hängt, ist ein Beleg und wird nur mit
+ * ausdrücklichem `_PRIM Y` zum Porträt.
+ */
 export function primaryPhotoOf(indi: GedcomNode, model?: GedcomModel): MediaInfo | undefined {
-  const media = mediaOf(indi, model);
-  return media.find((m) => m.primary) ?? media[0];
+  const media = mediaOf(indi, model).filter((m) => isImageMedia(m.url, m.form));
+  if (media.length === 0) return undefined;
+  return media.find((m) => m.primary) ?? media.find((m) => !model?.evidenceMedia.has(photoKey(m.url)));
+}
+
+/**
+ * Medien eines Knotens getrennt nach Fotos und Unterlagen: Unterlagen sind
+ * Dokumente und Bilder, die auch an einem Zitat hängen (und nicht
+ * ausdrücklich Hauptfoto sind).
+ */
+export function sortedMediaOf(node: GedcomNode, model: GedcomModel): { photos: MediaInfo[]; documents: MediaInfo[] } {
+  const photos: MediaInfo[] = [];
+  const documents: MediaInfo[] = [];
+  for (const m of mediaOf(node, model)) {
+    const photo = isImageMedia(m.url, m.form) && (m.primary || !model.evidenceMedia.has(photoKey(m.url)));
+    (photo ? photos : documents).push(m);
+  }
+  return { photos, documents };
 }
 
 /**
@@ -540,6 +582,7 @@ export function citationsOf(model: GedcomModel, node: GedcomNode): CitationInfo[
       text: textNode ? fullText(textNode) : undefined,
       date: data ? childValue(data, "DATE") : undefined,
       note: noteNode ? fullText(noteNode) : undefined,
+      media: mediaOf(s, model),
     };
   });
 }

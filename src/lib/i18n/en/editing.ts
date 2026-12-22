@@ -58,7 +58,7 @@ export const editing: typeof De = {
     primaryPhoto: "Primary photo",
     makePrimaryPhoto: "Set as primary photo",
     removePhotoTitle: "Remove photo link",
-    addPhoto: "Add photo…",
+    addPhoto: "Add photo or document…",
     // Beschriftung der Entfernen-Knöpfe für Screenreader: „Remove child: Lena Seiler“
     removeNamed: (action: string, name: string) => `${action}: ${name}`,
     personSources: "Sources for this person",

@@ -72,11 +72,10 @@ describe("GEDZIP lesen", () => {
     });
     const r = readGedzip(zip);
     expect(r.convertedFrom).toBeUndefined();
-    expect(r.media.map((m) => m.path)).toEqual(["fotos/a.png", "./fotos/a.png"]);
-    expect(r.media.every((m) => m.entry === "fotos/a.png")).toBe(true);
+    expect(r.media.map((m) => m.path)).toEqual(["fotos/a.png", "./fotos/a.png", "brief.pdf"]);
+    expect(r.media.map((m) => m.entry)).toEqual(["fotos/a.png", "fotos/a.png", "brief.pdf"]);
     expect(r.skipped).toEqual([
       { path: "fehlt.png", reason: "missing" },
-      { path: "brief.pdf", reason: "notImage" },
       { path: "../ausserhalb.png", reason: "unsafe" },
       { path: "falsch.png", reason: "notImage" },
     ]);

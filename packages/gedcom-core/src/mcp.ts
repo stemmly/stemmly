@@ -14,6 +14,7 @@
 
 import { localized } from "./i18n";
 import { lifespanOf, mediaOf, nameOf, type GedcomModel } from "./model";
+import { isImageMedia } from "./media-file";
 import { allNameTexts } from "./names";
 import { livingPersons } from "./privacy";
 import { findGaps, gapLabels } from "./research";
@@ -221,7 +222,7 @@ async function callTool(name: string, args: Json, ctx: McpContext): Promise<Json
       ctx.log?.(name, person);
       const p = model.individual(person);
       if (!p || living.has(person)) return text(t.living, true);
-      const media = mediaOf(p, model);
+      const media = mediaOf(p, model).filter((m) => isImageMedia(m.url, m.form));
       const n = limitOf(args.index, 1, Math.max(1, media.length));
       const m = media[n - 1];
       const photo = m ? await ctx.readPhoto(m.url) : null;

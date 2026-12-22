@@ -56,7 +56,7 @@ export const editing = {
     primaryPhoto: "Hauptfoto",
     makePrimaryPhoto: "Als Hauptfoto festlegen",
     removePhotoTitle: "Foto-Verweis entfernen",
-    addPhoto: "Foto hinzufügen…",
+    addPhoto: "Foto oder Dokument hinzufügen…",
     // Beschriftung der Entfernen-Knöpfe für Screenreader: „Kind entfernen: Lena Seiler“
     removeNamed: (action: string, name: string) => `${action}: ${name}`,
     personSources: "Quellen zur Person",

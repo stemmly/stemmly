@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { parseGedcom } from "./parser";
 import { serializeGedcom } from "./serializer";
 import { GedcomModel } from "./model";
-import { mediaExtension, mediaFileName, mediaOverview, relinkMedia, removeMediaReferences } from "./media-overview";
+import { mediaExtension, mediaFileName } from "./media-file";
+import { mediaOverview, relinkMedia, removeMediaReferences } from "./media-overview";
 
 const TEXT =
   "0 HEAD\n1 CHAR UTF-8\n1 FILE stammbaum.ged\n" +

@@ -1,7 +1,7 @@
 ---
 title: "Mit KI recherchieren"
 summary: "Rechercheplan, Lesehilfe für Urkunden und Lebensgeschichten – mit einem KI-Chat, einem eigenen API-Schlüssel (z. B. für Claude) oder aus KI-Programmen wie Claude Desktop."
-order: 12
+order: 13
 ---
 
 Eine KI kann dir helfen, alte Handschrift zu lesen, die nächsten Rechercheschritte zu planen oder eine Lebensgeschichte zu entwerfen. Stemmly gibt ihr dafür einen Auszug zur Person – und nimmt ihre Vorschläge so entgegen wie ein Änderungspaket aus der Familie: Du prüfst jeden einzeln.

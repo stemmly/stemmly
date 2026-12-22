@@ -3,7 +3,7 @@ import { n } from "../plural";
 
 export const photosTexts: typeof De = {
   photosView: {
-    hint: "All photos and documents in the family tree. Click a photo to open it; there you can tag the people on it.",
+    hint: "All photos and documents in the family tree. Click a photo to open it; there you can tag the people on it. PDF documents open in your default app.",
     tabsLabel: "Photos",
     tabs: {
       all: "All",
@@ -17,6 +17,7 @@ export const photosTexts: typeof De = {
       person: "People",
       family: "Families",
       event: "Events",
+      evidence: "Evidence",
       source: "Sources",
       story: "Stories",
       unlinked: "unlinked",
@@ -26,7 +27,7 @@ export const photosTexts: typeof De = {
     empty: "There are no photos in the family tree yet.",
     emptyFilter: "No photos match the selection.",
     emptyMissing: "All files are there.",
-    emptyUnused: "Every picture in the “medien” folder belongs to a person, family or source, or appears in a story.",
+    emptyUnused: "Every file in the “medien” folder belongs to a person, family or source, or appears in a story.",
     emptyRemote: "No photo is stored only as an internet address.",
     scanning: "Checking the files…",
     scanFailed: (message: string) => `The files could not be checked: ${message}`,
@@ -37,6 +38,7 @@ export const photosTexts: typeof De = {
       person: "Person",
       family: "Family",
       event: (label: string) => label,
+      evidence: (label: string) => (label ? `Evidence · ${label}` : "Evidence"),
       source: "Source",
       story: "Story",
       other: "other entry",
@@ -49,14 +51,14 @@ export const photosTexts: typeof De = {
       "or program. Find the file, or a folder that contains the photos. Stemmly copies them into the “medien” folder and " +
       "updates the links.",
     searchFolder: "Search a folder…",
-    searchFolderTitle: "Looks in the chosen folder and its subfolders for pictures with the same file names",
+    searchFolderTitle: "Looks in the chosen folder and its subfolders for pictures and PDF files with the same file names",
     pickFolder: "Choose the folder with the missing photos",
     folderResult: (found: number, total: number) =>
       found > 0
-        ? `Found ${found} of ${n(total, "missing photo", "missing photos")} and copied them into the “medien” folder.`
+        ? `Found ${found} of ${n(total, "missing file", "missing files")} and copied them into the “medien” folder.`
         : total === 1
-          ? "The missing photo is not in the chosen folder."
-          : `None of the ${total} missing photos is in the chosen folder.`,
+          ? "The missing file is not in the chosen folder."
+          : `None of the ${total} missing files is in the chosen folder.`,
     copyFailed: (count: number, details: string) => `\n\n${n(count, "file", "files")} could not be copied:\n${details}`,
     saveHint: "\n\nSave the family tree to keep the new links.",
     outside: "is outside the family tree's folder and cannot be shown",
@@ -64,7 +66,6 @@ export const photosTexts: typeof De = {
     copyInTitle: "Copies the file into the “medien” folder next to the family tree and updates the link",
     locate: "Find file…",
     locateTitle: "Choose the file; Stemmly copies it into the “medien” folder and updates the link",
-    notImage: "Only pictures can be searched for",
     removeRefs: "Remove link…",
     removeAsk: (name: string, count: number, inStory: boolean) =>
       `Remove the link to “${name}” (${n(count, "place", "places")})?\n\nThe entries on people and events stay; ` +

@@ -21,6 +21,7 @@ import { calendarTexts } from "./en/calendar";
 import { backupsTexts } from "./en/backups";
 import { spellingTexts } from "./en/spelling";
 import { photosTexts } from "./en/photos";
+import { mediaTexts } from "./en/media";
 
 export const en: Messages = {
   language: {
@@ -151,8 +152,10 @@ export const en: Messages = {
     invalidTimestamp: "Invalid timestamp",
     saveFailed: "Saving failed",
     mediaDirFailed: "Could not create the folder medien/",
-    imageCopyFailed: "Could not copy the image",
-    imageSaveFailed: "Could not save the image",
+    imageCopyFailed: "The file could not be copied",
+    imageSaveFailed: "The file could not be saved",
+    notPdf: "The file is not a PDF although its name ends in “.pdf”.",
+    openFailed: (cause: string) => cause,
     writeFailed: "Could not write the file",
     settingsReadFailed: "Could not read the settings",
     settingsSaveFailed: "Could not save the settings",
@@ -199,4 +202,5 @@ export const en: Messages = {
   ...backupsTexts,
   ...spellingTexts,
   ...photosTexts,
+  ...mediaTexts,
 };

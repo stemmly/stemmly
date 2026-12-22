@@ -129,7 +129,7 @@ describe("Paket packen und öffnen", () => {
     expect(await code(zip({ "tree.ged": GED }))).toBe("manifestMissing");
     expect(await code(zip({ "manifest.json": "{", "tree.ged": GED }))).toBe("manifestInvalid");
     expect(await code(zip({ "manifest.json": JSON.stringify({ ...manifest(), format: "etwas-anderes" }), "tree.ged": GED }))).toBe("unknownFormat");
-    expect(await code(zip({ "manifest.json": JSON.stringify({ ...manifest(), version: 2 }), "tree.ged": GED }))).toBe("newerVersion");
+    expect(await code(zip({ "manifest.json": JSON.stringify({ ...manifest(), version: 3 }), "tree.ged": GED }))).toBe("newerVersion");
     expect(await code(zip({ "manifest.json": JSON.stringify(manifest()) }))).toBe("treeMissing");
     expect(await code(zip({ "manifest.json": JSON.stringify(manifest()), "tree.ged": Uint8Array.from([0x30, 0x20, 0xff, 0xfe]) }))).toBe("treeNotUtf8");
   });

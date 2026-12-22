@@ -1,7 +1,7 @@
 ---
 title: "Erweiterte Einstellungen"
 summary: "Forschungsländer, eigene Suchziele, eigene Anweisungen und Aufgaben für die KI, Feineinstellungen – und alles als Datei teilen."
-order: 13
+order: 14
 ---
 
 Stemmly ist so eingestellt, dass du sofort loslegen kannst. Wer tiefer einsteigen will, schaltet die erweiterten Einstellungen ein und passt die Recherche und die KI an die eigene Forschung an.

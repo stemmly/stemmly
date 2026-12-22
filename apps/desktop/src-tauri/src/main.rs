@@ -116,6 +116,7 @@ fn main() {
             commands::delete_backups,
             commands::backup_dir,
             commands::import_media,
+            commands::open_media,
             commands::scan_media,
             commands::find_media_files,
             commands::download_media,

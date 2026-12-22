@@ -8,7 +8,11 @@
     qualityLabels,
     addCitation,
     citationsOf,
+    citationUses,
+    mediaOf,
     createSource,
+    linkMedia,
+    removeChild as removeNode,
     listSources,
     removeCitation,
     setCitationFields,
@@ -18,6 +22,7 @@
   import { app } from "../state.svelte";
   import { normalize } from "../util";
   import DateInput from "./DateInput.svelte";
+  import EvidenceList from "./EvidenceList.svelte";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
   import Plus from "@lucide/svelte/icons/plus";
@@ -50,6 +55,28 @@
       const n = target();
       if (n) removeCitation(n, cit);
     });
+  }
+
+  /**
+   * Belege anhängen. Zwischen Klick und Dateiauswahl kann der Baum neu
+   * aufgebaut worden sein (Rückgängig), deshalb das Zitat über seine Stelle suchen.
+   */
+  function addEvidence(index: number, sourceXref: string | undefined, files: { url: string; title?: string }[]) {
+    app.commit((m) => {
+      const n = target();
+      const cit = n && citationsOf(m, n)[index];
+      if (!cit || cit.sourceXref !== sourceXref) return;
+      for (const f of files) linkMedia(m, cit.node, f.url, { title: f.title });
+    });
+  }
+
+  /** Dateien, die schon an anderen Zitaten derselben Quelle oder an ihr selbst hängen. */
+  function filesOfSource(sourceXref: string | undefined): string[] {
+    const m = app.model;
+    const src = sourceXref ? m?.sources.get(sourceXref) : undefined;
+    if (!m || !src) return [];
+    const cited = (citationUses(m).get(sourceXref!) ?? []).flatMap((u) => mediaOf(u.node, m));
+    return [...cited, ...mediaOf(src, m)].map((f) => f.url);
   }
 
   function pick(sourceXref: string) {
@@ -129,7 +156,7 @@
   {/if}
 
   {#if open}
-    {#each citations as c (c.node)}
+    {#each citations as c, i (c.node)}
       {@const title = c.sourceTitle ?? c.sourceXref ?? i18n.t.citationEditor.source}
       <div class="cit">
         <div class="cit-head">
@@ -176,6 +203,13 @@
           value={c.text ?? ""}
           onchange={(e) => update(c.node, { text: e.currentTarget.value })}
         ></textarea>
+        <EvidenceList
+          media={c.media}
+          prefer={() => filesOfSource(c.sourceXref)}
+          describe={{ source: title, page: c.page, quality: c.quality, date: c.date, text: c.text, note: c.note, cited: true }}
+          onadd={(files) => addEvidence(i, c.sourceXref, files)}
+          onremove={(m) => app.commit(() => removeNode(c.node, m.node))}
+        />
       </div>
     {/each}
   {/if}

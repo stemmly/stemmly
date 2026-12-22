@@ -1,0 +1,45 @@
+import type { mediaTexts as De } from "../de/media";
+import { n } from "../plural";
+
+export const mediaTexts: typeof De = {
+  evidence: {
+    label: "Evidence",
+    documents: "Documents and evidence",
+    add: "Add evidence…",
+    addNew: "New file…",
+    addExisting: "File already in the tree…",
+    remove: "Remove evidence link",
+    removeNamed: (name: string) => `Remove evidence link: ${name}`,
+    removed: (name: string) => `Link to “${name}” removed; the file is kept. Undo with Ctrl+Z.`,
+    open: (name: string) => `Open evidence: ${name}`,
+    openDocument: (name: string) => `Open document: ${name}`,
+    more: (count: number) => `View ${count} more`,
+  },
+  mediaViewer: {
+    title: "Evidence",
+    stage: "Image area: arrow keys move, + and − change the size, 0 fits the image",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    fit: "Fit",
+    previous: "Previous item",
+    next: "Next item",
+    position: (index: number, count: number) => `${index} of ${count}`,
+    openExternal: "Open in default app",
+    openTab: "Open in new tab",
+    documentHint: "Stemmly does not display PDF documents itself.",
+    notShown: "This image cannot be shown here. The file is missing or the format is not supported.",
+    openFailed: (message: string) => `The document could not be opened: ${message}`,
+    openRemoteAsk: "This document is on the internet. Should Stemmly open the page in your browser?",
+    transcription: "Text from the source",
+    noTranscription: "No text has been entered for this item yet.",
+    note: "Note",
+  },
+  mediaPicker: {
+    title: "Choose an existing file",
+    subtitle: "A church register page with several entries only needs to be stored once.",
+    search: "Title, file or person…",
+    empty: "There are no files in the family tree yet.",
+    noMatch: "No file matches the search.",
+    more: (count: number) => `${n(count, "more file", "more files")} – narrow the search.`,
+  },
+};

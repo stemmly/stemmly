@@ -10,6 +10,7 @@
  */
 import {
   aiProvenance,
+  mediaMimeType,
   GedcomModel,
   ExchangeError,
   applyImport,
@@ -333,7 +334,7 @@ class ExchangeState {
     if (!bytes) return null;
     let url = this.previews.get(file);
     if (!url) {
-      url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: imageType(file) }));
+      url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: mediaMimeType(file) }));
       this.previews.set(file, url);
     }
     return url;
@@ -432,13 +433,6 @@ class ExchangeState {
   }
 }
 
-/** Inhaltstyp eines Bildes nach seiner Endung. */
-function imageType(name: string): string {
-  const ext = (/\.([a-z0-9]+)$/i.exec(name)?.[1] ?? "").toLowerCase();
-  const types: Record<string, string> = { png: "image/png", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", tif: "image/tiff", tiff: "image/tiff" };
-  return types[ext] ?? "image/jpeg";
-}
-
 /** Liest ein Foto des offenen Stammbaums als Bytes (null, wenn es fehlt); auch für GEDZIP. */
 export async function readMedia(path: string): Promise<Uint8Array | null> {
   // Internetadressen kommen nicht ins Paket (sonst würde ein fremder Server abgefragt)
@@ -451,9 +445,9 @@ async function storeMedia(file: string, bytes: Uint8Array): Promise<string> {
   // laufende Nummer des Pakets („0007-“) wieder abnehmen: es bleibt der ursprüngliche Name
   const name = (file.split("/").pop() ?? file).replace(/^\d{4}-/, "");
   // der Server nimmt nur Bilder an und erkennt sie am Inhaltstyp
-  if (app.treeId) return (await api.uploadMedia(app.treeId, new File([bytes as BlobPart], name, { type: imageType(name) }))).relPath;
+  if (app.treeId) return (await api.uploadMedia(app.treeId, new File([bytes as BlobPart], name, { type: mediaMimeType(name) }))).relPath;
   if (IS_DESKTOP && app.localPath) return desktop.importMediaBytes(app.localPath, name, bytes);
-  if (IS_DEMO) return demo.storeMedia(name, bytes, imageType(name));
+  if (IS_DEMO) return demo.storeMedia(name, bytes, mediaMimeType(name));
   throw new Error("kein Speicherort für Fotos");
 }
 

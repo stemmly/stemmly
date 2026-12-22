@@ -316,7 +316,7 @@ export interface NewMedia {
 export function addMediaObject(parent: GedcomNode, m: NewMedia): GedcomNode {
   const obje = makeNode(parent.level + 1, "OBJE");
   if (m.form) obje.children.push(makeNode(obje.level + 1, "FORM", m.form));
-  obje.children.push(makeNode(obje.level + 1, "FILE", m.file));
+  obje.children.push(makeNode(obje.level + 1, "FILE", encodeValue(m.file)));
   if (m.title) obje.children.push(makeNode(obje.level + 1, "TITL", encodeValue(m.title)));
   if (m.primary) obje.children.push(makeNode(obje.level + 1, "_PRIM", "Y"));
   insertChild(parent, obje);

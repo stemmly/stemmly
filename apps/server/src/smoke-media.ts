@@ -92,6 +92,17 @@ check("Auslieferung → 200", get.statusCode === 200, `status ${get.statusCode}`
 check("Content-Type image/png", get.headers["content-type"] === "image/png");
 check("Bytes stimmen überein", Buffer.compare(get.rawPayload, PNG) === 0);
 
+// PDF-Dokument (Beleg) → 201, ausgeliefert als PDF; der Inhalt muss zum Typ passen
+const PDF = Buffer.from("%PDF-1.4\n%%EOF\n");
+const upload = (name: string, type: string, payload: Buffer) =>
+  app.inject({ method: "POST", url: `/api/trees/${id}/media?name=${name}`, headers: { ...auth, "content-type": type }, payload });
+const pdf = await upload("urkunde.pdf", "application/pdf", PDF);
+check("Upload PDF → 201", pdf.statusCode === 201 && pdf.json().media?.relPath === "medien/urkunde.pdf", `status ${pdf.statusCode}`);
+const gotPdf = await app.inject({ method: "GET", url: `/api/trees/${id}/media/medien/urkunde.pdf`, headers: auth });
+check("PDF ausgeliefert, ohne Typraten", gotPdf.headers["content-type"] === "application/pdf" && gotPdf.headers["x-content-type-options"] === "nosniff");
+check("Falscher Inhalt als PDF → 415", (await upload("falsch.pdf", "application/pdf", Buffer.from("<html>"))).statusCode === 415);
+check("Falscher Inhalt als PNG → 415", (await upload("falsch.png", "image/png", Buffer.from("<html>"))).statusCode === 415);
+
 // Pfad-Traversal → 400
 const traversal = await app.inject({
   method: "GET",

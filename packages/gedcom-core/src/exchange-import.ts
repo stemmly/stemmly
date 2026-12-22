@@ -360,7 +360,7 @@ function citationItems(ctx: PlanContext, groupId: string, L: GedcomNode, mine: G
         tag: "SOUR",
         label: T().sourceFor(what),
         theirs: citationText(ctx.incoming, cit),
-        nodes: [cit],
+        mediaFiles: mediaFilesUnder(ctx, cit),        nodes: [cit],
         action: { op: "cite", target, from: theirs },
       }),
     );
@@ -565,7 +565,7 @@ function planRecord(ctx: PlanContext, groupId: string, L: GedcomNode, I: GedcomN
         tag: "SOUR",
         label: T().source,
         theirs: citationText(ctx.incoming, cit),
-        nodes: [cit],
+        mediaFiles: mediaFilesUnder(ctx, cit),        nodes: [cit],
         action: { op: "move" },
       }),
     );

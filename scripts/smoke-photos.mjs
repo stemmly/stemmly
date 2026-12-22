@@ -100,7 +100,7 @@ await tab("missing").click();
 await cards.first().waitFor();
 check("Drei fehlende Dateien", (await cards.count()) === 3, (await cards.allInnerTexts()).map((x) => x.split("\n")[0]).join(" | "));
 check("Außerhalb des Ordners erkannt", /außerhalb des Stammbaum-Ordners/.test(await page.locator("[data-photo='/home/ida/Bilder/einschulung.jpg']").innerText()));
-check("PDF: nur Verweis entfernen", (await page.locator("[data-photo='medien/zeugnis.pdf'] [data-action='photos-locate']").count()) === 0);
+check("Auch ein PDF lässt sich suchen", (await page.locator("[data-photo='medien/zeugnis.pdf'] [data-action='photos-locate']").count()) === 1);
 await shot("fotos-fehlt");
 a11y = await findA11yProblems(page);
 check("Barrierefreiheit: Datei fehlt", a11y.length === 0, a11y.slice(0, 5).join(" | "));
@@ -109,7 +109,7 @@ check("Barrierefreiheit: Datei fehlt", a11y.length === 0, a11y.slice(0, 5).join(
 await page.evaluate(() => window.__fake.dialogQueue.push("/home/ida/Fotokiste"));
 await page.locator("[data-action='photos-search-folder']").click();
 await page.waitForFunction(() => window.__fake.calls.some((c) => c.cmd === "plugin:dialog|message" && /gefunden/.test(c.args.message)), null, { timeout: 5000 });
-check("Ordner durchsucht: Meldung", (await messages()).some((m) => /^1 von 1 fehlenden Foto gefunden/.test(m)), (await messages()).at(-1));
+check("Ordner durchsucht: Meldung", (await messages()).some((m) => /^1 von 2 fehlenden Dateien gefunden/.test(m)), (await messages()).at(-1));
 await page.waitForFunction(() => !document.querySelector("[data-photo='medien/alt/konfirmation.png']"), null, { timeout: 5000 });
 await page.waitForFunction(() => document.querySelectorAll("[data-photo]").length === 2, null, { timeout: 5000 }).catch(() => {});
 check("Konfirmation verknüpft", (await page.locator("[data-photo='medien/Konfirmation.PNG']").count()) === 0 && (await cards.count()) === 2, String(await cards.count()));
@@ -136,7 +136,7 @@ await page.locator("[data-action='photos-assign']").click();
 const picker = page.getByRole("dialog");
 await picker.getByRole("searchbox").or(picker.locator("input").first()).fill("Karl Wegener");
 await picker.getByRole("button", { name: /Karl Wegener/ }).first().click();
-await page.getByText("Alle Bilder im Ordner „medien“ hängen").waitFor({ timeout: 5000 });
+await page.getByText("Alle Dateien im Ordner „medien“ hängen").waitFor({ timeout: 5000 });
 check("Zugeordnet: nichts mehr übrig", (await unused.count()) === 0);
 
 // --- Aus dem Internet ---

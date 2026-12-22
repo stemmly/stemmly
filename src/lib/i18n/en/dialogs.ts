@@ -270,7 +270,7 @@ export const dialogs: typeof De = {
     gedzipDone: (tree: string, photos: number, skipped: number, from?: string) =>
       `The GEDZIP file was imported as the new family tree “${tree}”${from ? ` (converted from ${from})` : ""}. ` +
       (photos === 0 ? "It contained no photos." : `${n(photos, "photo was", "photos were")} imported.`) +
-      (skipped === 0 ? "" : ` ${n(skipped, "file was", "files were")} not imported (not an image, too large or missing from the archive).`) +
+      (skipped === 0 ? "" : ` ${n(skipped, "file was", "files were")} not imported (not an image or PDF, too large or missing from the archive).`) +
       " The GEDZIP file itself stays unchanged.",
     gedzipErrors: {
       notZip: "This file is not a GEDZIP file.",
@@ -286,6 +286,8 @@ export const dialogs: typeof De = {
     filterGedcom: "GEDCOM file",
     filterGedzip: "GEDZIP (family tree with photos)",
     pickImages: "Choose photos",
+    pickMedia: "Choose photos or documents",
+    filterMedia: "Images and PDF",
     filterImages: "Images",
     saveAsUtf8: "Save as UTF-8 file",
     saveAs: "Save as",

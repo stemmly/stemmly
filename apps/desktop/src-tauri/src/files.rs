@@ -144,7 +144,30 @@ pub fn resolve_inside(root: &Path, rel: &str) -> Option<PathBuf> {
     canonical.starts_with(root).then_some(canonical)
 }
 
-pub const IMAGE_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff"];
+/// Dateitypen, die als Foto oder Dokument zum Stammbaum gehören können.
+pub const MEDIA_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff", "pdf"];
+
+pub fn extension_of(path: &Path) -> String {
+    path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default()
+}
+
+pub fn is_media(path: &Path) -> bool {
+    MEDIA_EXTENSIONS.contains(&extension_of(path).as_str())
+}
+
+/// Ob ein Dokument auch dem Inhalt nach eines ist: `.pdf` beginnt mit `%PDF-`.
+/// Bilder prüft die Anzeige selbst; Dokumente öffnet ein anderes Programm.
+pub fn content_matches(path: &Path, head: &[u8]) -> bool {
+    extension_of(path) != "pdf" || head.starts_with(b"%PDF-")
+}
+
+/// Wie `content_matches`, liest den Anfang der Datei.
+pub fn file_content_matches(path: &Path) -> io::Result<bool> {
+    use std::io::Read;
+    let mut head = Vec::new();
+    fs::File::open(path)?.take(8).read_to_end(&mut head)?;
+    Ok(content_matches(path, &head))
+}
 
 pub fn mime_for(path: &Path) -> &'static str {
     let ext = path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();

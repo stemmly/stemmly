@@ -14,11 +14,15 @@
     linkRepository,
     listRepositories,
     listSources,
+    linkMedia,
+    mediaOf,
     mergeSources,
+    removeChild as removeNode,
     setRepositoryFields,
     setSourceFields,
     sourceInfo,
     unlinkRepository,
+    type CitationUse,
     type SourceFields,
   } from "@stemmly/gedcom-core";
   import { app } from "../state.svelte";
@@ -26,6 +30,7 @@
   import { normalize } from "../util";
   import { i18n } from "../i18n.svelte";
   import EmptyState from "./ui/EmptyState.svelte";
+  import EvidenceList from "./EvidenceList.svelte";
   import BookOpen from "@lucide/svelte/icons/book-open";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
@@ -42,7 +47,7 @@
 
   const model = $derived(app.model);
   const sources = $derived(model ? listSources(model) : []);
-  const uses = $derived(model ? citationUses(model) : new Map());
+  const uses = $derived(model ? citationUses(model) : new Map<string, CitationUse[]>());
   const repositories = $derived(model ? listRepositories(model) : []);
   const duplicates = $derived(model ? findDuplicateSources(model) : []);
   const rows = $derived(
@@ -56,6 +61,8 @@
   );
   const currentUses = $derived(current ? (uses.get(current.xref) ?? []) : []);
   const ro = $derived(!app.canEdit);
+  /** Dateien an der Quelle selbst (z. B. Titelblatt des Kirchenbuchs), nicht an ihren Zitaten. */
+  const currentMedia = $derived(model && current ? mediaOf(current.node, model) : []);
 
   function setField(f: SourceFields) {
     const x = selected;
@@ -279,6 +286,26 @@
               </button>
             </span>
           </div>
+        {/if}
+
+        {#if !ro || currentMedia.length > 0}
+          <h3>{i18n.t.sourcesView.files}</h3>
+          <EvidenceList
+            media={currentMedia}
+            prefer={() => currentUses.flatMap((u) => (model ? mediaOf(u.node, model).map((m) => m.url) : []))}
+            describe={{ source: current.title, text: current.text }}
+            onadd={(files) => {
+              const x = current!.xref;
+              app.commit((m) => {
+                const s = m.sources.get(x);
+                if (s) for (const f of files) linkMedia(m, s, f.url, { title: f.title });
+              });
+            }}
+            onremove={(m) => {
+              const s = current!.node;
+              app.commit(() => removeNode(s, m.node));
+            }}
+          />
         {/if}
 
         <h3>{i18n.t.sourcesView.citedBy(currentUses.length)}</h3>

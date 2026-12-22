@@ -249,6 +249,9 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
           if (fs.has(args.source)) fs.set(args.gedPath.replace(/[^/]*$/, "") + rel, fs.get(args.source));
           return rel;
         }
+        case "open_media":
+          (window.__fake.openedMedia ??= []).push(args.rel);
+          return null;
         case "scan_media": {
           // wie der Rust-Teil: relative Pfade im Ordner der Datei, absolute außerhalb
           const gedDir = args.gedPath.replace(/[^/]*$/, "");
@@ -258,7 +261,7 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
             return fs.has(gedDir + clean.replace(/^\.\//, "")) ? "ok" : "missing";
           });
           const files = [...fs.keys()]
-            .filter((k) => k.startsWith(`${gedDir}medien/`) && /\.(jpe?g|png|gif|webp|bmp|tiff?)$/i.test(k))
+            .filter((k) => k.startsWith(`${gedDir}medien/`) && /\.(jpe?g|png|gif|webp|bmp|tiff?|pdf)$/i.test(k))
             .map((k) => k.slice(gedDir.length))
             .sort();
           return { status, files };
@@ -288,7 +291,7 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
           // wie der Rust-Teil: nur der Dateiname zählt, bereinigt und eindeutig im Ordner medien/
           const gedDir = decodeURIComponent(options.headers["x-ged-path"]).replace(/[^/]*$/, "");
           const base = decodeURIComponent(options.headers["x-name"]).split(/[\\/]/).pop().replace(/[^A-Za-z0-9_.-]/g, "_").replace(/^\.+/, "");
-          if (!/\.(jpe?g|png|gif|webp|bmp|tiff?)$/i.test(base)) return err("invalid", "Dateityp wird nicht unterstützt.", "unsupportedFileType", base.split(".").pop());
+          if (!/\.(jpe?g|png|gif|webp|bmp|tiff?|pdf)$/i.test(base)) return err("invalid", "Dateityp wird nicht unterstützt.", "unsupportedFileType", base.split(".").pop());
           let name = base;
           for (let i = 1; fs.has(`${gedDir}medien/${name}`); i++) name = base.replace(/(\.[^.]*)$/, `-${i}$1`);
           fs.set(`${gedDir}medien/${name}`, new Uint8Array(args));
@@ -368,6 +371,6 @@ export async function serveMedia(page, gedFile) {
     const rel = decodeURIComponent(new URL(req.url()).pathname.replace("/__gedmedia/", ""));
     const file = resolve(base, rel);
     if (!file.startsWith(base + sep) || !existsSync(file)) return route.fulfill({ status: 404, body: "" });
-    return route.fulfill({ status: 200, body: readFileSync(file), contentType: file.endsWith(".png") ? "image/png" : "image/jpeg" });
+    return route.fulfill({ status: 200, body: readFileSync(file), contentType: file.endsWith(".png") ? "image/png" : file.endsWith(".pdf") ? "application/pdf" : "image/jpeg" });
   });
 }

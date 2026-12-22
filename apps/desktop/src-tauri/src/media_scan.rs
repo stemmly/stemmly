@@ -33,11 +33,6 @@ pub fn ref_status(root: &Path, r: &str) -> &'static str {
     }
 }
 
-fn is_image(p: &Path) -> bool {
-    let ext = p.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
-    files::IMAGE_EXTENSIONS.contains(&ext.as_str())
-}
-
 /// Besucht Dateien unterhalb von `dir` (ohne Verknüpfungen und versteckte
 /// Ordner) bis `depth` Ebenen tief; `visit` liefert false zum Abbrechen.
 fn walk(dir: &Path, depth: usize, seen: &mut usize, visit: &mut dyn FnMut(&Path) -> bool) -> bool {
@@ -63,13 +58,13 @@ fn walk(dir: &Path, depth: usize, seen: &mut usize, visit: &mut dyn FnMut(&Path)
     true
 }
 
-/// Bilder im Ordner `medien` neben der Datei, als GEDCOM-Pfade `medien/…`.
+/// Bilder und Dokumente im Ordner `medien` neben der Datei, als GEDCOM-Pfade `medien/…`.
 pub fn media_files(root: &Path) -> Vec<String> {
     let base = root.join("medien");
     let mut out = Vec::new();
     let mut seen = 0;
     walk(&base, 6, &mut seen, &mut |p| {
-        if is_image(p) {
+        if files::is_media(p) {
             if let Ok(rel) = p.strip_prefix(root) {
                 let parts: Vec<String> = rel.components().map(|c| c.as_os_str().to_string_lossy().to_string()).collect();
                 out.push(parts.join("/"));
@@ -88,7 +83,7 @@ pub fn find_by_name(dir: &Path, names: &[String]) -> HashMap<String, PathBuf> {
     let mut found = HashMap::new();
     let mut seen = 0;
     walk(dir, 12, &mut seen, &mut |p| {
-        if !is_image(p) {
+        if !files::is_media(p) {
             return true;
         }
         let name = p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();

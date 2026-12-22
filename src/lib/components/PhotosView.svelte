@@ -9,6 +9,8 @@
    */
   import {
     childValue,
+    isDocumentMedia,
+    isImageMedia,
     eventLabels,
     mediaFileName,
     mediaOverview,
@@ -34,12 +36,13 @@
   import { rescue, rescuePhotos } from "../actions.svelte";
   import { normalize } from "../util";
   import MediaImg from "./MediaImg.svelte";
+  import MediaViewer from "./MediaViewer.svelte";
   import PhotoTagger from "./PhotoTagger.svelte";
   import PersonPicker from "./PersonPicker.svelte";
   import EmptyState from "./ui/EmptyState.svelte";
 
   type Tab = "all" | "missing" | "unused" | "remote";
-  type Kind = "all" | "person" | "family" | "event" | "source" | "story" | "unlinked";
+  type Kind = "all" | "person" | "family" | "event" | "evidence" | "source" | "story" | "unlinked";
 
   const t = $derived(i18n.t.photosView);
   const local = $derived(IS_DESKTOP && !!app.localPath);
@@ -48,6 +51,8 @@
   let kind = $state<Kind>("all");
   let query = $state("");
   let taggerUrl = $state<string | null>(null);
+  /** Geöffnetes Dokument (PDF). */
+  let documentItem = $state<{ url: string; title?: string } | null>(null);
   let assignFile = $state<string | null>(null);
   let busy = $state(false);
 
@@ -92,7 +97,9 @@
     const used = new Set(items.map((i) => photoKey(i.url).toLowerCase()));
     return scan.files.filter((f) => !used.has(photoKey(f).toLowerCase()));
   });
-  const missingImages = $derived(missing.filter((i) => i.image && scan?.status.get(i.key) === "missing"));
+  /** Lässt sich suchen und kopieren: Bilder und PDF. */
+  const supported = (i: MediaItem) => i.image || isDocumentMedia(i.url);
+  const missingFiles = $derived(missing.filter((i) => supported(i) && scan?.status.get(i.key) === "missing"));
 
   const TABS: Tab[] = ["all", "missing", "unused", "remote"];
   const count = (id: Tab): number | undefined =>
@@ -118,6 +125,7 @@
   }
 
   function useNote(u: MediaUse): string {
+    if (u.evidence) return t.use.evidence(u.event ? (labels[u.event] ?? u.event) : "");
     if (u.kind === "event") return t.use.event(labels[u.event ?? ""] ?? u.event ?? "");
     if (u.kind === "unlinked") return t.use.unlinked;
     if (u.kind === "source") return t.use.source;
@@ -133,8 +141,10 @@
     return undefined;
   }
 
+  const isKind = (u: MediaUse, k: Kind) => (k === "evidence" ? !!u.evidence : u.kind === k);
+
   function matchesKind(i: MediaItem): boolean {
-    return kind === "all" || i.uses.some((u) => u.kind === kind);
+    return kind === "all" || i.uses.some((u) => isKind(u, kind));
   }
 
   function matchesQuery(i: MediaItem): boolean {
@@ -153,8 +163,8 @@
     return q ? unused.filter((f) => normalize(f).includes(q)) : unused;
   });
 
-  const KINDS: Kind[] = ["all", "person", "family", "event", "source", "story", "unlinked"];
-  const kindCount = (k: Kind) => (k === "all" ? items.length : items.filter((i) => i.uses.some((u) => u.kind === k)).length);
+  const KINDS: Kind[] = ["all", "person", "family", "event", "evidence", "source", "story", "unlinked"];
+  const kindCount = (k: Kind) => (k === "all" ? items.length : items.filter((i) => i.uses.some((u) => isKind(u, k))).length);
 
   const LIMIT = 300;
   const USES = 3;
@@ -182,7 +192,7 @@
 
   const locate = (item: MediaItem) =>
     run(async () => {
-      const [picked] = await desktop.pickImages();
+      const [picked] = await desktop.pickImages(true);
       if (picked) await copyAndRelink(item, picked);
     });
 
@@ -192,7 +202,7 @@
     run(async () => {
       const dir = await desktop.pickFolder(t.pickFolder);
       if (!dir) return;
-      const wanted = missingImages;
+      const wanted = missingFiles;
       const found = await desktop.findMediaFiles(dir, [...new Set(wanted.map((i) => mediaFileName(i.url)))]);
       const mapped = new Map<string, string>();
       const failed: string[] = [];
@@ -258,6 +268,10 @@
         {#snippet fallback()}<ImageOff size={28} aria-hidden="true" />{/snippet}
       </MediaImg>
     </button>
+  {:else if !broken && isDocumentMedia(item.url)}
+    <button class="thumb placeholder" onclick={() => (documentItem = item)} title={i18n.t.evidence.openDocument(item.title ?? mediaFileName(item.url))} aria-label={i18n.t.evidence.openDocument(item.title ?? mediaFileName(item.url))}>
+      <FileText size={28} aria-hidden="true" />
+    </button>
   {:else}
     <div class="thumb placeholder" aria-hidden="true">
       {#if broken}<ImageOff size={28} />{:else}<FileText size={28} />{/if}
@@ -311,7 +325,7 @@
     </div>
   {:else if tab === "missing"}
     <p class="intro">{t.missingHint}</p>
-    {#if local && app.canEdit && missingImages.length > 0}
+    {#if local && app.canEdit && missingFiles.length > 0}
       <div class="actions">
         <button class="primary" onclick={searchFolder} disabled={busy} title={t.searchFolderTitle} data-action="photos-search-folder">
           <FolderSearch size={16} />
@@ -350,11 +364,7 @@
       <ul class="grid" data-unused-list>
         {#each shownUnused.slice(0, LIMIT) as file (file)}
           <li class="card" data-unused={file}>
-            <button class="thumb" onclick={() => (taggerUrl = file)} title={t.openPhoto(mediaFileName(file))} aria-label={t.openPhoto(mediaFileName(file))}>
-              <MediaImg src={file} alt="" loading="lazy">
-                {#snippet fallback()}<ImageOff size={28} aria-hidden="true" />{/snippet}
-              </MediaImg>
-            </button>
+            {@render thumb({ url: file, key: file, remote: false, image: isImageMedia(file), uses: [] }, false)}
             <div class="body">
               <span class="name" title={file}>{mediaFileName(file)}</span>
               <div class="card-actions">
@@ -391,9 +401,9 @@
             {@render usesList(item)}
             {#if tab === "missing" && local && app.canEdit}
               <div class="card-actions">
-                {#if status === "outside" && item.image}
+                {#if status === "outside" && supported(item)}
                   <button class="compact" onclick={() => copyIn(item)} disabled={busy} title={t.copyInTitle} data-action="photos-copy-in">{t.copyIn}</button>
-                {:else if item.image}
+                {:else if supported(item)}
                   <button class="compact" onclick={() => locate(item)} disabled={busy} title={t.locateTitle} data-action="photos-locate">{t.locate}</button>
                 {/if}
                 <button class="compact ghost" onclick={() => removeRefs(item)} disabled={busy} data-action="photos-remove">{t.removeRefs}</button>
@@ -408,6 +418,9 @@
 
 {#if taggerUrl}
   <PhotoTagger url={taggerUrl} onclose={() => (taggerUrl = null)} />
+{/if}
+{#if documentItem}
+  <MediaViewer items={[{ url: documentItem.url, title: documentItem.title }]} onclose={() => (documentItem = null)} />
 {/if}
 {#if assignFile}
   <PersonPicker title={t.assignTitle} allowCreate={false} onpick={assign} oncancel={() => (assignFile = null)} />

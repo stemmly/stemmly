@@ -1,0 +1,45 @@
+import { n } from "../plural";
+
+export const mediaTexts = {
+  /** Belege an Zitat und Quelle, Dokumente (Plan 20). */
+  evidence: {
+    label: "Belege",
+    documents: "Dokumente und Belege",
+    add: "Beleg hinzufügen…",
+    addNew: "Neue Datei…",
+    addExisting: "Schon vorhandene Datei…",
+    remove: "Beleg-Verweis entfernen",
+    removeNamed: (name: string) => `Beleg-Verweis entfernen: ${name}`,
+    removed: (name: string) => `Verweis auf „${name}“ entfernt, die Datei bleibt erhalten. Rückgängig mit Strg+Z.`,
+    open: (name: string) => `Beleg öffnen: ${name}`,
+    openDocument: (name: string) => `Dokument öffnen: ${name}`,
+    more: (count: number) => `${count} weitere ansehen`,
+  },
+  mediaViewer: {
+    title: "Beleg",
+    stage: "Bildausschnitt: Pfeiltasten verschieben, + und − ändern die Größe, 0 passt das Bild ein",
+    zoomIn: "Vergrößern",
+    zoomOut: "Verkleinern",
+    fit: "Einpassen",
+    previous: "Voriger Beleg",
+    next: "Nächster Beleg",
+    position: (index: number, count: number) => `${index} von ${count}`,
+    openExternal: "Im Standardprogramm öffnen",
+    openTab: "In neuem Tab öffnen",
+    documentHint: "PDF-Dokumente zeigt Stemmly nicht selbst an.",
+    notShown: "Dieses Bild lässt sich hier nicht anzeigen. Die Datei fehlt oder das Format wird nicht unterstützt.",
+    openFailed: (message: string) => `Das Dokument ließ sich nicht öffnen: ${message}`,
+    openRemoteAsk: "Dieses Dokument liegt im Internet. Soll Stemmly die Seite im Browser öffnen?",
+    transcription: "Text aus der Quelle",
+    noTranscription: "Zu diesem Beleg ist noch kein Text eingetragen.",
+    note: "Notiz",
+  },
+  mediaPicker: {
+    title: "Vorhandene Datei wählen",
+    subtitle: "Eine Kirchenbuchseite mit mehreren Einträgen muss nur einmal im Ordner liegen.",
+    search: "Titel, Datei oder Person…",
+    empty: "Im Stammbaum gibt es noch keine Dateien.",
+    noMatch: "Keine Datei passt zur Suche.",
+    more: (count: number) => `${n(count, "weitere Datei", "weitere Dateien")} – grenze die Suche ein.`,
+  },
+};

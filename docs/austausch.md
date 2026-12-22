@@ -95,6 +95,9 @@ media/0001-….jpg  Fotos, je mit SHA-256 im Manifest
   die übrigen Personen und werden ausschließlich über die Kennung zugeordnet.
 - Unbekannte Felder werden ignoriert. Ein Paket mit höherer `version` wird
   mit dem Hinweis abgelehnt, Stemmly zu aktualisieren.
+- `version` ist 1, mit PDF-Dokumenten 2 (ab Stemmly 1.3). Version 2
+  unterscheidet sich nur darin; Pakete ohne PDF bleiben für ältere Programme
+  lesbar.
 
 ## Sicherheit
 
@@ -110,8 +113,8 @@ geschrieben wird (`packages/gedcom-core/src/exchange-package.ts`, Rust:
   werden nie ausgepackt. Beim Speichern zählt nur der bereinigte Dateiname;
   das Ziel ist immer der Ordner `medien/` neben dem eigenen Stammbaum, und
   vorhandene Dateien werden nicht überschrieben.
-- **Dateitypen:** nur Bilder (JPEG, PNG, GIF, WebP, BMP, TIFF); die Endung
-  muss zum Dateianfang passen. Kein SVG, kein HTML, keine Programme.
+- **Dateitypen:** nur Bilder (JPEG, PNG, GIF, WebP, BMP, TIFF) und PDF; die
+  Endung muss zum Dateianfang passen. Kein SVG, kein HTML, keine Programme.
 - **Keine fremden Server:** Fotos kommen nur als Dateien aus dem Paket.
   Verweise auf Internetadressen (in Foto-Einträgen oder in Geschichten)
   werden nicht übernommen bzw. nicht geladen — sonst erführe ein fremder

@@ -17,12 +17,12 @@ import { serializeGedcom } from "./serializer";
 import { encodeValue } from "./edit";
 import { decodeGedcomBytes, ENCODING_LABELS_DE } from "./encoding";
 import { gedcom7Label, importGedcom7, isGedcom7, type Gedcom7Change } from "./gedcom7";
+import { MEDIA_EXTENSIONS } from "./media-file";
 import { EXCHANGE_LIMITS, isAllowedMedia, mediaEntryName, type ExchangeLimits } from "./exchange-package";
 import { exportGedcom7, type Gedcom7Export } from "./gedcom7-export";
 
 export const GEDZIP_EXTENSION = "gdz";
 const TREE_FILE = "gedcom.ged";
-const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff"]);
 
 export type GedzipErrorCode = "notZip" | "tooLarge" | "tooManyEntries" | "treeMissing";
 
@@ -151,7 +151,7 @@ export function readGedzip(bytes: Uint8Array, limits: ExchangeLimits = EXCHANGE_
     const entry = find(path);
     if (!entry) skipped.push({ path, reason: "missing" });
     else if (entryKey(entry).split("/").includes("..")) skipped.push({ path, reason: "unsafe" });
-    else if (!IMAGE_EXTENSIONS.has(extensionOf(entry))) skipped.push({ path, reason: "notImage" });
+    else if (!MEDIA_EXTENSIONS.includes(extensionOf(entry))) skipped.push({ path, reason: "notImage" });
     else if (sizes.get(entry)! > limits.maxMediaBytes) skipped.push({ path, reason: "tooLarge" });
     else wanted.set(path, entry);
   }

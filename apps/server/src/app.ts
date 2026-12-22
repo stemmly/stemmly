@@ -37,6 +37,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   const asBuffer = (_req: unknown, body: Buffer, done: (err: Error | null, body?: Buffer) => void) =>
     done(null, body);
   app.addContentTypeParser(/^image\//, { parseAs: "buffer" }, asBuffer);
+  app.addContentTypeParser("application/pdf", { parseAs: "buffer" }, asBuffer);
   app.addContentTypeParser("application/octet-stream", { parseAs: "buffer" }, asBuffer);
 
   await app.register(cookie, { secret: process.env.COOKIE_SECRET });

@@ -16,7 +16,8 @@
 import { localized } from "./i18n";
 import { child, childrenOf, childValue, decodeValue, type GedcomFile, type GedcomNode } from "./parser";
 import { fullText } from "./notes";
-import { eventLabels, nameOf, type GedcomModel } from "./model";
+import { eventLabels, mediaOf, nameOf, type GedcomModel } from "./model";
+import { photoKey } from "./media-file";
 import { encodeValue, insertChild, insertRecord, makeNode, removeChild, removeRecord, setChildValue } from "./edit";
 
 export const QUALITY_LABELS_DE: Record<string, { label: string; hint: string }> = {
@@ -378,6 +379,8 @@ export function mergeSources(model: GedcomModel, keepXref: string, dropXref: str
     if (x && !childrenOf(keep, "REPO").some((k) => pointer(k) === x)) insertChild(keep, r);
   }
   for (const n of childrenOf(drop, "NOTE")) insertChild(keep, n);
+  const files = new Set(mediaOf(keep, model).map((m) => photoKey(m.url)));
+  for (const m of mediaOf(drop, model)) if (!files.has(photoKey(m.url))) insertChild(keep, m.node);
   removeRecord(model.file, drop);
   model.sources.delete(dropXref);
   return true;
