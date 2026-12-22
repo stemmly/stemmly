@@ -24,6 +24,13 @@ Eingangsordner) → 23 → 24, danach die übrigen in der Nummernfolge. 19 ist e
 Fehler und kommt in die nächste Fehlerversion. Diese Reihenfolge ersetzt das
 „danach 9“ in den beiden Absätzen darüber.
 
+**Version 1.3.0 (beschlossen 22.12.2026):** Thema Belege und Medien-Ordnung —
+20 → 21 → 22, dazu der Fix aus 19. Nicht enthalten: der Belegstand als Punkt
+in der Ahnentafel (aus 22) und das Sortieren bei Server-Bäumen (21). Danach
+zuerst eine lokal gebaute Vorabversion 1.3.0-beta.1 für Linux zum Testen an
+einer Kopie. Veröffentlicht wird vor der Startwoche nur, wenn der Test bis
+etwa 08.01.2027 abgeschlossen ist, sonst danach. 9 und 10 folgen mit 1.4.0.
+
 Legende: ☐ offen · ◐ in Arbeit · ✅ erledigt — Aufwand: S (≤ 1 Tag),
 M (2–4 Tage), L (1–2 Wochen).
 
