@@ -205,6 +205,7 @@
         ></textarea>
         <EvidenceList
           media={c.media}
+          at={() => c.node}
           prefer={() => filesOfSource(c.sourceXref)}
           describe={{ source: title, page: c.page, quality: c.quality, date: c.date, text: c.text, note: c.note, cited: true }}
           onadd={(files) => addEvidence(i, c.sourceXref, files)}

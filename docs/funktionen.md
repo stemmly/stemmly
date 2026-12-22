@@ -162,6 +162,20 @@ Kurzfassung und Einstieg: [README](../README.md).
   als Foto der Person: eigener Abschnitt „Dokumente und Belege“, Porträt nur
   mit `_PRIM Y`. PDF öffnet Rust (`open_media`) im Standardprogramm – nur im
   Ordner des Stammbaums und nur, wenn der Inhalt mit `%PDF-` beginnt.
+- **Ordnung im Medien-Ordner** (Desktop; Kern `media-rules.ts`,
+  `media-order.ts`): Ablageregel je Stammbaum (`TreeSettings.media`) mit
+  Vorlage (flach, nach Art, nach Art und Quelle), Ordnernamen und
+  Namensmuster; Ordner und Kurzname je Quelle änderbar. Neue Dateien bekommen
+  einen änderbaren Vorschlag (`MediaPlaceDialog.svelte`). „Medien
+  sortieren…“ (`planMediaOrder`, `MediaSortDialog.svelte`) teilt die Dateien
+  in „wird verschoben“, „unklar“ und „schon richtig“. Verschoben wird in drei
+  Schritten (Rust `media_move.rs`): kopieren und vergleichen, geschützte
+  Sicherung und `.ged` speichern, dann erst die alten Dateien entfernen – ein
+  Abbruch hinterlässt höchstens doppelte Dateien. Protokoll
+  `medien/umbenennungen.csv`; darüber laufen „Letzte Sortierung rückgängig
+  machen“, das Anpassen alter Sicherungen und das Wiedererkennen von Fotos im
+  Austausch. In Weitergaben mit geschützten Lebenden heißen deren Dateien
+  `medien/datei-<prüfsumme>.<endung>` (`neutralizeMedia`).
 - **Duplikate**: Reiter „Duplikate“ unter „Prüfen“ (Kölner Phonetik,
   Lebensdaten, Orte, Eltern, Partner) und „Zusammenführen mit…“ im
   Detailpanel; Vergleich nebeneinander, nichts geht verloren, rückgängig machbar.

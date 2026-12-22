@@ -16,6 +16,7 @@
     listSources,
     linkMedia,
     mediaOf,
+    MediaOrder,
     mergeSources,
     removeChild as removeNode,
     setRepositoryFields,
@@ -26,6 +27,8 @@
     type SourceFields,
   } from "@stemmly/gedcom-core";
   import { app } from "../state.svelte";
+  import { mediaRulesActive } from "../media-order.svelte";
+  import { treeSettings } from "../settings.svelte";
   import { ask } from "../platform";
   import { normalize } from "../util";
   import { i18n } from "../i18n.svelte";
@@ -63,6 +66,17 @@
   const ro = $derived(!app.canEdit);
   /** Dateien an der Quelle selbst (z. B. Titelblatt des Kirchenbuchs), nicht an ihren Zitaten. */
   const currentMedia = $derived(model && current ? mediaOf(current.node, model) : []);
+
+  /** Ablageregel (nur Desktop, wenn eingeschaltet): Vorschläge für Ordner und Kurzname ohne die hinterlegten Angaben. */
+  const order = $derived(!ro && model && mediaRulesActive() ? new MediaOrder(model, treeSettings.data.media) : null);
+  const suggested = $derived(current ? order?.suggestSource(current.xref) : undefined);
+
+  function setPlace(xref: string, field: "folder" | "short", input: HTMLInputElement) {
+    const rules = treeSettings.data.media;
+    void treeSettings.update({ media: { ...rules, sources: { ...rules.sources, [xref]: { ...rules.sources[xref], [field]: input.value } } } });
+    // bereinigte Fassung zeigen, auch wenn sie dem bisherigen Wert gleicht
+    input.value = treeSettings.data.media.sources[xref]?.[field] ?? "";
+  }
 
   function setField(f: SourceFields) {
     const x = selected;
@@ -290,8 +304,23 @@
 
         {#if !ro || currentMedia.length > 0}
           <h3>{i18n.t.sourcesView.files}</h3>
+          {#if order && suggested}
+            {@const x = current.xref}
+            {@const own = treeSettings.data.media.sources[x]}
+            <div class="two" data-source-place>
+              <label>
+                {i18n.t.mediaRules.sourceFolder}
+                <input type="text" value={own?.folder ?? ""} placeholder={suggested.folder} title={i18n.t.mediaRules.sourceFolderTitle} data-field="source-folder" onchange={(e) => setPlace(x, "folder", e.currentTarget)} />
+              </label>
+              <label>
+                {i18n.t.mediaRules.sourceShort}
+                <input type="text" value={own?.short ?? ""} placeholder={suggested.short} title={i18n.t.mediaRules.sourceShortTitle} data-field="source-short" onchange={(e) => setPlace(x, "short", e.currentTarget)} />
+              </label>
+            </div>
+          {/if}
           <EvidenceList
             media={currentMedia}
+            at={() => current?.node}
             prefer={() => currentUses.flatMap((u) => (model ? mediaOf(u.node, model).map((m) => m.url) : []))}
             describe={{ source: current.title, text: current.text }}
             onadd={(files) => {

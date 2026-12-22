@@ -47,6 +47,10 @@
   import ExportDialog from "./lib/components/ExportDialog.svelte";
   import ExcerptDialog from "./lib/components/ExcerptDialog.svelte";
   import ReplaceDialog from "./lib/components/ReplaceDialog.svelte";
+  import MediaRulesDialog from "./lib/components/MediaRulesDialog.svelte";
+  import MediaSortDialog from "./lib/components/MediaSortDialog.svelte";
+  import MediaPlaceDialog from "./lib/components/MediaPlaceDialog.svelte";
+  import { placement } from "./lib/media-order.svelte";
   import CalendarDialog from "./lib/components/CalendarDialog.svelte";
   import GeoView from "./lib/components/GeoView.svelte";
   import ExchangeView from "./lib/components/ExchangeView.svelte";
@@ -378,6 +382,10 @@
     <ExchangeSendDialog onclose={() => ui.close()} />
   {:else if ui.dialog === "replace" && app.model}
     <ReplaceDialog onclose={() => ui.close()} />
+  {:else if ui.dialog === "mediaRules" && app.localPath && app.model}
+    <MediaRulesDialog onclose={() => ui.close()} />
+  {:else if ui.dialog === "mediaSort" && app.localPath && app.model}
+    <MediaSortDialog onclose={() => ui.close()} />
   {:else if ui.dialog === "excerpt" && app.model}
     <ExcerptDialog onclose={() => ui.close()} />
   {:else if ui.dialog === "calendar" && app.model}
@@ -390,6 +398,10 @@
     {#key `${ui.story.owner}#${ui.story.index}`}
       <StoryDialog story={ui.story} onclose={() => (ui.story = null)} />
     {/key}
+  {/if}
+
+  {#if placement.pending}
+    <MediaPlaceDialog request={placement.pending} />
   {/if}
 
   {#if ui.palette}

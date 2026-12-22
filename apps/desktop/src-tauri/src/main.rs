@@ -15,6 +15,7 @@ mod commands;
 mod mcp;
 mod files;
 mod media;
+mod media_move;
 mod media_scan;
 mod update;
 
@@ -116,6 +117,10 @@ fn main() {
             commands::delete_backups,
             commands::backup_dir,
             commands::import_media,
+            commands::media_copy,
+            commands::media_discard,
+            commands::media_finish,
+            commands::media_folder_info,
             commands::open_media,
             commands::scan_media,
             commands::find_media_files,

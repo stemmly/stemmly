@@ -158,20 +158,36 @@ function filesWithKey(model: GedcomModel, key: string): { file: GedcomNode; hold
  * wandern mit. Liefert die Zahl der geänderten Verweise.
  */
 export function relinkMedia(model: GedcomModel, key: string, newUrl: string): number {
-  const hits = filesWithKey(model, key);
-  const ext = mediaExtension(newUrl);
-  for (const { file, holder } of hits) {
-    file.value = encodeValue(newUrl);
-    file.trail = undefined;
-    if (!ext) continue;
-    for (const form of [child(file, "FORM"), child(holder, "FORM")]) {
-      // nur eine bloße Endung anpassen, MIME-Typen (GEDCOM 7) und Freitext bleiben
-      if (form?.value && /^[a-z0-9]{2,5}$/i.test(form.value.trim()) && form.value.trim().toLowerCase() !== ext) {
-        form.value = form.value.trim() === form.value.trim().toUpperCase() ? ext.toUpperCase() : ext;
+  return relinkMediaAll(model, new Map([[key, newUrl]]));
+}
+
+/** Wie `relinkMedia` für viele Dateien in einem Durchgang (`photoKey` → neuer Pfad). */
+export function relinkMediaAll(model: GedcomModel, targets: ReadonlyMap<string, string>): number {
+  let changed = 0;
+  const visit = (holder: GedcomNode) => {
+    for (const file of holder.children) {
+      if (file.tag !== "FILE" || file.value === undefined) continue;
+      const newUrl = targets.get(photoKey(decodeValue(file.value)));
+      if (newUrl === undefined) continue;
+      changed++;
+      file.value = encodeValue(newUrl);
+      file.trail = undefined;
+      const ext = mediaExtension(newUrl);
+      if (!ext) continue;
+      for (const form of [child(file, "FORM"), child(holder, "FORM")]) {
+        // nur eine bloße Endung anpassen, MIME-Typen (GEDCOM 7) und Freitext bleiben
+        if (form?.value && /^[a-z0-9]{2,5}$/i.test(form.value.trim()) && form.value.trim().toLowerCase() !== ext) {
+          form.value = form.value.trim() === form.value.trim().toUpperCase() ? ext.toUpperCase() : ext;
+        }
       }
     }
-  }
-  return hits.length + replaceImagesInNotes(model.file.records, (p) => (photoKey(p) === key ? newUrl : undefined));
+  };
+  const walk = (node: GedcomNode) => {
+    if (node.tag === "OBJE") visit(node);
+    for (const c of node.children) walk(c);
+  };
+  for (const r of model.file.records) walk(r);
+  return changed + replaceImagesInNotes(model.file.records, (p) => targets.get(photoKey(p)));
 }
 
 /**

@@ -489,6 +489,29 @@ class AppState {
     }
   }
 
+  /**
+   * Desktop: Pfade nach „Medien sortieren…“ ändern und sofort speichern, mit
+   * geschützter Sicherung des vorigen Stands (auch bei abgeschalteten
+   * Sicherungen; ohne Sicherung wird nicht gespeichert). Schlägt es fehl,
+   * bleibt der Stammbaum wie zuvor. Der Undo-Verlauf beginnt neu: Er brächte
+   * Pfade zurück, unter denen nichts mehr liegt. Wirft bei Fehlern.
+   */
+  async saveMovedMedia(mutate: (model: GedcomModel) => void): Promise<void> {
+    if (!this.model || !this.localPath || !this.localStamp || this.dirty) throw new Error(i18n.t.mediaSort.needsSaved);
+    const before = serializeGedcom(this.model.file);
+    const work = parseGedcom(before);
+    mutate(new GedcomModel(work));
+    const text = serializeGedcom(work);
+    const result = await desktop.saveGedcom(this.localPath, text, this.localStamp, { mode: "auto", force: true, keep: true });
+    this.localStamp = result.stamp;
+    this.model = new GedcomModel(work);
+    this.markSaved();
+    this.externalChange = false;
+    this.undoStack = [];
+    this.redoStack = [];
+    this.syncUndoFlags();
+  }
+
   /** Desktop: prüft (z. B. bei Fensterfokus), ob die Datei extern geändert wurde. */
   async checkExternalChange(): Promise<void> {
     if (!this.localPath || !this.localStamp) return;

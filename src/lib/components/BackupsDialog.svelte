@@ -10,6 +10,7 @@
   import { treeSettings } from "../settings.svelte";
   import { prefs } from "../prefs.svelte";
   import { ask, message } from "../platform";
+  import { offerMovedMedia } from "../media-order.svelte";
   import { backupDate, desktop, errorText, type BackupEntry } from "../platform/desktop";
   import { i18n } from "../i18n.svelte";
   import ArchiveRestore from "@lucide/svelte/icons/archive-restore";
@@ -106,6 +107,7 @@
       }
       app.notice = t.restored(when(b));
       onclose();
+      await offerMovedMedia();
     } catch (e) {
       error = errorText(e);
     } finally {

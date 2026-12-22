@@ -8,6 +8,7 @@ import { i18n } from "./i18n.svelte";
 import { prefs } from "./prefs.svelte";
 import { ask, message, IS_DESKTOP } from "./platform";
 import { rescueRemoteMedia } from "./local-file";
+import { offerMovedMedia } from "./media-order.svelte";
 
 export async function save(): Promise<void> {
   const error = await app.save();
@@ -26,6 +27,7 @@ export async function reloadFile(): Promise<void> {
   if (app.dirty && !(await ask(i18n.t.app.reloadUnsaved))) return;
   const error = await app.reloadLocal();
   if (error) await message(error);
+  else await offerMovedMedia();
 }
 
 export async function logout(): Promise<void> {

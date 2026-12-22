@@ -23,6 +23,7 @@ import {
   isGedcom7,
   isGrampsXml,
   isGzip,
+  type MediaMove,
 } from "@stemmly/gedcom-core";
 import { isCmdError, type LocalFile, type PendingUpdate, type UpdateMode } from "./types";
 import { i18n } from "../i18n.svelte";
@@ -210,8 +211,15 @@ export const desktop = {
   /** Aktueller Fingerabdruck der Datei auf der Platte (null = nicht vorhanden). */
   fileStamp: (path: string) => invoke<string | null>("file_stamp", { path }),
 
-  /** Kopiert ein Foto oder Dokument nach `<ged-ordner>/medien/`; liefert den relativen Pfad. */
-  importMedia: (gedPath: string, source: string) => invoke<string>("import_media", { gedPath, source }),
+  /** Kopiert ein Foto oder Dokument nach `<ged-ordner>/medien/`, mit `target` genau dorthin; liefert den relativen Pfad. */
+  importMedia: (gedPath: string, source: string, target?: string) => invoke<string>("import_media", { gedPath, source, target: target ?? null }),
+  // „Medien sortieren…“ in drei Schritten (siehe media_move.rs): kopieren → Stammbaum speichern → alte Dateien entfernen
+  mediaCopy: (gedPath: string, moves: MediaMove[], undo: boolean) => invoke<void>("media_copy", { gedPath, moves, undo }),
+  mediaDiscard: (gedPath: string, moves: MediaMove[]) => invoke<void>("media_discard", { gedPath, moves }),
+  mediaFinish: (gedPath: string, moves: MediaMove[], time: string, undo: boolean) =>
+    invoke<{ left: string[] }>("media_finish", { gedPath, moves, time, undo }),
+  /** Protokoll der Umbenennungen, weitere Stammbäume im Ordner, Länge des Ordnerpfads. */
+  mediaFolderInfo: (gedPath: string) => invoke<{ log: string | null; trees: string[]; base: number }>("media_folder_info", { gedPath }),
   /** Öffnet eine Datei des Stammbaums (relativer FILE-Wert) im Standardprogramm. */
   openMedia: (rel: string) => invoke<void>("open_media", { rel }),
   /** Fotos prüfen: Zustand je Verweis (`ok`/`outside`/`missing`) und Bilder im Ordner `medien`. */

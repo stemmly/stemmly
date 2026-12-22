@@ -7,6 +7,7 @@ import { serializeGedcom } from "./serializer";
 import { GedcomModel } from "./model";
 import { adoptEol, insertChild, makeNode } from "./edit";
 import { applyFilter, subsetGedcom } from "./filters";
+import { neutralizeMedia } from "./media-order";
 import { livingPersons, privatize } from "./privacy";
 import { recentlyChanged } from "./changes";
 import { isTaskText } from "./tasks";
@@ -107,6 +108,8 @@ export interface ExchangeDraft {
   placeholders: string[];
   /** Lokale Medienpfade (`FILE`-Werte), deren Dateien mitgeschickt werden sollen. */
   mediaPaths: string[];
+  /** Neutraler Name im Paket → eigene Datei, wo sonst eine lebende Person im Dateinamen stünde. */
+  mediaOriginals: Map<string, string>;
 }
 
 const HEAD_TEXT = ["0 HEAD", "1 GEDC", "2 VERS 5.5.1", "2 FORM LINEAGE-LINKED", "1 CHAR UTF-8", "1 SOUR STEMMLY", "2 NAME Stemmly", ""].join(DEFAULT_EOL);
@@ -136,7 +139,8 @@ export function draftExchange(model: GedcomModel, o: ExchangeContentOptions): Ex
     nowYear: o.nowYear,
     livingSet,
   });
-  const out = new GedcomModel(parseGedcom(result.text));
+  const neutral = neutralizeMedia(result.text, model, o.living === "keep" ? new Set() : livingSet);
+  const out = new GedcomModel(parseGedcom(neutral.gedcom));
 
   // Eigener Kopf statt des Kopfs der Datei; Einsender-Datensätze entfallen
   const body = out.file.records.filter((r) => !["HEAD", "SUBM", "SUBN", "TRLR"].includes(r.tag));
@@ -183,6 +187,7 @@ export function draftExchange(model: GedcomModel, o: ExchangeContentOptions): Ex
     living: [...livingSet].filter((x) => source.individuals.has(x)).length,
     placeholders,
     mediaPaths: [...mediaPaths].sort(),
+    mediaOriginals: neutral.originals,
   };
 }
 
@@ -218,14 +223,15 @@ export async function buildExchange(
   const skippedMedia: string[] = [];
   for (const path of draft.mediaPaths) {
     let bytes: Uint8Array | null = null;
+    const original = draft.mediaOriginals.get(path) ?? path;
     try {
-      bytes = await readMedia(path);
+      bytes = await readMedia(original);
     } catch {
       bytes = null;
     }
     const file = mediaEntryName(entries.length, path);
     if (!bytes || bytes.length > EXCHANGE_LIMITS.maxMediaBytes || !isAllowedMedia(file, bytes)) {
-      skippedMedia.push(path);
+      skippedMedia.push(original);
       continue;
     }
     entries.push({ path, file, sha256: await sha256Hex(bytes), size: bytes.length });

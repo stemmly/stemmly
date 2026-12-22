@@ -93,6 +93,11 @@ media/0001-….jpg  Fotos, je mit SHA-256 im Manifest
   die Kennungen der Personen, die nur als Platzhalter („Lebende Person“)
   enthalten sind. Platzhalter bringen keine Angaben mit; sie verbinden nur
   die übrigen Personen und werden ausschließlich über die Kennung zugeordnet.
+- Sind Lebende geschützt, heißen Dateien, die mit ihnen verknüpft sind oder
+  ihren Namen tragen, `medien/datei-<prüfsumme>.<endung>`. Die Prüfsumme
+  entsteht aus dem Pfad beim Absender; so erkennt der Empfänger die Datei beim
+  nächsten Paket wieder. Sortiert der Absender seine Medien um, kann ein schon
+  vorhandenes Foto einmal erneut vorgeschlagen werden.
 - Unbekannte Felder werden ignoriert. Ein Paket mit höherer `version` wird
   mit dem Hinweis abgelehnt, Stemmly zu aktualisieren.
 - `version` ist 1, mit PDF-Dokumenten 2 (ab Stemmly 1.3). Version 2

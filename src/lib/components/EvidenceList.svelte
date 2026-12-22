@@ -3,7 +3,7 @@
    * Belege an einem Zitat oder einer Quelle: Vorschau mit Öffnen und
    * Entfernen, dazu „Beleg hinzufügen…“ (neue oder schon vorhandene Datei).
    */
-  import { mediaFileName, type MediaInfo } from "@stemmly/gedcom-core";
+  import { mediaFileName, type GedcomNode, type MediaInfo } from "@stemmly/gedcom-core";
   import FilePlus from "@lucide/svelte/icons/file-plus";
   import FolderOpen from "@lucide/svelte/icons/folder-open";
   import Paperclip from "@lucide/svelte/icons/paperclip";
@@ -19,6 +19,7 @@
   let {
     media,
     prefer,
+    at,
     describe = {},
     onadd,
     onremove,
@@ -26,6 +27,8 @@
     media: MediaInfo[];
     /** Dateien, die die Auswahl zuerst anbietet. */
     prefer?: () => string[];
+    /** Zitat oder Quelle, an die neue Dateien kommen (für den Ablagevorschlag). */
+    at?: () => GedcomNode | undefined;
     /** Angaben des Zitats für die große Ansicht. */
     describe?: Partial<ViewerItem>;
     onadd: (files: { url: string; title?: string }[]) => void;
@@ -39,7 +42,7 @@
   const nameOfFile = (m: MediaInfo) => m.title ?? mediaFileName(m.url);
 
   async function addNew() {
-    const paths = await addMediaFiles({ documents: true });
+    const paths = await addMediaFiles({ documents: true, at: at?.() });
     if (paths.length > 0) onadd(paths.map((url) => ({ url })));
   }
 </script>

@@ -268,7 +268,7 @@
   /** Neues Foto ablegen, mit der Person bzw. Familie verknüpfen und in den Text einfügen. */
   async function addPhoto() {
     const target = owner;
-    const paths = await addMediaFiles();
+    const paths = await addMediaFiles({ at: app.model?.individual(owner) ?? app.model?.family(owner) });
     if (paths.length === 0) return;
     app.commit((m) => {
       const node = m.individual(target) ?? m.family(target);

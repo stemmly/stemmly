@@ -1,7 +1,7 @@
 ---
 title: "Familienchronik als Buch"
 summary: "Ein druckfertiges Buch über Vorfahren oder Nachkommen – als Geschenk oder für das Familientreffen."
-order: 12
+order: 13
 ---
 
 Aus deinem Stammbaum wird ein Buch: mit Titelseite, Inhaltsverzeichnis, Ahnentafel, einem Kapitel je Generation und Registern. Stemmly speichert es als PDF, das du selbst ausdruckst oder bei einer Druckerei binden lässt.

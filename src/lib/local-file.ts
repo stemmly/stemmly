@@ -7,6 +7,7 @@ import { ask } from "./platform";
 import { desktop, errorText, isNotFound } from "./platform/desktop";
 import { addRecent, removeRecent } from "./platform/recent";
 import { invalidateMediaCache } from "./media";
+import { offerMovedMedia } from "./media-order.svelte";
 import { i18n } from "./i18n.svelte";
 import { isGedzipName, openGedzipDesktop } from "./gedzip";
 
@@ -24,6 +25,7 @@ export async function openLocalPath(path: string): Promise<string | null> {
     const file = await desktop.openGedcom(path);
     app.loadLocal(file);
     addRecent(file.path, file.name);
+    await offerMovedMedia();
     return null;
   } catch (e) {
     if (isNotFound(e)) removeRecent(path);

@@ -25,6 +25,8 @@ import {
   sexLabels,
   sexOf,
 } from "./model";
+import { photoKey } from "./media-file";
+import { neutralMediaName } from "./media-rules";
 import { deleteIndividual, insertChild, insertRecord, makeNode, removeChild, removeRecord, unlinkChild, unlinkSpouse, validate } from "./edit";
 import { formatDate, isValidGedcomDate, parseGedcomDate } from "./dates";
 import { dateRange, type DateRange } from "./lifedates";
@@ -300,6 +302,8 @@ interface PlanContext {
   local: GedcomModel;
   incoming: GedcomModel;
   mediaByPath: Map<string, string>;
+  /** Frühere Dateinamen je heutigem Pfad (nach „Medien sortieren…“). */
+  formerNames: ReadonlyMap<string, string[]>;
   seq: number;
 }
 
@@ -509,7 +513,10 @@ function planRecord(ctx: PlanContext, groupId: string, L: GedcomNode, I: GedcomN
   const myMedia = new Map<string, GedcomNode>();
   for (const o of childrenOf(L, "OBJE")) {
     const m = mediaFile(ctx.local, o);
-    if (m && !myMedia.has(baseName(m.path))) myMedia.set(baseName(m.path), o);
+    if (!m) continue;
+    // auch unter früheren Namen und dem neutralen Namen einer Weitergabe
+    const former = (ctx.formerNames.get(photoKey(m.path)) ?? []).flatMap((f) => [f, neutralMediaName(f)]);
+    for (const name of [m.path, neutralMediaName(m.path), ...former].map(baseName)) if (!myMedia.has(name)) myMedia.set(name, o);
   }
   for (const o of childrenOf(I, "OBJE")) {
     const m = mediaFile(ctx.incoming, o);
@@ -601,9 +608,10 @@ export function planImport(
   incoming: GedcomModel,
   matches: PersonMatch[],
   manifest: Pick<ExchangeManifest, "media" | "placeholders">,
+  o: { formerNames?: ReadonlyMap<string, string[]> } = {},
 ): ImportPlan {
   const placeholders = new Set(manifest.placeholders);
-  const ctx: PlanContext = { local, incoming, mediaByPath: new Map(manifest.media.map((m) => [m.path, m.file])), seq: 0 };
+  const ctx: PlanContext = { local, incoming, mediaByPath: new Map(manifest.media.map((m) => [m.path, m.file])), formerNames: o.formerNames ?? new Map(), seq: 0 };
   const matchOf = new Map(matches.map((m) => [m.incoming, m]));
   const localOf = (x: string | undefined): GedcomNode | undefined => {
     const m = x ? matchOf.get(x) : undefined;

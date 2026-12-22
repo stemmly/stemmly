@@ -354,7 +354,7 @@
   /** Neue Dateien ablegen und mit der Person verknüpfen; das erste Foto wird Hauptfoto. */
   async function addPhoto() {
     const xref = person?.xref;
-    const paths = await addMediaFiles({ documents: true });
+    const paths = await addMediaFiles({ documents: true, at: person });
     if (!xref || paths.length === 0) return;
     app.commit((m) => {
       const p = m.individual(xref);

@@ -22,6 +22,7 @@ import { backupsTexts } from "./en/backups";
 import { spellingTexts } from "./en/spelling";
 import { photosTexts } from "./en/photos";
 import { mediaTexts } from "./en/media";
+import { mediaOrderTexts } from "./en/media-order";
 
 export const en: Messages = {
   language: {
@@ -154,6 +155,11 @@ export const en: Messages = {
     mediaDirFailed: "Could not create the folder medien/",
     imageCopyFailed: "The file could not be copied",
     imageSaveFailed: "The file could not be saved",
+    mediaTargetInvalid: (path: string) => `This location is not possible: ${path}`,
+    mediaTargetExists: (path: string) => `There is already a file at ${path}`,
+    mediaMissing: (path: string) => `File not found: ${path}`,
+    mediaCopyDiffers: (path: string) => `The copy does not match the original: ${path}`,
+    mediaMoveFailed: (cause: string) => cause,
     notPdf: "The file is not a PDF although its name ends in “.pdf”.",
     openFailed: (cause: string) => cause,
     writeFailed: "Could not write the file",
@@ -202,5 +208,6 @@ export const en: Messages = {
   ...backupsTexts,
   ...spellingTexts,
   ...photosTexts,
+  ...mediaOrderTexts,
   ...mediaTexts,
 };

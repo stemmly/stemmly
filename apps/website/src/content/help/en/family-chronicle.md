@@ -1,7 +1,7 @@
 ---
 title: "Family chronicle as a book"
 summary: "A print-ready book about ancestors or descendants – as a gift or for the family reunion."
-order: 12
+order: 13
 ---
 
 Your family tree becomes a book: with a title page, table of contents, pedigree chart, one chapter per generation and indexes. Stemmly saves it as a PDF that you print yourself or have bound by a print shop.

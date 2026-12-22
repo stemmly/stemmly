@@ -1,7 +1,7 @@
 ---
 title: "Research with AI"
 summary: "Research plans, reading help for records and life stories – with an AI chat, your own API key (e.g. for Claude) or from AI programs such as Claude Desktop."
-order: 13
+order: 14
 ---
 
 An AI can help you read old handwriting, plan your next research steps or draft a life story. Stemmly gives it an excerpt about the person – and receives its suggestions like a change package from your family: you review each one.

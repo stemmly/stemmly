@@ -23,6 +23,8 @@
   import Sun from "@lucide/svelte/icons/sun";
   import Languages from "@lucide/svelte/icons/languages";
   import House from "@lucide/svelte/icons/house";
+  import FolderCog from "@lucide/svelte/icons/folder-cog";
+  import FolderTree from "@lucide/svelte/icons/folder-tree";
   import Replace from "@lucide/svelte/icons/replace";
   import LocateFixed from "@lucide/svelte/icons/locate-fixed";
   import Send from "@lucide/svelte/icons/send";
@@ -98,6 +100,10 @@
       }
       list.push({ id: "export", label: t.export, icon: Download, run: () => ui.open("export") });
       if (app.treeId) list.push({ id: "versions", label: t.versions, icon: Clock, run: () => ui.open("versions") });
+      if (IS_DESKTOP && app.localPath && app.canEdit) {
+        list.push({ id: "media-sort", label: i18n.t.mediaSort.open, icon: FolderTree, run: () => ui.open("mediaSort") });
+        list.push({ id: "media-rules", label: i18n.t.mediaRules.open, icon: FolderCog, run: () => ui.open("mediaRules") });
+      }
       if (IS_DESKTOP && app.localPath) list.push({ id: "backups", label: i18n.t.backupsDialog.open, icon: ArchiveRestore, run: () => ui.open("backups") });
     }
     list.push({ id: "settings", label: t.settings, icon: Settings, run: () => ui.open("settings") });

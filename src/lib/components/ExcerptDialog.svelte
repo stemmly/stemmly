@@ -16,6 +16,8 @@
     livingPersons,
     nameOf,
     parseGedcom,
+    neutralizeMedia,
+    neutralReader,
     privatize,
     removeTaskNotes,
     selectExcerpt,
@@ -95,15 +97,17 @@
       nowYear,
       livingSet,
     });
-    const text = removeTasks && !removeNotes ? removeTaskNotes(r.text) : r.text;
+    const share = neutralizeMedia(removeTasks && !removeNotes ? removeTaskNotes(r.text) : r.text, app.model, living === "keep" ? new Set() : livingSet);
+    const text = share.gedcom;
     const livingCount = [...keep].filter((x) => livingSet.has(x)).length;
-    return { text, persons: subset.persons, families: subset.families, living: livingCount, media: format === "ged" ? [] : excerptMediaPaths(text) };
+    return { text, read: neutralReader(share, readMedia), persons: subset.persons, families: subset.families, living: livingCount, media: format === "ged" ? [] : excerptMediaPaths(text) };
   });
 
   // --- Fotos prüfen (im Hintergrund, abbrechbar) ---
   let photoCheck = $state<{ key: string; done: boolean; bytes: number; missing: string[] }>({ key: "", done: true, bytes: 0, missing: [] });
   $effect(() => {
     const media = prepared?.media ?? [];
+    const read = prepared?.read ?? readMedia;
     const key = media.join("\n");
     if (untrack(() => photoCheck.key) === key) return;
     photoCheck = { key, done: media.length === 0, bytes: 0, missing: [] };
@@ -113,7 +117,7 @@
       const missing: string[] = [];
       for (const path of media) {
         if (photoCheck.key !== key) return;
-        const data = await readMedia(path).catch(() => null);
+        const data = await read(path).catch(() => null);
         if (data) bytes += data.length;
         else missing.push(path);
       }
@@ -150,12 +154,12 @@
       let photos = 0;
       let skipped = 0;
       if (format === "zip") {
-        const z = await buildExcerptZip(prepared.text, base, readMedia);
+        const z = await buildExcerptZip(prepared.text, base, prepared.read);
         saved = await saveBinaryFile(`${base}.zip`, z.bytes, "application/zip", t.filterZip);
         photos = z.media;
         skipped = z.skipped.length;
       } else if (format === "gedzip") {
-        const z = await buildGedzip(prepared.text, readMedia);
+        const z = await buildGedzip(prepared.text, prepared.read);
         saved = await saveBinaryFile(`${base}.gdz`, z.bytes, "application/vnd.familysearch.gedcom+zip", i18n.t.desktopDialogs.filterGedzip);
         photos = z.media;
         skipped = z.skipped.length;

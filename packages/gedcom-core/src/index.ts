@@ -26,6 +26,8 @@ export * from "./spelling";
 export * from "./replace";
 export * from "./media-file";
 export * from "./media-overview";
+export * from "./media-rules";
+export * from "./media-order";
 export * from "./sources";
 export * from "./duplicates";
 export * from "./merge";

@@ -4,16 +4,20 @@
  * Stemmly kopiert sie in den Ordner `medien`; bei einem Server-Baum werden
  * sie hochgeladen. Verknüpft wird beim Aufrufer.
  */
+import type { GedcomNode } from "@stemmly/gedcom-core";
 import { app } from "./state.svelte";
 import { api, ApiError } from "./api";
 import { i18n } from "./i18n.svelte";
 import { invalidateMediaCache } from "./media";
+import { mediaRulesActive, placeFiles } from "./media-order.svelte";
 import { IS_DEMO, IS_DESKTOP, message } from "./platform";
 import { desktop, errorText } from "./platform/desktop";
 
 export interface AddMediaOptions {
   /** Auch PDF-Dokumente anbieten (sonst nur Bilder). */
   documents?: boolean;
+  /** Person, Familie, Zitat oder Quelle, an die die Dateien kommen – für Ordner und Namen nach der Ablageregel. */
+  at?: GedcomNode;
 }
 
 const WEB_IMAGES = "image/jpeg,image/png,image/gif,image/webp";
@@ -49,7 +53,14 @@ export async function addMediaFiles(o: AddMediaOptions = {}): Promise<string[]> 
   } else if (IS_DESKTOP && app.localPath) {
     const target = app.localPath;
     try {
-      for (const source of await desktop.pickImages(documents)) paths.push(await desktop.importMedia(target, source));
+      const sources = await desktop.pickImages(documents);
+      if (sources.length > 0 && mediaRulesActive()) {
+        // Nach der Ablageregel: Ordner und Namen vorschlagen, der Nutzer kann sie ändern
+        const chosen = await placeFiles(sources, o.at);
+        for (const f of chosen ?? []) paths.push(await desktop.importMedia(target, f.source, f.target));
+      } else {
+        for (const source of sources) paths.push(await desktop.importMedia(target, source));
+      }
     } catch (e) {
       await message(i18n.t.personEdit.importFailed(errorText(e)));
     }

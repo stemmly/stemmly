@@ -10,6 +10,8 @@
     livingPersons,
     nameOf,
     parseGedcom,
+    neutralizeMedia,
+    neutralReader,
     privatize,
     subsetGedcom,
     type Gedcom7ExportLoss,
@@ -85,17 +87,19 @@
       // ganzen Baum bestimmen (dort sind alle Verwandten für die Abschätzung)
       const source = subset ? new GedcomModel(parseGedcom(subsetGedcom(app.model, subset).text)) : app.model;
       const r = privatize(source, { living, removeNotes, removeMedia, removeSources, nowYear, livingSet });
+      // Dateinamen mit Namen Lebender (Plan 21) gehen nur unter neutralem Namen mit
+      const share = neutralizeMedia(r.text, app.model, living === "keep" ? new Set() : livingSet);
       const base = (app.fileName || tc.defaultFileBase).replace(/\.ged$/i, "");
       const suffix = subset ? t.suffixSubset : living === "keep" && !removeNotes && !removeMedia && !removeSources ? t.suffixCopy : t.suffixShare;
       if (format === "gedcom7") {
-        const x = exportGedcom7(r.text);
+        const x = exportGedcom7(share.gedcom);
         if (await saveTextFile(`${base}${suffix}${t.suffixGedcom7}.ged`, x.gedcom, "text/plain")) app.notice = t.gedcom7Done(lostLabels(x.lost));
       } else if (format === "gedzip") {
-        const z = await buildGedzip(r.text, readMedia);
+        const z = await buildGedzip(share.gedcom, neutralReader(share, readMedia));
         const saved = await saveBinaryFile(`${base}${suffix}.gdz`, z.bytes, "application/vnd.familysearch.gedcom+zip", i18n.t.desktopDialogs.filterGedzip);
         if (saved) app.notice = t.gedzipDone(z.media, z.skipped.length, lostLabels(z.export.lost));
       } else {
-        await saveTextFile(`${base}${suffix}.ged`, r.text, "text/plain");
+        await saveTextFile(`${base}${suffix}.ged`, share.gedcom, "text/plain");
       }
       onclose();
     } catch (e) {

@@ -21,6 +21,12 @@ for bug fixes. Your family tree file stays as it is with every update.
 - **PDF documents:** Besides pictures you can now add PDFs. They open in your
   usual PDF program and travel along when you share. Recipients of a change
   package with a PDF need Stemmly 1.3 or later.
+- **Order in the media folder:** Under “Photos”, decide which folders new
+  files go to and what they are called – by type and church register, say,
+  with date, name and event in the file name. When you add a file you see the
+  suggestion and can change it. “Sort media…” tidies up existing files: with
+  a preview, without guessing when something is unclear, and with a way back.
+  Without a rule everything stays as it was.
 
 ### Changed
 
@@ -28,6 +34,9 @@ for bug fixes. Your family tree file stays as it is with every update.
   photos of the person: they are listed under “Documents and evidence”, no
   longer become the portrait by themselves and are left out of the photos in
   the family chronicle. The star still makes such a picture the primary photo.
+- **Sharing without names in file names:** Exports, partial trees and change
+  packages that protect living people give their files neutral names such as
+  “datei-1a2b3c4d.jpg”.
 
 ### Fixed
 

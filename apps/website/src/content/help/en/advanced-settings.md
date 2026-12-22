@@ -1,7 +1,7 @@
 ---
 title: "Advanced settings"
 summary: "Research countries, your own search sites, your own instructions and tasks for the AI, fine-tuning – and sharing it all as a file."
-order: 14
+order: 15
 ---
 
 Stemmly is set up so that you can start right away. If you want to go further, switch on the advanced settings and adapt searching and the AI to your own research.

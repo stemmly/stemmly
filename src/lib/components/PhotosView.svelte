@@ -26,9 +26,12 @@
   import FileText from "@lucide/svelte/icons/file-text";
   import ImageOff from "@lucide/svelte/icons/image-off";
   import Images from "@lucide/svelte/icons/images";
+  import FolderCog from "@lucide/svelte/icons/folder-cog";
   import FolderSearch from "@lucide/svelte/icons/folder-search";
+  import FolderTree from "@lucide/svelte/icons/folder-tree";
   import CloudDownload from "@lucide/svelte/icons/cloud-download";
   import { app } from "../state.svelte";
+  import { ui } from "../ui.svelte";
   import { i18n } from "../i18n.svelte";
   import { ask, message, IS_DESKTOP } from "../platform";
   import { desktop, errorText } from "../platform/desktop";
@@ -313,6 +316,12 @@
 
   {#if tab === "all"}
     <p class="intro">{t.hint}</p>
+    {#if local && app.canEdit}
+      <div class="actions">
+        <button onclick={() => ui.open("mediaSort")} data-action="media-sort"><FolderTree size={16} />{i18n.t.mediaSort.open}</button>
+        <button class="ghost" onclick={() => ui.open("mediaRules")} data-action="media-rules"><FolderCog size={16} />{i18n.t.mediaRules.open}</button>
+      </div>
+    {/if}
     <div class="kinds" role="group" aria-label={t.kindsLabel}>
       {#each KINDS as k (k)}
         {@const n = kindCount(k)}

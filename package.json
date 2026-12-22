@@ -54,6 +54,7 @@
     "smoke:spelling": "node scripts/smoke-spelling.mjs",
     "smoke:photos": "node scripts/smoke-photos.mjs",
     "smoke:evidence": "node scripts/smoke-evidence.mjs",
+    "smoke:media-order": "node scripts/smoke-media-order.mjs",
     "smoke:english": "tsx scripts/smoke-english.ts",
     "smoke:shell": "node scripts/smoke-shell.mjs",
     "smoke:a11y": "node scripts/smoke-a11y.mjs",

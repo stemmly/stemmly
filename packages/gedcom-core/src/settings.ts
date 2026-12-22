@@ -7,6 +7,7 @@
  */
 
 import { normalizeFilters, type PersonFilter } from "./filters";
+import { defaultMediaRules, normalizeMediaRules, type MediaRules } from "./media-rules";
 
 export const TREE_SETTINGS_SCHEMA = 1;
 
@@ -89,6 +90,8 @@ export interface TreeSettings {
   tags: TagSettings;
   /** Austausch in der Familie. */
   exchange: ExchangeSettings;
+  /** Ordner und Namen im Ordner `medien` (Plan 21). */
+  media: MediaRules;
   /** Weitere, hier (noch) nicht bekannte Schlüssel. */
   [key: string]: unknown;
 }
@@ -104,6 +107,7 @@ export function defaultTreeSettings(): TreeSettings {
     filters: [],
     tags: { defs: [], assigned: {} },
     exchange: defaultExchangeSettings(),
+    media: defaultMediaRules(),
   };
 }
 
@@ -226,6 +230,7 @@ export function normalizeTreeSettings(raw: unknown): TreeSettings {
     filters: normalizeFilters(obj.filters),
     tags: normalizeTags(obj.tags),
     exchange: normalizeExchange(obj.exchange),
+    media: normalizeMediaRules(obj.media),
   };
 }
 

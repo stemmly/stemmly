@@ -19,12 +19,14 @@ import {
   draftExchange,
   ensureUids,
   exchangeFileName,
+  formerMediaNames,
   matchPersons,
   nameOf,
   newUid,
   notSameKey,
   noteExchange,
   packExchange,
+  parseMediaLog,
   parseGedcom,
   planImport,
   requiredMedia,
@@ -113,6 +115,8 @@ class ExchangeState {
   busy = $state(false);
   private previews = new Map<string, string>();
   private declined: string[] = [];
+  /** Dateinamen vor „Medien sortieren…“: Verwandte schicken Fotos noch unter ihnen. */
+  private formerNames: ReadonlyMap<string, string[]> = new Map();
 
   get settings(): ExchangeSettings {
     return treeSettings.data.exchange;
@@ -267,6 +271,8 @@ class ExchangeState {
 
   /** Prüft und öffnet ein Paket; liefert einen Fehlertext oder null. */
   async openBytes(bytes: Uint8Array, fileName: string): Promise<string | null> {
+    const log = IS_DESKTOP && app.localPath ? await desktop.mediaFolderInfo(app.localPath).then((i) => i.log, () => null) : null;
+    this.formerNames = log ? formerMediaNames(parseMediaLog(log)) : new Map();
     if (!app.model) return i18n.t.exchangeCommon.needTree;
     this.busy = true;
     try {
@@ -298,7 +304,7 @@ class ExchangeState {
       pkg,
       model,
       matches,
-      plan: open ? null : planImport(base, model, matches, pkg.manifest),
+      plan: open ? null : planImport(base, model, matches, pkg.manifest, { formerNames: this.formerNames }),
       alreadyReceived: !ai && this.settings.received.includes(pkg.manifest.id),
       base,
       ai,
@@ -372,7 +378,7 @@ class ExchangeState {
       }
       // 2. Auf einer Kopie anwenden (frisch eingelesenes Paket, dieselbe Zuordnung → dieselben Vorschläge)
       const fresh = new GedcomModel(parseGedcom(cur.pkg.gedcom));
-      const plan = planImport(app.model, fresh, cur.matches, cur.pkg.manifest);
+      const plan = planImport(app.model, fresh, cur.matches, cur.pkg.manifest, { formerNames: this.formerNames });
       const work = new GedcomModel(parseGedcom(serializeGedcom(app.model.file)));
       const created = new Date(cur.pkg.manifest.created);
       const result = applyImport(work, fresh, cur.matches, plan, {

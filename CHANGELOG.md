@@ -22,6 +22,12 @@ Update unverändert.
 - **PDF-Dokumente:** Neben Bildern lassen sich PDFs hinzufügen. Sie öffnen
   sich im gewohnten PDF-Programm und reisen beim Weitergeben mit. Empfänger
   eines Änderungspakets mit PDF brauchen Stemmly 1.3 oder neuer.
+- **Ordnung im Medien-Ordner:** Leg unter „Fotos“ fest, in welche Ordner neue
+  Dateien kommen und wie sie heißen – etwa nach Art und Kirchenbuch, mit
+  Datum, Name und Ereignis im Dateinamen. Beim Hinzufügen siehst du den
+  Vorschlag und kannst ihn ändern. „Medien sortieren…“ räumt vorhandene
+  Dateien auf: mit Vorschau, ohne zu raten, wenn etwas unklar ist, und mit
+  einem Weg zurück. Ohne Regel bleibt alles wie bisher.
 
 ### Geändert
 
@@ -30,6 +36,9 @@ Update unverändert.
   werden nicht mehr von selbst zum Porträt und fehlen unter den Fotos der
   Familienchronik. Mit dem Stern legst du ein solches Bild weiter als
   Hauptfoto fest.
+- **Weitergeben ohne Namen im Dateinamen:** Exporte, Ausschnitte und
+  Änderungspakete, in denen lebende Personen geschützt sind, geben deren
+  Dateien neutrale Namen wie „datei-1a2b3c4d.jpg“.
 
 ### Behoben
 

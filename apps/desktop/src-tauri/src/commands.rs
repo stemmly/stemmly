@@ -12,6 +12,7 @@ use tauri_plugin_opener::OpenerExt;
 
 use crate::archive::{self, ArchiveOptions, BackupEntry};
 use crate::files::{self, stamp_of};
+use crate::media_move::{self, Move, MoveError};
 use crate::media_scan;
 use crate::AppState;
 
@@ -307,20 +308,87 @@ fn openable_media(root: Option<&Path>, rel: &str) -> CmdResult<PathBuf> {
     Ok(path)
 }
 
-/// Kopiert ein Foto oder Dokument nach `<ged-ordner>/medien/` (eindeutiger, bereinigter
-/// Name) und liefert den relativen GEDCOM-Pfad `medien/<name>`.
+fn move_error(e: MoveError) -> CmdError {
+    match e {
+        MoveError::Target(p) => CmdError::new("invalid", "mediaTargetInvalid", format!("Dieser Ort ist nicht möglich: {p}")).with_detail(p),
+        MoveError::Exists(p) => CmdError::new("invalid", "mediaTargetExists", format!("Dort liegt schon eine Datei: {p}")).with_detail(p),
+        MoveError::Missing(p) => CmdError::new("io", "mediaMissing", format!("Datei nicht gefunden: {p}")).with_detail(p),
+        MoveError::Differs(p) => CmdError::new("io", "mediaCopyDiffers", format!("Die Kopie stimmt nicht mit dem Original überein: {p}")).with_detail(p),
+        MoveError::Io(p, kind, text) => {
+            let reason = match kind {
+                ErrorKind::PermissionDenied => "keine Berechtigung".to_string(),
+                _ => text,
+            };
+            CmdError::new("io", "mediaMoveFailed", format!("{p}: {reason}")).with_detail(format!("{p}: {reason}"))
+        }
+    }
+}
+
+/// Kopiert ein Foto oder Dokument in den Ordner `medien` und liefert den
+/// relativen GEDCOM-Pfad. Mit `target` (`medien/<ordner>/<name>`) genau
+/// dorthin, sonst direkt nach `medien/` unter eindeutigem, bereinigtem Namen.
 #[tauri::command]
-pub fn import_media(ged_path: String, source: String) -> CmdResult<String> {
+pub fn import_media(ged_path: String, source: String, target: Option<String>) -> CmdResult<String> {
     let src = Path::new(&source);
     check_media_type(src)?;
     if !files::file_content_matches(src).map_err(|e| CmdError::io("imageCopyFailed", "Datei konnte nicht kopiert werden", e))? {
         return Err(wrong_content());
+    }
+    if let Some(rel) = target {
+        let root = ged_dir(Path::new(&ged_path))?;
+        if (files::extension_of(Path::new(&rel)) == "pdf") != (files::extension_of(src) == "pdf") {
+            return Err(move_error(MoveError::Target(rel)));
+        }
+        let dst = media_move::prepare_target(&root, &rel, false).map_err(move_error)?;
+        media_move::copy_new(src, &dst, &rel).map_err(move_error)?;
+        return Ok(rel);
     }
     let dir = media_dir(&ged_path)?;
     let original = src.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     let name = files::unique_name(&dir, &files::sanitize_file_name(&original));
     fs::copy(src, dir.join(&name)).map_err(|e| CmdError::io("imageCopyFailed", "Bild konnte nicht kopiert werden", e))?;
     Ok(format!("medien/{name}"))
+}
+
+/// Medien sortieren, Schritt 1: Kopien am neuen Ort anlegen und vergleichen.
+#[tauri::command]
+pub async fn media_copy(ged_path: String, moves: Vec<Move>, undo: bool) -> CmdResult<()> {
+    media_move::copy_all(&ged_dir(Path::new(&ged_path))?, &moves, undo).map_err(move_error)
+}
+
+/// Nimmt die Kopien aus Schritt 1 zurück (Stammbaum nicht gespeichert).
+#[tauri::command]
+pub async fn media_discard(ged_path: String, moves: Vec<Move>) -> CmdResult<()> {
+    media_move::discard(&ged_dir(Path::new(&ged_path))?, &moves);
+    Ok(())
+}
+
+/// Schritt 3, nach dem Speichern: Protokoll schreiben, alte Dateien entfernen.
+#[tauri::command]
+pub async fn media_finish(ged_path: String, moves: Vec<Move>, time: String, undo: bool) -> CmdResult<media_move::Finished> {
+    let valid = time.len() == 19 && time.bytes().all(|b| b.is_ascii_digit() || matches!(b, b'-' | b':' | b'T'));
+    if !valid {
+        return Err(CmdError::new("invalid", "invalidTimestamp", "Zeitstempel ungültig"));
+    }
+    media_move::finish(&ged_dir(Path::new(&ged_path))?, &moves, &time, undo).map_err(move_error)
+}
+
+/// Umfeld für „Medien sortieren…“.
+#[derive(Serialize)]
+pub struct MediaFolderInfo {
+    /// Inhalt von `medien/umbenennungen.csv`.
+    log: Option<String>,
+    /// Weitere `.ged`-Dateien im selben Ordner.
+    trees: Vec<String>,
+    /// Länge des Ordnerpfads (Grenze für Dateinamen unter Windows).
+    base: usize,
+}
+
+#[tauri::command]
+pub async fn media_folder_info(ged_path: String) -> CmdResult<MediaFolderInfo> {
+    let p = Path::new(&ged_path);
+    let root = ged_dir(p)?;
+    Ok(MediaFolderInfo { log: media_move::read_log(&root), trees: media_move::other_trees(&root, p), base: root.to_string_lossy().chars().count() })
 }
 
 /// Ergebnis von `scan_media`.
@@ -740,8 +808,15 @@ mod archive_tests {
         fs::write(src.path().join("a.pdf"), b"%PDF-1.7").unwrap();
         fs::write(src.path().join("b.pdf"), b"MZ").unwrap();
         let from = |n: &str| src.path().join(n).to_string_lossy().to_string();
-        assert_eq!(import_media(ged.clone(), from("a.pdf")).unwrap(), "medien/a.pdf");
-        assert_eq!(import_media(ged.clone(), from("b.pdf")).unwrap_err().code, "notPdf");
+        assert_eq!(import_media(ged.clone(), from("a.pdf"), None).unwrap(), "medien/a.pdf");
+        assert_eq!(import_media(ged.clone(), from("b.pdf"), None).unwrap_err().code, "notPdf");
+
+        // Mit Ziel: genau dorthin, nichts überschreiben, nicht aus `medien` heraus
+        let to = |rel: &str| import_media(ged.clone(), from("a.pdf"), Some(rel.into()));
+        assert_eq!(to("medien/dokumente/brief.pdf").unwrap(), "medien/dokumente/brief.pdf");
+        assert_eq!(to("medien/dokumente/brief.pdf").unwrap_err().code, "mediaTargetExists");
+        assert_eq!(to("medien/../brief.pdf").unwrap_err().code, "mediaTargetInvalid");
+        assert_eq!(to("medien/brief.jpg").unwrap_err().code, "mediaTargetInvalid");
 
         // Öffnen: nur im Ordner des Stammbaums, nur bekannte Typen mit passendem Inhalt
         fs::write(root.join("medien/start.sh"), b"#!/bin/sh").unwrap();

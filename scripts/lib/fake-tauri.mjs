@@ -245,9 +245,44 @@ export function installFakeTauri({ gedPath, gedText, gedBytes = null, startupPat
           return `medien/${name}`;
         }
         case "import_media": {
-          const rel = `medien/${args.source.split("/").pop()}`;
-          if (fs.has(args.source)) fs.set(args.gedPath.replace(/[^/]*$/, "") + rel, fs.get(args.source));
+          const dir = args.gedPath.replace(/[^/]*$/, "");
+          const rel = args.target ?? `medien/${args.source.split("/").pop()}`;
+          if (args.target && fs.has(dir + rel)) return err("invalid", "Dort liegt schon eine Datei", "mediaTargetExists", rel);
+          if (fs.has(args.source)) fs.set(dir + rel, fs.get(args.source));
           return rel;
+        }
+        // --- „Medien sortieren…“ wie `media_move.rs` (Abbruch per __fake.moveFails = "copy" | "finish") ---
+        case "media_folder_info": {
+          const dir = args.gedPath.replace(/[^/]*$/, "");
+          const trees = [...fs.keys()].filter((k) => k.startsWith(dir) && !k.slice(dir.length).includes("/") && /\.ged$/i.test(k) && k !== args.gedPath).map((k) => k.slice(dir.length));
+          return { log: fs.get(`${dir}medien/umbenennungen.csv`) ?? null, trees, base: dir.length };
+        }
+        case "media_copy": {
+          const dir = args.gedPath.replace(/[^/]*$/, "");
+          if (window.__fake.moveFails === "copy") return err("io", "Datenträger voll", "mediaMoveFailed", "Datenträger voll");
+          for (const m of args.moves) {
+            if (!fs.has(dir + m.from)) return err("io", "fehlt", "mediaMissing", m.from);
+            if (fs.has(dir + m.to)) return err("invalid", "belegt", "mediaTargetExists", m.to);
+          }
+          for (const m of args.moves) fs.set(dir + m.to, fs.get(dir + m.from));
+          return null;
+        }
+        case "media_discard": {
+          const dir = args.gedPath.replace(/[^/]*$/, "");
+          for (const m of args.moves) if (fs.has(dir + m.from)) fs.delete(dir + m.to);
+          return null;
+        }
+        case "media_finish": {
+          const dir = args.gedPath.replace(/[^/]*$/, "");
+          if (window.__fake.moveFails === "finish") return err("io", "gesperrt", "mediaMoveFailed", "gesperrt");
+          const log = `${dir}medien/umbenennungen.csv`;
+          let text = fs.get(log) ?? "zeitpunkt;aktion;alt;neu\r\n";
+          for (const m of args.moves) {
+            text += `${args.time};${args.undo ? "zurueck" : "sortiert"};${m.from};${m.to}\r\n`;
+            fs.delete(dir + m.from);
+          }
+          fs.set(log, text);
+          return { left: [] };
         }
         case "open_media":
           (window.__fake.openedMedia ??= []).push(args.rel);

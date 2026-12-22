@@ -901,7 +901,7 @@ der gebauten App prüfen (Linux mit der Vorabversion, Windows und macOS später)
 
 ---
 
-## 21. Ordnung im Medien-Ordner · L — ☐
+## 21. Ordnung im Medien-Ordner · L — ✅
 
 **Ziel:** Man legt je Stammbaum fest, in welche Ordner und unter welchen Namen
 Dateien kommen. Neue Dateien landen gleich richtig, vorhandene lassen sich
@@ -920,60 +920,65 @@ Regeln oder eine Rückfrage.
 
 ### 21A. Regeln und Vorschlag beim Hinzufügen
 
-- [ ] Einstellung je Stammbaum (`TreeSettings.media`, also in
+- [x] Einstellung je Stammbaum (`TreeSettings.media`, also in
       `<datei>.ged.stemmly.json`); ohne Regel bleibt alles wie bisher
-- [ ] Vorlagen zum Auswählen: **flach** · **nach Art** (`fotos`,
+- [x] Vorlagen zum Auswählen: **flach** · **nach Art** (`fotos`,
       `kirchenbuch`, `standesamt`, `dokumente`, `karten`) · **nach Art und
       Quelle** (`kirchenbuch/<ordner der Quelle>`); Ordnernamen änderbar,
       höchstens zwei Ebenen unter `medien/`
-- [ ] Namensmuster aus Bausteinen (Datum, Nachname, Vornamen, Art, Ort,
+- [x] Namensmuster aus Bausteinen (Datum, Nachname, Vornamen, Art, Ort,
       Kurzname der Quelle, Zusatz) mit Beispiel aus dem eigenen Stammbaum;
       fehlende Bausteine entfallen, ohne Datum `oJ`, geschätzt `um1940`
-- [ ] Ordner und Kurzname einmal an der Quelle hinterlegen; Vorschlag aus den
+- [x] Ordner und Kurzname einmal an der Quelle hinterlegen; Vorschlag aus den
       Dateien, die schon an ihr hängen, sonst aus dem Titel
-- [ ] Hauptperson der Datei nach fester Regel: Ereignis vor Person, Kind bei
+- [x] Hauptperson der Datei nach fester Regel: Ereignis vor Person, Kind bei
       Geburt/Taufe, beide bei Heirat, Verstorbene beim Tod. Mehrere gleich gute
       Möglichkeiten gelten als unklar und werden nicht geraten
-- [ ] Beim Hinzufügen (Person, Zitat, Geschichte) Ordner und Namen als
+- [x] Beim Hinzufügen (Person, Zitat, Geschichte) Ordner und Namen als
       änderbaren Vorschlag zeigen, bei mehreren Dateien als Liste
-- [ ] Namen, die überall gehen: Umlaute wahlweise umschreiben (ä → ae),
+- [x] Namen, die überall gehen: Umlaute wahlweise umschreiben (ä → ae),
       reservierte Namen und Zeichen von Windows, Punkt am Ende, Länge des
       Pfads, Namen, die sich nur in Groß-/Kleinschreibung unterscheiden
-- [ ] Rust: `import_media` nimmt einen Zielpfad an und prüft ihn (nur unter
+- [x] Rust: `import_media` nimmt einen Zielpfad an und prüft ihn (nur unter
       `medien/`, kein `..`, keine Verknüpfung nach außen)
 
 ### 21B. Vorhandene Dateien sortieren
 
-- [ ] **Medien sortieren…** in der Ansicht „Fotos“: Liste alt → neu, gruppiert
+- [x] **Medien sortieren…** in der Ansicht „Fotos“: Liste alt → neu, gruppiert
       in „wird verschoben“, „schon richtig“, „unklar“; je Zeile abwählbar und
       änderbar. Fehlende, nicht verwendete und außerhalb liegende Dateien
       bleiben, wo sie sind
-- [ ] Nur bei gespeichertem Stammbaum. Reihenfolge, bei der ein Abbruch nie
+- [x] Nur bei gespeichertem Stammbaum. Reihenfolge, bei der ein Abbruch nie
       Verweise ins Leere hinterlässt: Kopie am neuen Ort anlegen und
       vergleichen → geschützte Sicherung und `.ged` mit neuen Pfaden speichern
       → erst danach die alten Dateien entfernen
-- [ ] Alle Stellen mitführen: FILE an Person, Familie, Ereignis, Zitat, Quelle
+- [x] Alle Stellen mitführen: FILE an Person, Familie, Ereignis, Zitat, Quelle
       und Medien-Datensatz sowie Bilder in Geschichten (19)
-- [ ] Protokoll `medien/umbenennungen.csv` (Zeitpunkt, alt, neu); daraus
+- [x] Protokoll `medien/umbenennungen.csv` (Zeitpunkt, alt, neu); daraus
       **Letzte Sortierung rückgängig machen**. Strg+Z holt verschobene Dateien
       nicht zurück, daher beginnt der Undo-Verlauf nach dem Sortieren neu – mit
       Hinweis vorher
-- [ ] Ältere Sicherungen zeigen auf alte Pfade: Beim Wiederherstellen und
+- [x] Ältere Sicherungen zeigen auf alte Pfade: Beim Wiederherstellen und
       Öffnen fehlende Verweise über das Protokoll auflösen (auch über mehrere
       Umbenennungen) und anbieten, sie anzupassen
-- [ ] Hinweis, wenn im selben Ordner weitere `.ged`-Dateien liegen, die
+- [x] Hinweis, wenn im selben Ordner weitere `.ged`-Dateien liegen, die
       dieselben Medien verwenden könnten; Hinweis, dass Verweise in fremden
       Dateien (Notizen, Tabellen) nicht mitgeändert werden
 
 ### Beides
 
-- [ ] Datenschutz: Mit dem Schema stehen Namen im Dateinamen. Ausschnitt,
+- [x] Datenschutz: Mit dem Schema stehen Namen im Dateinamen. Ausschnitt,
       Austausch und Exporte vergeben neutrale Namen, wenn darin eine vermutlich
       lebende Person vorkommt
-- [ ] Tests im Kern (Muster, Hauptperson, unklare Fälle, Kollisionen) und in
+- [x] Tests im Kern (Muster, Hauptperson, unklare Fälle, Kollisionen) und in
       Rust (Abbruch in jedem Schritt, Rückweg), Smoke-Test, Test in der
       gebauten App, CHANGELOG, Hilfeseite „Ordnung im Medien-Ordner“,
       Funktionsseite
+
+Ergebnis an einer Kopie: Von 1.126 Dateien gelten 1.114 als schon richtig, 12
+als unklar, keine würde verschoben. Mit verfremdeten Namen und ohne Ordner
+wurden 1.012 zugeordnet, die Art stimmte bei 1.009; 114 blieben unklar. Diese
+1.012 wurden verschoben und wieder zurückgeholt, alle Verweise stimmten.
 
 Nicht Teil davon: Server-Bäume (dort hängen `relPath` und Versionsverlauf
 zusammen, eigene Aufgabe), Bilder umwandeln oder verkleinern, Dateien löschen.
@@ -1080,7 +1085,7 @@ wird einzeln in der Vorschau.
 - [x] 18 Sicherungsarchiv für GED-Dateien (für 1.2.0; unter Linux in der gebauten App geprüft, Windows/macOS offen)
 - [x] 19 Bildpfade in Geschichten beim Umbiegen mitführen (Fehler)
 - [x] 20 Belegbilder am Zitat und PDF-Dokumente
-- [ ] 21 Ordnung im Medien-Ordner (Regeln, Sortieren)
+- [x] 21 Ordnung im Medien-Ordner (Regeln, Sortieren)
 - [ ] 22 Belegstand je Ereignis
 - [ ] 23 Recherche-Logbuch
 - [ ] 24 KI-Vorschläge mit Belegbild und neuen Personen

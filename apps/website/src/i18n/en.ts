@@ -188,6 +188,7 @@ export const en: Messages = {
           { title: "Research tasks", text: "Note with a person what still needs doing. Stemmly collects all open tasks in one place." },
           { title: "Sources", text: "Archives, church records and certificates with call number, citation and reliability." },
           { title: "Evidence", text: "A scan, photo or PDF is attached right to the fact it proves. One click shows the original in full size next to the transcription." },
+          { title: "Order in the media folder", text: "Decide which folders photos and certificates go to and what they are called. Stemmly sorts existing files too – with a preview and a way back." },
           { title: "Search online", text: "One click opens a ready-filled search on FamilySearch, Find a Grave, Matricula, Archion, GEDBAS and other sites – in your browser. You can choose research countries and add your own search sites. Stemmly itself sends nothing, and there are no search links for living people." },
           { title: "Research with AI (optional)", text: "Research plan, reading help for old records, draft of a life story. Through a chat of your choice, with your own API key (for Claude, say) or from AI programs such as Claude Desktop. Living people stay protected, and you review every suggestion." },
         ],
