@@ -3,8 +3,9 @@
 Grundlage: die Liste „Was Stemmly (noch) nicht kann“ auf der Homepage
 (`apps/website/src/i18n/de.ts`, `features.notYet`) und die Ideensammlungen vom
 15.12.2026 (1–7, erledigt) und vom 17.12.2026 (8–16), dazu Wünsche vom
-18.12.2026 (17) und vom 20.12.2026 (18). Eine Aufgabe beginnt erst, wenn die vorige erledigt oder
-bewusst zurückgestellt ist.
+18.12.2026 (17) und vom 20.12.2026 (18) sowie die Auswertung einer
+agentisch gepflegten GEDCOM-Datei vom 22.12.2026 (19–24). Eine Aufgabe
+beginnt erst, wenn die vorige erledigt oder bewusst zurückgestellt ist.
 
 **Reihenfolge ab 18.12.2026** (Version 1.1 vor der Startwoche am
 12.–14.01.2027): 8 → 17 → 12 → 13, danach 9 und die übrigen in der
@@ -17,6 +18,11 @@ Startwoche):** Thema Datensicherheit und Datenqualität —
 das Update von 1.1.0 auf 1.2.0 in installierten Apps praktisch prüfen und
 den offenen Test mit Claude Desktop (aus 6) nachholen. Danach 9 und die
 übrigen in der Nummernfolge.
+
+**Nach 1.2.0 (beschlossen 22.12.2026):** 19 → 20 → 21 → 22 → 9 → 10 (mit
+Eingangsordner) → 23 → 24, danach die übrigen in der Nummernfolge. 19 ist ein
+Fehler und kommt in die nächste Fehlerversion. Diese Reihenfolge ersetzt das
+„danach 9“ in den beiden Absätzen darüber.
 
 Legende: ☐ offen · ◐ in Arbeit · ✅ erledigt — Aufwand: S (≤ 1 Tag),
 M (2–4 Tage), L (1–2 Wochen).
@@ -59,6 +65,12 @@ M (2–4 Tage), L (1–2 Wochen).
 | 16 | Kleinere Ergänzungen | je S–M | – |
 | 17 | Ausschnitt weitergeben (mit Fotos) | M | – (erweitert Export und Austausch) |
 | 18 | Sicherungsarchiv für GED-Dateien (Desktop) | M | – (ersetzt die `.bak`-Rotation) |
+| 19 | Bildpfade in Geschichten beim Umbiegen mitführen | S | – (Fehler aus 15) |
+| 20 | Belegbilder am Zitat und PDF-Dokumente | M–L | – (neue Funktion) |
+| 21 | Ordnung im Medien-Ordner (Regeln, Sortieren) | L | – (neue Funktion) |
+| 22 | Belegstand je Ereignis | M | – (erweitert Prüfen und Berichte) |
+| 23 | Recherche-Logbuch | M | – (neue Funktion) |
+| 24 | KI-Vorschläge mit Belegbild und neuen Personen | M–L | – (erweitert 6B) |
 
 Abhängigkeiten: 4 → 5 (Porträtausschnitte im Buch) · 3 → 5 (Zeitleiste als
 Kapitel im Buch, optional) · 2 und 4 teilen sich die Frage, wie Bildausschnitte
@@ -68,7 +80,9 @@ gespeichert werden (GEDCOM 7 `CROP`) · 6 baut auf dem Familien-Austausch
 Vorschau des Austauschs (`exchange-match.ts`, `exchange-import.ts`) · 10 baut
 auf der KI-Transkription aus 6 auf, funktioniert aber auch ohne KI · 17 nutzt
 Teilbaum-Export (`subsetGedcom` in `filters.ts`), Personenfilter und Paketbau
-des Austauschs (`exchange-create.ts`).
+des Austauschs (`exchange-create.ts`) · 19 → 21 (Pfade in Geschichten) · 20 → 21
+(Regeln gelten gleich für alle Dateiarten) · 20 → 22 („mit Belegbild“) · 20 und
+21 → 10 (Beleg am Zitat, Ablage) · 21, 22 und 23 → 24.
 
 ---
 
@@ -573,6 +587,9 @@ Transkription und das Bild.
       klar als Vorschlag gekennzeichnet; ohne KI füllt man das Formular selbst
 - [ ] Mehrere Urkunden derselben Quelle nacheinander erfassen, ohne die
       Fundstelle jedes Mal neu einzugeben
+- [ ] Eingangsordner (Desktop, je Stammbaum wählbar): neue Scans als Liste,
+      von dort „Urkunde erfassen“ oder „Einer Person zuordnen…“; abgelegt wird
+      nach den Regeln aus 21, das Original bleibt liegen und gilt als erledigt
 - [ ] Tests im Kern (Paket aus Formular), Smoke-Test, CHANGELOG, Hilfeseite
       „Urkunde erfassen“, Funktionsseite der Homepage
 
@@ -816,6 +833,216 @@ Versionsverlauf).
 
 ---
 
+## 19. Bildpfade in Geschichten beim Umbiegen mitführen · S — ☐
+
+**Ziel:** Wird ein Foto unter „Fotos“ auf eine andere Datei umgebogen, zeigt
+auch die Geschichte, in der es vorkommt, auf die neue Datei.
+
+Fehler aus 15: `relinkMedia` ändert nur die FILE-Zeilen. Bilder im Text einer
+Geschichte (`![…](medien/…)`) behalten den alten Pfad – betrifft „Datei
+suchen…“, „Ordner durchsuchen…“ und „In ‚medien‘ kopieren“; „Jetzt sichern“
+mitprüfen. (Am Code festgestellt, in der App noch nicht nachgestellt.)
+
+- [ ] `relinkMedia` ruft `replaceStoryImages` für alle Notizen auf (auch
+      gemeinsame NOTE-Datensätze), Vergleich über `photoKey`
+- [ ] Bilder, die nur in einer Geschichte vorkommen, in `mediaOverview`
+      berücksichtigen (sonst gelten sie als „nicht verwendet“)
+- [ ] Unit-Tests, `smoke:photos` ergänzen, CHANGELOG
+
+Voraussetzung für 21.
+
+---
+
+## 20. Belegbilder am Zitat und PDF-Dokumente · M–L — ☐
+
+**Ziel:** Der Scan einer Urkunde hängt dort, wo er etwas belegt: am Zitat des
+Ereignisses. Man sieht ihn bei der Angabe, ohne ihn zusätzlich als Foto der
+Person zu verknüpfen. Dokumente dürfen auch PDF sein.
+
+Heute liest `citationsOf` kein `OBJE`; Belegbilder am Zitat stehen nur in der
+Ansicht „Fotos“. `import_media`, `scan_media` und der Server-Upload nehmen nur
+Bilder an, die Galerie im Personenpanel zeigt auch ein PDF als Bild an.
+
+- [ ] Kern: `CitationInfo.media` (eingebettet und als Verweis auf einen
+      Medien-Datensatz), Hinzufügen und Entfernen an einem Zitat; Medien an der
+      Quelle selbst getrennt davon
+- [ ] Personenpanel: Vorschaubild am Zitat und am Ereignis, Klick öffnet es
+      groß (Zoom, Verschieben) neben der Transkription
+- [ ] Zitat-Editor: **Beleg hinzufügen…** (neue Datei oder schon vorhandenes
+      Medium, damit eine Seite mit mehreren Einträgen nur einmal abliegt)
+- [ ] Doppelt verknüpfte Belege (am Zitat und an der Person) im Panel nur
+      einmal zeigen: Fotos und Belege in getrennten Abschnitten; an der Datei
+      ändert sich dadurch nichts
+- [ ] Ein Beleg wird nie von selbst zum Porträt (`primaryPhotoOf` nimmt sonst
+      das erste Bild der Person): Bilder, die auch an einem Zitat hängen, nur
+      mit ausdrücklichem `_PRIM Y`
+- [ ] PDF: importieren, mit Symbol und Titel zeigen, über einen Klick im
+      Standardprogramm öffnen (nur Dateien im Ordner des Stammbaums);
+      „Datei suchen…“ und „nicht verwendet“ auch für PDF
+- [ ] Belege in Ausschnitt, Austausch, GEDZIP, Datenschutz-Export und Server
+      (Upload, Leser-Sicht) prüfen, auch als PDF; Prüfung nach Inhalt, nicht
+      nur nach Endung
+- [ ] Tests, Smoke-Test, CHANGELOG, Hilfe, Funktionsseite
+
+---
+
+## 21. Ordnung im Medien-Ordner · L — ☐
+
+**Ziel:** Man legt je Stammbaum fest, in welche Ordner und unter welchen Namen
+Dateien kommen. Neue Dateien landen gleich richtig, vorhandene lassen sich
+nachträglich sortieren – mit Vorschau und Rückweg.
+
+Heute kopiert Stemmly alles flach nach `medien/`; Umlaute und Leerzeichen im
+Namen werden zu `_`.
+
+Grundlage ist ein gepflegter Stammbaum mit gut 1.000 Medien, die nach festem
+Schema abgelegt sind. Bei 924 von 960 Belegen zu Geburt/Taufe, Heirat und Tod
+passen Datum und Nachname im Dateinamen zum verknüpften Ereignis, und alle 109
+Quellen mit Kirchenbuchbildern führen zu genau einem Ordner. Das Schema lässt
+sich also überwiegend aus dem Stammbaum ableiten. Vornamen und Ort im
+Dateinamen sind nicht geprüft; Fotos, Dokumente und Karten brauchen eigene
+Regeln oder eine Rückfrage.
+
+### 21A. Regeln und Vorschlag beim Hinzufügen
+
+- [ ] Einstellung je Stammbaum (`TreeSettings.media`, also in
+      `<datei>.ged.stemmly.json`); ohne Regel bleibt alles wie bisher
+- [ ] Vorlagen zum Auswählen: **flach** · **nach Art** (`fotos`,
+      `kirchenbuch`, `standesamt`, `dokumente`, `karten`) · **nach Art und
+      Quelle** (`kirchenbuch/<ordner der Quelle>`); Ordnernamen änderbar,
+      höchstens zwei Ebenen unter `medien/`
+- [ ] Namensmuster aus Bausteinen (Datum, Nachname, Vornamen, Art, Ort,
+      Kurzname der Quelle, Zusatz) mit Beispiel aus dem eigenen Stammbaum;
+      fehlende Bausteine entfallen, ohne Datum `oJ`, geschätzt `um1940`
+- [ ] Ordner und Kurzname einmal an der Quelle hinterlegen; Vorschlag aus den
+      Dateien, die schon an ihr hängen, sonst aus dem Titel
+- [ ] Hauptperson der Datei nach fester Regel: Ereignis vor Person, Kind bei
+      Geburt/Taufe, beide bei Heirat, Verstorbene beim Tod. Mehrere gleich gute
+      Möglichkeiten gelten als unklar und werden nicht geraten
+- [ ] Beim Hinzufügen (Person, Zitat, Geschichte) Ordner und Namen als
+      änderbaren Vorschlag zeigen, bei mehreren Dateien als Liste
+- [ ] Namen, die überall gehen: Umlaute wahlweise umschreiben (ä → ae),
+      reservierte Namen und Zeichen von Windows, Punkt am Ende, Länge des
+      Pfads, Namen, die sich nur in Groß-/Kleinschreibung unterscheiden
+- [ ] Rust: `import_media` nimmt einen Zielpfad an und prüft ihn (nur unter
+      `medien/`, kein `..`, keine Verknüpfung nach außen)
+
+### 21B. Vorhandene Dateien sortieren
+
+- [ ] **Medien sortieren…** in der Ansicht „Fotos“: Liste alt → neu, gruppiert
+      in „wird verschoben“, „schon richtig“, „unklar“; je Zeile abwählbar und
+      änderbar. Fehlende, nicht verwendete und außerhalb liegende Dateien
+      bleiben, wo sie sind
+- [ ] Nur bei gespeichertem Stammbaum. Reihenfolge, bei der ein Abbruch nie
+      Verweise ins Leere hinterlässt: Kopie am neuen Ort anlegen und
+      vergleichen → geschützte Sicherung und `.ged` mit neuen Pfaden speichern
+      → erst danach die alten Dateien entfernen
+- [ ] Alle Stellen mitführen: FILE an Person, Familie, Ereignis, Zitat, Quelle
+      und Medien-Datensatz sowie Bilder in Geschichten (19)
+- [ ] Protokoll `medien/umbenennungen.csv` (Zeitpunkt, alt, neu); daraus
+      **Letzte Sortierung rückgängig machen**. Strg+Z holt verschobene Dateien
+      nicht zurück, daher beginnt der Undo-Verlauf nach dem Sortieren neu – mit
+      Hinweis vorher
+- [ ] Ältere Sicherungen zeigen auf alte Pfade: Beim Wiederherstellen und
+      Öffnen fehlende Verweise über das Protokoll auflösen (auch über mehrere
+      Umbenennungen) und anbieten, sie anzupassen
+- [ ] Hinweis, wenn im selben Ordner weitere `.ged`-Dateien liegen, die
+      dieselben Medien verwenden könnten; Hinweis, dass Verweise in fremden
+      Dateien (Notizen, Tabellen) nicht mitgeändert werden
+
+### Beides
+
+- [ ] Datenschutz: Mit dem Schema stehen Namen im Dateinamen. Ausschnitt,
+      Austausch und Exporte vergeben neutrale Namen, wenn darin eine vermutlich
+      lebende Person vorkommt
+- [ ] Tests im Kern (Muster, Hauptperson, unklare Fälle, Kollisionen) und in
+      Rust (Abbruch in jedem Schritt, Rückweg), Smoke-Test, Test in der
+      gebauten App, CHANGELOG, Hilfeseite „Ordnung im Medien-Ordner“,
+      Funktionsseite
+
+Nicht Teil davon: Server-Bäume (dort hängen `relPath` und Versionsverlauf
+zusammen, eigene Aufgabe), Bilder umwandeln oder verkleinern, Dateien löschen.
+Fertig ist 21, wenn das Sortieren des oben genannten Stammbaums (an einer
+Kopie) die richtig abgelegten Dateien unverändert lässt oder als „unklar“
+meldet, statt sie falsch zu verschieben.
+
+---
+
+## 22. Belegstand je Ereignis · M — ☐
+
+**Ziel:** Sehen, welche Angabe womit belegt ist, und daraus die nächste
+Recherche ableiten.
+
+„Ohne Quelle“ greift heute nur, wenn eine Person gar keine Quelle hat. Im
+Stammbaum aus 21 ist bei 679 von 1.696 datierten Lebensdaten (Geburt/Taufe und
+Tod/Bestattung je zusammengefasst) kein Ereignis zitiert; 370 Personen haben
+eine solche Lücke, ohne in der Liste zu stehen, 340 davon mit Quelle an der
+Person statt am Ereignis.
+
+- [ ] Kern: Stand für Geburt/Taufe, Heirat und Tod/Bestattung – primär,
+      sekundär, fraglich, ohne Bewertung, nur Quelle an der Person, ohne
+      Quelle, Angabe fehlt; dazu „mit Belegbild“ (aus 20)
+- [ ] `QUAY` außerhalb von 0–3 (MyHeritage schreibt 4) als „ohne Bewertung“
+      behandeln; der Filter „Quellen schlechter als …“ zählt 4 heute als
+      besser als primär
+- [ ] Fremde Online-Stammbäume als eigene Stufe „nur fremder Stammbaum“, nicht
+      nach `QUAY`: In der MyHeritage-Datei aus 21 tragen 483 solcher Zitate den
+      Wert 3 und erscheinen in Stemmly als „primär“. Erkennen am `_TYPE` der
+      Quelle (`Smart Matching`, `Discovery`); `Collection` umfasst sowohl
+      Register-Indizes als auch Stammbäume (FamilySearch, Geni). Anzeige am
+      Zitat und Quellenfilter ebenso; die Datei selbst bleibt unverändert
+- [ ] Neue Liste „Ereignis ohne Quelle“ unter „Prüfen“ und als Personenfilter;
+      „Ohne Quelle“ bleibt
+- [ ] Ahnenliste wahlweise mit Belegstand je Ereignis und Übersicht je
+      Generation (bekannt / möglich, davon primär belegt); wahlweise als Punkt
+      in der Ahnentafel, nicht nur über die Farbe unterscheidbar
+- [ ] Tests, Smoke-Test, CHANGELOG, Hilfe
+
+---
+
+## 23. Recherche-Logbuch · M — ☐
+
+**Ziel:** Festhalten, was schon durchgesehen wurde – auch ohne Treffer, damit
+niemand dasselbe Buch zweimal liest.
+
+- [ ] Eintrag: Datum, Frage, Bestand (vorhandene Quelle oder Freitext),
+      Zeitraum oder Bilder, gesuchte Namen, Ergebnis (gefunden / nicht
+      gefunden / unklar), Notiz, betroffene Personen
+- [ ] Ablageform klären, bevor es losgeht: als Notiz mit Präfix wie bei den
+      Aufgaben (`tasks.ts`, reist mit der Datei, in anderen Programmen lesbar)
+      oder in den Baum-Einstellungen. Offen ist vor allem der Eintrag ohne
+      Person
+- [ ] Ansicht mit Suche und Filter; an Person und Quelle „schon durchgesehen“;
+      Aufgabe → Eintrag im Logbuch mit einem Klick
+- [ ] Ausgabe als CSV; Einträge zu vermutlich lebenden Personen fallen bei
+      Weitergaben weg
+- [ ] Rechercheplan der KI (6) bekommt die Einträge mit, damit er nichts
+      vorschlägt, was schon erledigt ist
+- [ ] Tests, Smoke-Test, CHANGELOG, Hilfe
+
+---
+
+## 24. KI-Vorschläge mit Belegbild und neuen Personen · M–L — ☐
+
+**Ziel:** Ein KI-Programm kann über den MCP-Zugang (6B) einen ganzen Fund
+vorschlagen – Ereignis, Quelle mit Fundstelle, Belegbild und neue Angehörige –
+statt nur Ergänzungen zu einer Person. Es bleibt beim Vorschlag: Übernommen
+wird einzeln in der Vorschau.
+
+- [ ] `propose_changes`: Bewertung des Zitats, Verweis auf eine vorhandene
+      Quelle, Belegbild; neue Personen als Eltern, Partner oder Kind sowie
+      Paten und Zeugen (`ASSO`)
+- [ ] Belegbild nur als Datei im Ordner des Stammbaums (`resolve_inside`),
+      nichts wird aus dem Internet geladen; Ablage nach 21
+- [ ] Neue Personen vor der Übernahme gegen vorhandene prüfen (`duplicates.ts`)
+- [ ] Lese-Werkzeuge: vorhandene Quellen auflisten, Belegstand (22), Logbuch
+      (23); vermutlich lebende Personen bleiben außen vor
+- [ ] Quelle „KI-Vorschlag (ungeprüft)“ bleibt; eine vom KI-Programm genannte
+      Bewertung gilt erst nach Prüfung durch den Nutzer
+- [ ] Tests (`mcp.ts`, `ai.ts`), Smoke-Test, CHANGELOG, Hilfe
+
+---
+
 ## Gesamt-Checkliste (Kurzfassung)
 
 - [x] 1 Suchlinks zu den Archiven
@@ -836,3 +1063,9 @@ Versionsverlauf).
 - [ ] 16 Kleinere Ergänzungen (16a und 16b erledigt)
 - [x] 17 Ausschnitt weitergeben (mit Fotos)
 - [x] 18 Sicherungsarchiv für GED-Dateien (für 1.2.0; unter Linux in der gebauten App geprüft, Windows/macOS offen)
+- [ ] 19 Bildpfade in Geschichten beim Umbiegen mitführen (Fehler)
+- [ ] 20 Belegbilder am Zitat und PDF-Dokumente
+- [ ] 21 Ordnung im Medien-Ordner (Regeln, Sortieren)
+- [ ] 22 Belegstand je Ereignis
+- [ ] 23 Recherche-Logbuch
+- [ ] 24 KI-Vorschläge mit Belegbild und neuen Personen
