@@ -80,7 +80,7 @@ Kurzfassung und Einstieg: [README](../README.md).
   lassen sich einzeln annehmen.
 - **Ansicht „Fotos“** (`PhotosView.svelte`, Kern `media-overview.ts`): alle
   Medien-Dateien des Baums mit ihren Verwendungen (Person, Familie, Ereignis,
-  Quelle, Medien-Datensatz ohne Verweis), Filter und Suche, Klick öffnet den
+  Quelle, Geschichte, Medien-Datensatz ohne Verweis), Filter und Suche, Klick öffnet den
   Dialog zum Markieren. Desktop zusätzlich: „Datei fehlt“ (Rust `scan_media`:
   Verweis im Ordner der Datei, außerhalb oder fehlend) mit „Ordner
   durchsuchen…“ (`find_media_files`, gleichnamige Bilder in Unterordnern),
@@ -88,7 +88,8 @@ Kurzfassung und Einstieg: [README](../README.md).
   (`removeMediaReferences`, mit Rückfrage, rückgängig machbar); „Nicht
   verwendet“ (Bilder in `medien/` ohne Verweis) mit „Einer Person
   zuordnen…“; „Aus dem Internet“ mit „Jetzt sichern“. Umgebogen wird mit
-  `relinkMedia` (nur die FILE-Zeilen und eine FORM-Endung ändern sich). Es
+  `relinkMedia` (nur die FILE-Zeilen, eine FORM-Endung und Bildpfade in
+  Geschichten ändern sich). Es
   werden keine Dateien gelöscht.
 - **Porträts in Diagrammen und Liste**: Schalter „Fotos“ in Stammbaum,
   Ahnentafel und Personenliste (gemerkt je Gerät, Standard aus). Gezeigt wird

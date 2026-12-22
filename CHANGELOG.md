@@ -11,6 +11,14 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- **Fotos in Geschichten:** Suchst du unter „Fotos“ eine fehlende Datei,
+  kopierst sie in den Ordner „medien“ oder sicherst Fotos aus dem Internet,
+  zeigt jetzt auch die Geschichte das Bild wieder. Bisher blieb dort der alte
+  Verweis stehen. Bilder, die nur in einer Geschichte vorkommen, erscheinen
+  in der Übersicht und gelten nicht mehr als „nicht verwendet“.
+
 ## [1.2.0] – 2026-12-22
 
 ### Neu

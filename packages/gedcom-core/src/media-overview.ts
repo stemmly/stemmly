@@ -1,7 +1,7 @@
 /**
  * Foto-Übersicht (PLAN-ERWEITERUNGEN 15): alle Medien-Dateien des Baums mit
  * den Stellen, an denen sie hängen – an Personen, Familien, Ereignissen,
- * Quellen oder als Medien-Datensatz ohne Verweis. Dazu das Umbiegen eines
+ * Quellen, in Geschichten oder als Medien-Datensatz ohne Verweis. Dazu das Umbiegen eines
  * Verweises auf eine andere Datei („Datei suchen…“) und das Entfernen der
  * Verweise auf eine fehlende Datei.
  *
@@ -10,12 +10,14 @@
  */
 
 import { child, childrenOf, decodeValue, type GedcomNode } from "./parser";
-import { encodeValue, removeChild, removeRecord } from "./edit";
+import { encodeValue, removeChild, removeRecord, setNodeText } from "./edit";
 import { photoKey } from "./photo-tags";
+import { fullText } from "./notes";
+import { allStories, removeStoryImages, replaceImagesInNotes, storyImages } from "./stories";
 import type { GedcomModel } from "./model";
 
 /** Wo ein Foto hängt. */
-export type MediaUseKind = "person" | "family" | "event" | "source" | "other" | "unlinked";
+export type MediaUseKind = "person" | "family" | "event" | "source" | "story" | "other" | "unlinked";
 
 export interface MediaUse {
   kind: MediaUseKind;
@@ -127,6 +129,12 @@ export function mediaOverview(model: GedcomModel): MediaItem[] {
     if (r.tag === "HEAD" || r.tag === "TRLR" || r.tag === "OBJE") continue;
     visit(r, r, undefined);
   }
+  // Bilder im Text von Geschichten (meist zusätzlich an der Person oder Familie)
+  for (const story of allStories(model)) {
+    for (const path of storyImages(story.body)) {
+      if (path.trim()) add(path.trim(), undefined, undefined, { kind: "story", record: story.owner });
+    }
+  }
   // Medien-Datensätze: Dateien, auf die nichts verweist, als „ohne Verweis“
   for (const [xref, rec] of model.mediaRecords) {
     for (const f of fileNodes(rec)) {
@@ -172,8 +180,8 @@ function filesWithKey(model: GedcomModel, key: string): { file: GedcomNode; hold
 /**
  * Lässt alle Verweise auf die Datei `key` auf `newUrl` zeigen (etwa nachdem
  * die Datei gefunden und in den Ordner `medien` kopiert wurde). Eine FORM-
- * Angabe als Endung („jpg“) folgt der neuen Endung. Liefert die Zahl der
- * geänderten Verweise.
+ * Angabe als Endung („jpg“) folgt der neuen Endung. Bilder in Geschichten
+ * wandern mit. Liefert die Zahl der geänderten Verweise.
  */
 export function relinkMedia(model: GedcomModel, key: string, newUrl: string): number {
   const hits = filesWithKey(model, key);
@@ -189,14 +197,15 @@ export function relinkMedia(model: GedcomModel, key: string, newUrl: string): nu
       }
     }
   }
-  return hits.length;
+  return hits.length + replaceImagesInNotes(model.file.records, (p) => (photoKey(p) === key ? newUrl : undefined));
 }
 
 /**
  * Entfernt alle Verweise auf die Datei `key`: die FILE-Angabe, ein dadurch
  * leeres eingebettetes OBJE und einen dadurch leeren Medien-Datensatz samt
- * aller Verweise darauf. Die Datei selbst bleibt unberührt. Liefert die Zahl
- * der entfernten Foto-Verweise (OBJE an Personen, Familien …).
+ * aller Verweise darauf; in Geschichten entfällt das Bild mit seiner
+ * Unterschrift. Die Datei selbst bleibt unberührt. Liefert die Zahl der
+ * entfernten Verweise (OBJE an Personen, Familien … und Bilder in Geschichten).
  */
 export function removeMediaReferences(model: GedcomModel, key: string): number {
   const hits = filesWithKey(model, key);
@@ -235,6 +244,12 @@ export function removeMediaReferences(model: GedcomModel, key: string): number {
     };
     for (const r of model.file.records) if (!(r.level === 0 && r.xref && emptied.has(r.xref))) dropPointers(r);
     for (const r of model.file.records.filter((r) => r.tag === "OBJE" && r.xref && emptied.has(r.xref))) removeRecord(model.file, r);
+  }
+  for (const story of allStories(model)) {
+    const count = storyImages(story.body).filter((p) => photoKey(p) === key).length;
+    if (count === 0) continue;
+    setNodeText(story.node, removeStoryImages(fullText(story.node), (p) => photoKey(p) === key));
+    removed += count;
   }
   return removed;
 }

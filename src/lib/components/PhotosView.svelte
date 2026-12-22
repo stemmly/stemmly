@@ -39,7 +39,7 @@
   import EmptyState from "./ui/EmptyState.svelte";
 
   type Tab = "all" | "missing" | "unused" | "remote";
-  type Kind = "all" | "person" | "family" | "event" | "source" | "unlinked";
+  type Kind = "all" | "person" | "family" | "event" | "source" | "story" | "unlinked";
 
   const t = $derived(i18n.t.photosView);
   const local = $derived(IS_DESKTOP && !!app.localPath);
@@ -121,6 +121,7 @@
     if (u.kind === "event") return t.use.event(labels[u.event ?? ""] ?? u.event ?? "");
     if (u.kind === "unlinked") return t.use.unlinked;
     if (u.kind === "source") return t.use.source;
+    if (u.kind === "story") return t.use.story;
     if (u.kind === "other") return t.use.other;
     return "";
   }
@@ -152,7 +153,7 @@
     return q ? unused.filter((f) => normalize(f).includes(q)) : unused;
   });
 
-  const KINDS: Kind[] = ["all", "person", "family", "event", "source", "unlinked"];
+  const KINDS: Kind[] = ["all", "person", "family", "event", "source", "story", "unlinked"];
   const kindCount = (k: Kind) => (k === "all" ? items.length : items.filter((i) => i.uses.some((u) => u.kind === k)).length);
 
   const LIMIT = 300;
@@ -219,7 +220,7 @@
   const removeRefs = (item: MediaItem) =>
     run(async () => {
       const places = item.uses.length;
-      if (!(await ask(t.removeAsk(mediaFileName(item.url), places)))) return;
+      if (!(await ask(t.removeAsk(mediaFileName(item.url), places, item.uses.some((u) => u.kind === "story"))))) return;
       app.commit((m) => removeMediaReferences(m, item.key), true);
       app.notice = t.removed(mediaFileName(item.url));
     });

@@ -17,6 +17,7 @@ export const photosTexts = {
       family: "Familien",
       event: "Ereignissen",
       source: "Quellen",
+      story: "Geschichten",
       unlinked: "ohne Verweis",
     },
     searchPlaceholder: "Name, Titel oder Datei…",
@@ -24,7 +25,7 @@ export const photosTexts = {
     empty: "Im Stammbaum sind noch keine Fotos.",
     emptyFilter: "Keine Fotos passen zur Auswahl.",
     emptyMissing: "Alle Dateien sind da.",
-    emptyUnused: "Alle Bilder im Ordner „medien“ hängen an einer Person, Familie oder Quelle.",
+    emptyUnused: "Alle Bilder im Ordner „medien“ hängen an einer Person, Familie oder Quelle oder kommen in einer Geschichte vor.",
     emptyRemote: "Kein Foto steht nur als Internetadresse im Stammbaum.",
     scanning: "Prüfe die Dateien…",
     scanFailed: (message: string) => `Die Dateien ließen sich nicht prüfen: ${message}`,
@@ -36,6 +37,7 @@ export const photosTexts = {
       family: "Familie",
       event: (label: string) => label,
       source: "Quelle",
+      story: "Geschichte",
       other: "sonstige Angabe",
       unlinked: "Medien-Datensatz ohne Verweis",
     },
@@ -63,15 +65,17 @@ export const photosTexts = {
     locateTitle: "Die Datei auswählen; Stemmly kopiert sie in den Ordner „medien“ und passt den Verweis an",
     notImage: "Nur Bilder lassen sich suchen",
     removeRefs: "Verweis entfernen…",
-    removeAsk: (name: string, count: number) =>
+    removeAsk: (name: string, count: number, inStory: boolean) =>
       `Verweis auf „${name}“ entfernen (${n(count, "Stelle", "Stellen")})?\n\nDie Angaben an Personen und Ereignissen bleiben, ` +
-      "nur die Datei ist nicht mehr verknüpft. Rückgängig mit Strg+Z.",
+      "nur die Datei ist nicht mehr verknüpft. " +
+      (inStory ? "In Geschichten entfällt das Bild mit seiner Bildunterschrift. " : "") +
+      "Rückgängig mit Strg+Z.",
     relinked: (name: string) => `„${name}“ ist wieder verknüpft.`,
     removed: (name: string) => `Verweis auf „${name}“ entfernt. Rückgängig mit Strg+Z.`,
     actionFailed: (message: string) => `Das hat nicht geklappt: ${message}`,
 
     unusedHint:
-      "Diese Bilder liegen im Ordner „medien“, hängen aber an keiner Person, Familie oder Quelle. Ordne sie zu oder lass sie liegen – " +
+      "Diese Bilder liegen im Ordner „medien“, hängen aber an keiner Person, Familie oder Quelle und kommen in keiner Geschichte vor. Ordne sie zu oder lass sie liegen – " +
       "Stemmly löscht keine Dateien.",
     assign: "Einer Person zuordnen…",
     assignTitle: "Wem gehört dieses Foto?",

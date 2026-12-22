@@ -25,7 +25,10 @@ const EXTRA =
   "1 OBJE\n2 FORM png\n2 FILE medien/alt/konfirmation.png\n2 TITL Konfirmation 1969\n" +
   "1 OBJE\n2 FILE /home/ida/Bilder/einschulung.jpg\n" +
   "1 OBJE\n2 FILE medien/zeugnis.pdf\n" +
-  "1 OBJE\n2 FILE https://example.org/bild/klassenfoto.jpg\n";
+  "1 OBJE\n2 FILE https://example.org/bild/klassenfoto.jpg\n" +
+  // dieselben Bilder in einer Geschichte: Pfade müssen mitwandern
+  "1 NOTE Geschichte: Schulzeit\n2 CONT\n2 CONT ![Konfirmation](medien/alt/konfirmation.png)\n2 CONT\n" +
+  "2 CONT ![Klasse](https://example.org/bild/klassenfoto.jpg)\n2 CONT\n2 CONT ![Zeugnis](medien/zeugnis.pdf)\n";
 // Die Musterfamilie hat Windows-Zeilenenden
 const GED = readFileSync(SAMPLE, "utf8").replace(
   "2 TITL Thomas Wegener, um 1975\r\n2 _PRIM Y\r\n",
@@ -153,6 +156,11 @@ await page.keyboard.press("Control+s");
 await page.waitForFunction(() => window.__fake.calls.some((c) => c.cmd === "save_gedcom"), null, { timeout: 5000 });
 const saved = await page.evaluate((p) => window.__fake.fs.get(p), GED_PATH);
 check("Gespeichert: Konfirmation", saved.includes("2 FILE medien/Konfirmation.PNG\r\n2 TITL Konfirmation 1969"));
+check(
+  "Gespeichert: Bilder in der Geschichte zeigen auf die neuen Dateien",
+  saved.includes("2 CONT ![Konfirmation](medien/Konfirmation.PNG)\r\n") && /2 CONT !\[Klasse\]\(medien\/[^)]+\)\r\n/.test(saved) && !saved.includes("![Zeugnis]"),
+  /1 NOTE Geschichte: Schulzeit[\s\S]*?(?=\r\n1 )/.exec(saved)?.[0].replaceAll("\r\n", " / "),
+);
 check("Gespeichert: Einschulung", saved.includes("2 FILE medien/einschulung.jpg"));
 check("Gespeichert: kein PDF, keine Adresse", !saved.includes("zeugnis.pdf") && !saved.includes("https://example.org"));
 check("Gespeichert: übriges Bild an Karl", /1 NAME Karl[\s\S]*?2 FILE medien\/musterfamilie\/uebrig-1950\.jpg/.test(saved));

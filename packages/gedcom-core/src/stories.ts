@@ -21,7 +21,7 @@
 import { localized } from "./i18n";
 import { childrenOf, decodeValue, type GedcomNode } from "./parser";
 import { fullText } from "./notes";
-import { insertChild, makeNode, removeChild, setNodeText } from "./edit";
+import { encodeValue, insertChild, makeNode, removeChild, setNodeText } from "./edit";
 import { nameOf, type GedcomModel } from "./model";
 
 export const STORY_RE = /^\s*(geschichte|story)\s*:[ \t]*/i;
@@ -227,6 +227,55 @@ export function replaceStoryImages(text: string, paths: (path: string) => string
     const next = paths(decodePath(path));
     return next ? `![${caption}](${encodePath(next)})` : all;
   });
+}
+
+/**
+ * Ersetzt Bildpfade in allen Notizen unterhalb der Datensätze, auch in
+ * gemeinsamen Notiz-Datensätzen. Notizen ohne Treffer bleiben unberührt.
+ * Liefert die Zahl der geänderten Bilder.
+ */
+export function replaceImagesInNotes(records: GedcomNode[], paths: (path: string) => string | undefined): number {
+  let changed = 0;
+  const walk = (node: GedcomNode) => {
+    if (node.tag === "NOTE" && !(node.value !== undefined && /^@[^@#][^@]*@$/.test(decodeValue(node.value)))) {
+      const text = fullText(node);
+      let hits = 0;
+      const next = replaceStoryImages(text, (p) => {
+        const to = paths(p);
+        if (to) hits++;
+        return to;
+      });
+      if (next !== text) {
+        // nur die betroffenen Zeilen ändern; neu umbrechen nur, wenn ein Pfad über zwei Zeilen geht
+        for (const n of [node, ...node.children.filter((c) => c.tag === "CONT" || c.tag === "CONC")]) {
+          if (n.value?.includes("](")) n.value = encodeValue(replaceStoryImages(decodeValue(n.value), paths));
+        }
+        if (fullText(node) !== next) setNodeText(node, next);
+        changed += hits;
+      }
+    }
+    for (const c of node.children) walk(c);
+  };
+  for (const r of records) walk(r);
+  return changed;
+}
+
+/** Entfernt Bilder samt Unterschrift aus dem Text; eine dadurch leere Zeile entfällt. */
+export function removeStoryImages(text: string, matches: (path: string) => boolean): string {
+  const out: string[] = [];
+  let dropped = false;
+  for (const line of text.split("\n")) {
+    const next = line.replace(IMAGE_ANYWHERE, (all, _caption: string, path: string) => (matches(decodePath(path)) ? "" : all));
+    if (next !== line && !next.trim()) {
+      dropped = true;
+      continue;
+    }
+    // keine doppelte Leerzeile, wo das Bild stand
+    if (dropped && !next.trim() && !out[out.length - 1]?.trim()) continue;
+    dropped = false;
+    out.push(next);
+  }
+  return out.join("\n").trimEnd();
 }
 
 /** Zeile, die ein Bild in den Text einfügt (eckige Klammern in der Unterschrift entfallen). */

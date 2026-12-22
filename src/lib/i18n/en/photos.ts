@@ -18,6 +18,7 @@ export const photosTexts: typeof De = {
       family: "Families",
       event: "Events",
       source: "Sources",
+      story: "Stories",
       unlinked: "unlinked",
     },
     searchPlaceholder: "Name, title or file…",
@@ -25,7 +26,7 @@ export const photosTexts: typeof De = {
     empty: "There are no photos in the family tree yet.",
     emptyFilter: "No photos match the selection.",
     emptyMissing: "All files are there.",
-    emptyUnused: "Every picture in the “medien” folder belongs to a person, family or source.",
+    emptyUnused: "Every picture in the “medien” folder belongs to a person, family or source, or appears in a story.",
     emptyRemote: "No photo is stored only as an internet address.",
     scanning: "Checking the files…",
     scanFailed: (message: string) => `The files could not be checked: ${message}`,
@@ -37,6 +38,7 @@ export const photosTexts: typeof De = {
       family: "Family",
       event: (label: string) => label,
       source: "Source",
+      story: "Story",
       other: "other entry",
       unlinked: "media record without a link",
     },
@@ -64,15 +66,17 @@ export const photosTexts: typeof De = {
     locateTitle: "Choose the file; Stemmly copies it into the “medien” folder and updates the link",
     notImage: "Only pictures can be searched for",
     removeRefs: "Remove link…",
-    removeAsk: (name: string, count: number) =>
+    removeAsk: (name: string, count: number, inStory: boolean) =>
       `Remove the link to “${name}” (${n(count, "place", "places")})?\n\nThe entries on people and events stay; ` +
-      "only the file is no longer linked. Undo with Ctrl+Z.",
+      "only the file is no longer linked. " +
+      (inStory ? "In stories, the picture is removed together with its caption. " : "") +
+      "Undo with Ctrl+Z.",
     relinked: (name: string) => `“${name}” is linked again.`,
     removed: (name: string) => `Removed the link to “${name}”. Undo with Ctrl+Z.`,
     actionFailed: (message: string) => `That did not work: ${message}`,
 
     unusedHint:
-      "These pictures are in the “medien” folder but do not belong to any person, family or source. Assign them or leave " +
+      "These pictures are in the “medien” folder but do not belong to any person, family or source and do not appear in a story. Assign them or leave " +
       "them – Stemmly does not delete files.",
     assign: "Assign to a person…",
     assignTitle: "Whose photo is this?",

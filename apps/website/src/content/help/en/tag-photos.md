@@ -31,12 +31,12 @@ In the list you can **Use as portrait** (star) or **Remove from photo** (bin). E
 
 ## All photos at a glance
 
-Under **Photos** in the sidebar you see all photos and documents in your family tree. At the top you choose whether to see the photos of people, families, events or sources, and you can search by name, title or file. Clicking a photo opens it for tagging; clicking a name opens the person.
+Under **Photos** in the sidebar you see all photos and documents in your family tree. At the top you choose whether to see the photos of people, families, events, sources or stories, and you can search by name, title or file. Clicking a photo opens it for tagging; clicking a name opens the person.
 
 In the desktop app, Stemmly also checks the files there:
 
-- **File missing:** The photo is listed in the family tree, but the file is not in your family tree's folder – often after moving from another computer or program. With **Search a folder…** you choose a folder where the photos might be; Stemmly looks there and in all subfolders for files with the same name, copies them into the “medien” folder and updates the links. You can fetch single photos with **Find file…**. If a file is outside the family tree's folder, **Copy into “medien”** brings it in. If you no longer need a photo, **Remove link…** takes it out of the family tree after asking.
-- **Not used:** Pictures in the “medien” folder that do not belong to anybody. **Assign to a person…** gives them to someone.
+- **File missing:** The photo is listed in the family tree, but the file is not in your family tree's folder – often after moving from another computer or program. With **Search a folder…** you choose a folder where the photos might be; Stemmly looks there and in all subfolders for files with the same name, copies them into the “medien” folder and updates the links, in stories too. You can fetch single photos with **Find file…**. If a file is outside the family tree's folder, **Copy into “medien”** brings it in. If you no longer need a photo, **Remove link…** takes it out of the family tree after asking.
+- **Not used:** Pictures in the “medien” folder that do not belong to any person, family or source and do not appear in a story. **Assign to a person…** gives them to someone.
 - **From the internet:** Photos stored only as an internet address, for example after moving from MyHeritage. **Save now** downloads them into the “medien” folder before the addresses expire.
 
 Stemmly does not delete any files. Save the family tree afterwards to keep the new links.

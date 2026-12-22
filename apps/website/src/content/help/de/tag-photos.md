@@ -31,12 +31,12 @@ In der Liste kannst du ein Foto mit dem Stern **Als Porträt verwenden** oder ei
 
 ## Alle Fotos auf einen Blick
 
-Unter **Fotos** in der Seitenleiste siehst du alle Fotos und Dokumente deines Stammbaums. Oben wählst du, ob du die Fotos von Personen, Familien, Ereignissen oder Quellen sehen willst, und suchst nach Namen, Titel oder Datei. Ein Klick auf ein Foto öffnet es zum Markieren, ein Klick auf einen Namen die Person.
+Unter **Fotos** in der Seitenleiste siehst du alle Fotos und Dokumente deines Stammbaums. Oben wählst du, ob du die Fotos von Personen, Familien, Ereignissen, Quellen oder Geschichten sehen willst, und suchst nach Namen, Titel oder Datei. Ein Klick auf ein Foto öffnet es zum Markieren, ein Klick auf einen Namen die Person.
 
 In der Desktop-App prüft Stemmly dort auch die Dateien:
 
-- **Datei fehlt:** Das Foto steht im Stammbaum, die Datei liegt aber nicht im Ordner deines Stammbaums – häufig nach einem Umzug von einem anderen Rechner oder Programm. Mit **Ordner durchsuchen…** wählst du einen Ordner, in dem die Fotos liegen könnten; Stemmly sucht dort und in allen Unterordnern nach Dateien mit demselben Namen, kopiert sie in den Ordner „medien“ und passt die Verweise an. Einzelne Fotos holst du mit **Datei suchen…**. Liegt eine Datei außerhalb des Stammbaum-Ordners, kopiert **In „medien“ kopieren** sie herein. Brauchst du ein Foto nicht mehr, nimmt **Verweis entfernen…** es nach einer Rückfrage aus dem Stammbaum.
-- **Nicht verwendet:** Bilder im Ordner „medien“, die an keiner Person hängen. Mit **Einer Person zuordnen…** gibst du sie jemandem.
+- **Datei fehlt:** Das Foto steht im Stammbaum, die Datei liegt aber nicht im Ordner deines Stammbaums – häufig nach einem Umzug von einem anderen Rechner oder Programm. Mit **Ordner durchsuchen…** wählst du einen Ordner, in dem die Fotos liegen könnten; Stemmly sucht dort und in allen Unterordnern nach Dateien mit demselben Namen, kopiert sie in den Ordner „medien“ und passt die Verweise an, auch in Geschichten. Einzelne Fotos holst du mit **Datei suchen…**. Liegt eine Datei außerhalb des Stammbaum-Ordners, kopiert **In „medien“ kopieren** sie herein. Brauchst du ein Foto nicht mehr, nimmt **Verweis entfernen…** es nach einer Rückfrage aus dem Stammbaum.
+- **Nicht verwendet:** Bilder im Ordner „medien“, die an keiner Person, Familie oder Quelle hängen und in keiner Geschichte vorkommen. Mit **Einer Person zuordnen…** gibst du sie jemandem.
 - **Aus dem Internet:** Fotos, die nur als Internetadresse im Stammbaum stehen, etwa nach einem Umzug von MyHeritage. **Jetzt sichern** lädt sie in den Ordner „medien“, bevor die Adressen ablaufen.
 
 Stemmly löscht dabei keine Dateien. Speichere den Stammbaum danach, damit die neuen Verweise erhalten bleiben.

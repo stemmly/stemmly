@@ -36,8 +36,7 @@ import { mergeFamilies, mergeIndividuals } from "./merge";
 import { gedcomDateTime } from "./changes";
 import { localized } from "./i18n";
 import { uidsOf } from "./uid";
-import { parseStoryText, replaceStoryImages, storyImages, storyPlainText } from "./stories";
-import { setNodeText } from "./edit";
+import { parseStoryText, replaceImagesInNotes, storyImages, storyPlainText } from "./stories";
 import { cropOf, setCrop, type Crop } from "./crop";
 import type { ExchangeManifest } from "./exchange-package";
 import type { PersonMatch } from "./exchange-match";
@@ -890,17 +889,7 @@ function rewriteMedia(incoming: GedcomModel, mediaByPath: Map<string, string>, m
 
   // Geschichten: Bildpfade auf die gespeicherten Dateien umstellen
   const stored = (path: string) => mediaPaths[mediaByPath.get(path) ?? ""];
-  const notes = (n: GedcomNode) => {
-    for (const c of n.children) {
-      if (c.tag === "NOTE" && !isPointer(c.value)) {
-        const text = fullText(c);
-        const next = replaceStoryImages(text, stored);
-        if (next !== text) setNodeText(c, next);
-      }
-      notes(c);
-    }
-  };
-  for (const r of incoming.file.records) notes(r);
+  replaceImagesInNotes(incoming.file.records, stored);
 }
 
 const members = (fam: GedcomNode) => fam.children.filter((c) => ["HUSB", "WIFE", "CHIL"].includes(c.tag));

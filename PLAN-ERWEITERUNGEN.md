@@ -833,21 +833,22 @@ Versionsverlauf).
 
 ---
 
-## 19. Bildpfade in Geschichten beim Umbiegen mitführen · S — ☐
+## 19. Bildpfade in Geschichten beim Umbiegen mitführen · S — ✅ erledigt (22.12.2026, für die nächste Fehlerversion)
 
 **Ziel:** Wird ein Foto unter „Fotos“ auf eine andere Datei umgebogen, zeigt
 auch die Geschichte, in der es vorkommt, auf die neue Datei.
 
-Fehler aus 15: `relinkMedia` ändert nur die FILE-Zeilen. Bilder im Text einer
-Geschichte (`![…](medien/…)`) behalten den alten Pfad – betrifft „Datei
-suchen…“, „Ordner durchsuchen…“ und „In ‚medien‘ kopieren“; „Jetzt sichern“
-mitprüfen. (Am Code festgestellt, in der App noch nicht nachgestellt.)
+Fehler aus 15: `relinkMedia` änderte nur die FILE-Zeilen. Bilder im Text einer
+Geschichte (`![…](medien/…)`) behielten den alten Pfad – bei „Datei suchen…“,
+„Ordner durchsuchen…“, „In ‚medien‘ kopieren“ und „Jetzt sichern“.
 
-- [ ] `relinkMedia` ruft `replaceStoryImages` für alle Notizen auf (auch
-      gemeinsame NOTE-Datensätze), Vergleich über `photoKey`
-- [ ] Bilder, die nur in einer Geschichte vorkommen, in `mediaOverview`
-      berücksichtigen (sonst gelten sie als „nicht verwendet“)
-- [ ] Unit-Tests, `smoke:photos` ergänzen, CHANGELOG
+- [x] `relinkMedia` und `rescueRemoteMedia` führen Bildpfade in allen Notizen
+      mit (`replaceImagesInNotes` in `stories.ts`, auch gemeinsame
+      NOTE-Datensätze); nur die betroffenen Zeilen ändern sich
+- [x] Bilder in Geschichten zählen in `mediaOverview` als Verwendung („story“,
+      eigener Filter „Geschichten“); „Verweis entfernen…“ nimmt sie nach
+      Hinweis samt Bildunterschrift aus dem Text
+- [x] Unit-Tests, `smoke:photos` ergänzt, CHANGELOG, Hilfe
 
 Voraussetzung für 21.
 
@@ -1063,7 +1064,7 @@ wird einzeln in der Vorschau.
 - [ ] 16 Kleinere Ergänzungen (16a und 16b erledigt)
 - [x] 17 Ausschnitt weitergeben (mit Fotos)
 - [x] 18 Sicherungsarchiv für GED-Dateien (für 1.2.0; unter Linux in der gebauten App geprüft, Windows/macOS offen)
-- [ ] 19 Bildpfade in Geschichten beim Umbiegen mitführen (Fehler)
+- [x] 19 Bildpfade in Geschichten beim Umbiegen mitführen (Fehler)
 - [ ] 20 Belegbilder am Zitat und PDF-Dokumente
 - [ ] 21 Ordnung im Medien-Ordner (Regeln, Sortieren)
 - [ ] 22 Belegstand je Ereignis

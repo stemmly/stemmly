@@ -1,7 +1,7 @@
 /**
  * Desktop: Öffnen lokaler GEDCOM-Dateien und Retten entfernter Fotos.
  */
-import type { GedcomNode } from "@stemmly/gedcom-core";
+import { allStories, isRemoteMedia, replaceImagesInNotes, storyImages, type GedcomNode } from "@stemmly/gedcom-core";
 import { app } from "./state.svelte";
 import { ask } from "./platform";
 import { desktop, errorText, isNotFound } from "./platform/desktop";
@@ -54,11 +54,12 @@ export interface RescueResult {
 /**
  * Lädt entfernte Bild-URLs (z. B. MyHeritage-CDN mit ablaufenden Tokens) nach
  * `<ged-ordner>/medien/` und schreibt die FILE-Einträge auf relative Pfade
- * um — als eine rückgängig machbare Änderung; gespeichert wird wie üblich.
+ * und die Bilder in Geschichten um — als eine rückgängig machbare Änderung; gespeichert wird wie üblich.
  */
 export async function rescueRemoteMedia(onProgress?: (done: number, total: number) => void): Promise<RescueResult> {
   if (!app.model || !app.localPath) return { ok: 0, failed: [] };
-  const urls = [...new Set(remoteFileNodes(app.model.file.records).map((n) => n.value!))];
+  const inStories = allStories(app.model).flatMap((s) => storyImages(s.body)).filter(isRemoteMedia);
+  const urls = [...new Set([...remoteFileNodes(app.model.file.records).map((n) => n.value!), ...inStories])];
   const mapped = new Map<string, string>();
   const failed: string[] = [];
   for (const [i, url] of urls.entries()) {
@@ -78,6 +79,7 @@ export async function rescueRemoteMedia(onProgress?: (done: number, total: numbe
           node.trail = undefined;
         }
       }
+      replaceImagesInNotes(m.file.records, (p) => mapped.get(p));
     });
     invalidateMediaCache();
   }

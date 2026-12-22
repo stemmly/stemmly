@@ -10,6 +10,14 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Photos in stories:** When you find a missing file under “Photos”, copy it
+  into the “medien” folder or save photos from the internet, the story now
+  shows the picture again, too. Until now the old link stayed there. Pictures
+  that only appear in a story are listed in the overview and no longer count
+  as “not used”.
+
 ## [1.2.0] – 2026-12-22
 
 ### New

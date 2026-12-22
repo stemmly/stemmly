@@ -105,4 +105,56 @@ describe("Foto-Übersicht", () => {
     expect(items.every((i) => i.url.startsWith("medien/musterfamilie/") && i.image && !i.remote)).toBe(true);
     expect(items.some((i) => i.url === "musterfamilie.ged")).toBe(false);
   });
+
+  describe("Bilder in Geschichten", () => {
+    const STORY =
+      "0 HEAD\n1 CHAR UTF-8\n" +
+      "0 @I1@ INDI\n1 NAME Karl /Probe/\n1 OBJE\n2 FILE medien/oma küche.jpg\n" +
+      "1 NOTE Geschichte: Die Küche\n2 CONT\n2 CONT Vorher.\n2 CONT\n2 CONT ![Oma am Herd](medien/oma%20küche.jpg)\n2 CONT\n2 CONT Nachher.\n" +
+      "1 NOTE Gewöhnliche Notiz\n2 CONT zweite Zeile\n" +
+      "0 @F1@ FAM\n1 HUSB @I1@\n1 NOTE Story: Trip\n2 CONT\n2 CONT ![](./medien/oma%20küche.jpg)\n2 CONT ![See](medien/nur-hier.jpg)\n" +
+      "0 @N1@ NOTE Gemeinsam ![x](medien/oma%20küche.jpg)\n" +
+      "0 TRLR\n";
+    const story = () => new GedcomModel(parseGedcom(STORY));
+
+    it("zählt sie als Verwendung, auch ohne eigenen Verweis", () => {
+      const items = mediaOverview(story());
+      expect(items.map((i) => [i.url, i.uses.map((u) => [u.kind, u.record.xref])])).toEqual([
+        ["medien/oma küche.jpg", [["person", "@I1@"], ["story", "@I1@"], ["story", "@F1@"]]],
+        ["medien/nur-hier.jpg", [["story", "@F1@"]]],
+      ]);
+      expect(items[1].image).toBe(true);
+    });
+
+    it("biegt sie mit um und lässt andere Notizen unverändert", () => {
+      const m = story();
+      expect(relinkMedia(m, "medien/oma küche.jpg", "medien/oma (neu).jpg")).toBe(4);
+      const before = STORY.split("\n");
+      const after = serializeGedcom(m.file).split("\n");
+      expect(after).toHaveLength(before.length);
+      expect(after.filter((l, i) => l !== before[i])).toEqual([
+        "2 FILE medien/oma (neu).jpg",
+        "2 CONT ![Oma am Herd](medien/oma%20%28neu%29.jpg)",
+        "2 CONT ![](medien/oma%20%28neu%29.jpg)",
+        "0 @N1@ NOTE Gemeinsam ![x](medien/oma%20%28neu%29.jpg)",
+      ]);
+    });
+
+    it("biegt einen Pfad um, der über zwei Zeilen geht", () => {
+      const m = new GedcomModel(parseGedcom("0 HEAD\n0 @I1@ INDI\n1 NOTE Story: A\n2 CONT ![x](medien/al\n2 CONC t.jpg)\n0 TRLR\n"));
+      expect(relinkMedia(m, "medien/alt.jpg", "medien/neu.jpg")).toBe(1);
+      expect(serializeGedcom(m.file)).toContain("2 CONT ![x](medien/neu.jpg)\n0 TRLR");
+    });
+
+    it("entfernt sie zusammen mit den übrigen Verweisen", () => {
+      const m = story();
+      expect(removeMediaReferences(m, "medien/oma küche.jpg")).toBe(3);
+      expect(mediaOverview(m).map((i) => i.url)).toEqual(["medien/nur-hier.jpg"]);
+      // leere Zeilen schreibt setNodeText als „CONT “ mit Leerzeichen
+      const out = serializeGedcom(m.file).replaceAll("CONT \n", "CONT\n");
+      expect(out).toContain("1 NOTE Geschichte: Die Küche\n2 CONT\n2 CONT Vorher.\n2 CONT\n2 CONT Nachher.\n");
+      expect(out).toContain("1 NOTE Story: Trip\n2 CONT\n2 CONT ![See](medien/nur-hier.jpg)\n");
+      expect(out).toContain("1 NOTE Gewöhnliche Notiz\n2 CONT zweite Zeile\n");
+    });
+  });
 });
