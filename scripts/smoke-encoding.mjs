@@ -1,4 +1,5 @@
-// Smoke-Test: Öffnen einer ANSEL- bzw. ANSI-Datei in der Desktop-App
+// Smoke-Test: Öffnen einer ANSEL- bzw. ANSI-Datei und einer UTF-8-Datei mit
+// zerteilten Umlauten (MyHeritage) in der Desktop-App
 // (nachgebildete Tauri-IPC): Umlaute korrekt, Hinweis im Importbericht,
 // erstes Speichern als neue UTF-8-Datei, Original bleibt unverändert.
 //
@@ -22,6 +23,7 @@ const browser = await chromium.launch({ args: ["--no-sandbox"], executablePath: 
 for (const [file, label] of [
   ["ansel.ged", "ANSEL"],
   ["ansi.ged", "ANSI (Windows-1252)"],
+  ["utf8-zerteilt.ged", null],
 ]) {
   const gedPath = `/fake/ordner/${file}`;
   const original = [...readFileSync(new URL(`../testdata/${file}`, import.meta.url))];
@@ -37,13 +39,14 @@ for (const [file, label] of [
   check(`${file}: Name mit Umlauten`, (await page.locator("tr", { hasText: "Jürgen" }).filter({ hasText: "Müller" }).count()) === 1);
   const banner = page.locator(".banner.report");
   const bannerText = (await banner.count()) ? await banner.innerText() : "";
-  check(`${file}: Hinweis auf Umwandlung`, bannerText.includes(`Zeichenkodierung ${label} wurde nach UTF-8 umgewandelt`), bannerText);
+  const hint = label ? `Zeichenkodierung ${label} wurde nach UTF-8 umgewandelt` : "Beschädigte Umlaute und Sonderzeichen wurden so weit wie möglich repariert";
+  check(`${file}: Hinweis auf Umwandlung`, bannerText.includes(hint), bannerText);
   check(`${file}: als geändert markiert`, (await page.locator(".dirty").count()) === 1);
   if (file === "ansel.ged") await (SHOTS && page.screenshot({ path: `${SHOTS}/kodierung-ansel.png` }));
 
   // Speichern: Rückfrage „als neue Datei?“ → Ja (Fake beantwortet mit dem ersten Knopf),
   // Speichern-Dialog liefert den neuen Pfad
-  const newPath = gedPath.replace(".ged", "-utf8.ged");
+  const newPath = gedPath.replace(".ged", label ? "-utf8.ged" : "-stemmly.ged");
   await page.evaluate((p) => window.__fake.dialogQueue.push(p), newPath);
   await page.keyboard.press("Control+s");
   await page.waitForFunction((p) => window.__fake.fs.has(p), newPath, { timeout: 5000 });
@@ -51,6 +54,7 @@ for (const [file, label] of [
   const orig = await page.evaluate((p) => [...window.__fake.fs.get(p)], gedPath);
   check(`${file}: neue Datei in UTF-8 mit CHAR UTF-8`, saved.includes("1 CHAR UTF-8") && saved.includes("Jürgen /Müller/"));
   check(`${file}: ß und Akzente erhalten`, saved.includes("Straße") && saved.includes("Görlitz"));
+  if (!label) check(`${file}: zerteilte Zeichen zusammengesetzt`, saved.includes("Tor, Bä\r\n2 CONC ckermeister, zahlte 5 €\r\n") && !saved.includes("\ufffd"));
   check(`${file}: Original unverändert`, orig.length === original.length && orig.every((b, i) => b === original[i]));
   check(`${file}: Dateiname gewechselt`, (await page.locator(".filename").innerText()).includes(newPath.split("/").pop()));
   check(`${file}: nicht mehr geändert`, (await page.locator(".dirty").count()) === 0);

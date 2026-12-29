@@ -85,6 +85,7 @@ export const migrationTexts: typeof German = {
     originNotRecognized: (chosen: string) =>
       `Stemmly finds no markers of ${chosen} in the file. That is fine as long as it is the right file.`,
     converted: (encoding: string) => `The character encoding ${encoding} is converted to UTF-8 so that accented letters and special characters are correct.`,
+    repaired: "Some accented letters or special characters in the file were damaged. Stemmly repairs them as far as possible.",
     convertedGramps: "The Gramps file is converted to the GEDCOM format. Media objects are currently not carried over.",
     convertedGedcom7: (version: string) =>
       `The file uses the newer format ${version} and is converted to GEDCOM 5.5.1, which Stemmly saves. Details without a counterpart are kept as vendor-specific data.`,
@@ -154,7 +155,7 @@ export const migrationTexts: typeof German = {
     donePhotos: (count: number) => `${n(count, "photo is", "photos are")} saved in the “medien” folder.`,
     donePhotosOpen: (count: number) =>
       `${n(count, "photo is", "photos are")} still on the internet. Catch up soon with “Save photos” in the top bar, before the links expire.`,
-    doneAncestryPhotos: "To add photos from Ancestry: open a person, choose “Edit”, then “Add photo…”.",
+    doneAncestryPhotos: "To add photos from Ancestry: open a person, choose “Edit”, then “Add photo or document…”.",
     nextTitle: "Worth doing next",
     nextTree: "View the family tree",
     nextCheck: "Check data errors and duplicates",

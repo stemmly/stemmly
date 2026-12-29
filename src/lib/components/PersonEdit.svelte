@@ -12,6 +12,7 @@
     setAssociationRela,
     inverseAssociationLabel,
     type AssociationInfo,
+    EVENT_TAGS,
     eventsOf,
     lifespanOf,
     mediaOf,
@@ -35,6 +36,8 @@
     setPrimaryMedia,
     createFamily,
     deleteIndividual,
+    deleteRecordAndRefs,
+    familyDetails,
     linkChild,
     linkSpouse,
     removeChild as removeNode,
@@ -338,6 +341,17 @@
     app.commit((m) => {
       unlinkSpouse(m.family(fam.xref!)!, m.individual(spouse.xref!)!);
       removeFamilyIfEmpty(m, m.family(fam.xref!) ?? fam);
+    });
+  }
+
+  /** Familie auflösen: Partner und Kinder bleiben als Personen erhalten. */
+  async function deleteFamily(fam: GedcomNode, spouse: GedcomNode | undefined) {
+    const lost = [...new Set(eventsOf(fam).map((ev) => ev.label))];
+    if (familyDetails(fam).some((c) => !EVENT_TAGS.includes(c.tag))) lost.push(i18n.t.personEdit.otherFamilyDetails);
+    if (!(await ask(i18n.t.personEdit.askDeleteFamily(spouse && nameOf(spouse).full, lost)))) return;
+    app.commit((m) => {
+      const f = m.family(fam.xref!);
+      if (f) deleteRecordAndRefs(m, f);
     });
   }
 
@@ -666,7 +680,19 @@
         {#each families as fam (fam.xref)}
           {@const spouse = model.spouseIn(fam, person)}
           <div class="family">
-            <h4>{i18n.t.personEdit.familyWith(spouse ? nameOf(spouse).full : undefined)}</h4>
+            <div class="fam-head">
+              <h4>{i18n.t.personEdit.familyWith(spouse ? nameOf(spouse).full : undefined)}</h4>
+              <button
+                class="ghost icon danger quiet"
+                title={i18n.t.personEdit.deleteFamilyTitle}
+                aria-label={spouse
+                  ? i18n.t.personEdit.removeNamed(i18n.t.personEdit.deleteFamilyTitle, nameOf(spouse).full)
+                  : i18n.t.personEdit.deleteFamilyTitle}
+                onclick={() => deleteFamily(fam, spouse)}
+              >
+                <Trash size={15} />
+              </button>
+            </div>
             <div class="chips">
               {#if spouse}
                 <span class="person-chip">
@@ -927,6 +953,17 @@
     margin: 0;
     font-size: var(--fs-md);
     font-weight: 600;
+  }
+
+  .fam-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .fam-head h4 {
+    min-width: 0;
   }
 
   .family + .family,

@@ -34,6 +34,11 @@ Update unverändert.
   Personenliste. Die Ahnenliste nennt auf Wunsch zu jeder Person, womit ihre
   Daten belegt sind, und zählt am Ende je Generation, wie viel primär belegt
   ist.
+- **Familie löschen:** Beim Bearbeiten einer Person hat jede Familie unter
+  „Partner und Kinder“ jetzt einen Papierkorb. Er löst die Familie auf, alle
+  Personen bleiben erhalten. Vorher siehst du, was dabei verloren ginge, etwa
+  die Heirat. „Prüfen“ → „Datenfehler“ findet außerdem Familien, von denen nur
+  noch eine Person übrig ist, und löscht sie mit einem Klick.
 
 ### Geändert
 
@@ -51,6 +56,11 @@ Update unverändert.
 
 ### Behoben
 
+- **Dateien von MyHeritage öffnen:** Manche ließen sich nicht öffnen, mit der
+  Meldung „Ungültige GEDCOM-Zeile am Dateianfang“. MyHeritage zerteilt in
+  langen Texten gelegentlich einen Umlaut am Zeilenende. Stemmly setzt ihn
+  jetzt wieder zusammen und schlägt beim ersten Speichern eine neue Datei vor;
+  das Original bleibt erhalten.
 - **Filter „Beste Vertrauensstufe unter“:** Quellen, die MyHeritage ohne
   gültige Bewertung schreibt, zählten als besser als „primär“. Sie gelten
   jetzt als nicht bewertet.

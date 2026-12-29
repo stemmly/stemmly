@@ -8,6 +8,8 @@ import {
   createIndividual,
   createFamily,
   deleteIndividual,
+  deleteRecordAndRefs,
+  familyDetails,
   linkChild,
   linkSpouse,
   nextXref,
@@ -101,6 +103,32 @@ describe("edit: Personen und Familien", () => {
     removeFamilyIfEmpty(model, fam);
     expect(model.file.records.some((r) => r.tag === "FAM")).toBe(false);
     expect(childrenOf(anna, "FAMS")).toEqual([]);
+  });
+});
+
+describe("edit: Familie löschen", () => {
+  const TREE =
+    "0 HEAD\n0 @I1@ INDI\n1 NAME Robert /Muster/\n1 FAMS @F1@\n1 FAMS @F2@\n0 @I2@ INDI\n1 NAME //\n1 FAMS @F1@\n" +
+    "0 @I3@ INDI\n1 NAME Kind /Muster/\n1 FAMC @F1@\n2 PEDI adopted\n1 FAMC @F2@\n1 ADOP\n2 DATE 1950\n2 FAMC @F1@\n3 ADOP BOTH\n" +
+    "0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I2@\n1 CHIL @I3@\n1 RIN MH:F1\n1 MARR\n2 DATE 1949\n1 NOTE Text\n" +
+    "0 @F2@ FAM\n1 HUSB @I1@\n1 CHIL @I3@\n1 _UID 1\n0 TRLR\n";
+
+  it("löst die Familie auf, Personen und andere Familien bleiben", () => {
+    const model = new GedcomModel(parseGedcom(TREE));
+    deleteRecordAndRefs(model, model.families.get("@F1@")!);
+    expect(serializeGedcom(model.file)).toBe(
+      "0 HEAD\n0 @I1@ INDI\n1 NAME Robert /Muster/\n1 FAMS @F2@\n0 @I2@ INDI\n1 NAME //\n" +
+        "0 @I3@ INDI\n1 NAME Kind /Muster/\n1 FAMC @F2@\n1 ADOP\n2 DATE 1950\n" +
+        "0 @F2@ FAM\n1 HUSB @I1@\n1 CHIL @I3@\n1 _UID 1\n0 TRLR\n",
+    );
+    expect(model.families.has("@F1@")).toBe(false);
+    expect(validate(model)).toEqual([]);
+  });
+
+  it("nennt nur Angaben, die verloren gingen", () => {
+    const model = new GedcomModel(parseGedcom(TREE));
+    expect(familyDetails(model.families.get("@F1@")!).map((c) => c.tag)).toEqual(["MARR", "NOTE"]);
+    expect(familyDetails(model.families.get("@F2@")!)).toEqual([]);
   });
 });
 

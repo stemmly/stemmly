@@ -74,6 +74,8 @@
       <li data-report-line="converted"><Languages size={16} /><span>{t.convertedGramps}</span></li>
     {:else if a.convertedFrom?.startsWith("GEDCOM 7")}
       <li data-report-line="converted"><Languages size={16} /><span>{t.convertedGedcom7(a.convertedFrom)}</span></li>
+    {:else if a.convertedFrom === "UTF-8"}
+      <li data-report-line="converted"><Languages size={16} /><span>{t.repaired}</span></li>
     {:else if a.convertedFrom}
       <li data-report-line="converted"><Languages size={16} /><span>{t.converted(a.convertedFrom)}</span></li>
     {/if}

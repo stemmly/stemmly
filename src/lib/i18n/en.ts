@@ -128,6 +128,7 @@ export const en: Messages = {
     vendorTagsKept: (list: string) => `Vendor-specific data is preserved: ${list}`,
     convertedGramps: (from: string) => `· Converted from ${from} to GEDCOM (without media objects)`,
     convertedEncoding: (from: string) => `· Character encoding ${from} was converted to UTF-8`,
+    repairedCharacters: "· Damaged accented letters and special characters were repaired as far as possible",
     convertedGedcom7: (from: string) =>
       `· Converted from ${from} to GEDCOM 5.5.1; details without a counterpart are kept as vendor-specific data`,
     convertedSavedAsNew: " (saved as a new file; the original is kept)",

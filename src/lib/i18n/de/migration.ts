@@ -85,6 +85,7 @@ export const migrationTexts = {
     originNotRecognized: (chosen: string) =>
       `Stemmly findet in der Datei keine Kennzeichen von ${chosen}. Das macht nichts, solange es die richtige Datei ist.`,
     converted: (encoding: string) => `Die Zeichenkodierung ${encoding} wird nach UTF-8 umgewandelt, damit Umlaute und Sonderzeichen stimmen.`,
+    repaired: "In der Datei waren Umlaute oder Sonderzeichen beschädigt. Stemmly repariert sie so weit wie möglich.",
     convertedGramps: "Die Gramps-Datei wird in das GEDCOM-Format umgewandelt. Medienobjekte werden dabei derzeit nicht übernommen.",
     convertedGedcom7: (version: string) =>
       `Die Datei liegt im neueren Format ${version} vor und wird in GEDCOM 5.5.1 umgewandelt, das Stemmly speichert. Angaben ohne Gegenstück bleiben als Herstellerangaben erhalten.`,
@@ -155,7 +156,7 @@ export const migrationTexts = {
     donePhotos: (count: number) => `${n(count, "Foto ist", "Fotos sind")} im Ordner „medien“ gesichert.`,
     donePhotosOpen: (count: number) =>
       `${n(count, "Foto liegt", "Fotos liegen")} noch im Internet. Hol das bald über „Fotos sichern“ in der Kopfzeile nach, bevor die Links ablaufen.`,
-    doneAncestryPhotos: "Fotos von Ancestry fügst du so hinzu: Person öffnen, „Bearbeiten“ wählen, dann „Foto hinzufügen…“.",
+    doneAncestryPhotos: "Fotos von Ancestry fügst du so hinzu: Person öffnen, „Bearbeiten“ wählen, dann „Foto oder Dokument hinzufügen…“.",
     nextTitle: "Das lohnt sich als Nächstes",
     nextTree: "Stammbaum ansehen",
     nextCheck: "Datenfehler und Duplikate prüfen",

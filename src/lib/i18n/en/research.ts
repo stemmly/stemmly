@@ -43,7 +43,7 @@ export const research: typeof De = {
     notDuplicate: "Not a duplicate",
     integrityHint:
       "Technical errors in the file: dates that cannot be read and broken links between people and " +
-      "families (ancestor loops, one-way links, empty families, dangling references, unconnected groups). " +
+      "families (ancestor loops, one-way links, empty families, families with only one person, dangling references, unconnected groups). " +
       "Every repair can be undone (Ctrl+Z).",
     noIntegrity: "No errors found in the file",
     noIntegrityText: "All dates are readable and all links are correct.",

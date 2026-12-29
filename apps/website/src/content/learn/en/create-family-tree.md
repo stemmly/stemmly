@@ -23,7 +23,7 @@ Ask older relatives while you still can. They know things that are not in any re
 1. **Download and install Stemmly.** The program is available for Windows, macOS and Linux. You do not need an account. [Go to the download](/en/download/). On first start, Windows and macOS show a warning. [The installation guide explains what it means](/en/help/install/).
 2. **Start a new family tree.** On the start screen, click **Start a new family tree**. The “Begin with yourself” wizard asks about you, your parents and your grandparents. Enter what you know and leave the other fields empty. At the end you choose where the file is stored.
 3. **Add more people.** Click a person in the family tree and then **Edit**. Use **Parent**, **Partner** or **Child** to add someone. You type a date the way you would say it: “12 March 1890”, “about 1880” or “before 1900”.
-4. **Keep photos and stories.** **Add photo…** attaches a picture to the person. Under **Stories** you write down what would otherwise be lost: how the grandparents met, or where an heirloom came from.
+4. **Keep photos and stories.** **Add photo or document…** attaches a picture to the person. Under **Stories** you write down what would otherwise be lost: how the grandparents met, or where an heirloom came from.
 5. **Save, view, print.** Stemmly saves when you click **Save**. After that you can see your family as a family tree, pedigree chart or fan chart, and use **Print & export** to produce a PDF or a poster.
 
 The help explains each of these steps in more detail, starting with the [first steps](/en/help/first-steps/).

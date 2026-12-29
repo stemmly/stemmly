@@ -32,6 +32,11 @@ for bug fixes. Your family tree file stays as it is with every update.
   person already has a source. You can filter the list of people by it, too.
   If you like, the ancestor list states for each person what backs up their
   dates, and counts per generation how much rests on primary sources.
+- **Delete a family:** When you edit a person, each family under “Partners and
+  children” now has a bin icon. It dissolves the family; everyone in it is
+  kept. Before that you see what would be lost, such as the marriage. “Check”
+  → “Data errors” also finds families with only one person left and deletes
+  them with one click.
 
 ### Changed
 
@@ -48,6 +53,11 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ### Fixed
 
+- **Opening files from MyHeritage:** Some could not be opened and gave the
+  message “Invalid GEDCOM line at the start of the file”. In long texts,
+  MyHeritage occasionally splits an accented letter at the end of a line.
+  Stemmly now puts it back together and suggests a new file when you save for
+  the first time; the original is kept.
 - **Filter “Best reliability below”:** Sources that MyHeritage writes without
   a valid rating counted as better than “primary”. They now count as not
   rated.

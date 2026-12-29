@@ -155,6 +155,20 @@ check("Verlobung an der Familie gespeichert", /0 @F3@ FAM[\s\S]*?1 ENGA\n2 DATE 
 check("Trauzeuge gespeichert", /0 @I7@ INDI[\s\S]*?1 ASSO @I4@\n2 RELA Trauzeuge\n/.test(text));
 check("Testdatei sonst unverändert (LF, UTF-8)", !text.includes("\r") && text.includes("Baden-Württemberg"));
 
+// Editor: ganze Familie löschen – die Personen bleiben
+const askText = () => page.evaluate(() => window.__fake.calls.filter((c) => c.cmd === "plugin:dialog|message").at(-1)?.args.message ?? "");
+const persons = (t) => (t.match(/^0 @[^@]+@ INDI/gm) ?? []).length;
+const before = text;
+await page.getByRole("button", { name: /^Familie löschen: Rosa/ }).click();
+const asked = await askText();
+check("Rückfrage nennt Partner und verlorene Ereignisse", /Familie mit Rosa .*löschen\?/.test(asked) && /Mit gelöscht wird: .*Verlobung/.test(asked), asked.replace(/\s+/g, " "));
+text = await saved();
+check("Familie samt Verweisen entfernt", !text.includes("@F3@"), text.match(/.*@F3@.*/)?.[0]);
+check("Alle Personen erhalten", persons(text) === persons(before), `${persons(text)} von ${persons(before)}`);
+await page.locator("body").click({ position: { x: 5, y: 600 } });
+await page.keyboard.press("Control+z");
+check("Rückgängig stellt die Familie wieder her", (await saved()) === before);
+
 check("Keine Konsolenfehler", errors.length === 0, errors.join(" | "));
 await browser.close();
 console.log(failures ? `\n${failures} Prüfung(en) fehlgeschlagen` : "\nAlle Prüfungen bestanden");

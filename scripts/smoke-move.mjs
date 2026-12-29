@@ -280,7 +280,7 @@ function wizard(page) {
   await w.saveAs(NEW_PATH);
   await page.locator("[data-done]").waitFor({ timeout: 10000 });
   check("b: kein Foto-Schritt", (await w.subtitle()) === "Schritt 5 von 5" && (await w.calls("download_media")).length === 0, await w.subtitle());
-  check("b: Hinweis, wie man Fotos hinzufügt", (await page.locator("[data-note='ancestry-photos']").innerText()).includes("Person öffnen, „Bearbeiten“ wählen, dann „Foto hinzufügen…“"));
+  check("b: Hinweis, wie man Fotos hinzufügt", (await page.locator("[data-note='ancestry-photos']").innerText()).includes("Person öffnen, „Bearbeiten“ wählen, dann „Foto oder Dokument hinzufügen…“"));
   await page.locator("[data-next='tree']").click();
   await w.dialog.waitFor({ state: "detached" });
   check("b: Datei ist geöffnet", /Hartmann\.ged · 6 Personen/.test(await page.locator(".filename").innerText()), await page.locator(".filename").innerText());

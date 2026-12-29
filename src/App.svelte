@@ -280,7 +280,9 @@
                   ? i18n.t.app.convertedGramps(r.convertedFrom)
                   : r.convertedFrom.startsWith("GEDCOM 7")
                     ? i18n.t.app.convertedGedcom7(r.convertedFrom)
-                    : i18n.t.app.convertedEncoding(r.convertedFrom)}{app.localPath ? i18n.t.app.convertedSavedAsNew : ""}{/if}
+                    : r.convertedFrom === "UTF-8"
+                      ? i18n.t.app.repairedCharacters
+                      : i18n.t.app.convertedEncoding(r.convertedFrom)}{app.localPath ? i18n.t.app.convertedSavedAsNew : ""}{/if}
             </span>
             <span class="spacer"></span>
             {#if reportProblems > 0}<button

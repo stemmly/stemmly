@@ -1,0 +1,35 @@
+Ôªø0 HEAD
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 LANG German
+1 SOUR MYHERITAGE
+2 NAME MyHeritage Family Tree Builder
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NAME J√ºrgen /M√ºller/
+2 GIVN J√ºrgen
+2 SURN M√ºller
+1 SEX M
+1 BIRT
+2 DATE 1 MAR 1901
+2 PLAC G√∂rlitz, Sachsen, Deutschland
+1 NOTE Stra√üe Am Wei√üen Tor, B√
+2 CONC §ckermeister, zahlte 5 ‚
+2 CONC Ç¨ Miete, Zeichen ù
+2 CONC Ñû im Taufbuch, Gru√
+2 CONC ü
+1 FAMS @F2@
+0 @I2@ INDI
+1 NAME K√§the /M√ºller/
+1 SEX F
+1 FAMS @F1@
+0 @F1@ FAM
+1 WIFE @I2@
+1 RIN MH:F1
+0 @F2@ FAM
+1 HUSB @I1@
+1 MARR
+2 DATE 1925
+0 TRLR

@@ -266,6 +266,10 @@ export const dialogs = {
     saveCancelledConflict: "Speichern abgebrochen — deine Änderungen sind noch nicht gespeichert.",
     saveFailed: (message: string) => `Speichern fehlgeschlagen: ${message}`,
     saveFailedNetwork: "Speichern fehlgeschlagen (Netzwerkfehler).",
+    repairedAsk:
+      "Beschädigte Umlaute und Sonderzeichen in der Datei wurden beim Öffnen repariert.\n\n" +
+      "Als neue Datei speichern? Das Original bleibt dann unverändert erhalten.\n" +
+      "(„Nein“ überschreibt das Original; vorher wird es im Ordner „Stemmly-Backups“ gesichert.)",
     convertedAsk: (encoding: string) =>
       `Die Datei lag in ${encoding} vor und wird jetzt als UTF-8 gespeichert.\n\n` +
       "Als neue Datei speichern? Das Original bleibt dann unverändert erhalten.\n" +

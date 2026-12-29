@@ -341,7 +341,8 @@ class AppState {
   }
 
   /**
-   * Desktop: erste Speicherung einer umgewandelten Datei (ANSEL, ANSI …).
+   * Desktop: erste Speicherung einer umgewandelten Datei (ANSEL, ANSI …) oder
+   * einer mit reparierten Zeichen (`convertedFrom` „UTF-8“).
    * Vorschlag ist eine neue Datei, damit das Original für das Programm, das
    * es erzeugt hat, lesbar bleibt. „Nein“ überschreibt das Original (vorher
    * gesichert in `Stemmly-Backups/`).
@@ -351,19 +352,20 @@ class AppState {
     // „Speichern unter“, damit das Programm, das sie erzeugt hat, sie weiter lesen kann
     const gramps = !!this.convertedFrom?.startsWith("Gramps");
     const gedcom7 = !!this.convertedFrom?.startsWith("GEDCOM 7");
+    const repaired = this.convertedFrom === "UTF-8";
     const asNew =
       gramps ||
       gedcom7 ||
-      (await ask(i18n.t.stateMessages.convertedAsk(this.convertedFrom ?? "")));
+      (await ask(repaired ? i18n.t.stateMessages.repairedAsk : i18n.t.stateMessages.convertedAsk(this.convertedFrom ?? "")));
     if (!asNew) {
       const err = await this.saveLocal(text, false, true);
       if (!err) this.convertedFrom = null;
       return err;
     }
-    // Gramps-Datei → gleicher Name als .ged; GEDCOM 7 → „-stemmly.ged“; umkodierte GEDCOM → „-utf8.ged“
+    // Gramps-Datei → gleicher Name als .ged; GEDCOM 7 und reparierte → „-stemmly.ged“; umkodierte GEDCOM → „-utf8.ged“
     const isGed = /\.ged$/i.test(this.fileName);
     const base = this.fileName.replace(/\.(ged|gramps)$/i, "");
-    const newPath = await desktop.pickSaveGedcom(!isGed ? `${base}.ged` : gedcom7 ? `${base}-stemmly.ged` : `${base}-utf8.ged`);
+    const newPath = await desktop.pickSaveGedcom(!isGed ? `${base}.ged` : gedcom7 || repaired ? `${base}-stemmly.ged` : `${base}-utf8.ged`);
     if (!newPath) return i18n.t.stateMessages.saveCancelled;
     try {
       this.localStamp = (await desktop.saveGedcom(newPath, text, null)).stamp;

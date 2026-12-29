@@ -96,7 +96,7 @@ async function open(locale, query = "") {
     dialogText = d.message();
     void d.accept();
   });
-  await page.locator("aside").getByRole("button", { name: "Foto hinzufügen…" }).click();
+  await page.locator("aside").getByRole("button", { name: "Foto oder Dokument hinzufügen…" }).click();
   await page.waitForFunction(() => true);
   check("Eigene Fotos: klare Auskunft", /In der Online-Demo lassen sich keine eigenen Fotos/.test(dialogText), dialogText);
   const [download] = await Promise.all([page.waitForEvent("download"), page.keyboard.press("Control+s")]);

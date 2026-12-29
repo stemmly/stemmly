@@ -12,7 +12,7 @@ import {
   setDateValue,
 } from "./integrity";
 import { loadRealGed, loadSample, loadTestFile, REAL_GED } from "./test-files";
-import { validate } from "./edit";
+import { addEvent, deleteIndividual, validate } from "./edit";
 import { checkPlausibility } from "./plausibility";
 import { findGaps } from "./research";
 import { livingPersons, privatize } from "./privacy";
@@ -93,6 +93,10 @@ describe("Integritätsprüfung", () => {
     for (const issue of checkIntegrity(model)) {
       expect(repairIntegrity(model, issue)).toBe(issue.repairLabel !== undefined);
     }
+    // Ida ist nicht mehr Kind ihrer eigenen Familie: Die besteht jetzt nur noch aus ihr
+    const rest = checkIntegrity(model).filter((i) => i.repairLabel);
+    expect(rest.map((i) => `${i.code} ${i.recordXref}`)).toEqual(["lonePartner @F6@"]);
+    expect(repairIntegrity(model, rest[0])).toBe(true);
     const after = new GedcomModel(model.file);
     // Übrig bleibt nur die Schleife (Handarbeit); Anton verliert dabei nichts.
     expect(codes(after)).toEqual(["ancestorLoop @I1@"]);
@@ -101,6 +105,43 @@ describe("Integritätsprüfung", () => {
     expect(childValue(after.families.get("@F4@")!, "HUSB")).toBe("@I6@");
     // Doppelter CHIL wurde auf einen reduziert
     expect(after.families.get("@F3@")!.children.filter((c) => c.tag === "CHIL")).toHaveLength(2);
+  });
+
+  describe("Familie mit nur einer Person", () => {
+    const tree = (fam: string, extra = "") =>
+      new GedcomModel(
+        parseGedcom(`0 HEAD\n0 @I1@ INDI\n1 NAME Robert /Muster/\n1 FAMS @F1@\n0 @I2@ INDI\n1 NAME //\n${extra}0 @F1@ FAM\n1 HUSB @I1@\n${fam}0 TRLR\n`),
+      );
+    const lone = (m: GedcomModel) => checkIntegrity(m).filter((i) => i.code === "lonePartner");
+
+    it("bleibt nach dem Löschen des unbekannten Partners übrig und lässt sich löschen", () => {
+      const model = tree("1 WIFE @I2@\n1 RIN MH:F1\n1 _UID 1\n", "1 FAMS @F1@\n");
+      expect(lone(model)).toEqual([]);
+      deleteIndividual(model, model.individuals.get("@I2@")!);
+      const [issue] = lone(model);
+      expect(issue).toMatchObject({ severity: "warning", recordXref: "@F1@", personXref: "@I1@", repairLabel: "Familie löschen" });
+      expect(issue.message).toBe("Familie @F1@ besteht nur aus Robert Muster (@I1@) – ohne Partner, Kinder und weitere Angaben.");
+      expect(repairIntegrity(model, issue)).toBe(true);
+      expect(model.families.size).toBe(0);
+      expect(serializeGedcom(model.file)).toBe("0 HEAD\n0 @I1@ INDI\n1 NAME Robert /Muster/\n0 TRLR\n");
+    });
+
+    it("mit Kind, Heirat oder Notiz kein Befund, ebenso bei einseitigem Verweis", () => {
+      expect(lone(tree(""))).toHaveLength(1);
+      expect(lone(tree("1 CHIL @I2@\n", "1 FAMC @F1@\n"))).toEqual([]);
+      expect(lone(tree("1 MARR\n2 DATE 1953\n"))).toEqual([]);
+      expect(lone(tree("1 NOTE Partnerin unbekannt\n"))).toEqual([]);
+      expect(lone(tree("", "1 FAMS @F1@\n"))).toEqual([]);
+      expect(lone(tree("", "1 FAMC @F1@\n"))).toEqual([]);
+    });
+
+    it("löscht nicht, wenn inzwischen etwas eingetragen wurde", () => {
+      const model = tree("");
+      const [issue] = lone(model);
+      addEvent(model.families.get("@F1@")!, "MARR");
+      expect(repairIntegrity(model, issue)).toBe(false);
+      expect(model.families.size).toBe(1);
+    });
   });
 
   it("Schlüssel sind eindeutig", () => {

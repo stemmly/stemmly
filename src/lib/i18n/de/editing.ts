@@ -40,6 +40,7 @@ export const editing = {
     partnersAndChildren: "Partner und Kinder",
     familyWith: (spouse?: string) => (spouse ? `Familie mit ${spouse}` : "Familie"),
     removeSpouseTitle: "Partner entfernen",
+    deleteFamilyTitle: "Familie löschen",
     childRole: (pedi?: string): string => (pedi === "adopted" ? "Adoptivkind" : pedi === "foster" ? "Pflegekind" : "Kind"),
     removeChildTitle: "Kind entfernen",
     addChildButton: "Kind",
@@ -80,6 +81,11 @@ export const editing = {
       `${name} als Elternteil entfernen?\n` + "Das gilt auch für Geschwister aus derselben Familie.",
     askRemoveSpouse: (name: string) => `${name} als Partner entfernen?`,
     askRemoveChild: (name: string) => `${name} als Kind entfernen?`,
+    askDeleteFamily: (spouse: string | undefined, lost: string[]) =>
+      `${spouse ? `Familie mit ${spouse}` : "Diese Familie"} löschen?\n` +
+      "Alle Personen bleiben erhalten, nur ihre Verbindung als Partner, Eltern und Kinder wird entfernt." +
+      (lost.length ? `\n\nMit gelöscht wird: ${lost.join(", ")}.` : ""),
+    otherFamilyDetails: "weitere Angaben zur Familie (z. B. Notizen, Quellen, Fotos)",
     photosNeedSavedTree: "Fotos können nur bei gespeicherten Bäumen hinzugefügt werden.",
     uploadFailed: "Foto-Upload fehlgeschlagen (Netzwerkfehler).",
     importFailed: (error: string) => `Foto konnte nicht übernommen werden: ${error}`,

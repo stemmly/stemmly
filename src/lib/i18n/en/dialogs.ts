@@ -250,6 +250,10 @@ export const dialogs: typeof De = {
     saveCancelledConflict: "Saving canceled — your changes have not been saved yet.",
     saveFailed: (message: string) => `Saving failed: ${message}`,
     saveFailedNetwork: "Saving failed (network error).",
+    repairedAsk:
+      "Damaged accented letters and special characters in the file were repaired when it was opened.\n\n" +
+      "Save as a new file? The original will then remain unchanged.\n" +
+      "(“No” overwrites the original; it is backed up to the “Stemmly-Backups” folder first.)",
     convertedAsk: (encoding: string) =>
       `The file was encoded as ${encoding} and will now be saved as UTF-8.\n\n` +
       "Save as a new file? The original will then remain unchanged.\n" +

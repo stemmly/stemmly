@@ -6,6 +6,11 @@
  * UTF-16. Diese Dateien werden beim Öffnen nach Unicode umgewandelt und die
  * Kopfzeile `1 CHAR` auf `UTF-8` gesetzt.
  *
+ * MyHeritage bricht lange Texte nach Bytes statt nach Zeichen um: Die erste
+ * Hälfte eines „ü“ steht am Zeilenende, die zweite hinter dem nächsten
+ * `CONC`. Solche Dateien sind kein gültiges UTF-8; die Zeichen werden vor der
+ * Erkennung wieder zusammengesetzt.
+ *
  * Die ANSEL-Tabelle folgt ANSI/NISO Z39.47 mit den GEDCOM-Ergänzungen
  * (z. B. 0xCF = ß); kombinierende Zeichen stehen in ANSEL *vor* dem
  * Grundbuchstaben, in Unicode dahinter — danach wird nach NFC normalisiert.
@@ -19,7 +24,10 @@ export interface DecodedGedcom {
   encoding: GedcomEncoding;
   /** Wert von `1 CHAR` im Kopf (Großbuchstaben), falls vorhanden. */
   declared?: string;
-  /** Text wurde aus einer anderen Kodierung umgewandelt (`CHAR` → UTF-8). */
+  /**
+   * Text weicht von den Bytes der Datei ab: aus einer anderen Kodierung
+   * umgewandelt (`CHAR` → UTF-8) oder, bei `encoding` „UTF-8“, repariert.
+   */
   converted: boolean;
 }
 
@@ -164,6 +172,42 @@ function isValidUtf8(bytes: Uint8Array): boolean {
   }
 }
 
+const isContinuation = (b: number) => (b & 0xc0) === 0x80;
+
+/** Länge eines UTF-8-Zeichens laut Startbyte; 0 = kein Startbyte eines Mehrbyte-Zeichens. */
+function utf8Length(lead: number): number {
+  if (lead >= 0xc2 && lead <= 0xdf) return 2;
+  if (lead >= 0xe0 && lead <= 0xef) return 3;
+  if (lead >= 0xf0 && lead <= 0xf4) return 4;
+  return 0;
+}
+
+/**
+ * Setzt UTF-8-Zeichen zusammen, die ein `CONC`-Umbruch zerteilt hat: Die
+ * fehlenden Bytes wandern vom Anfang der Folgezeile ans Ende der vorigen.
+ * Alles andere bleibt unverändert.
+ */
+export function joinSplitCharacters(bytes: Uint8Array): Uint8Array {
+  const out = new Uint8Array(bytes); // Kopie (`slice` teilt sich bei Node-Buffern den Speicher)
+  for (let eol = 1; eol < out.length; eol++) {
+    if ((out[eol] !== 0x0d && out[eol] !== 0x0a) || out[eol - 1] < 0x80) continue;
+    let lead = eol - 1;
+    while (lead > 0 && eol - lead < 4 && isContinuation(out[lead])) lead--;
+    const missing = utf8Length(out[lead]) - (eol - lead);
+    if (missing <= 0) continue;
+    const next = eol + (out[eol] === 0x0d && out[eol + 1] === 0x0a ? 2 : 1);
+    const conc = /^\d{1,2} CONC /.exec(String.fromCharCode(...out.subarray(next, next + 8)));
+    if (!conc) continue;
+    const text = next + conc[0].length;
+    const rest = out.slice(text, text + missing);
+    if (rest.length < missing || !rest.every(isContinuation)) continue;
+    out.copyWithin(eol + missing, eol, text);
+    out.set(rest, eol);
+    eol = text + missing - 1;
+  }
+  return out;
+}
+
 /** `1 CHAR …` aus dem Dateikopf (nur ASCII-Teil lesen). */
 function declaredCharset(head: string): string | undefined {
   const lines = head.replace(/^﻿/, "").split(/\r\n|\r|\n/);
@@ -192,7 +236,8 @@ export function setCharsetUtf8(text: string): string {
 /**
  * Wandelt die Bytes einer GEDCOM-Datei in Text um. Gültiges UTF-8 wird
  * unverändert übernommen (ein BOM bleibt als U+FEFF erhalten, damit der
- * Round-Trip byte-genau bleibt); sonst entscheidet die Kopfzeile `1 CHAR`.
+ * Round-Trip byte-genau bleibt). An `CONC`-Umbrüchen zerteilte Zeichen werden
+ * repariert; sonst entscheidet die Kopfzeile `1 CHAR`.
  */
 export function decodeGedcomBytes(bytes: Uint8Array): DecodedGedcom {
   const order = utf16Order(bytes);
@@ -205,10 +250,18 @@ export function decodeGedcomBytes(bytes: Uint8Array): DecodedGedcom {
   const head = String.fromCharCode(...bytes.subarray(0, 4096));
   const declared = declaredCharset(head);
 
-  if (isValidUtf8(bytes)) {
-    const hasBom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
-    const text = new TextDecoder("utf-8").decode(bytes);
-    return { text: hasBom && !text.startsWith("﻿") ? "﻿" + text : text, encoding: "UTF-8", declared, converted: false };
+  const hasBom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+  const decodeUtf8 = (b: Uint8Array) => {
+    const text = new TextDecoder("utf-8").decode(b);
+    return hasBom && !text.startsWith("﻿") ? "﻿" + text : text;
+  };
+  if (isValidUtf8(bytes)) return { text: decodeUtf8(bytes), encoding: "UTF-8", declared, converted: false };
+
+  // Ein BOM gibt es nur bei UTF-8: Was sich nicht reparieren lässt, wird dort
+  // einzeln zu U+FFFD, statt die ganze Datei als Windows-1252 zu lesen.
+  const joined = joinSplitCharacters(bytes);
+  if (hasBom || isValidUtf8(joined)) {
+    return { text: setCharsetUtf8(decodeUtf8(joined)), encoding: "UTF-8", declared, converted: true };
   }
 
   let encoding: GedcomEncoding;

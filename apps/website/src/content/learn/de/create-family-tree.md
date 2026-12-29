@@ -23,7 +23,7 @@ Frag ältere Verwandte, solange du sie fragen kannst. Sie wissen Dinge, die in k
 1. **Stemmly herunterladen und installieren.** Das Programm gibt es für Windows, macOS und Linux. Du brauchst kein Konto. [Zum Download](/download/). Beim ersten Start zeigen Windows und macOS eine Warnung. [Was sie bedeutet, steht in der Installationsanleitung](/help/install/).
 2. **Neuen Stammbaum beginnen.** Klick auf dem Startbildschirm auf **Neuen Stammbaum beginnen**. Der Assistent „Fang bei dir an“ fragt nach dir, deinen Eltern und deinen Großeltern. Trag ein, was du weißt, und lass leere Felder aus. Zum Schluss wählst du, wo die Datei liegen soll.
 3. **Weitere Personen ergänzen.** Klick im Stammbaum auf eine Person und dann auf **Bearbeiten**. Mit **Elternteil**, **Partner** oder **Kind** fügst du jemanden hinzu. Ein Datum tippst du so, wie du es sagen würdest: „12.3.1890“, „um 1880“ oder „vor 1900“.
-4. **Fotos und Geschichten festhalten.** Mit **Foto hinzufügen…** kommt ein Bild zur Person. Unter **Geschichten** schreibst du auf, was sonst verloren geht: wie sich die Großeltern kennengelernt haben oder woher ein Erbstück stammt.
+4. **Fotos und Geschichten festhalten.** Mit **Foto oder Dokument hinzufügen…** kommt ein Bild zur Person. Unter **Geschichten** schreibst du auf, was sonst verloren geht: wie sich die Großeltern kennengelernt haben oder woher ein Erbstück stammt.
 5. **Speichern, ansehen, drucken.** Stemmly speichert, wenn du auf **Speichern** klickst. Danach siehst du deine Familie als Stammbaum, Ahnentafel oder Fächer und gibst sie über **Drucken & Export** als PDF oder Poster aus.
 
 Jeden dieser Schritte erklärt die Hilfe genauer, angefangen bei den [ersten Schritten](/help/first-steps/).

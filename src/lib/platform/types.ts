@@ -7,7 +7,10 @@ export interface LocalFile {
   name: string;
   text: string;
   stamp: string;
-  /** Datei war nicht UTF-8 und wurde beim Öffnen umgewandelt (Bezeichnung der Kodierung). */
+  /**
+   * Datei wurde beim Öffnen umgewandelt (Bezeichnung der Kodierung bzw. des
+   * Formats); „UTF-8“ = nur beschädigte Zeichen repariert.
+   */
   convertedFrom?: string;
 }
 

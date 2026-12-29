@@ -42,7 +42,7 @@ export const research = {
     notDuplicate: "Kein Duplikat",
     integrityHint:
       "Technische Fehler in der Datei: Datumsangaben, die sich nicht lesen lassen, und fehlerhafte Verbindungen " +
-      "zwischen Personen und Familien (Ahnenschleifen, einseitige Verweise, leere Familien, Verweise ins Leere, nicht verbundene Gruppen). " +
+      "zwischen Personen und Familien (Ahnenschleifen, einseitige Verweise, leere Familien, Familien mit nur einer Person, Verweise ins Leere, nicht verbundene Gruppen). " +
       "Jede Reparatur kannst du rückgängig machen (Strg+Z).",
     noIntegrity: "Keine Fehler in der Datei gefunden",
     noIntegrityText: "Alle Datumsangaben sind lesbar und alle Verknüpfungen stimmen.",

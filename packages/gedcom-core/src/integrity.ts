@@ -11,7 +11,7 @@ import { eventLabels, nameOf, type GedcomModel } from "./model";
 import { localized } from "./i18n";
 import { isValidGedcomDate } from "./dates";
 import { parseDateInput } from "./date-input";
-import { insertChild, linkChild, makeNode, removeChild, removeRecord, setPreferredParentFamily } from "./edit";
+import { deleteRecordAndRefs, familyDetails, insertChild, linkChild, makeNode, removeChild, setPreferredParentFamily } from "./edit";
 
 // --- Ungültige Datumswerte ------------------------------------------------
 
@@ -107,6 +107,7 @@ export type IntegrityCode =
   | "childInOwnFamily"
   | "duplicateRef"
   | "emptyFamily"
+  | "lonePartner"
   | "missingRecord"
   | "unusedRecord"
   | "multipleBirthFamilies"
@@ -139,6 +140,7 @@ export const INTEGRITY_LABELS_DE: Record<IntegrityCode, string> = {
   childInOwnFamily: "Kind in eigener Familie",
   duplicateRef: "Doppelter Verweis",
   emptyFamily: "Leere Familie",
+  lonePartner: "Familie mit nur einer Person",
   missingRecord: "Verweis ins Leere",
   unusedRecord: "Unbenutzter Datensatz",
   multipleBirthFamilies: "Mehrere leibliche Elternfamilien",
@@ -156,6 +158,7 @@ export const INTEGRITY_LABELS_EN: Record<IntegrityCode, string> = {
   childInOwnFamily: "Child in own family",
   duplicateRef: "Duplicate link",
   emptyFamily: "Empty family",
+  lonePartner: "Family with only one person",
   missingRecord: "Dangling link",
   unusedRecord: "Unused record",
   multipleBirthFamilies: "Several birth families",
@@ -200,6 +203,8 @@ const TEXT_DE = {
   spouseWithoutFams: (fam: string, person: string) =>
     `Familie ${fam} führt ${person} als Partner, der Person fehlt aber der Verweis auf diese Familie.`,
   emptyFamily: (fam: string) => `Familie ${fam} hat weder Partner noch Kinder.`,
+  lonePartner: (fam: string, person: string) =>
+    `Familie ${fam} besteht nur aus ${person} – ohne Partner, Kinder und weitere Angaben.`,
   repairDeleteFamily: "Familie löschen",
   duplicateRef: (record: string, ref: string) => `${record} enthält den Verweis ${ref} mehrfach.`,
   repairRemoveDuplicate: "Doppelten Verweis entfernen",
@@ -239,6 +244,7 @@ const TEXT_EN: typeof TEXT_DE = {
   spouseWithoutFams: (fam, person) =>
     `Family ${fam} lists ${person} as a partner, but the person lacks the link to this family.`,
   emptyFamily: (fam) => `Family ${fam} has neither partners nor children.`,
+  lonePartner: (fam, person) => `Family ${fam} consists only of ${person} – no partner, children or other details.`,
   repairDeleteFamily: "Delete family",
   duplicateRef: (record, ref) => `${record} contains the link ${ref} more than once.`,
   repairRemoveDuplicate: "Remove duplicate link",
@@ -439,6 +445,14 @@ export function checkIntegrity(model: GedcomModel): IntegrityIssue[] {
         repairLabel: T.repairDeleteFamily,
       });
     }
+    const lone = lonePartner(model, fam);
+    if (lone) {
+      issues.push({
+        code: "lonePartner", severity: "warning", recordXref: f, personXref: lone, otherXref: lone,
+        message: T.lonePartner(f, personLabel(model, lone)),
+        repairLabel: T.repairDeleteFamily,
+      });
+    }
   }
 
   // Doppelte und ins Leere zeigende Verweise; benutzte Datensätze merken.
@@ -514,19 +528,21 @@ function removeRefs(node: GedcomNode, tag: string, value: string, keepFirst = fa
   }
 }
 
-/** Entfernt einen Datensatz samt aller Verweise auf ihn. */
-function deleteRecordAndRefs(model: GedcomModel, record: GedcomNode): void {
-  const x = record.xref!;
-  const strip = (node: GedcomNode) => {
-    for (const c of [...node.children]) {
-      if (c.value !== undefined && decodeValue(c.value) === x) removeChild(node, c);
-      else strip(c);
-    }
-  };
-  for (const r of model.file.records) if (r !== record) strip(r);
-  removeRecord(model.file, record);
-  model.families.delete(x);
-  model.sources.delete(x);
+/**
+ * Einziges Mitglied einer Familie ohne Kinder und ohne weitere Angaben: bleibt
+ * übrig, wenn der Partner entfernt oder gelöscht wurde. Mit Heirat, Notiz o. Ä.
+ * hat die Familie auch ohne bekannten Partner einen Sinn. Verweist noch jemand
+ * einseitig auf sie, ist erst dieser Verweis zu klären.
+ */
+function lonePartner(model: GedcomModel, fam: GedcomNode): string | undefined {
+  const partners = new Set([...refs(fam, "HUSB"), ...refs(fam, "WIFE")]);
+  if (partners.size !== 1 || refs(fam, "CHIL").length > 0 || familyDetails(fam).length > 0) return undefined;
+  const [p] = partners;
+  if (!model.individuals.has(p)) return undefined;
+  for (const [x, indi] of model.individuals) {
+    if (x !== p && (refs(indi, "FAMS").includes(fam.xref!) || refs(indi, "FAMC").includes(fam.xref!))) return undefined;
+  }
+  return p;
 }
 
 /**
@@ -583,6 +599,11 @@ export function repairIntegrity(model: GedcomModel, issue: IntegrityIssue): bool
       strip(record);
       return true;
     }
+    case "lonePartner":
+      // inzwischen ein Partner, Kind oder Ereignis eingetragen: nicht löschen
+      if (!lonePartner(model, record)) return false;
+      deleteRecordAndRefs(model, record);
+      return true;
     case "emptyFamily":
     case "unusedRecord":
       deleteRecordAndRefs(model, record);

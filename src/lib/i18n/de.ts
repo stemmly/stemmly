@@ -134,6 +134,7 @@ export const de = {
     vendorTagsKept: (list: string) => `Herstellerangaben bleiben erhalten: ${list}`,
     convertedGramps: (from: string) => `· Aus ${from} nach GEDCOM umgewandelt (ohne Medienobjekte)`,
     convertedEncoding: (from: string) => `· Zeichenkodierung ${from} wurde nach UTF-8 umgewandelt`,
+    repairedCharacters: "· Beschädigte Umlaute und Sonderzeichen wurden so weit wie möglich repariert",
     convertedGedcom7: (from: string) =>
       `· Aus ${from} nach GEDCOM 5.5.1 umgewandelt; Angaben ohne Gegenstück bleiben als Herstellerangaben erhalten`,
     convertedSavedAsNew: " (beim Speichern als neue Datei, das Original bleibt erhalten)",

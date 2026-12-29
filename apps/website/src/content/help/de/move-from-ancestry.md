@@ -45,7 +45,7 @@ Die Fotos, die du bei Ancestry einzeln heruntergeladen hast, fügst du so hinzu:
 
 1. Öffne die Person, zum Beispiel Karl Wegener.
 2. Klick auf **Bearbeiten**.
-3. Klick auf **Foto hinzufügen…** und wähle das Bild aus.
+3. Klick auf **Foto oder Dokument hinzufügen…** und wähle das Bild aus.
 4. Speichere deinen Stammbaum.
 
 Stemmly legt die Fotos im Ordner `medien` neben deinem Stammbaum ab.

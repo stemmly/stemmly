@@ -47,7 +47,8 @@ async function storeAll(r: GedzipImport, store: (name: string, bytes: Uint8Array
 }
 
 const notice = (r: GedzipImport, tree: string, photos: number, failed: number) =>
-  i18n.t.localFile.gedzipDone(tree, photos, r.skipped.length + failed, r.convertedFrom);
+  // „UTF-8“ heißt: nur beschädigte Zeichen repariert, nichts umgewandelt
+  i18n.t.localFile.gedzipDone(tree, photos, r.skipped.length + failed, r.convertedFrom === "UTF-8" ? undefined : r.convertedFrom);
 
 /**
  * Desktop: übernimmt eine GEDZIP-Datei als neuen Stammbaum (Speichern-Dialog

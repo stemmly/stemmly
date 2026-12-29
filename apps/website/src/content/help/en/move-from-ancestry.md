@@ -45,7 +45,7 @@ This is how you add the photos you downloaded from Ancestry one by one:
 
 1. Open the person, for example Karl Wegener.
 2. Click **Edit**.
-3. Click **Add photo…** and choose the picture.
+3. Click **Add photo or document…** and choose the picture.
 4. Save your family tree.
 
 Stemmly puts the photos in the `medien` folder next to your family tree.

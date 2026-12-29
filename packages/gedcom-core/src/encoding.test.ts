@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { decodeAnsel, decodeCp437, decodeGedcomBytes, setCharsetUtf8 } from "./encoding";
+import { decodeAnsel, decodeCp437, decodeGedcomBytes, joinSplitCharacters, setCharsetUtf8 } from "./encoding";
 import { readTestBytes } from "./test-files";
 import { parseGedcom } from "./parser";
+import { serializeGedcom } from "./serializer";
 import { GedcomModel, nameOf, notesOf, eventOf } from "./model";
 
 const enc = (s: string) => new TextEncoder().encode(s);
@@ -88,6 +89,45 @@ describe("Kodierungen", () => {
     const r = decodeGedcomBytes(enc("0 HEAD\n1 CHAR ANSI\n0 @I1@ INDI\n1 NAME Jürgen\n0 TRLR\n"));
     expect(r.encoding).toBe("UTF-8");
     expect(r.converted).toBe(false);
+  });
+
+  it("MyHeritage: an CONC-Umbrüchen zerteilte Zeichen werden zusammengesetzt", () => {
+    const raw = readTestBytes("utf8-zerteilt.ged");
+    expect(() => new TextDecoder("utf-8", { fatal: true }).decode(raw)).toThrow();
+    const r = decodeGedcomBytes(raw);
+    expect(r).toMatchObject({ encoding: "UTF-8", declared: "UTF-8", converted: true });
+    expect(r.text.startsWith("\ufeff0 HEAD\r\n")).toBe(true);
+    expect(r.text).not.toContain("\ufffd");
+    const file = parseGedcom(r.text);
+    expect(file.hasBom).toBe(true);
+    expect(serializeGedcom(file)).toBe(r.text);
+    const indi = new GedcomModel(file).individuals.get("@I1@")!;
+    expect(nameOf(indi).full).toBe("Jürgen Müller");
+    // 2, 3 und 4 Bytes lange Zeichen
+    expect(notesOf(indi)[0]).toBe("Straße Am Weißen Tor, Bäckermeister, zahlte 5 € Miete, Zeichen 𝄞 im Taufbuch, Gruß");
+    // Nur Bytes verschoben, nichts verloren; das übergebene Feld bleibt unverändert
+    expect([...joinSplitCharacters(raw)].sort()).toEqual([...raw].sort());
+    expect(raw).toEqual(readTestBytes("utf8-zerteilt.ged"));
+  });
+
+  it("zerteilte Zeichen auch ohne BOM und mit LF; gespeichert ist die Datei gültig", () => {
+    const r = decodeGedcomBytes(latin("0 HEAD\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NOTE M\xc3\n2 CONC \xbcller\n0 TRLR\n"));
+    expect(r).toMatchObject({ encoding: "UTF-8", converted: true });
+    expect(r.text).toContain("1 NOTE Mü\n2 CONC ller\n");
+    expect(decodeGedcomBytes(enc(r.text))).toMatchObject({ text: r.text, converted: false });
+  });
+
+  it("BOM, aber einzelne unlesbare Bytes → UTF-8 mit Ersatzzeichen statt Windows-1252", () => {
+    const r = decodeGedcomBytes(latin("\xef\xbb\xbf0 HEAD\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME J\xc3\xbcrgen\n1 NOTE a\xfcb\n0 TRLR\n"));
+    expect(r).toMatchObject({ encoding: "UTF-8", converted: true });
+    expect(r.text).toContain("1 NAME Jürgen\n1 NOTE a\ufffdb\n");
+    expect(() => parseGedcom(r.text)).not.toThrow();
+  });
+
+  it("fälschlich als UTF-8 bezeichnete ANSI-Datei bleibt Windows-1252", () => {
+    const r = decodeGedcomBytes(latin("0 HEAD\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME J\xfcrgen\n1 NOTE Caf\xe9\n2 CONC s\n0 TRLR\n"));
+    expect(r.encoding).toBe("WINDOWS-1252");
+    expect(r.text).toContain("1 NAME Jürgen\n1 NOTE Café\n2 CONC s\n");
   });
 
   it("setCharsetUtf8 ändert nur die Kopfzeile", () => {

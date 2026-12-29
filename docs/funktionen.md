@@ -57,7 +57,7 @@ Kurzfassung und Einstieg: [README](../README.md).
 - **Detailpanel**: Ereignisse, Familienbeziehungen, Notizen, Quellen, Fotos
 - **Ahnentafel & Fächerdiagramm**: mit SVG-Export
 - **Editor**: Namen, Ereignisse, Notizen und Beziehungen (Eltern/Partner/Kinder)
-  bearbeiten, Personen anlegen/löschen, Undo/Redo (Strg+Z/Y), Speichern (Strg+S).
+  bearbeiten, Personen anlegen/löschen, Familien auflösen, Undo/Redo (Strg+Z/Y), Speichern (Strg+S).
   Daten lassen sich deutsch eingeben („um 1880“, „12.3.1890“, „zwischen 1900
   und 1910“, „vor Mai 1945“); das Feld zeigt beim Tippen, was gespeichert wird,
   und lehnt ungültige Daten (31.02.) ab
@@ -133,7 +133,8 @@ Kurzfassung und Einstieg: [README](../README.md).
   Es werden keine Ortsnamen an Online-Dienste geschickt.
 - **Datenfehler**: Reiter „Datenfehler“ unter „Prüfen“ findet ungültige
   Datumswerte (mit Korrekturvorschlag, auch als Sammelkorrektur),
-  Ahnenschleifen, einseitige Verweise, leere Familien, Verweise ins Leere und
+  Ahnenschleifen, einseitige Verweise, leere Familien und solche mit nur einer
+  Person (ohne Kinder, Ereignisse und Notizen), Verweise ins Leere und
   unbenutzte Datensätze; Reparaturen mit einem Klick, rückgängig machbar.
   Dazu nicht verbundene Gruppen (`groups.ts`: Zusammenhang über
   HUSB/WIFE/CHIL, FAMS/FAMC und ASSO; Hauptteil = Gruppe der festgelegten
@@ -256,8 +257,9 @@ Kurzfassung und Einstieg: [README](../README.md).
   Kalender des Ereignisses, als `BET …`/`CAL …`; das Alter wird als `AGE`
   am Ereignis vermerkt (`age-calc.ts`)
 - **Import alter Dateien**: ANSEL, ANSI (Windows-1252), IBM-PC und UTF-16
-  werden beim Öffnen bzw. Hochladen nach UTF-8 umgewandelt; die Desktop-App
-  speichert dann als neue Datei, das Original bleibt erhalten
+  werden beim Öffnen bzw. Hochladen nach UTF-8 umgewandelt; UTF-8-Zeichen, die
+  MyHeritage an `CONC`-Umbrüchen zerteilt, werden wieder zusammengesetzt. Die
+  Desktop-App speichert dann als neue Datei, das Original bleibt erhalten
 - **Filter**: kombinierbare Personenfilter (Name auch ähnlich klingend,
   Lebensdaten, Ort, Ereignis, Vorfahren/Nachkommen von X, verwandt mit X,
   Quellen, Lebende, Markierung, geändert seit …) mit UND/ODER/NICHT; gelten für

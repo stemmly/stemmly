@@ -42,6 +42,7 @@ export const editing: typeof De = {
     partnersAndChildren: "Partners and children",
     familyWith: (spouse?: string) => (spouse ? `Family with ${spouse}` : "Family"),
     removeSpouseTitle: "Remove partner",
+    deleteFamilyTitle: "Delete family",
     childRole: (pedi?: string): string => (pedi === "adopted" ? "Adopted child" : pedi === "foster" ? "Foster child" : "Child"),
     removeChildTitle: "Remove child",
     addChildButton: "Child",
@@ -82,6 +83,11 @@ export const editing: typeof De = {
       `Remove ${name} as a parent?\n` + "This also applies to siblings from the same family.",
     askRemoveSpouse: (name: string) => `Remove ${name} as partner?`,
     askRemoveChild: (name: string) => `Remove ${name} as child?`,
+    askDeleteFamily: (spouse: string | undefined, lost: string[]) =>
+      `Delete ${spouse ? `the family with ${spouse}` : "this family"}?\n` +
+      "Everyone in it is kept; only their link as partners, parents and children is removed." +
+      (lost.length ? `\n\nThis also deletes: ${lost.join(", ")}.` : ""),
+    otherFamilyDetails: "other details of the family (e.g. notes, sources, photos)",
     photosNeedSavedTree: "Photos can only be added to saved trees.",
     uploadFailed: "Photo upload failed (network error).",
     importFailed: (error: string) => `Could not add photo: ${error}`,

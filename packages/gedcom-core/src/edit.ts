@@ -4,7 +4,7 @@
  * Snapshots bzw. Neuaufbau des Modells.
  */
 
-import { DEFAULT_EOL, child, childrenOf, type GedcomFile, type GedcomNode } from "./parser";
+import { DEFAULT_EOL, child, childrenOf, decodeValue, type GedcomFile, type GedcomNode } from "./parser";
 import { GedcomModel } from "./model";
 import { parseNameNode } from "./names";
 import { dropHomeReference } from "./home";
@@ -404,6 +404,32 @@ export function removeFamilyIfEmpty(model: GedcomModel, fam: GedcomNode): void {
     removeRecord(model.file, fam);
     model.families.delete(fam.xref!);
   }
+}
+
+/** Mitglieder und Verwaltungsangaben einer Familie: sagen für sich genommen nichts über sie aus. */
+const FAMILY_BASE_TAGS = new Set(["HUSB", "WIFE", "CHIL", "RIN", "REFN", "UID", "_UID", "_UPD", "CHAN"]);
+
+/** Angaben, die mit der Familie verloren gingen: Ereignisse, Notizen, Quellen, Medien … */
+export function familyDetails(fam: GedcomNode): GedcomNode[] {
+  return fam.children.filter((c) => !FAMILY_BASE_TAGS.has(c.tag));
+}
+
+/**
+ * Entfernt einen Datensatz (Familie, Quelle, Notiz …) samt aller Verweise auf
+ * ihn. Personen löscht `deleteIndividual`.
+ */
+export function deleteRecordAndRefs(model: GedcomModel, record: GedcomNode): void {
+  const x = record.xref!;
+  const strip = (node: GedcomNode) => {
+    for (const c of [...node.children]) {
+      if (c.value !== undefined && decodeValue(c.value) === x) removeChild(node, c);
+      else strip(c);
+    }
+  };
+  for (const r of model.file.records) if (r !== record) strip(r);
+  removeRecord(model.file, record);
+  model.families.delete(x);
+  model.sources.delete(x);
 }
 
 /** Löscht eine Person und alle Verweise auf sie. */
