@@ -10,6 +10,8 @@ for bug fixes. Your family tree file stays as it is with every update.
 
 ## [Unreleased]
 
+## [1.3.0] – 2026-12-30
+
 ### New
 
 - **Evidence at the event:** The scan of a certificate, the photo of a church

@@ -11,6 +11,8 @@ Update unverändert.
 
 ## [Unveröffentlicht]
 
+## [1.3.0] – 2026-12-30
+
 ### Neu
 
 - **Belege am Ereignis:** Der Scan einer Urkunde, das Foto einer
